@@ -148,14 +148,17 @@ def test_c1_c2_official_390_1280(official_preview):
         page.wait_for_timeout(300)
         labs = _labs(page)
         texts = [x["t"] for x in labs]
-        assert "Varer (4)" in texts and "Land (25)" in texts
+        # AnalBot CLEAR 28.11 15:40: råvarelaget er publisert (11 varer, 116 land, 5 selskaper)
+        assert "Varer (11)" in texts and "Land (116)" in texts and "Selskaper (5)" in texts
         assert any(t.startswith("Selskaper") for t in texts)
         nhy = next((x for x in labs if x["id"] == "ticker:NHY.OL"), None)
         assert nhy and "NHY.OL" in nhy["t"] and "Norsk Hydro" in nhy["t"], labs
-        assert not any((x["id"] or "").startswith("ticker:") and "NHY" not in x["id"] for x in labs)
+        tick = {x["id"] for x in labs if (x["id"] or "").startswith("ticker:")}
+        assert tick == {"ticker:NHY.OL", "ticker:EQNR.OL", "ticker:AKRBP.OL", "ticker:VAR.OL", "ticker:MOWI.OL"}
         land = [x for x in labs if (x["id"] or "").startswith("land:")]
         assert len(land) == 6
-        assert any(x["id"] == "andre:oversikt" and x["t"] == "+19 andre" for x in labs)
+        assert any(x["id"] == "andre:oversikt" and x["t"] == "+110 andre" for x in labs)
+        assert any(x["id"] == "andre:varer" and x["t"] == "+2 andre" for x in labs)
         sels_h = next(x["h"] for x in labs if x["id"] == "ticker:NHY.OL")
         assert sels_h >= 44 - 0.5 and sels_h <= 46
         m = _meas(page)
@@ -166,7 +169,7 @@ def test_c1_c2_official_390_1280(official_preview):
         page.locator('.flyt-lab[data-id="andre:oversikt"]').click()
         page.wait_for_timeout(250)
         assert page.locator("#flyt-list").is_visible()
-        assert page.locator("#flyt-list .flyt-list-rad").count() >= 19
+        assert page.locator("#flyt-list .flyt-list-rad").count() >= 110
         # scenen er skjult
         wrap = page.evaluate("() => document.getElementById('flyt-stage-wrap').style.display")
         assert wrap == "none"
@@ -178,7 +181,7 @@ def test_c1_c2_official_390_1280(official_preview):
         page.wait_for_timeout(300)
         labs390 = _labs(page)
         t390 = [x["t"] for x in labs390]
-        assert "Varer (4)" in t390 and "Land (25)" in t390
+        assert "Varer (11)" in t390 and "Land (116)" in t390
         assert not any(t.startswith("Selskaper") for t in t390)
         assert not any((x["id"] or "").startswith("ticker:") for x in labs390)
         m390 = _meas(page)

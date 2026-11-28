@@ -86,8 +86,8 @@ def fixture_preview(tmp_path_factory):
 
 def test_md5_unchanged():
     for fn, digest in {
-        "noder.json": "02ab5d48a26842392130afcecb7c72ba",
-        "kanter.json": "9f6280057d24f7b869aee39eadd528a2",
+        "noder.json": "8f55da02b198265636ff4ae1a4c77bbc",
+        "kanter.json": "32ed0cfaca2a36af6942f843a4c64a52",
         "scenarios.json": "bc2a39146e088416e362a8c46cf16f97",
     }.items():
         got = hashlib.md5((FLYT / fn).read_bytes()).hexdigest()
@@ -211,8 +211,9 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
                       text: el ? el.textContent : '', shown: !!(el && r && r.height > 0 && !el.hidden)};
             }"""
         )
-        assert st["hidden"] is True or st["shown"] is False, st
-        assert "Råvaredata" not in (st["text"] or "") or st["hidden"], st
+        # AnalBot CLEAR 28.11 15:40: k=4 (EQNR, AKRBP, VAR, MOWI), så linja vises med riktig k av 60
+        assert st["shown"] is True, st
+        assert st["text"] == "Råvaredata for 4 av 60 · Selskapsdata for 4 av 60", st
 
         page.goto(f"{furl}/flyt.html", wait_until="networkidle")
         page.wait_for_timeout(300)

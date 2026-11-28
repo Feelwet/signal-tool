@@ -25,8 +25,8 @@ from signaltool.flyt_page import link as flyt_link
 from signaltool.flyt_utkast import UTKAST_DIR as UTKAST, avpubliser_ved_endring
 
 OFF_MD5 = {
-    "noder.json": "02ab5d48a26842392130afcecb7c72ba",
-    "kanter.json": "9f6280057d24f7b869aee39eadd528a2",
+    "noder.json": "8f55da02b198265636ff4ae1a4c77bbc",
+    "kanter.json": "32ed0cfaca2a36af6942f843a4c64a52",
     "scenarios.json": "bc2a39146e088416e362a8c46cf16f97",
 }
 
@@ -256,20 +256,24 @@ def test_vare_sort_stabil_naar_like():
     ids = [v["id"] for v in ov["varer"]]
     again = sorter_varer_etter_selskap(n, k, list(ov["varer"]))
     assert [v["id"] for v in again] == ids
-    # upubliserte utkastkanter skal ikke endre offisiell rekkefølge
-    un, uk = _utkast()
-    merged_n, merged_k = n + un, k + uk
-    ov2 = oversikt_varer_og_land(merged_n, merged_k)
-    # bare publiserte teller; NHY-varer uendret
-    assert [v["id"] for v in ov2["varer"] if v["id"] in ids] == ids
+    # synkende antall distinkte selskaper; NHY-varene (1 selskap hver) beholder sin innbyrdes rekkefølge
+    counts = [len(selskaper_paa_vare(n, k, i)) for i in ids]
+    assert counts == sorted(counts, reverse=True)
+    nhy = [i for i in ids if i in ("vare:bauksitt", "vare:alumina", "vare:raaaluminium", "vare:halvfabrikata")]
+    assert nhy == ["vare:bauksitt", "vare:alumina", "vare:raaaluminium", "vare:halvfabrikata"]
+    assert ids[:2] == ["vare:raaolje", "vare:naturgass"]  # 3 selskaper (EQNR, AKRBP, VAR)
 
 
 def test_flyt_lenke_bare_ved_publisert_kant():
     n, k = _off()
     assert ticker_har_publisert_flyt("NHY.OL", n, k) is True
-    assert ticker_har_publisert_flyt("EQNR.OL", n, k) is False
-    assert ticker_har_publisert_flyt("MOWI.OL", n, k) is False
-    assert flyt_link("EQNR.OL", noder=n, kanter=k) == ""
+    # AnalBot CLEAR 28.11 15:40: selskapskanter publisert for EQNR, AKRBP, VAR og MOWI
+    for t in ("EQNR.OL", "AKRBP.OL", "VAR.OL", "MOWI.OL"):
+        assert ticker_har_publisert_flyt(t, n, k) is True, t
+        assert "fokus=" + t in flyt_link(t, noder=n, kanter=k)
+    # ticker uten publisert kant: ingen lenke
+    assert ticker_har_publisert_flyt("AFG.OL", n, k) is False
+    assert flyt_link("AFG.OL", noder=n, kanter=k) == ""
     html_nhy = flyt_link("NHY.OL", noder=n, kanter=k)
     assert "Flyt" in html_nhy and "fokus=NHY.OL" in html_nhy
 
@@ -310,14 +314,15 @@ def test_c1_oversikt_selskaper_og_maks():
     from signaltool.flyt_aggregat import build_oversikt, MAX_SELSKAP, MAX_LAND
     n, k = _off()
     ov = build_oversikt(n, k, universe=["EQNR.OL"])
-    assert ov["selskaper_n"] == 1
-    assert ov["selskaper"][0]["ticker"] == "NHY.OL"
-    assert ov["land_n"] == 25
-    assert ov["varer_n"] == 4
+    # AnalBot CLEAR 28.11 15:40: 5 selskaper med publisert kant (NHY + EQNR, AKRBP, VAR, MOWI)
+    assert ov["selskaper_n"] == 5
+    assert {s["ticker"] for s in ov["selskaper"]} == {"NHY.OL", "EQNR.OL", "AKRBP.OL", "VAR.OL", "MOWI.OL"}
+    assert ov["land_n"] == 116
+    assert ov["varer_n"] == 11
     land_ids = [x["id"] for x in ov["noder"] if str(x.get("id","")).startswith("land:")]
     assert len(land_ids) == MAX_LAND
-    assert any(x.get("id") == "andre:oversikt" and x["navn"] == "+19 andre" for x in ov["noder"])
-    # ingen selskaper-andre når bare 1
+    assert any(x.get("id") == "andre:oversikt" and x["navn"] == "+110 andre" for x in ov["noder"])
+    # ingen selskaper-andre når 5 <= 8
     assert not any(x.get("id") == "andre:selskaper" for x in ov["noder"])
 
 
@@ -356,10 +361,11 @@ def test_c6_flyt_lenker_som_forsvinner():
     etter = [t for t in uni if flyt_link(t, noder=n, kanter=k)]
     # Før porten hadde alle univers-tickere lenke i listen og på ticker-siden (2 flater).
     forsvinner_liste = len(uni) - len(etter)
-    assert forsvinner_liste == len(uni)  # k=0
+    # AnalBot CLEAR 28.11 15:40: k=4 (EQNR, AKRBP, VAR, MOWI; NHY.OL er ikke i universet)
+    assert sorted(etter) == ["AKRBP.OL", "EQNR.OL", "MOWI.OL", "VAR.OL"]
+    assert forsvinner_liste == len(uni) - 4
     # lagre til rapport: 60 på tickere.html + 60 på ticker-sider = 120
     Path("/tmp/flyt-lenker-forsvinner.txt").write_text(
         f"univers={len(uni)} med_publisert={len(etter)} liste={forsvinner_liste} ticker_sider={forsvinner_liste} totalt_hovedflater={forsvinner_liste*2}\n",
         encoding="utf-8",
     )
-    assert etter == []

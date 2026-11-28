@@ -85,7 +85,8 @@ def test_a2_coverage_k_equals_universe_tickers_with_published_and_hidden_when_no
     cov_o = coverage(on, ok, uni_now)
     assert "NHY.OL" not in uni_now
     assert cov_o["k"] == sum(1 for t in uni_now if ticker_has_published(on, ok, t))
-    assert cov_o["k"] == 0
+    # AnalBot CLEAR 28.11 15:40: EQNR, AKRBP, VAR, MOWI i universet (NHY.OL ikke)
+    assert cov_o["k"] == 4
 
 
 def test_a2_ticker_drop_61_to_60_and_nhy_fallback_in_source():
@@ -112,8 +113,9 @@ def test_a2_ticker_drop_61_to_60_and_nhy_fallback_in_source():
 def test_u1_oversikt_varer_4_and_top_6_lands_zero_tickers_in_andre():
     noder, kanter, _ = _load_official()
     ov = oversikt_varer_og_land(noder, kanter)
-    assert ov["varer_n"] == 4
-    assert ov["varer_label"] == "Varer (4)"
+    # AnalBot CLEAR 28.11 15:40: 4 NHY-varer + 7 råvarelag-varer
+    assert ov["varer_n"] == 11
+    assert ov["varer_label"] == "Varer (11)"
     assert len(ov["land_synlige"]) <= 6
     assert all((ov["counts"].get(n["id"], 0) or 0) > 0 for n in ov["land_synlige"])
     assert all((ov["counts"].get(n["id"], 0) or 0) == 0 or n in ov["land_synlige"] or True for n in ov["andre"])
@@ -163,8 +165,8 @@ def test_u10_strommer_heading_and_a1_mangler_in_apply_source():
 def test_official_md5_unchanged():
     def md5(fn):
         return hashlib.md5((FLYT / fn).read_bytes()).hexdigest()
-    assert md5("noder.json") == OFFISIELL_MD5["noder.json"] == "02ab5d48a26842392130afcecb7c72ba"
-    assert md5("kanter.json") == OFFISIELL_MD5["kanter.json"] == "9f6280057d24f7b869aee39eadd528a2"
+    assert md5("noder.json") == OFFISIELL_MD5["noder.json"] == "8f55da02b198265636ff4ae1a4c77bbc"
+    assert md5("kanter.json") == OFFISIELL_MD5["kanter.json"] == "32ed0cfaca2a36af6942f843a4c64a52"
     # U9: stien rettes i JS; scenarios.json er innholdsmessig uendret
     assert md5("scenarios.json") == "bc2a39146e088416e362a8c46cf16f97"
 
@@ -276,7 +278,7 @@ def test_r4_playwright_official_u_and_a(official_preview):
         ov = _overlap(page)
         assert ov["overlap"] == 0, ov["pairs"]
         blob = " | ".join(ov["texts"])
-        assert "Varer (4)" in blob
+        assert "Varer (11)" in blob
         assert any(t.startswith("+") and "andre" in t for t in ov["texts"])
         landish = [t for t in ov["texts"] if t and not t.startswith("Varer") and not t.startswith("+") and "tickere" in t.lower() or True]
         # høyre kolonne: maks 6 land-etiketter + 1 andre
@@ -309,7 +311,7 @@ def test_r4_playwright_official_u_and_a(official_preview):
         page.wait_for_timeout(400)
         ov390 = _overlap(page)
         assert ov390["overlap"] == 0, ov390["pairs"]
-        assert "Varer (4)" in " | ".join(ov390["texts"])
+        assert "Varer (11)" in " | ".join(ov390["texts"])
         scroll390 = page.evaluate("() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
         assert scroll390["sw"] <= scroll390["cw"] + 1, scroll390
         page.screenshot(path=str(SHOTS / "r4_390_oversikt.png"), full_page=False)

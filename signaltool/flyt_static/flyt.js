@@ -4,6 +4,7 @@ const LAG_SRC = { 'råvare': 'Handelsdata', 'selskap': 'Selskapsrapport' };
 const TYPE_LAB = { selskap: 'Selskaper', ticker: 'Selskaper', råvare: 'Råvarer', vare: 'Råvarer', land: 'Land', sluttbruk: 'Sluttbruk', verk: 'Verk og anlegg', anlegg: 'Verk og anlegg', energi: 'Råvarer' };
 const MAX_LAND_PER_LAG = 6;
 const MAX_SELSKAP_OVERSIKT = 8;
+const MAX_VARER_OVERSIKT = 9;
 const TONN = new Set(['tonn', 't', 'tonnes', 'metric tonnes', 'metriske tonn', 'mt']);
 const MAX_NODES = 40;
 const YAW_MAX = Math.PI / 6;      // ±30°
@@ -576,7 +577,7 @@ function overviewGraph() {
   const showSels = isWide();
   const selVis = showSels ? capCol(sels, MAX_SELSKAP_OVERSIKT, 'andre:selskaper', 'selskaper',
     'Øvrige selskaper med publisert kant.') : [];
-  const vareVis = capCol(mats, MAX_LAND_PER_LAG, 'andre:varer', 'varer', 'Øvrige varer.');
+  const vareVis = capCol(mats, MAX_VARER_OVERSIKT, 'andre:varer', 'varer', 'Øvrige varer.');
   const nodes = [...vareVis, ...(showSels ? selVis : []), ...landVis.filter((n) => n.type !== 'andre' || leftover.length || (n.medlemmer || []).length)];
   // drop empty andre
   const clean = nodes.filter((n) => n.type !== 'andre' || (n.medlemmer && n.medlemmer.length));
@@ -726,6 +727,10 @@ function layout(visu) {
       let usedGap = gap;
       if (n > 1 && n * labH + (n - 1) * gap > avail) {
         usedGap = Math.max(4, (avail - n * labH) / (n - 1));
+        // Mange varer (AnalBot CLEAR 28.11: 11): krymp raden mot 44 px trykkflate før noe havner under scenen.
+        if (n * labH + (n - 1) * usedGap > avail) {
+          labH = Math.max(44, Math.floor((avail - (n - 1) * usedGap) / n));
+        }
       }
       overviewPackGap = Math.min(overviewPackGap, usedGap);
       col.forEach((node, i) => {
@@ -780,15 +785,22 @@ function layout(visu) {
   }
   const packFocusCol = (g, x, hop) => {
     if (!g.length) return;
+    // Etiketten krymper til (scenebredde − x) fra venstrekant; estimer linjer ut fra den bredden (ikke fast tegnantall),
+    // ellers havner kolonnen under scenen når tekstene brytes smalt (AnalBot CLEAR 28.11).
+    const colW = Math.max(52, Math.min(W < 500 ? 118 : 160, W - x));
     const estH = (n) => {
       const name = String(n.navn || '');
-      const hasVal = !!fmtSceneVal(n);
-      const lines = Math.max(1, Math.ceil(name.length / (W < 500 ? 12 : 16)));
-      return Math.max(44, 8 + lines * 16 + (hasVal ? 16 : 0));
+      const val = fmtSceneVal(n) || '';
+      const cpl = Math.max(5, Math.floor((colW - 16) / 8.4));
+      const cplV = Math.max(5, Math.floor((colW - 16) / 7.0));
+      const lines = Math.max(1, Math.ceil(name.length / cpl));
+      const vlines = val ? Math.max(1, Math.ceil(val.length / cplV)) : 0;
+      return Math.max(44, 16 + lines * 18 + vlines * 16);
     };
     let items = g.slice();
     const startY = 8;
-    const avail = Math.max(44, H - startY - 8);
+    // Smal skjerm: projeksjonen (pitch/perspektiv) og resolveOverlaps trenger luft; fyll bare 78 % av høyden.
+    const avail = Math.max(44, (H - startY - 8) * (W < 500 ? 0.78 : 1));
     const gap0 = 8;
     const fits = (arr) => {
       const hs = arr.map(estH);
@@ -836,8 +848,10 @@ function layout(visu) {
   const plants = visu.nodes.filter((n) => isVerk(n));
   if (cluster) {
     const nhy = pos.get(focusId) || { x: W * 0.18, y: H * 0.5 };
-    const cx = nhy.x + W * 0.14;
-    const cy = nhy.y;
+    // Smal skjerm: verkgruppen under fokusnoden, ikke inn i høyre kolonne (der den ble stablet sammen med kolonnen
+    // av resolveOverlaps og skjøv etikettene under scenen).
+    const cx = W < 500 ? nhy.x : nhy.x + W * 0.14;
+    const cy = W < 500 ? nhy.y + 64 : nhy.y;
     pos.set(cluster.id, { x: cx, y: cy, z: 0, hop: 0 });
     if (verkOpen && plants.length) {
       plants.forEach((p, i) => {

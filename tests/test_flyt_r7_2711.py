@@ -16,8 +16,8 @@ from signaltool.flyt_schema import oversikt_varer_og_land, selskaper_paa_land
 ROOT = Path(__file__).resolve().parents[1]
 FLYT = ROOT / "flyt"
 MD5 = {
-    "noder.json": "02ab5d48a26842392130afcecb7c72ba",
-    "kanter.json": "9f6280057d24f7b869aee39eadd528a2",
+    "noder.json": "8f55da02b198265636ff4ae1a4c77bbc",
+    "kanter.json": "32ed0cfaca2a36af6942f843a4c64a52",
     "scenarios.json": "bc2a39146e088416e362a8c46cf16f97",
 }
 TICKER_COUNT_RE = re.compile(r"\d+\s+ticker", re.I)
@@ -89,8 +89,9 @@ def test_md5_unchanged():
 def test_offisiell_land_heading_og_bare_land_med_selskap():
     noder, kanter = _load_official()
     ov = oversikt_varer_og_land(noder, kanter)
-    assert ov["land_label"] == "Land (25)"
-    assert ov["land_n"] == 25
+    # AnalBot CLEAR 28.11 15:40: 25 NHY-land + 91 land fra SSB-laget (alle med 0 selskap utenom NHY-landene)
+    assert ov["land_label"] == "Land (116)"
+    assert ov["land_n"] == 116
     assert len(ov["land_synlige"]) <= 6
     assert len(ov["land_synlige"]) == 6
     assert all(ov["counts"][n["id"]] >= 1 for n in ov["land_synlige"])
@@ -102,8 +103,8 @@ def test_offisiell_land_heading_og_bare_land_med_selskap():
         if n["id"] not in {x["id"] for x in ov["land_synlige"]}:
             # de som ikke nådde topp 6 med ≥1 ville vært her; offisielt alle andre har 0
             assert ov["counts"][n["id"]] == 0
-    assert len(ov["andre"]) == 19
-    assert ov["varer_label"] == "Varer (4)"
+    assert len(ov["andre"]) == 110
+    assert ov["varer_label"] == "Varer (11)"
 
 
 def test_fikstur_null_land_gaar_i_andre_og_faerre_enn_6():
@@ -209,14 +210,15 @@ def test_r7_playwright_landrader_og_varer_uten_ticker_telling(official_preview, 
         labs = _labs(page)
         texts = [x["t"] for x in labs]
         heads = [x["t"] for x in labs if x["id"].startswith("__") or x["t"].startswith("Land") or x["t"].startswith("Varer")]
-        assert "Land (25)" in texts
-        assert "Varer (4)" in texts
+        # AnalBot CLEAR 28.11 15:40: råvarelaget publisert
+        assert "Land (116)" in texts
+        assert "Varer (11)" in texts
         land_rows = [x for x in labs if (x["id"] or "").startswith("land:")]
-        andre = [x for x in labs if x["id"] == "andre:oversikt" or (x["t"].startswith("+") and "andre" in x["t"])]
+        andre = [x for x in labs if x["id"] == "andre:oversikt"]
         assert len(land_rows) == 6, land_rows
-        assert len(andre) == 1 and andre[0]["t"] == "+19 andre", andre
+        assert len(andre) == 1 and andre[0]["t"] == "+110 andre", andre
         vare_rows = [x for x in labs if (x["id"] or "").startswith("vare:")]
-        assert len(vare_rows) == 4, vare_rows
+        assert len(vare_rows) == 9, vare_rows  # 9 synlige + «+2 andre» (varer uten selskap)
         for v in vare_rows:
             assert v["t"] == v["t"].split("  ")[0] or True
             assert "ticker" not in v["t"].lower(), v

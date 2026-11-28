@@ -23,6 +23,7 @@ from .flyt_schema import (
 MAX_NODES = 40
 MAX_LAND = 6
 MAX_SELSKAP = 8
+MAX_VARER = 9   # 9 + «+n andre»: 11 varer (AnalBot CLEAR 28.11) sprenger scenen ved 390 og er unødvendig ved 1280
 OFFICIAL_ONLY = ("noder.json", "kanter.json", "scenarios.json")
 
 
@@ -81,7 +82,19 @@ def build_oversikt(noder, kanter, *, universe: list[str] | None = None,
     sel_synlige = sels[:MAX_SELSKAP]
     sel_andre = sels[MAX_SELSKAP:]
     # Aggregat: bare noder som oversikten/Listen trenger, ikke hele grafen.
-    keep = varer + land_synlige + sel_synlige
+    vare_synlige, vare_andre = varer[:MAX_VARER], varer[MAX_VARER:]
+    keep = vare_synlige + land_synlige + sel_synlige
+    if vare_andre:
+        keep.append({
+            "id": "andre:varer",
+            "type": "andre",
+            "navn": f"+{len(vare_andre)} andre",
+            "hva_det_er": "Øvrige varer (uten selskap på varen).",
+            "medlemmer": [{"id": n["id"], "navn": n.get("navn"), "type": "vare"} for n in vare_andre],
+            "filter": "varer",
+            "lag": "råvare",
+            "status": "kontekst",
+        })
     if andre:
         keep.append({
             "id": "andre:oversikt",
@@ -169,6 +182,7 @@ def build_oversikt(noder, kanter, *, universe: list[str] | None = None,
         "maks_noder": MAX_NODES,
         "maks_land": MAX_LAND,
         "maks_selskap": MAX_SELSKAP,
+        "maks_varer": MAX_VARER,
     }
 
 

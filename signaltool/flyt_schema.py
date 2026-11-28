@@ -16,9 +16,11 @@ STATUS = frozenset({"kilde", "estimat", "mangler", "kontekst"})
 TYPER = frozenset({"selskap", "råvare", "land", "sluttbruk", "verk", "anlegg", "ticker", "vare", "energi"})
 TYPE_ALIAS = {"anlegg": "verk", "ticker": "selskap", "vare": "råvare"}
 VERK_TYPER = frozenset({"verk", "anlegg"})
+# Oppdatert etter AnalBot CLEAR 28.11 15:40: råvarelaget (345 land, 8 total, 9 selskap) er publisert
+# til noder.json/kanter.json. Tidligere md5: noder 02ab5d48a26842392130afcecb7c72ba, kanter 9f6280057d24f7b869aee39eadd528a2.
 OFFISIELL_MD5 = {
-    "noder.json": "02ab5d48a26842392130afcecb7c72ba",
-    "kanter.json": "9f6280057d24f7b869aee39eadd528a2",
+    "noder.json": "8f55da02b198265636ff4ae1a4c77bbc",
+    "kanter.json": "32ed0cfaca2a36af6942f843a4c64a52",
 }
 MAX_LAND_PER_LAG = 6
 TONN = frozenset({"tonn", "t", "tonnes", "metric tonnes", "metriske tonn", "mt"})

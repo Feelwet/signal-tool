@@ -23,8 +23,8 @@ FLYT = ROOT / "flyt"
 JS = ROOT / "signaltool" / "flyt_static" / "flyt.js"
 SHOTS = Path("/workspace/flyt-shots-2711")
 MD5 = {
-    "noder.json": "02ab5d48a26842392130afcecb7c72ba",
-    "kanter.json": "9f6280057d24f7b869aee39eadd528a2",
+    "noder.json": "8f55da02b198265636ff4ae1a4c77bbc",
+    "kanter.json": "32ed0cfaca2a36af6942f843a4c64a52",
     "scenarios.json": "bc2a39146e088416e362a8c46cf16f97",
 }
 

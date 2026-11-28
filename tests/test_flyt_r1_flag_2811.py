@@ -268,7 +268,8 @@ def test_selskaper_overskrift_alltid_synlig_1280_og_liste_uten_status(official_s
         sel = [x for x in h if x["t"].startswith("Selskaper (")]
         assert sel and sel[0]["vis"], h
         n_rows = page.evaluate("document.querySelectorAll('.flyt-lab.selskap-rad').length")
-        assert n_rows == 1 and sel[0]["t"] == "Selskaper (1)"
+        # AnalBot CLEAR 28.11 15:40: NHY + EQNR, AKRBP, VAR, MOWI
+        assert n_rows == 5 and sel[0]["t"] == "Selskaper (5)"
         # Liste: ingen aggregert status i raden
         page.locator("#flyt-liste").click()
         page.wait_for_selector("#flyt-list .flyt-list-rad")
@@ -304,3 +305,29 @@ def test_flyt_naas_fra_hovedmenyen(official_site, width):
         page.wait_for_url(re.compile(r"/flyt\.html"))
         page.wait_for_selector(".flyt-lab")
         b.close()
+
+
+def test_selskaper_overskrift_synlig_ogsaa_med_1_rad(tmp_path):
+    """UxBot 13:08: «Selskaper (n)» ved 1280 er synlig selv med én rad (testdata-visning, aldri i site/)."""
+    pytest.importorskip("playwright")
+    from playwright.sync_api import sync_playwright
+    from signaltool.flyt_page import prepare_testdata_preview
+    from tests.test_flyt_r1_ui_2811 import _launch
+    prepare_testdata_preview(tmp_path, n_tickers=1)
+    httpd, url = _serve(tmp_path)
+    try:
+        with sync_playwright() as p:
+            b = _launch(p)
+            page = b.new_page(viewport={"width": 1280, "height": 800})
+            page.goto(f"{url}/flyt.html", wait_until="networkidle")
+            page.wait_for_selector(".flyt-lab")
+            page.wait_for_timeout(300)
+            h = page.evaluate("""() => [...document.querySelectorAll('.flyt-col-h')].map(e => {
+                const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
+                return {t: e.innerText.trim(), vis: s.visibility !== 'hidden' && +s.opacity > 0 && r.width > 0 && r.height > 0 && r.bottom <= innerHeight};})""")
+            rows = page.evaluate("document.querySelectorAll('.flyt-lab.selskap-rad').length")
+            b.close()
+    finally:
+        httpd.shutdown()
+    sel = [x for x in h if x["t"].startswith("Selskaper (")]
+    assert rows == 1 and sel and sel[0]["t"] == "Selskaper (1)" and sel[0]["vis"], (rows, h)

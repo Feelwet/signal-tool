@@ -32,7 +32,8 @@ def test_official_json_md5_and_53_published():
     kanter = json.loads((FLYT / "kanter.json").read_text(encoding="utf-8"))
     assert isinstance(noder, list) and isinstance(kanter, list)
     pub = published_only(kanter)
-    assert len(pub) == 53
+    # AnalBot CLEAR 28.11 15:40: 53 tidligere + 362 råvarelag (345 land, 8 total, 9 selskap)
+    assert len(pub) == 53 + 362
     assert all(e.get("publisert") is True for e in pub)
     # ingen fiktive fixtures i den offentlige mappa
     raw = (FLYT / "noder.json").read_text(encoding="utf-8") + (FLYT / "kanter.json").read_text(encoding="utf-8")
@@ -65,7 +66,8 @@ def test_official_nhy_tall_kraft_mangler_verk_13_and_chips():
     assert "NHY.OL" not in uni
     assert cov["k"] == sum(1 for tck in uni if ticker_has_published(noder, kanter, tck))
     # NHY telles ikke i k når den ikke er på Tickere
-    assert cov["k"] == 0
+    # AnalBot CLEAR 28.11 15:40: EQNR, AKRBP, VAR og MOWI er i universet og har publiserte selskapskanter
+    assert cov["k"] == 4
     assert cov["statuslinje"] == (
         f"Råvaredata for {cov['råvare_n']} av {cov['n']} · "
         f"Selskapsdata for {cov['selskap_n']} av {cov['n']}"
