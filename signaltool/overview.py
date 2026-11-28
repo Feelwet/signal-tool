@@ -101,11 +101,11 @@ def strip_html(snap: dict, include_calendar: bool = True) -> str:
     t1 = (f'<div class="ov-tile"><div class="lbl"><a href="{MARKET_HREF}">Marked →</a></div><div class="big">{"Halver nye" if risk else "Normalt"}</div>'
           f'<div class="sub">{dots or "regime ukjent"} <span class="mut">mot 10-mnd snitt</span></div></div>') if reg else \
          '<div class="ov-tile"><div class="lbl">Marked</div><div class="big">–</div><div class="sub">ikke beregnet</div></div>'
-    tk = candidates(snap)   # UxBot 09.11: populasjonen er kandidatene (samme utvalg som tabellen)
+    tk = ranked_candidates(snap)   # UxBot 09.11: populasjonen er kandidatene (samme utvalg som tabellen)
     from . import site_risk as RK
     RC = (("Lav", "lav"), ("Middels", "middels"), ("Høy", "hoy"))
-    cnt = {k: sum(1 for e in tk if (e.get("_risk") or {}).get("level") == k) for k, _ in RC}
-    k0 = len(tk) - sum(cnt.values())
+    cnt = RK.level_counts(tk)   # AnalBot 28.11 (4a): samme funksjon som tabellens risikomerke (shown_level)
+    k0 = cnt[RK.NA_LABEL]
     # Tre like, nøytrale segmenter med antall. Ingen aktivt trinn: dataene har ikke ett samlet risikonivå (UxBot 09.11);
     # trinnet utledes aldri fra største gruppe.
     t2 = (f'<div class="ov-tile tap"><div class="lbl">Kandidater etter risiko<a class="stretch" href="tickere.html">Vis alle →</a></div>'
@@ -270,8 +270,13 @@ CSS += """
 /* bruker 09.11: 5d/20d grønn ved positiv, rød ved negativ (historisk kursendring); 0/mangler grå. Grønn aldri på status/score/kandidat */
 /* UxBot 09.11: ↗ går til TradingView (annen URL enn navnet) -> 44x44 trykkflate, negativ marg holder raden lav */
 .ov-page a.tv,.ov-ct a.tv{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-14px -12px -14px -10px;box-sizing:border-box}
-.ov-ct .ov-ret{color:var(--mut)}.ov-ct .ov-ret.tup{color:var(--up)}.ov-ct .ov-ret.tdn{color:var(--down)}
+.ov-fl .ov-ret,.ov-ct .ov-ret{color:var(--mut)}.ov-fl .ov-ret.tup,.ov-ct .ov-ret.tup{color:var(--up)}.ov-fl .ov-ret.tdn,.ov-ct .ov-ret.tdn{color:var(--down)}
 .sr-fl{display:inline-block;white-space:nowrap;font-size:13px;line-height:18px;padding:1px 8px;border-radius:999px}.fl-red{color:var(--down);border:1px solid var(--down);font-weight:700}
+.ov-ct .sgn{display:block;font-size:15px;line-height:20px;white-space:normal}
+.ov-ct .sgs{display:flex;align-items:center;gap:4px;font-size:13px;line-height:18px;color:#cbd5e1;white-space:nowrap}.ov-ct .sgs.sgs-fail{color:var(--mut,#94a3b8)}.ov-ct .sgs .evd{flex:none}
+.ov-scoreline{margin:8px 0 0;font-size:13px;line-height:18px;color:var(--mut,#94a3b8)}
+.ov-funds{margin:8px 0 0;border-top:1px solid #21262d}.ov-funds>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:15px;line-height:20px;font-weight:600}
+.ov-fl{list-style:none;margin:0;padding:0}.ov-fl li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;min-height:44px;border-top:1px solid #21262d}.ov-fl .rt{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px;line-height:18px}
 .ov-more{min-height:44px;margin:4px 0 0;padding:0;background:none;border:0;color:var(--acc,#6cb6ff);font:inherit;cursor:pointer}.ov-more[hidden]{display:none}
 .ov-steps{display:flex;gap:2px;margin:4px 0}.ov-steps a{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border-radius:4px;background:#1c2430;color:#cbd5e1;font-size:12px;line-height:16px;text-decoration:none}
 .ov-steps a{position:relative;z-index:1}body.pg-index .ov-tile .sub2.ov-r0,.ov-tile .sub2.ov-r0{display:block;margin:2px 0 0;font-size:13px;line-height:18px;color:#94a3b8}.ov-steps a b{font-weight:600}
@@ -284,6 +289,7 @@ CSS += """
 .ov-ct td{display:block;padding:0;border:0;min-width:0}
 .ov-ct td.nmc{grid-area:nm}.ov-ct td.rkc{grid-area:rk}.ov-ct td.fl{grid-area:fl}.ov-ct td.sgt{grid-area:sg}.ov-ct td.sc{grid-area:sc}.ov-ct td.rt{grid-area:rt;justify-self:end}
 .ov-ct .tn .nm{display:inline;font-size:15px;line-height:20px}.ov-ct .tn .tk{display:inline;margin-left:6px}
+.ov-ct .sgn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov-ct .sc{font-size:13px;line-height:18px}.ov-ct .sc .sl,.ov-ct .sc .snt{display:inline}
 .ov-ct .rt .rtl{display:inline;font-size:13px;line-height:18px;color:#94a3b8}
 }
@@ -296,13 +302,31 @@ def _flag_state(snap: dict) -> tuple[set, dict]:
 
 
 def candidates(snap: dict) -> list:
-    """Kandidattabellens rader: samme utvalg og sortering som før (har score, høyest først)."""
+    """Alle tickere med score, høyest først. Grunnlaget for logs/list_members.csv (uendret 28.11)."""
     return sorted([e for e in snap.get("tickers") or [] if e.get("score") is not None], key=lambda e: -e["score"])
+
+
+def is_fund(e: dict) -> bool:
+    """AnalBot 28.11: fond/indeks bare når Yahoo sier quoteType = ETF (ingen håndskrevet liste)."""
+    return str((e.get("decision") or {}).get("quoteType") or "").strip().upper() == "ETF"
+
+
+def ranked_candidates(snap: dict, excluded=None) -> list:
+    """Kandidattabellens rader (AnalBot 28.11): aksjer med score, høyest først. ETF-er (quoteType) står i «Fond og indekser»,
+    selskaper med kunngjort tvangsinnløsning (site_config/tvangsinnlosning.csv) rangeres ikke. Score og rekkefølge uendret."""
+    if excluded is None:
+        from .ikke_rangert import excluded as _ex
+        excluded = _ex()
+    return [e for e in candidates(snap) if not is_fund(e) and e["ticker"] not in excluded]
+
+
+def funds(snap: dict) -> list:
+    return [e for e in candidates(snap) if is_fund(e)]
 
 
 def status_line_html(snap: dict) -> str:
     """«{n} kandidater · {m} kandidat(er) med 2+ flagg · Oppdatert {dato kl}» – n, m og tidspunkt fra samme snapshot som tabellen (AnalBot 09.11)."""
-    tk = candidates(snap)
+    tk = ranked_candidates(snap)
     _, fm = _flag_state(snap)
     m = sum(1 for e in tk if e["ticker"] in fm and EV.ntest(fm[e["ticker"]]) >= 2)
     parts = [E(f"{len(tk)} kandidat{'' if len(tk) == 1 else 'er'}"), E(f"{m} kandidat{'' if m == 1 else 'er'} med 2+ flagg")]
@@ -357,6 +381,25 @@ def _main_signal(e: dict) -> str:
     return f'<span class="sgc" title="{E(nm + (". " + lab if lab else ""))}">{d}{E(nm)}</span>'
 
 
+def _main_signal_cell(e: dict) -> str:
+    """UxBot 28.11: signalnavn 15/20, evidensstatus som tekst 13/18 under («ikke bestått» --muted, «ikke testet» som før).
+    Bare Oversikt; Trender bruker fortsatt _main_signal."""
+    from .site import POINT_NO
+    from . import evidens_status as ES
+    pts = [(k, v) for k, v in (e.get("points") or {}).items() if v and v > 0]
+    if e.get("unranked") or not pts:
+        return '<span class="mut">–</span>'
+    k = max(pts, key=lambda kv: kv[1])[0]
+    nm = POINT_NO.get(k, k)
+    r = ES.by_name(ES.KEY_ROW.get(k, ""))
+    st = ""
+    if r:
+        kl = ES.klass(r["status"])
+        st = (f'<span class="sgs sgs-{ES.CLS[kl]}" title="{E(ES.text(r))}"><i class="evd evd-{ES.CLS[kl]}" aria-hidden="true"></i>'
+              f'{E(kl[:1].lower() + kl[1:])}</span>')
+    return f'<span class="sgn" title="{E(nm)}">{E(nm)}</span>{st}'
+
+
 def _flag_cell(t: str, checked: set, fm: dict) -> tuple[str, bool]:
     """Bruker/UxBot/AnalBot 09.11: rødt merke «⚑ 2» ved flagg; sjekket uten flagg grå «✔ 0 flagg»; ikke-Oslo grå «ikke sjekket» (aldri ✔)."""
     if t in fm:
@@ -371,7 +414,7 @@ def _flag_cell(t: str, checked: set, fm: dict) -> tuple[str, bool]:
 
 def candidates_table_html(snap: dict) -> str:
     from . import site_risk as RK
-    tk = candidates(snap)
+    tk = ranked_candidates(snap)
     checked, fm = _flag_state(snap)
     dmap, since = CHG.days_ctx()   # UxBot 27.11: overskrift «På lista siden», celle «DD.MM»
     rows = []
@@ -382,7 +425,7 @@ def candidates_table_html(snap: dict) -> str:
         rt = "–" if e.get("unranked") else _ret("5d", st.get("ret_5d")) + " " + _ret("20d", st.get("ret_20d"))
         rows.append(f'<tr data-nf="{1 if nf else 0}"{" class=\"more\" hidden" if i >= TOP_N else ""}>'
                     f'<td class="nmc">{NM.cell(t, "ticker/" + _slug(t) + ".html", e.get("name"))}</td>'
-                    f'<td class="rkc">{RK.chip(e.get("_risk"), small=True, ticker=e["ticker"])}</td>{fl}<td class="sgt">{_main_signal(e)}</td>'
+                    f'<td class="rkc">{RK.chip(e.get("_risk"), small=True, ticker=e["ticker"])}</td>{fl}<td class="sgt">{_main_signal_cell(e)}</td>'
                     f'<td class="sc"><span class="sl">Score </span><span class="sv">{_nb(e["score"], 1)}</span><span class="snt"> · ikke testet</span></td>'
                     f'<td class="rt"><span class="rtl">{E(RET_HEAD)} </span>{rt}</td>{CHG.days_cell(t, dmap, since)}</tr>')
     more = (f'<button type="button" class="ov-more" aria-expanded="false">Vis alle ({len(tk)})</button>' if len(tk) > TOP_N else "")
@@ -392,8 +435,24 @@ def candidates_table_html(snap: dict) -> str:
             f'<span class="mut">{E(NO_FLAG_NOTE)}</span></p>')
     empty = '<p class="ov-none mut" hidden>Ingen kandidater uten røde flagg nå.</p>'
     body = (f'<table class="ov-ct">{head}<tbody>{"".join(rows)}</tbody></table>' if rows else '<p class="mut">Ingen.</p>')
-    return (f'<div class="card ov-candidates ov-cand" id="kandidater"><h2>Kandidater</h2>{fbar}{empty}{body}{more}'
-            f'<p style="margin:6px 0 0"><a href="tickere.html">Alle tickere →</a></p></div>{CAND_JS}')
+    score_line = f'<p class="ov-scoreline">{E(SCORE_LINE)}</p>' if rows else ""
+    return (f'<div class="card ov-candidates ov-cand" id="kandidater"><h2>Kandidater</h2>{fbar}{empty}{body}{more}{score_line}'
+            f'{funds_html(snap)}<p style="margin:6px 0 0"><a href="tickere.html">Alle tickere →</a></p></div>{CAND_JS}')
+
+
+SCORE_LINE = "Score = sum av signalpoeng. Rangeringen er ikke testet mot avkastning."   # AnalBot 28.11 (1b), ordrett
+
+
+def funds_html(snap: dict) -> str:
+    """UxBot 28.11: lukket seksjon «Fond og indekser (n)», 44 px, ikke rangert med aksjene (ingen score). Tom: ingenting."""
+    fs = funds(snap)
+    if not fs:
+        return ""
+    li = "".join(f'<li>{NM.cell(e["ticker"], "ticker/" + _slug(e["ticker"]) + ".html", e.get("name"))}'
+                 f'<span class="rt">{_ret("5d", (e.get("stats") or {}).get("ret_5d"))} {_ret("20d", (e.get("stats") or {}).get("ret_20d"))}</span></li>'
+                 for e in fs)
+    return (f'<details class="ov-funds"><summary>Fond og indekser ({len(fs)})</summary>'
+            f'<ul class="ov-fl">{li}</ul></details>')
 
 
 CAND_JS = """<script>(()=>{const c=document.getElementById('kandidater');if(!c)return;const R=[...c.querySelectorAll('.ov-ct tbody tr')],

@@ -86,6 +86,7 @@ header.top .gen{color:#94a3b8;font-size:12px;line-height:16px;white-space:nowrap
 /* UxBot 23.11: varsellinje under header.top når snapshotet er mer enn 36 t gammelt (alder regnes i nettleseren) */
 .stale-line{display:flex;align-items:center;box-sizing:border-box;height:44px;min-height:44px;max-height:44px;margin:0;padding:0 16px;background:#1f2733;border-left:3px solid var(--warn);color:#e6edf3;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden}
 .stale-line[hidden]{display:none!important}
+.data-per{display:flex;align-items:center;box-sizing:border-box;height:44px;min-height:44px;margin:0;padding:0 16px;color:#94a3b8;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* UxBot 09.11: på Oversikt bærer statuslinjen tidspunktet; topplinjens «Oppdatert» skjules (frakoblet-varselet vises fortsatt) */
 html:not([data-offline]) p.gen-line[data-ov]{display:none}
 .side .brand,.side .gen{display:none!important}
@@ -483,7 +484,50 @@ def gen_iso(g) -> str:
     return dt.isoformat() if dt else ""
 
 
-def page(title: str, body: str, depth=0, snap=None) -> str:
+def ret_all_empty(tickers) -> bool:
+    """UxBot 28.11: Avkastning-kolonnen på Tickere skjules når ingen rad har en avkastning (r) å vise."""
+    return not any((e.get("_ret") or {}).get("r") is not None and not (e.get("_ret") or {}).get("new") for e in tickers or [])
+
+
+_RET_TH = re.compile(r'<th class="sortable ret-h".*?</th>', re.S)
+_RET_TD = re.compile(r'<td class="ret-c[^"]*"[^>]*>.*?</td>', re.S)
+
+
+def drop_empty_ret(html_: str, tickers) -> str:
+    """Fjerner Avkastning-kolonnen (overskrift, celler og forklaringslinja under tabellen) når alle radene er tomme.
+    Ingen erstatningstekst før AnalBot gir den."""
+    if not ret_all_empty(tickers):
+        return html_
+    return _RET_TD.sub("", _RET_TH.sub("", html_)).replace(RET_NOTE, "")
+
+
+def kurs_per(snap) -> str:
+    """AnalBot 28.11 (4c): siste sluttkursdato blant kandidatene, bare lukkede barer (felles lukket serie eller
+    stengetid + 30 min passert ved kjøringen). Vanligste dato, likt antall -> nyeste. '' når ukjent (aldri gjettet)."""
+    from collections import Counter
+    from . import closedbars as CB
+    gen = CB.gen_time(snap or {})
+    c = Counter()
+    for e in (snap or {}).get("tickers") or []:
+        st = e.get("stats") or {}
+        d = str(st.get("last_date") or "")[:10]
+        if len(d) == 10 and (st.get("shared_closed") or (gen is not None and CB.ok(e.get("ticker"), d, gen))):
+            c[d] += 1
+    return max(c.items(), key=lambda kv: (kv[1], kv[0]))[0] if c else ""
+
+
+def data_per_line(snap) -> str:
+    """AnalBot/UxBot 28.11: «Kurser per DD.MM (sluttkurs) · kjørt DD.MM HH:MM», 44 px under header (Oversikt).
+    Begge verdier fra snapshotet; mangler én, vises bare den andre; mangler begge, ingen linje."""
+    kd = kurs_per(snap)
+    gdt = gen_dt((snap or {}).get("generated"))
+    parts = ([f"Kurser per {kd[8:10]}.{kd[5:7]} (sluttkurs)"] if kd else []) + ([f"kjørt {gdt:%d.%m %H:%M}"] if gdt else [])
+    return f'<p class="data-per">{E(" · ".join(parts))}</p>' if parts else ""
+
+
+def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = None, stale_ref=None) -> str:
+    """stale_text/stale_ref (Sektorer 28.11): egen varseltekst, og linja vises allerede i HTML-en (uten JS) når
+    tidsstempelet var mer enn 36 timer gammelt ved byggetidspunktet stale_ref. JS-sjekken er uendret."""
     body = L.no_robust(body).replace("(eksperimentell, teller ikke mot Kjøp)", "(eksperimentell)").replace("(eksperimentell – teller ikke mot Kjøp)", "(eksperimentell)")
     pre = "../" * depth
     gdt = gen_dt((snap or {}).get("generated")) if snap else None
@@ -492,10 +536,13 @@ def page(title: str, body: str, depth=0, snap=None) -> str:
     gen = f"Oppdatert {E(short_kl)}" if short_kl else ""
     iso = gen_iso(snap["generated"]) if gdt else ""
     # UxBot 23.11: varsellinja vises ikke på Nyheter (10-min oppdatering, status i Kilder-arket).
+    old = bool(gdt and stale_ref is not None and (stale_ref - gdt).total_seconds() > 36 * 3600)
     stale = "" if title == "Nyheter" else (
-        f'<p id="stale-line" class="stale-line" hidden>'
-        f'{f"Dataene er ikke oppdatert siden {E(short_kl)}." if short_kl else ""}</p>'
+        f'<p id="stale-line" class="stale-line"{"" if old else " hidden"}>'
+        f'{E(stale_text) if (stale_text and gdt) else (f"Dataene er ikke oppdatert siden {E(short_kl)}." if short_kl else "")}</p>'
     )
+    if title == "Oversikt" and snap:
+        stale += data_per_line(snap)
     body_g = f' data-generated="{E(iso)}"' if iso else ""
     kd = PWA.kurs_date(snap)   # AnalBot 01.11: frakoblet-linja viser kursdato (fra data) + hentetid (fra build)
     gattr = (f' data-kd="{kd[8:10]}.{kd[5:7]}"' if kd else "") + (f' data-hent="{E(short_kl)}"' if gen else "")
@@ -947,7 +994,7 @@ def build(snap: dict) -> Path:
     # ---------- tickers ----------
     lf = "".join(f'<li>{E(x["date"])} {E(x["form"])}: <a href="{E(x["url"])}">{E(x["company"])}</a></li>' for x in snap.get("late_filings", [])[:20])
     ins = "".join(f'<tr><td>{E(r["ticker"])}</td><td><a href="{E(r["url"])}">{E(r["issuer"])}</a></td><td>{r["n_insiders"]}</td><td>${r["total_value"]:,.0f}</td><td class="mut">{E(r["roles"])}</td></tr>' for r in snap.get("insider_clusters", [])[:20])
-    (SITE / "tickere.html").write_text(page("Tickere", fold_tables(f'<h1>Tickere</h1>{TL.tickere_intro({"tickers": tickers})}' + (f'<p class="frz-line">{E(frz_text(snap["frozen_from"]))}</p>' if snap.get("frozen_from") else "")
+    _tk_page = (page("Tickere", fold_tables(f'<h1>Tickere</h1>{TL.tickere_intro({"tickers": tickers})}' + (f'<p class="frz-line">{E(frz_text(snap["frozen_from"]))}</p>' if snap.get("frozen_from") else "")
                                             + TL.filter_row(snap) + TL.flag_block(snap) + '<div id="tf-table">' + RK.status() + TL.empties() + '<div class="card">' + ES.legend(dnb=True).replace('class="evleg"', 'class="evleg evleg-pc"', 1) + '<div class="tw"><table>' + TICKER_HEAD + ''
                                             + "".join(ticker_row(e) for e in tickers if not e.get("unranked")) + "</table></div>"
                                             # UxBot 25.10: overskrift + (i)-tekst utenfor scrollboksen, full bredde, bryter linjer
@@ -957,6 +1004,7 @@ def build(snap: dict) -> Path:
                                             + '<div id="treffsikkerhet"></div>'
                                             + (f'<div class="card tw"><h2 style="margin-top:0">Innsidekjøp i USA (SEC Form 4, 7 dager)</h2><table><tr><th>Ticker</th><th>Selskap</th><th>Innsidere</th><th>Verdi</th><th>Roller</th></tr>{ins}</table></div>' if ins else "")
                                             + (f'<div class="card"><h2 style="margin-top:0">🚩 Forsinkede regnskap (NT 10-K/10-Q, 7 dager)</h2><p class="mut">Klassisk varselsignal (regnskapsproblemer). Ikke automatisk negativt, men verdt å sjekke før kjøp.</p><ul class="ev">{lf}</ul></div>' if lf else ""), 1000, "Vis flere") + TL.JS + SN.JS + RK.JS, 0, snap))
+    (SITE / "tickere.html").write_text(drop_empty_ret(_tk_page, tickers))
     tmap = {t["key"]: t for t in themes}
     from .theme_maps import log_rows as _tema_rows
     tema = [r for r in _tema_rows(snap) if r["ticker"] not in {e["ticker"] for e in tickers}]
@@ -987,9 +1035,12 @@ def build(snap: dict) -> Path:
     (SITE / "oslo.html").write_text(page("Oslo Børs", MOD_CSS + fold_tables(sec("Oslo Børs", oslo_page, snap), 20, "Vis flere"), 0, snap))
     _f = SEC.load()  # sektorsidene viser når nøkkeltallene faktisk ble hentet, ikke snapshot-tid
     ssnap = {**snap, "generated": _f.get("fetched") or _f.get("asof") or snap.get("generated")}
-    (SITE / "sektorer.html").write_text(page("Sektorer", MOD_CSS + sec("Sektorer", SEC.index_html), 0, ssnap))
+    # UxBot/GSbot 28.11: varsellinja vises i HTML-en når sektordataene var > 36 t gamle da siden ble bygd (ikke bare via JS)
+    _sdt, _sref = gen_dt(ssnap.get("generated")), gen_dt(snap.get("generated"))
+    _stxt = f"Sektordataene er ikke oppdatert siden {_sdt:%d.%m}." if _sdt else None
+    (SITE / "sektorer.html").write_text(page("Sektorer", MOD_CSS + sec("Sektorer", SEC.index_html), 0, ssnap, stale_text=_stxt, stale_ref=_sref))
     for k, S in SEC.SECTORS.items():
-        (SITE / "tema" / f"{S['file']}.html").write_text(page(f"Sektor: {S['name']}", sec(f"Sektor: {S['name']}", SEC.sector_html, k), 1, ssnap))
+        (SITE / "tema" / f"{S['file']}.html").write_text(page(f"Sektor: {S['name']}", sec(f"Sektor: {S['name']}", SEC.sector_html, k), 1, ssnap, stale_text=_stxt, stale_ref=_sref))
     (SITE / "metode.html").write_text(page("Metode", MET_CSS + fold_tables(sec("Metode", metode_page, snap)), 0, snap))
     (SITE / "kilder.html").write_text(L.redirect("metode.html", "Metode"))
     from . import om_page   # UxBot/AnalBot 02.11: «Om siden» (øverst i Mer-arket)

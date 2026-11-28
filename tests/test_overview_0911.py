@@ -71,7 +71,7 @@ def test_compact_table_columns_top6_and_vis_alle():
     a = re.search(r'<tr data-nf="0">(.*?)</tr>', t).group(1)
     assert 'title="Alfa ASA"' in a and ">A.OL" in a and 'rk rk-hoy rk-s">Risiko: Høy' in a
     # bruker/AnalBot 09.11: rødt merke «⚑ 2» (var «⚑ 2 flagg» som ren tekst)
-    assert '<td class="fl"><span class="sr-fl fl-red">⚑ 2</span></td>' in a and 'Uvanlig kursbevegelse</span>' in a and 'class="sgc"' in a
+    assert '<td class="fl"><span class="sr-fl fl-red">⚑ 2</span></td>' in a and 'Uvanlig kursbevegelse</span>' in a and 'class="sgn"' in a   # UxBot 28.11: navn + statustekst (var sgc-brikke)
     assert '<span class="ov-ret tup">5d +13.6%</span>' in a and '<span class="ov-ret tdn">20d -5.0%</span>' in a
     assert '<th scope="col">Kurs 5d / 20d</th>' in t and '<span class="rtl">Kurs 5d / 20d </span>' in a
     assert ".ov-ct .rt .rtl{display:none}" in OV.CSS

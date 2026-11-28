@@ -38,6 +38,16 @@ def shown_level(r: dict | None, ticker: str | None = None) -> str | None:
     return lv if lv in ORDER else None
 
 
+def level_counts(rows: list) -> dict:
+    """AnalBot 28.11 (4a): telling per vist nivå med samme regel som merket i tabellen (shown_level med ticker).
+    {"Lav": n, "Middels": n, "Høy": n, NA_LABEL: n}; summen er alltid len(rows)."""
+    out = {k: 0 for k in ORDER} | {NA_LABEL: 0}
+    for e in rows:
+        lv = shown_level(e.get("_risk") if isinstance(e.get("_risk"), dict) else None, e.get("ticker"))
+        out[lv if lv in ORDER else NA_LABEL] += 1
+    return out
+
+
 def chip(r: dict | None, small: bool = False, bare: bool = False, ticker: str | None = None) -> str:
     """bare=True: kun nivået (tabellceller under kolonneoverskriften «Risiko»)."""
     lv = shown_level(r, ticker)
