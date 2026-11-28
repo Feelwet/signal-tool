@@ -323,7 +323,10 @@ def coverage(noder: list, kanter: list, universe: list[str]) -> dict:
         return False
 
     raw = [t for t in uni if has_published(t, "råvare") or has_kilde(t, "råvare")]
-    sel = [t for t in uni if has_published(t, "selskap") or has_kilde(t, "selskap")]
+    # AnalBot 28.11 17:25: «Selskapsdata for n av N» teller etter samme regel som k, men bare selskapskanter:
+    # tickere i universet (siste dato i logs/list_members.csv) med minst én publisert kant med lag=selskap innen to hopp.
+    # Tickere utenfor universet (NHY.OL) telles aldri.
+    sel = [t for t in uni if has_published(t, "selskap")]
     k = [t for t in uni if has_published(t)]
     return {
         "universe": uni,

@@ -183,3 +183,8 @@ a.flyt-l{position:relative;z-index:2;color:var(--acc,#6cb6ff);background:transpa
 /* UxBot 28.11 16:44: ingen ord deles midt i; verkgruppen som øvrige noder */
 .flyt-lab[data-id^="verk:"]{opacity:1}
 .flyt-lab.verkgruppe.dim{opacity:1}
+/* UxBot 28.11 17:05: vare-fokus ved 390 – fokusnode i egen rad (44 px), selskaper/land i kolonner à 170 px; «+n andre» som andre noder */
+body.pg-flyt .flyt-lab.foc.vtop{min-width:120px;max-width:340px;padding:4px 8px;min-height:44px}
+body.pg-flyt .flyt-lab.foc.vcol{width:170px;min-width:170px;max-width:170px}
+.flyt-lab[data-id^="andre:"]{opacity:1}
+.flyt-lab[data-id^="andre:"] .n{color:var(--ink,#e6edf3)}

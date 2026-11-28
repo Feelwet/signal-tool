@@ -68,6 +68,9 @@ function isVare(n) { return n && canonType(n.type) === 'råvare'; }
 let overviewPackGap = 44;
 function isMobile() { return matchMedia('(max-width:900px)').matches; }
 function isWide() { return matchMedia('(min-width:901px)').matches; }
+function isNarrow() { return matchMedia('(max-width:499px)').matches; }
+// UxBot 28.11 17:05: vare-fokus ved 390 = fokusnode i egen rad øverst, selskaper venstre og land høyre (maks 6 + «+n andre»).
+function vareNarrow(focus) { return !!focus && isVare(focus) && isNarrow(); }
 function inUniverse(ticker) { return !!(ticker && universe.includes(ticker)); }
 function tickerPageHref(ticker) {
   return inUniverse(ticker) ? `ticker/${slug(ticker)}.html` : null;
@@ -665,6 +668,27 @@ function capFocusSides(nodes, edges, focus) {
     } else flat.push(n);
   }
   nodes = flat;
+  if (vareNarrow(focus)) {
+    const capSide = (arr, key, filter) => {
+      const vis = arr.slice(0, MAX_LAND_PER_LAG);
+      const rest = arr.slice(MAX_LAND_PER_LAG);
+      if (rest.length) {
+        vis.push({
+          id: 'andre:' + key, type: 'andre', navn: '+' + rest.length + ' andre',
+          hva_det_er: 'Øvrige noder på denne siden.', medlemmer: rest, filter,
+          lag: 'råvare', status: 'kontekst',
+        });
+      }
+      return vis;
+    };
+    const fokusN = nodes.filter((n) => n.id === focus.id);
+    const verkg = nodes.filter((n) => n.type === 'verkgruppe');
+    const sels = nodes.filter((n) => n.id !== focus.id && isSelskap(n));
+    const lands = nodes.filter((n) => n.type === 'land')
+      .map((n, i) => ({ n, i, h: hopOf(n.id, focus.id) }))
+      .sort((a, b) => (a.h - b.h) || (a.i - b.i)).map((x) => x.n);
+    return fokusN.concat(verkg, capSide(sels, 'opp', 'selskaper'), capSide(lands, 'ned', 'land'));
+  }
   const mid = [], up = [], down = [];
   for (const n of nodes) {
     const s = sideOf(n, focus, edges);
@@ -781,12 +805,12 @@ function layout(visu) {
   if (focusN && visu.nodes.some((n) => n.id === focusId)) {
     groups[1] = [focusN, ...groups[1].filter((n) => n.id !== focusId)];
   }
-  const packFocusCol = (g, x, hop) => {
+  const packFocusCol = (g, x, hop, o = {}) => {
     if (!g.length) return;
     // Etiketten krymper til (scenebredde − x) fra venstrekant; estimer linjer ut fra den bredden (ikke fast tegnantall),
     // ellers havner kolonnen under scenen når tekstene brytes smalt (AnalBot CLEAR 28.11).
     // Etikettene har nå width:max-content (min 120 px i fokus ved 390, maks 150/160), ikke lenger krympet av kantavstand.
-    const colW = W < 500 ? 124 : 160;
+    const colW = o.colW || (W < 500 ? 124 : 160);
     const estH = (n) => {
       const name = String(n.navn || '');
       const val = fmtSceneVal(n) || '';
@@ -797,10 +821,10 @@ function layout(visu) {
       return Math.max(44, 16 + lines * 18 + vlines * 16);
     };
     let items = g.slice();
-    const startY = 8;
+    const startY = o.startY != null ? o.startY : 8;
     // Smal skjerm: projeksjonen (pitch/perspektiv) og resolveOverlaps trenger luft; fyll bare 78 % av høyden.
-    const avail = Math.max(44, (H - startY - 8) * (W < 500 ? 0.78 : 1));
-    const gap0 = 8;
+    const avail = o.avail != null ? o.avail : Math.max(44, (H - startY - 8) * (W < 500 ? 0.78 : 1));
+    const gap0 = o.gap != null ? o.gap : 8;
     const fits = (arr) => {
       const hs = arr.map(estH);
       return hs.reduce((a, b) => a + b, 0) + gap0 * Math.max(0, arr.length - 1) <= avail;
@@ -816,7 +840,7 @@ function layout(visu) {
         if (!andre) {
           andre = {
             id: 'andre:' + (hop === 0 ? 'opp' : 'ned'),
-            type: 'andre', lag: 'råvare', status: 'kontekst', filter: 'land',
+            type: 'andre', lag: 'råvare', status: 'kontekst', filter: isSelskap(rest[0]) ? 'selskaper' : 'land',
             hva_det_er: 'Øvrige noder på denne siden.',
           };
           visu.nodes.push(andre);
@@ -839,6 +863,23 @@ function layout(visu) {
       y += h + usedGap;
     });
   };
+  if (W < 500 && vareNarrow(focusN)) {
+    // UxBot 28.11 17:05: fokusnoden sentrert i egen rad øverst (44 px); under den to kolonner à ca. 170 px,
+    // selskaper (og verkgruppe) til venstre, land til høyre.
+    const colW = 170, mx = 12, topH = 44;
+    // Zoom-stacken (+, −, Tilbakestill) ligger øverst til venstre i scenen; kolonnene starter under den (som i oversikten),
+    // begge på samme rad, med ≥16 px luft så strekene fra fokusnoden får plass.
+    const zoomEl = document.querySelector('.flyt-zoom');
+    const zoomBottom = zoomEl ? zoomEl.getBoundingClientRect().bottom - el.scene.getBoundingClientRect().top : 0;
+    const startY = Math.max(8 + topH + 20, zoomBottom + 16);
+    const o = { colW, startY, avail: Math.max(44, H - startY - 8), gap: 8 };
+    pos.set(focusId, { x: W / 2, y: 8 + topH / 2, z: 0, hop: 1, labH: topH });
+    const left = visu.nodes.filter((n) => n.type === 'verkgruppe' || (n.id !== focusId && (isSelskap(n) || (n.type === 'andre' && n.filter === 'selskaper'))));
+    const right = visu.nodes.filter((n) => n.type === 'land' || (n.type === 'andre' && n.filter === 'land'));
+    packFocusCol(left, mx + colW / 2, 0, o);
+    packFocusCol(right, W - mx - colW / 2, 2, o);
+    return pos;
+  }
   groups.forEach((g, hop) => {
     let x = W * (0.18 + hop * 0.32);
     if (W < 500) {
@@ -1191,7 +1232,8 @@ function renderPanel(node, opts) {
   appendTallRows(tall, node);
   if (node.type !== 'verkgruppe') el.pbody.appendChild(sec('Tall', tall, 'tall'));
   const flows = pubKanter().filter((x) => x.fra === node.id || x.til === node.id);
-  if (node.status === 'kontekst' && flows.length) {
+  // Panelet lister ALLE publiserte strømmer, også når strekene i kartet er skjult (UxBot 28.11 17:05): kontekstnoder og varer.
+  if ((node.status === 'kontekst' || isVare(node)) && flows.length) {
     const box = document.createElement('div');
     for (const e of flows) {
       const row = document.createElement('div');
@@ -1576,9 +1618,11 @@ function placeLabels(visu, pos, hitN) {
     const d = document.createElement('div');
     d.className = 'flyt-lab';
     d.dataset.id = n.id;
-    if (dimExcept && !dimExcept.has(n.id) && n.type !== 'verkgruppe') d.classList.add('dim');
+    // «+n andre» og verkgruppen har vanlig nodefarge (UxBot 28.11 17:05), aldri dimmet.
+    if (dimExcept && !dimExcept.has(n.id) && n.type !== 'verkgruppe' && n.type !== 'andre') d.classList.add('dim');
     if (n.type === 'verkgruppe') d.classList.add('verkgruppe');
     if (!visu.overview) d.classList.add('foc');
+    if (!visu.overview && vareNarrow(visu.focus)) d.classList.add(n.id === visu.focus.id ? 'vtop' : 'vcol');
     if (path.has(n.id)) d.classList.add('path');
     if (n.id === (visu.focus?.id || fokus)) d.classList.add('on');
     if (hitN?.has(n.id)) d.classList.add('hit');
@@ -1770,9 +1814,11 @@ function placeLabelsProjected(visu, pos, hitN, t) {
     const d = document.createElement('div');
     d.className = 'flyt-lab';
     d.dataset.id = n.id;
-    if (dimExcept && !dimExcept.has(n.id) && n.type !== 'verkgruppe') d.classList.add('dim');
+    // «+n andre» og verkgruppen har vanlig nodefarge (UxBot 28.11 17:05), aldri dimmet.
+    if (dimExcept && !dimExcept.has(n.id) && n.type !== 'verkgruppe' && n.type !== 'andre') d.classList.add('dim');
     if (n.type === 'verkgruppe') d.classList.add('verkgruppe');
     if (!visu.overview) d.classList.add('foc');
+    if (!visu.overview && vareNarrow(visu.focus)) d.classList.add(n.id === visu.focus.id ? 'vtop' : 'vcol');
     if (path.has(n.id)) d.classList.add('path');
     if (n.id === (visu.focus?.id || fokus)) d.classList.add('on');
     if (hitN?.has(n.id)) d.classList.add('hit');

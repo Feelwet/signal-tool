@@ -78,7 +78,9 @@ def test_flag1_yoy_merker_174_av_345_og_upublisert():
             pct = abs(e["verdi"] - v24) / v24 * 100
             assert (e["yoy_merke"] == "yoy_ge_40") == (pct >= 40 - 1e-9), e["id"]
     # egen logglinje før/etter per treff
-    rows = list(csv.DictReader((UTKAST / "yoy_logg.csv").open(encoding="utf-8")))
+    alle = list(csv.DictReader((UTKAST / "yoy_logg.csv").open(encoding="utf-8")))
+    # AnalBot 28.11 17:25: de 174 opprinnelige radene står; utfallsrader (publisert etter a9d511c) kommer i tillegg.
+    rows = [r for r in alle if r["handling"] == "merket, forblir upublisert"]
     assert len(rows) == 174
     assert {r["kant_id"] for r in rows} == {e["id"] for e in merket}
     for r in rows:
