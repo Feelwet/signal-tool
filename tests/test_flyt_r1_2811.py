@@ -265,11 +265,19 @@ def test_vare_sort_antall_og_alfabetisk_tiebreak():
     for (c1, n1), (c2, n2) in zip(zip(counts, navn), list(zip(counts, navn))[1:]):
         if c1 == c2:
             assert norsk_sorteringsnokkel(n1) <= norsk_sorteringsnokkel(n2), (n1, n2)
-    # Topp 6 etter regelen (antall, så alfabetisk). NB: Naturgass og Råolje har begge 3 selskaper, og
-    # «N» kommer før «R»; UxBots forventede liste har Råolje først, men regelen gir Naturgass først.
+    # AnalBot 28.11 17:05 bekreftet: topp 6 etter antall, deretter alfabetisk (Naturgass før Råolje).
+    # Kondensat og «Laks, fryst, hel» har 0 selskaper og skal ligge sist.
     assert navn[:6] == ["Naturgass", "Råolje", "Alumina", "Bauksitt",
                         "Halvfabrikata av aluminium", "Laks, fersk filet"]
     assert counts[:2] == [3, 3]
+    assert counts[-2:] == [0, 0]
+    assert navn[-2:] == ["Laks, fryst, hel", "Naturlige gasskondensater"]
+    assert navn == [
+        "Naturgass", "Råolje", "Alumina", "Bauksitt",
+        "Halvfabrikata av aluminium", "Laks, fersk filet",
+        "Laks, fersk, hel", "Laks, fryst filet", "Råaluminium",
+        "Laks, fryst, hel", "Naturlige gasskondensater",
+    ]
 
 
 def test_norsk_sorteringsnokkel():
