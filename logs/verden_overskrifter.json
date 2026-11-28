@@ -1,50 +1,50 @@
 {
- "hentet": "2026-11-28T17:55:31+0100",
+ "hentet": "2026-11-28T20:05:53+0100",
  "dato": "2026-11-28",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (658) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (4637) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
   "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
-   "tema": "conflict_defense",
-   "antall": 115
+   "tema": "mideast_energy",
+   "antall": 102
   },
   {
-   "tema": "mideast_energy",
-   "antall": 113
+   "tema": "conflict_defense",
+   "antall": 88
   },
   {
    "tema": "risk_off_haven",
-   "antall": 28
-  },
-  {
-   "tema": "food_agri",
-   "antall": 23
+   "antall": 26
   },
   {
    "tema": "shipping_chokepoints",
    "antall": 16
   },
   {
-   "tema": "tariffs_trade",
-   "antall": 13
+   "tema": "food_agri",
+   "antall": 14
   },
   {
-   "tema": "sentralbanker",
+   "tema": "tariffs_trade",
    "antall": 7
   },
   {
    "tema": "rare_earths_semis",
-   "antall": 5
+   "antall": 6
+  },
+  {
+   "tema": "sentralbanker",
+   "antall": 6
   },
   {
    "tema": "elections_political",
-   "antall": 4
+   "antall": 2
   },
   {
    "tema": "nordic_arctic",
@@ -57,6 +57,487 @@
  ],
  "saker": [
   {
+   "tittel": "Doctors Without Borders condemns Israeli strike that killed 2 Gaza staff, and other Mideast news",
+   "url": "https://cheknews.ca/doctors-without-borders-condemns-israeli-strike-that-killed-2-gaza-staff-and-other-mideast-news-1365143/",
+   "kilde": "GDELT",
+   "domene": "cheknews.ca",
+   "publisert": "2026-11-28T19:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "MSF condemns Israeli drone strike that killed two staff working in Gaza City",
+   "url": "https://www.msf.org/msf-condemns-israeli-drone-strike-killed-two-staff-working-gaza-city",
+   "kilde": "GDELT",
+   "domene": "msf.org",
+   "publisert": "2026-11-28T19:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Ukraine restricts reporting on impact of Russian strikes",
+   "url": "https://www.straitstimes.com/world/europe/ukraine-restricts-reporting-on-impact-of-russian-strikes",
+   "kilde": "GDELT",
+   "domene": "straitstimes.com",
+   "publisert": "2026-11-28T19:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Abdelatty to Asharq Al-Awsat: Egypt Is in Contact with Russia and Ukraine to Reduce Tensions",
+   "url": "https://english.aawsat.com/arab-world/5346710-abdelatty-asharq-al-awsat-egypt-contact-russia-and-ukraine-reduce-tensions",
+   "kilde": "GDELT",
+   "domene": "aawsat.com",
+   "publisert": "2026-11-28T19:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "At least 9 reported killed across Ukraine as Russia downs near-record number of drones",
+   "url": "https://krcgtv.com/news/nation-world/at-least-9-reported-killed-across-ukraine-as-russia-downs-near-record-number-of-drones",
+   "kilde": "GDELT",
+   "domene": "krcgtv.com",
+   "publisert": "2026-11-28T19:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Makkah Defence coalition vows to step up efforts to bolster Saudi Arabia's security",
+   "url": "https://www.gulf-times.com/article/739149/region/makkah-defence-coalition-vows-to-step-up-efforts-to-bolster-saudi-arabias-security",
+   "kilde": "GDELT",
+   "domene": "gulf-times.com",
+   "publisert": "2026-11-28T19:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "At least 10 reported killed across Ukraine as Russia downs near-record number of drones",
+   "url": "https://www.newsday.com/news/nation/russia-ukraine-war-drones-kyiv-moscow-strike-attack-m85705",
+   "kilde": "GDELT",
+   "domene": "newsday.com",
+   "publisert": "2026-11-28T19:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Doctors Without Borders condemns Israeli strike that killed 2 Gaza staff, and other Middle East news — One News Page",
+   "url": "https://www.onenewspage.com/story/israeli-direct-hit-on-doctors-without-borders-gaza-clinic-kills-2-staff-f763bf01/",
+   "kilde": "GDELT",
+   "domene": "onenewspage.com",
+   "publisert": "2026-11-28T19:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "IRAN TENSIONS: Tehran Threatens Military Operations To Break U.S. Naval Blockade As Fears Of Wider War Grow",
+   "url": "https://www.theyeshivaworld.com/news/israel-news/2629445/iran-tensions-tehran-threatens-military-operations-to-break-u-s-naval-blockade-as-fears-of-wider-war-grow.html",
+   "kilde": "GDELT",
+   "domene": "theyeshivaworld.com",
+   "publisert": "2026-11-28T19:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "GAZA PLAN: Israel Expected To Approve Trump's Gaza Proposal Before Hamas Disarms Following U.S. Pressure – The Yeshiva World",
+   "url": "https://www.theyeshivaworld.com/news/israel-news/2629456/gaza-plan-israel-expected-to-approve-trumps-gaza-proposal-before-hamas-disarms-following-u-s-pressure.html",
+   "kilde": "GDELT",
+   "domene": "theyeshivaworld.com",
+   "publisert": "2026-11-28T19:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israeli-Turkish singer Linet speaks out against Israel: 'I curse the genocide in Gaza",
+   "url": "https://www.ynetnews.com/culture/article/rkoq9dok7x",
+   "kilde": "GDELT",
+   "domene": "ynetnews.com",
+   "publisert": "2026-11-28T19:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Ukraine's attack on Russian ship in Libya was not coordinated with partners, says Zelenskyy",
+   "url": "http://www.kenyastar.com/news/279471128/ukraine-attack-on-russian-ship-in-libya-was-not-coordinated-with-partners-says-zelenskyy",
+   "kilde": "GDELT",
+   "domene": "kenyastar.com",
+   "publisert": "2026-11-28T18:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Iran Vows to Break U.S. Blockade and Close Strait of Hormuz",
+   "url": "https://1190talkradio.iheart.com/content/2026-11-28-iran-vows-to-break-us-blockade-and-close-strait-of-hormuz/",
+   "kilde": "GDELT",
+   "domene": "iheart.com",
+   "publisert": "2026-11-28T18:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Israeli strike kills two Doctors Without Borders workers at Gaza clinic",
+   "url": "https://www.helsinkitimes.com/world-int/29546-israeli-strike-kills-two-doctors-without-borders-workers-at-gaza-clinic.html",
+   "kilde": "GDELT",
+   "domene": "helsinkitimes.com",
+   "publisert": "2026-11-28T18:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Russia says it downed 1,246 Ukrainian drones overnight",
+   "url": "https://www.inquisitr.com/russia-drone-interceptions-ukraine/",
+   "kilde": "GDELT",
+   "domene": "inquisitr.com",
+   "publisert": "2026-11-28T18:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Iran Vows to Break U.S. Blockade and Close Strait of Hormuz | News Radio 1200 WOAI",
+   "url": "https://woai.iheart.com/featured/san-antonios-first-news/content/2026-11-28-iran-vows-to-break-us-blockade-and-close-strait-of-hormuz/",
+   "kilde": "GDELT",
+   "domene": "iheart.com",
+   "publisert": "2026-11-28T18:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Delusional Plans – Israel's Past And Future War On Iran – Moon of Alabama",
+   "url": "https://www.moonofalabama.org/2026/11/delusional-plans-israels-past-and-future-war-on-iran.html",
+   "kilde": "GDELT",
+   "domene": "moonofalabama.org",
+   "publisert": "2026-11-28T18:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Giorgia Meloni warns Ukrainian President Volodymyr Zelensky to stay out of the Med",
+   "url": "https://nypost.com/2026/11/28/world-news/giorgia-meloni-warns-ukrainian-president-volodymyr-zelensky-to-stay-out-of-the-med/",
+   "kilde": "GDELT",
+   "domene": "nypost.com",
+   "publisert": "2026-11-28T18:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "zelensky"
+   ]
+  },
+  {
+   "tittel": "Israeli airstrike kills Hamas security chief in Gaza",
+   "url": "https://tribuneonlineng.com/israel-kills-hamas-internal-security-chief-gaza/",
+   "kilde": "GDELT",
+   "domene": "tribuneonlineng.com",
+   "publisert": "2026-11-28T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "In Gaza, Israeli Elections Give Us Little Hope That Our Situation Will Improve",
+   "url": "https://truthout.org/articles/in-gaza-israeli-elections-give-us-little-hope-that-our-situation-will-improve/",
+   "kilde": "GDELT",
+   "domene": "truthout.org",
+   "publisert": "2026-11-28T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "MSF charity condemns Israeli drone strike that killed two staff outside Gaza clinic",
+   "url": "https://www.al-monitor.com/originals/2026/11/msf-charity-condemns-israeli-drone-strike-killed-two-staff-outside-gaza-clinic",
+   "kilde": "GDELT",
+   "domene": "al-monitor.com",
+   "publisert": "2026-11-28T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Doctors Without Borders condemns Israeli strike killing two Gaza staff",
+   "url": "https://www.cjme.com/2026/11/28/doctors-without-borders-condemns-israeli-strike-killing-two-gaza-staff/",
+   "kilde": "GDELT",
+   "domene": "cjme.com",
+   "publisert": "2026-11-28T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Nine killed in Ukraine as Russia downs near-record drone wave",
+   "url": "https://www.cjme.com/2026/11/28/nine-killed-in-ukraine-as-russia-downs-near-record-drone-wave/",
+   "kilde": "GDELT",
+   "domene": "cjme.com",
+   "publisert": "2026-11-28T18:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Israeli Strike In Gaza Kills Two Médecins Sans Frontières Staff. The IDF Said They Were Terrorists.",
+   "url": "https://www.ibtimes.com/msf-workers-killed-israeli-strike-gaza-clinic-3810269",
+   "kilde": "GDELT",
+   "domene": "ibtimes.com",
+   "publisert": "2026-11-28T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Thailand to issue ban on exports of chemicals used in Myanmar rare earth mining on Monday",
+   "url": "https://mymixfm.com/2026/11/28/thailand-to-issue-ban-on-exports-of-chemicals-used-in-myanmar-rare-earth-mining-on-monday/",
+   "kilde": "GDELT",
+   "domene": "mymixfm.com",
+   "publisert": "2026-11-28T17:45:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "At least 10 reported killed across Ukraine as Russia downs near-record number of drones - WSVN 7News | Miami News, Weather, Sports",
+   "url": "https://wsvn.com/news/us-world/russian-drone-attacks-kill-civilians/",
+   "kilde": "GDELT",
+   "domene": "wsvn.com",
+   "publisert": "2026-11-28T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Pompeo says US Iran blockade will spark escalation with Israel, new US strikes",
+   "url": "http://www.jpost.com/american-politics/article-916380",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-11-28T17:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Iran warns Iraq against becoming tool of Donald Trump as security delegation visits",
+   "url": "http://www.jpost.com/middle-east/iran-news/article-916383",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-11-28T17:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iran",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "At least 9 reported killed across Ukraine, while Russia downs near-record number of drones",
+   "url": "http://www.sitkasentinel.com/stories/at-least-9-reported-killed-across-ukraine-while-russia-downs-near-record-number-of-drones,189505",
+   "kilde": "GDELT",
+   "domene": "sitkasentinel.com",
+   "publisert": "2026-11-28T17:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "MSF charity condemns Israeli strike that killed two staff outside Gaza clinic",
+   "url": "https://cyprus-mail.com/2026/11/28/msf-charity-condemns-israeli-strike-that-killed-two-staff-outside-gaza-clinic",
+   "kilde": "GDELT",
+   "domene": "cyprus-mail.com",
+   "publisert": "2026-11-28T17:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Arab News | Ukraine's attack on Russian ship in Libya 'not coordinated with partners,' Zelensky says",
+   "url": "https://www.arabnews.com/world/ukraines-attack-on-russian-ship-in-libya-not-coordinated-with-partners-zelensky-says-3014387",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-11-28T17:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Chips and rare earth elements keep the US-China truce fragile",
+   "url": "https://www.taipeitimes.com/News/editorials/archives/2026/11/29/2003868570",
+   "kilde": "GDELT",
+   "domene": "taipeitimes.com",
+   "publisert": "2026-11-28T17:30:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
    "tittel": "French Mirage 2000D fighters conduct reconnaissance mission over the Black Sea",
    "url": "http://www.bgnes.com/politics/french-mirage-2000d-fighters-conduct-reconnaissance-mission-over-the-black-sea",
    "kilde": "GDELT",
@@ -68,22 +549,6 @@
    ],
    "matchede_ord": [
     "black sea"
-   ]
-  },
-  {
-   "tittel": "Ukraine's attack on Russian ship in Libya was not coordinated with partners, says Zelenskyy",
-   "url": "http://www.greekherald.com/news/279471128/ukraine-attack-on-russian-ship-in-libya-was-not-coordinated-with-partners-says-zelenskyy",
-   "kilde": "GDELT",
-   "domene": "greekherald.com",
-   "publisert": "2026-11-28T16:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine",
-    "russian"
    ]
   },
   {
@@ -113,21 +578,6 @@
    ],
    "matchede_ord": [
     "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Doctors Without Borders condemns Israeli strike that killed 2 Gaza staff, and other Mideast news",
-   "url": "https://www.dailygazette.com/ade/ap/national/doctors-without-borders-condemns-israeli-strike-that-killed-2-gaza-staff-and-other-mideast-news/article_796ae1a8-1db3-54ae-a3e4-9a46c2f4153d.html",
-   "kilde": "GDELT",
-   "domene": "dailygazette.com",
-   "publisert": "2026-11-28T16:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -206,21 +656,6 @@
    ]
   },
   {
-   "tittel": "Palestinian killed, 5 others wounded in Israel's ongoing ceasefire violations in Gaza",
-   "url": "https://aa.com.tr/en/world/palestinian-killed-5-others-wounded-in-israel-s-ongoing-ceasefire-violations-in-gaza/4141369",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-11-28T16:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Russian, Ukrainian drone attacks kill 2, injure at least 20, officials say",
    "url": "https://aa.com.tr/en/world/russian-ukrainian-drone-attacks-kill-2-injure-at-least-20-officials-say/4141176",
    "kilde": "GDELT",
@@ -233,20 +668,6 @@
    "matchede_ord": [
     "ukrainian",
     "russian"
-   ]
-  },
-  {
-   "tittel": "Saudi-led coalition says it destroyed 3 Houthi ballistic missiles targeting southern Saudi Arabia",
-   "url": "https://aa.com.tr/en/world/saudi-led-coalition-says-it-destroyed-3-houthi-ballistic-missiles-targeting-southern-saudi-arabia/4141283",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-11-28T16:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -264,50 +685,6 @@
    ]
   },
   {
-   "tittel": "Doctors Without Borders denounces Israeli strike on Gaza clinic",
-   "url": "https://article.wn.com/view/2026/11/28/Doctors_Without_Borders_denounces_Israeli_strike_on_Gaza_cli_x/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-11-28T16:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "MSF says two employees killed in Israeli \"direct hit\" on Gaza clinic",
-   "url": "https://article.wn.com/view/2026/11/28/MSF_says_two_employees_killed_in_Israeli_direct_hit_on_Gaza_/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-11-28T16:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Thailand to issue ban on exports of chemicals used in Myanmar rare earth mining on Monday",
-   "url": "https://kfgo.com/2026/11/28/thailand-to-issue-ban-on-exports-of-chemicals-used-in-myanmar-rare-earth-mining-on-monday/",
-   "kilde": "GDELT",
-   "domene": "kfgo.com",
-   "publisert": "2026-11-28T16:15:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
    "tittel": "Gold prices decline by Rs2,300 per tola",
    "url": "https://thefrontierpost.com/gold-prices-decline-by-rs2300-per-tola/",
    "kilde": "GDELT",
@@ -319,36 +696,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "At least 9 reported killed across Ukraine as Russia downs near-record number of drones",
-   "url": "https://www.2news.com/news/world/at-least-9-reported-killed-across-ukraine-as-russia-downs-near-record-number-of-drones/article_20cb1cd2-ea46-58fd-9cfd-0fa0ac146262.html",
-   "kilde": "GDELT",
-   "domene": "2news.com",
-   "publisert": "2026-11-28T16:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Israeli Airstrike Kills 2 Doctors Without Borders Staff In Gaza Clinic",
-   "url": "https://www.cinaradio.com/2026/11/28/israeli-airstrike-kills-2-doctors-without-borders-staff-in-gaza-clinic/",
-   "kilde": "GDELT",
-   "domene": "cinaradio.com",
-   "publisert": "2026-11-28T16:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -377,35 +724,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "At least 9 reported killed across Ukraine, while Russia downs near-record number of drones",
-   "url": "https://krmg.com/2026/11/28/at-least-9-reported-killed-across-ukraine-while-russia-downs-near-record-number-of-drones/",
-   "kilde": "GDELT",
-   "domene": "krmg.com",
-   "publisert": "2026-11-28T16:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Coalition Forces Intercept and Destroy Houthi Ballistic Missiles Targeting Southern Saudi Arabia",
-   "url": "https://www.khabaragency.net/news256368.html",
-   "kilde": "GDELT",
-   "domene": "khabaragency.net",
-   "publisert": "2026-11-28T16:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -526,21 +844,6 @@
    ]
   },
   {
-   "tittel": "Iran warns Iraq against cooperating with Trump as US naval blockade hurts oil exports",
-   "url": "https://nypost.com/2026/11/28/world-news/iran-warns-iraq-against-cooperating-with-trump-as-us-naval-blockade-hurts-oil-exports/",
-   "kilde": "GDELT",
-   "domene": "nypost.com",
-   "publisert": "2026-11-28T15:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "iraq"
-   ]
-  },
-  {
    "tittel": "Is America Afraid to Call it a World War? – The University Times",
    "url": "https://universitytimes.ie/2026/11/is-america-afraid-to-call-it-a-world-war/",
    "kilde": "GDELT",
@@ -552,36 +855,6 @@
    ],
    "matchede_ord": [
     "world war"
-   ]
-  },
-  {
-   "tittel": "Arab News | Iran's supreme leader adviser warns Iraq not to become 'tool of Trump'",
-   "url": "https://www.arabnews.com/middle-east/irans-supreme-leader-adviser-warns-iraq-not-to-become-tool-of-trump-3014380",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-11-28T15:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Arab News | Saudi air defenses down four Houthi missiles, coalition says",
-   "url": "https://www.arabnews.com/saudi-arabia/saudi-air-defenses-down-four-houthi-missiles-coalition-says-3014357",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-11-28T15:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defense",
-    "missile"
    ]
   },
   {
@@ -599,96 +872,6 @@
    ]
   },
   {
-   "tittel": "MSF 'outraged' as two workers killed in Israeli strike on Gaza",
-   "url": "https://krdo.com/news/national-world/cnn-world/2026/11/28/msf-outraged-as-two-workers-killed-in-israeli-strike-on-gaza/",
-   "kilde": "GDELT",
-   "domene": "krdo.com",
-   "publisert": "2026-11-28T15:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Iran spent decades developing nuke missiles that could hit Europe before America and Israel destroyed them",
-   "url": "https://www.dailymail.com/snapchat/article-16328875/Iran-spent-decades-developing-nuke-missiles-hit-Europe-America-Israel-destroyed-them.html",
-   "kilde": "GDELT",
-   "domene": "dailymail.com",
-   "publisert": "2026-11-28T15:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Pompeo says US Iran blockade will spark escalation with Israel, new US strikes",
-   "url": "https://www.jpost.com/american-politics/article-916380",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-11-28T15:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Iran warns Iraq against becoming tool of Donald Trump as security delegation visits",
-   "url": "https://www.jpost.com/middle-east/iran-news/article-916383",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-11-28T15:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Two MSF staff killed in 'direct' Israeli strike on Gaza medical clinic",
-   "url": "https://www.mirror.co.uk/news/world-news/msf-gaza-palestine-israel-strike-37924956",
-   "kilde": "GDELT",
-   "domene": "mirror.co.uk",
-   "publisert": "2026-11-28T15:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Gaza strike kills two Doctors Without Borders staff Israel links to Hamas",
-   "url": "https://www.timesofearth.com/2026/11/28/gaza-strike-kills-two-doctors-without-borders-staff-israel-links-to-hamas/",
-   "kilde": "GDELT",
-   "domene": "timesofearth.com",
-   "publisert": "2026-11-28T15:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Thailand plans chemical-export ban targeting Myanmar's rare-earth mines · Digg",
    "url": "https://digg.com/world-business/9dbdof6m",
    "kilde": "GDELT",
@@ -700,110 +883,6 @@
    ],
    "matchede_ord": [
     "rare earth"
-   ]
-  },
-  {
-   "tittel": "Air defenses intercept, destroy two ballistic missiles launched toward Saudi Arabia's Southern region: Coaltion",
-   "url": "http://thepeninsulaqatar.com/article/28/11/2026/air-defenses-intercept-destroy-two-ballistic-missiles-launched-toward-saudi-arabias-southern-region-coaltion",
-   "kilde": "GDELT",
-   "domene": "thepeninsulaqatar.com",
-   "publisert": "2026-11-28T14:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense",
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "air defense",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Makkah Defense Coalition vows to step up efforts to bolster Saudi Arabia's security",
-   "url": "http://thepeninsulaqatar.com/article/28/11/2026/makkah-defense-coalition-vows-to-step-up-efforts-to-bolster-saudi-arabias-security",
-   "kilde": "GDELT",
-   "domene": "thepeninsulaqatar.com",
-   "publisert": "2026-11-28T14:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia intercepts ballistic missile in southern region",
-   "url": "http://thepeninsulaqatar.com/article/28/11/2026/saudi-arabia-intercepts-ballistic-missile-in-southern-region",
-   "kilde": "GDELT",
-   "domene": "thepeninsulaqatar.com",
-   "publisert": "2026-11-28T14:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Saudi Air Defenses Intercept Ballistic Missile Fired by Houthis",
-   "url": "https://sputnikglobe.com/20261128/saudi-air-defenses-intercept-ballistic-missile-fired-by-houthis---military-1125156184.html",
-   "kilde": "GDELT",
-   "domene": "sputnikglobe.com",
-   "publisert": "2026-11-28T14:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defense",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Nine months into Iran war, why US Hormuz insurance plan is still idle",
-   "url": "https://www.al-monitor.com/originals/2026/11/nine-months-iran-war-why-us-hormuz-insurance-plan-still-idle",
-   "kilde": "GDELT",
-   "domene": "al-monitor.com",
-   "publisert": "2026-11-28T14:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Arab News | Iran's supreme leader advisor warns Iraq not to become 'tool of Trump'",
-   "url": "https://www.arabnews.com/middle-east/irans-supreme-leader-advisor-warns-iraq-not-to-become-tool-of-trump-3014380",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-11-28T14:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Russia, Ukraine step up bridge strikes as attacks hit record high in 2026",
-   "url": "https://economictimes.indiatimes.com/news/defence/russia-ukraine-step-up-bridge-strikes-as-attacks-hit-record-high-in-2026/articleshow/136248528.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-11-28T14:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -835,51 +914,6 @@
    ]
   },
   {
-   "tittel": "Ukraine Sank A Russian Warship On Italy's Doorstep... Now Rome Is Turning On Zelensky",
-   "url": "https://www.zerohedge.com/geopolitical/ukraine-sank-russian-warship-italys-doorstep-now-rome-turning-zelensky",
-   "kilde": "GDELT",
-   "domene": "zerohedge.com",
-   "publisert": "2026-11-28T14:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Air defense neutralizes 141 of 162 enemy drones, strikes hit 13 locations",
-   "url": "https://en.interfax.com.ua/news/general/1243887.html",
-   "kilde": "GDELT",
-   "domene": "interfax.com.ua",
-   "publisert": "2026-11-28T14:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defense"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy, Council of Europe chief discuss holding Russia accountable",
-   "url": "https://en.interfax.com.ua/news/general/1243904.html",
-   "kilde": "GDELT",
-   "domene": "interfax.com.ua",
-   "publisert": "2026-11-28T14:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Eritrea as a Living Lighthouse on the Red Sea",
    "url": "https://shabait.com/2026/11/28/eritrea-as-a-living-lighthouse-on-the-red-sea/",
    "kilde": "GDELT",
@@ -891,21 +925,6 @@
    ],
    "matchede_ord": [
     "red sea"
-   ]
-  },
-  {
-   "tittel": "Arab News | Russia, Ukraine step up strikes on bridges: monitor",
-   "url": "https://www.arabnews.com/world/russia-ukraine-step-up-strikes-on-bridges-monitor-3014382",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-11-28T14:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -1427,191 +1446,6 @@
    ]
   },
   {
-   "tittel": "Spain to vote in snap election on Nov 29 amid housing crisis, immigration debate; far-right Vox eyes power",
-   "url": "http://www.caribbeanherald.com/news/279467979/spain-to-vote-in-snap-election-on-nov-29-amid-housing-crisis-immigration-debate-far-right-vox-eyes-power",
-   "kilde": "GDELT",
-   "domene": "caribbeanherald.com",
-   "publisert": "2026-11-27T19:00:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "snap election",
-    "election"
-   ]
-  },
-  {
-   "tittel": "Cumbrian farmers cautiously welcome UK-EU food trade deal",
-   "url": "https://www.in-cumbria.com/news/26763155.cumbrian-farmers-cautiously-welcome-uk-eu-food-trade-deal/",
-   "kilde": "GDELT",
-   "domene": "in-cumbria.com",
-   "publisert": "2026-11-27T19:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Why Trump's trade war may benefit Canada in the long run | News",
-   "url": "https://www.thedailynewsonline.com/news/why-trump-s-trade-war-may-benefit-canada-in-the-long-run/article_14fd7ee3-2e34-4130-b2f0-368024e17b86.html",
-   "kilde": "GDELT",
-   "domene": "thedailynewsonline.com",
-   "publisert": "2026-11-27T19:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade war"
-   ]
-  },
-  {
-   "tittel": "India Says US Trade Deal Is Near Amid Ongoing Tariff Talks",
-   "url": "https://www.theepochtimes.com/world/india-says-us-trade-deal-is-near-amid-ongoing-tariff-talks-6130096",
-   "kilde": "GDELT",
-   "domene": "theepochtimes.com",
-   "publisert": "2026-11-27T19:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal",
-    "tariff"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy warns Black Sea export disruptions threaten global food supplies – The Indian Awaaz",
-   "url": "https://theindianawaaz.com/zelenskyy-warns-black-sea-export-disruptions-threaten-global-food-supplies/",
-   "kilde": "GDELT",
-   "domene": "theindianawaaz.com",
-   "publisert": "2026-11-27T18:45:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "US tariff proposal will not pressure India into trade deal, Make in India no threat to American industry: ITPO Chairman",
-   "url": "http://www.shanghaisun.com/news/279466980/us-tariff-proposal-will-not-pressure-india-into-trade-deal-make-in-india-no-threat-to-american-industry-itpo-chairman",
-   "kilde": "GDELT",
-   "domene": "shanghaisun.com",
-   "publisert": "2026-11-27T18:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal",
-    "tariff"
-   ]
-  },
-  {
-   "tittel": "BTA :: Bulgaria and Romania Key to Black Sea Security and Lower Danube Connectivity, Study Says",
-   "url": "https://www.bta.bg/en/news/balkans/1254439-bulgaria-and-romania-key-to-black-sea-security-and-lower-danube-connectivity-st",
-   "kilde": "GDELT",
-   "domene": "bta.bg",
-   "publisert": "2026-11-27T18:30:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "Nvidia stock Blackwell chips Shanghai data center: Why are NVDA shares under pressure? Nvidia stock falls as Blackwell AI chips surface at Shanghai data center linked to Alice Huang, reviving US-China export control concerns",
-   "url": "https://economictimes.indiatimes.com/world/us/why-are-nvda-shares-under-pressure-nvidia-stock-falls-as-blackwell-ai-chips-surface-at-shanghai-data-center-linked-to-alice-huang-reviving-us-china-export-control-concerns/articleshow/136228067.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-11-27T18:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "Arab News | Dutch PM to discuss MATCH Act chipmaking export controls with Trump at G20",
-   "url": "https://www.arabnews.com/world/dutch-pm-to-discuss-match-act-chipmaking-export-controls-with-trump-at-g20-3014295",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-11-27T18:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "BTA :: Bulgarian MEPs Urge EU to Protect Black Sea Shipping and Compensate Industries Hit by War",
-   "url": "https://www.bta.bg/en/news/world/1253670-bulgarian-meps-urge-eu-to-protect-black-sea-shipping-and-compensate-industries-h",
-   "kilde": "GDELT",
-   "domene": "bta.bg",
-   "publisert": "2026-11-27T18:00:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "IRGC: Oil tanker hits naval mine while attempting to transit Strait of Hormuz",
-   "url": "http://www.jpost.com/middle-east/iran-news/article-916328",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-11-27T17:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Tanker hits mine near Strait of Hormuz",
-   "url": "https://www.omanobserver.om/article/1200288/world/region/tanker-hits-mine-near-strait-of-hormuz",
-   "kilde": "GDELT",
-   "domene": "omanobserver.om",
-   "publisert": "2026-11-27T17:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "West Berkshire councillor survives no-confidence motion",
-   "url": "https://www.readingchronicle.co.uk/news/26769726.west-berkshire-councillor-survives-no-confidence-motion/",
-   "kilde": "GDELT",
-   "domene": "readingchronicle.co.uk",
-   "publisert": "2026-11-27T17:00:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "no-confidence"
-   ]
-  },
-  {
    "tittel": "Decisions taken by the Governing Council of the ECB (in addition to decisions setting interest rates)",
    "url": "https://www.ecb.europa.eu//press/govcdec/otherdec/2026/html/ecb.gc261127~13ecadc0f2.en.html",
    "kilde": "ECB",
@@ -1656,16 +1490,6 @@
    "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261125b.htm",
    "kilde": "Federal Reserve",
    "publisert": "2026-11-25T20:00:00Z",
-   "tema": "sentralbanker",
-   "temaer": [
-    "sentralbanker"
-   ]
-  },
-  {
-   "tittel": "ECB and Sveriges Riksbank conclude agreement for Sweden to join T2",
-   "url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261125_1~6333a90f3a.en.html",
-   "kilde": "ECB",
-   "publisert": "2026-11-25T17:30:00Z",
    "tema": "sentralbanker",
    "temaer": [
     "sentralbanker"
