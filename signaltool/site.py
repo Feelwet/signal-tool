@@ -525,7 +525,7 @@ def data_per_line(snap) -> str:
     return f'<p class="data-per">{E(" · ".join(parts))}</p>' if parts else ""
 
 
-def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = None, stale_ref=None) -> str:
+def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = None, stale_ref=None, stale_hours: int = 36) -> str:
     """stale_text/stale_ref (Sektorer 28.11): egen varseltekst, og linja vises allerede i HTML-en (uten JS) når
     tidsstempelet var mer enn 36 timer gammelt ved byggetidspunktet stale_ref. JS-sjekken er uendret."""
     body = L.no_robust(body).replace("(eksperimentell, teller ikke mot Kjøp)", "(eksperimentell)").replace("(eksperimentell – teller ikke mot Kjøp)", "(eksperimentell)")
@@ -536,9 +536,9 @@ def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = 
     gen = f"Oppdatert {E(short_kl)}" if short_kl else ""
     iso = gen_iso(snap["generated"]) if gdt else ""
     # UxBot 23.11: varsellinja vises ikke på Nyheter (10-min oppdatering, status i Kilder-arket).
-    old = bool(gdt and stale_ref is not None and (stale_ref - gdt).total_seconds() > 36 * 3600)
+    old = bool(gdt and stale_ref is not None and (stale_ref - gdt).total_seconds() > stale_hours * 3600)
     stale = "" if title == "Nyheter" else (
-        f'<p id="stale-line" class="stale-line"{"" if old else " hidden"}>'
+        f'<p id="stale-line" class="stale-line"{f" data-h=\"{int(stale_hours)}\"" if stale_hours != 36 else ""}{"" if old else " hidden"}>'
         f'{E(stale_text) if (stale_text and gdt) else (f"Dataene er ikke oppdatert siden {E(short_kl)}." if short_kl else "")}</p>'
     )
     if title == "Oversikt" and snap:
@@ -576,7 +576,9 @@ def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = 
   var iso=document.body.getAttribute('data-generated');
   if(sl && iso){
     var ts=Date.parse(iso);
-    if(!isNaN(ts) && Date.now()-ts>36*60*60*1000) sl.hidden=false;
+    var dh=+sl.getAttribute('data-h')||0;
+    if(!isNaN(ts) && !dh && Date.now()-ts>36*60*60*1000) sl.hidden=false;
+    if(!isNaN(ts) && dh && Date.now()-ts>dh*60*60*1000) sl.hidden=false;
   }
   var tog=document.getElementById('nav-toggle');
   if(tog) tog.addEventListener('click',function(){document.body.classList.toggle('nav-open');});
@@ -743,6 +745,8 @@ def _index_closes() -> dict:
 
 def _prep(snap: dict) -> dict:
     """Render-time normalisation (also applied to older snapshots)."""
+    from . import calendar_view as _CV
+    snap["calendar"] = _CV.upcoming(snap.get("calendar"))   # AnalBot 28.11 (3): bare datoer ≥ i dag, også ved timesbygg fra eldre snapshot
     for t in snap.get("themes", []):
         t["polymarket"] = sorted(t.get("polymarket", []), key=lambda m: (-abs(m.get("chg_1w") or 0), -(m.get("volume_24h") or 0)))
     snap["insider_clusters"] = [r for r in snap.get("insider_clusters", []) if str(r.get("ticker") or "").upper() not in ("", "NONE", "N/A", "NA")]
@@ -1035,12 +1039,12 @@ def build(snap: dict) -> Path:
     (SITE / "oslo.html").write_text(page("Oslo Børs", MOD_CSS + fold_tables(sec("Oslo Børs", oslo_page, snap), 20, "Vis flere"), 0, snap))
     _f = SEC.load()  # sektorsidene viser når nøkkeltallene faktisk ble hentet, ikke snapshot-tid
     ssnap = {**snap, "generated": _f.get("fetched") or _f.get("asof") or snap.get("generated")}
-    # UxBot/GSbot 28.11: varsellinja vises i HTML-en når sektordataene var > 36 t gamle da siden ble bygd (ikke bare via JS)
-    _sdt, _sref = gen_dt(ssnap.get("generated")), gen_dt(snap.get("generated"))
+    # UxBot/GSbot 28.11: varsellinja vises i HTML-en når sektordataene er > 8 dager gamle (runde 3: var 36 t) da siden ble bygd (ikke bare via JS)
+    _sdt, _sref = gen_dt(ssnap.get("generated")), datetime.now(ZoneInfo("Europe/Oslo"))   # alder regnes mot byggetidspunktet (timesbygg bruker gammelt snapshot)
     _stxt = f"Sektordataene er ikke oppdatert siden {_sdt:%d.%m}." if _sdt else None
-    (SITE / "sektorer.html").write_text(page("Sektorer", MOD_CSS + sec("Sektorer", SEC.index_html), 0, ssnap, stale_text=_stxt, stale_ref=_sref))
+    (SITE / "sektorer.html").write_text(page("Sektorer", MOD_CSS + sec("Sektorer", SEC.index_html), 0, ssnap, stale_text=_stxt, stale_ref=_sref, stale_hours=SEC.FUND_STALE_DAYS * 24))
     for k, S in SEC.SECTORS.items():
-        (SITE / "tema" / f"{S['file']}.html").write_text(page(f"Sektor: {S['name']}", sec(f"Sektor: {S['name']}", SEC.sector_html, k), 1, ssnap, stale_text=_stxt, stale_ref=_sref))
+        (SITE / "tema" / f"{S['file']}.html").write_text(page(f"Sektor: {S['name']}", sec(f"Sektor: {S['name']}", SEC.sector_html, k), 1, ssnap, stale_text=_stxt, stale_ref=_sref, stale_hours=SEC.FUND_STALE_DAYS * 24))
     (SITE / "metode.html").write_text(page("Metode", MET_CSS + fold_tables(sec("Metode", metode_page, snap)), 0, snap))
     (SITE / "kilder.html").write_text(L.redirect("metode.html", "Metode"))
     from . import om_page   # UxBot/AnalBot 02.11: «Om siden» (øverst i Mer-arket)

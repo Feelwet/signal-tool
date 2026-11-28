@@ -87,9 +87,10 @@ def test_calendar_log_merge_and_coverage(tmp_path):
     past = (date.today() - timedelta(days=3)).isoformat()
     CV.merge_log([{"date": past, "time": "", "source": "X", "title": "gammel", "kind": "makro"}], p)
     out = CV.merge_log([{"date": date.today().isoformat(), "time": "", "source": "Y", "title": "ny", "kind": "makro"}], p)
-    assert [e["title"] for e in out] == ["gammel", "ny"]
+    assert [e["title"] for e in out] == ["ny"]                 # 28.11: bare datoer fra og med i dag returneres
+    assert "gammel" in p.read_text()                           # loggen beholder historikken
     h = CV.calendar_html(out, "")
-    assert "Data rekker til " + date.today().isoformat() in h and "past" in h
+    assert "Data rekker til " + date.today().isoformat() in h
 
 
 def test_fold_tables():

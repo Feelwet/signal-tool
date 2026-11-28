@@ -177,18 +177,18 @@ def test_empty_return_column_dropped():
     assert S.drop_empty_ret(h, tk) == h
 
 
-# 9. Sektorer: varsellinja synlig i HTML-en når sektordataene er > 36 t gamle ved bygging
+# 9. Sektorer: varsellinja synlig i HTML-en når sektordataene er > 8 dager gamle ved bygging (runde 3; var 36 t)
 def test_sector_stale_line_visible_without_js():
     oslo = ZoneInfo("Europe/Oslo")
     ref = datetime(2026, 11, 28, 1, 39, tzinfo=oslo)
     h = S.page("Sektorer", "<p>x</p>", 0, {"generated": "2026-10-24 15:47"},
-               stale_text="Sektordataene er ikke oppdatert siden 24.10.", stale_ref=ref)
-    assert '<p id="stale-line" class="stale-line">Sektordataene er ikke oppdatert siden 24.10.</p>' in h
+               stale_text="Sektordataene er ikke oppdatert siden 24.10.", stale_ref=ref, stale_hours=192)
+    assert '<p id="stale-line" class="stale-line" data-h="192">Sektordataene er ikke oppdatert siden 24.10.</p>' in h
     fresh = S.page("Sektorer", "<p>x</p>", 0, {"generated": "2026-11-27 20:00"},
-                   stale_text="Sektordataene er ikke oppdatert siden 27.11.", stale_ref=ref)
-    assert '<p id="stale-line" class="stale-line" hidden>' in fresh   # under 36 t: skjult, JS avgjør senere
+                   stale_text="Sektordataene er ikke oppdatert siden 27.11.", stale_ref=ref, stale_hours=192)
+    assert '<p id="stale-line" class="stale-line" data-h="192" hidden>' in fresh   # under 8 dager: skjult, JS avgjør senere
     src = (ROOT / "signaltool" / "site.py").read_text()
-    assert 'f"Sektordataene er ikke oppdatert siden {_sdt:%d.%m}."' in src and "stale_text=_stxt, stale_ref=_sref" in src
+    assert 'f"Sektordataene er ikke oppdatert siden {_sdt:%d.%m}."' in src and "stale_text=_stxt, stale_ref=_sref, stale_hours=SEC.FUND_STALE_DAYS * 24" in src
     css = S.CSS[S.CSS.index(".stale-line{"):]
     assert "height:44px" in css.split("}")[0] and "background:#1f2733" in css.split("}")[0] and "border-left:3px solid var(--warn)" in css.split("}")[0]
 

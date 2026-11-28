@@ -191,7 +191,49 @@ def fetch_one(t: str) -> dict:
     return out
 
 
-def fetch_all(path: Path = FUND_PATH) -> dict:
+# AnalBot 28.11 runde 3 (4): hver driver får datoen til siste observasjon fra kilden. Bare drivere med en maskinlesbar, gratis kilde
+# hentes; resten har ingen dato og står som «Mangler data» (vi finner ikke opp datoer).
+NB_UA = {"User-Agent": "Mozilla/5.0 (signal-tool; github.com/Feelwet/signal-tool)", "Accept": "text/csv"}
+DRIVER_SOURCES: dict[str, tuple] = {   # "sektor:indeks" → (type, id)
+    "energi:0": ("yahoo", "BZ=F"),      # Brent
+    "energi:1": ("yahoo", "TTF=F"),     # TTF-gass (ICE Endex via Yahoo)
+    "sjomat:2": ("norgesbank", "EXR/B.EUR.NOK.SP"),   # EURNOK, Norges Bank
+    "bank:0": ("norgesbank", "IR/B.KPRA.SD."),        # styringsrenten, Norges Bank
+}
+
+
+def _driver_yahoo(sym: str) -> dict:
+    import yfinance as yf
+    h = yf.Ticker(sym).history(period="15d")["Close"].dropna()
+    if h.empty:
+        raise ValueError("ingen kurser")
+    return {"date": str(h.index[-1].date()), "value": float(h.iloc[-1]), "series": f"Yahoo {sym}"}
+
+
+def _driver_norgesbank(path: str) -> dict:
+    import csv
+    import io
+    import requests
+    r = requests.get(f"https://data.norges-bank.no/api/data/{path}?format=csv&lastNObservations=1&locale=en", headers=NB_UA, timeout=(10, 25))
+    r.raise_for_status()
+    rows = [x for x in csv.reader(io.StringIO(r.text), delimiter=";") if x]
+    head, last = rows[0], rows[-1]
+    return {"date": last[head.index("TIME_PERIOD")][:10], "value": float(last[head.index("OBS_VALUE")]), "series": f"Norges Bank {path}"}
+
+
+def fetch_drivers(prev: dict | None = None, fetchers: dict | None = None) -> dict:
+    """{'sektor:i': {'date','value','series'}}. Feiler en kilde, beholdes forrige hentede verdi med sin egen (gamle) dato; finnes ingen, utelates den."""
+    f = {"yahoo": _driver_yahoo, "norgesbank": _driver_norgesbank, **(fetchers or {})}
+    out = dict(prev or {})
+    for k, (typ, ident) in DRIVER_SOURCES.items():
+        try:
+            out[k] = f[typ](ident)
+        except Exception:
+            pass
+    return out
+
+
+def fetch_all(path: Path = FUND_PATH, fetchers: dict | None = None) -> dict:
     tickers = sorted({t for S in SECTORS.values() for t in S["tickers"]})
     data = {}
     for t in tickers:
@@ -200,7 +242,9 @@ def fetch_all(path: Path = FUND_PATH) -> dict:
         except Exception as ex:
             data[t] = {"ticker": t, "error": str(ex)[:120]}
     from datetime import datetime
-    doc = {"asof": date.today().isoformat(), "fetched": datetime.now().strftime("%Y-%m-%d %H:%M"), "source": "Yahoo Finance via yfinance (årsregnskap)", "data": data}
+    prev = load(path).get("drivers") or {}
+    doc = {"asof": date.today().isoformat(), "fetched": datetime.now().strftime("%Y-%m-%d %H:%M"), "source": "Yahoo Finance via yfinance (årsregnskap)",
+           "drivers": fetch_drivers(prev, fetchers), "data": data}
     path.write_text(json.dumps(doc, indent=1, ensure_ascii=False))
     return doc
 
@@ -319,6 +363,19 @@ def _status_badge(r):
     return _badge("CLEAR")
 
 
+FUND_STALE_DAYS = 8   # AnalBot 28.11: sektordata hentes ukentlig; eldre enn 8 dager = varsel
+
+
+def fund_stale(asof: str | None, today: date | None = None) -> bool:
+    """Sektordataene (fetch_all) er eldre enn 8 dager, eller har ingen dato."""
+    if not asof:
+        return True
+    try:
+        return ((today or date.today()) - date.fromisoformat(str(asof)[:10])).days > FUND_STALE_DAYS
+    except ValueError:
+        return True
+
+
 def is_stale(asof: str | None, today: date | None = None) -> bool:
     """Eldre enn ett kvartal (92 dager)."""
     if not asof:
@@ -382,15 +439,16 @@ def freeze_forward(fund: dict, frozen: str = "2026-10-24", path: Path = FORWARD_
 
 
 def _dsrc(x, asof):
-    stale = ' · <b>⏱ Utdatert</b>' if is_stale(asof) else ""
-    return f'<a href="{_E(x["url"])}">{_E(x["source"])}</a><div class="src">dato: {_E(asof or "–")}{stale}</div>'
+    """asof = datoen til siste observasjon fra kilden (fund['drivers']); ingen dato = «Mangler data» (aldri en hardkodet dato)."""
+    stale = ' · <b>⏱ Utdatert</b>' if asof and is_stale(asof) else ""
+    return f'<a href="{_E(x["url"])}">{_E(x["source"])}</a><div class="src">dato: {_E(asof or "Mangler data")}{stale}</div>'
 
 
 def sector_html(key: str, fund: dict | None = None) -> str:
     fund = fund if fund is not None else load()
     S, R, asof = SECTORS[key], rules_for(key), fund.get("asof")
-    dasof = S.get("drivers_asof", "2026-10-24")
-    drv = "".join(f'<tr><td>{_E(x["name"])}</td><td>{_dsrc(x, dasof)}</td><td class="mut">{_E(x["how"])}</td></tr>' for x in S["drivers"])
+    dd = (fund or {}).get("drivers") or {}
+    drv = "".join(f'<tr><td>{_E(x["name"])}</td><td>{_dsrc(x, (dd.get(f"{key}:{i}") or {}).get("date"))}</td><td class="mut">{_E(x["how"])}</td></tr>' for i, x in enumerate(S["drivers"]))
     trs, rows_src = [], []
     for r in sector_rows(key, fund):
         f = r["f"]
@@ -407,7 +465,7 @@ def sector_html(key: str, fund: dict | None = None) -> str:
            + (f'<div class="src">{src}</div>' if src != common else "") + f'</td><td>{_status_badge(r)}</td>{cells}</tr>' for r, cells, src in trs]
     head = "".join(_th(h, k, key) for k, h, _ in R)
     rules = "".join(f"<li>{_E(l)}</li>" for _, _, l in R)
-    stale = " · <b>⏱ Utdatert</b>" if is_stale(asof) else ""
+    stale = " · <b>⏱ Utdatert</b>" if fund_stale(asof) else ""
     bank_note = ('<p class="mut">Bank: ROIC, fri kontantstrøm og gjeld/EBITDA gir lite mening og er erstattet med bankregler. Vekstkrav gjelder ikke. '
                  'Utlånstap og CET1 må hentes fra kvartalsrapportene og står som «? Mangler data» inntil videre – da kan ingen bank bli CLEAR.</p>') if key == "bank" else ""
     flt = '<div class="flt" role="group" aria-label="Filter">' + "".join(
@@ -433,7 +491,7 @@ def index_html(fund: dict | None = None) -> str:
         cards.append(f'<a class="scard" id="{k}" href="tema/{S["file"]}.html"><h3 style="margin:0 0 6px">{_E(S["name"])}</h3><ul class="mut">{drv}</ul>'
                      '<div>' + " ".join(_badge(st, f" {c[st]}") for st in ("CLEAR", "FAIL", "MISSING")) + '</div>'
                      f'<div class="src">n={c["n"]}{flag}</div></a>')
-    stale = " · <b>⏱ Utdatert</b>" if is_stale(fund.get("asof")) else ""
+    stale = " · <b>⏱ Utdatert</b>" if fund_stale(fund.get("asof")) else ""
     from .site_intro import html as intro_html
     from .ux2 import meta as _meta
     return (f'{CSS}<h1>Oslo-sektorer</h1>' + intro_html("Sektorer") +

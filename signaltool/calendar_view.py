@@ -8,8 +8,17 @@ from pathlib import Path
 LOG_PATH = Path(__file__).resolve().parent.parent / "logs" / "calendar.json"
 
 
+def upcoming(cal, today=None) -> list[dict]:
+    """AnalBot 28.11 (3): kalenderen inneholder bare datoer fra og med i dag (både i snapshotet og ved bygging)."""
+    from datetime import date
+    t = str(today or date.today())
+    return [e for e in cal or [] if str(e.get("date") or "") >= t]
+
+
 def merge_log(cal: list[dict], path: Path = LOG_PATH, keep_days: int = 120) -> list[dict]:
-    """Slår sammen dagens kalender med loggen av tidligere hendelser (så passerte dager beholder sine hendelser)."""
+    """Slår sammen dagens kalender med loggen av tidligere hendelser. Loggen (logs/calendar.json) beholder historikken, men det som
+    returneres – og havner i snapshotet – er bare hendelser fra og med i dag (før 28.11 returnerte den også passerte dager, derfor
+    sto møter fra oktober i snapshotet)."""
     from datetime import date, timedelta
     try:
         old = json.loads(path.read_text())
@@ -26,7 +35,7 @@ def merge_log(cal: list[dict], path: Path = LOG_PATH, keep_days: int = 120) -> l
     out.sort(key=lambda e: (e["date"], e.get("time") or ""))
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(out, ensure_ascii=False, indent=0))
-    return out
+    return upcoming(out)
 
 
 TYPES = {"sentralbank": ("◆", "Sentralbank"), "resultat": ("▲", "Resultat"), "makro": ("●", "Makro")}
@@ -124,7 +133,7 @@ def calendar_html(cal: list[dict], list_html: str) -> str:
     data = json.dumps(events_json(cal), ensure_ascii=False).replace("</", "<\\/")
     dates = sorted(e["date"] for e in events_json(cal) if e["date"])
     cov = (f'<p class="cov" id="cal-cov">Data rekker til {html.escape(dates[-1])}' + (f' (fra {html.escape(dates[0])})' if dates else '') +
-           '. Passerte hendelser vises dempet.</p>') if dates else '<p class="cov">Ingen hendelser i datagrunnlaget.</p>'
+           '.</p>') if dates else '<p class="cov">Ingen hendelser i datagrunnlaget.</p>'
     flt = "".join(f'<button data-t="{k}" aria-pressed="true"><span class="t-{k}">{i}</span> {l}</button>' for k, (i, l) in TYPES.items())
     js = JS.replace("%TYPES%", json.dumps({k: list(v) for k, v in TYPES.items()}, ensure_ascii=False))
     return (CSS + '<div class="cal-js card"><div class="calbar"><button id="cal-prev" aria-label="Forrige måned">‹</button>'

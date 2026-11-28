@@ -1,0 +1,64 @@
+name: Sektordata ukentlig
+
+# AnalBot 28.11: sektorsidene bruker signaltool/sector_fundamentals.json (Yahoo-regnskap + driverdatoer). Ingen annen jobb henter den,
+# så den sto fast på 24.10. Dette steget kjører `python3 -m signaltool.sectors` (fetch_all) hver søndag og committer BARE den filen.
+# Den frosne framovertest-listen (logs/sector_forward.json) røres aldri. Sidene bygges på nytt av neste timesbygg/nattkjøring.
+on:
+  schedule:
+    - cron: "40 3 * * 0"   # søndag 03:40 UTC, før nattkjøringen 05:17
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sektorer
+  cancel-in-progress: false
+
+env:
+  TZ: Europe/Oslo
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Hent sektordata (fetch_all)
+        run: python3 -m signaltool.sectors
+
+      - name: Sanity check (ikke commit en fil full av feil)
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open("signaltool/sector_fundamentals.json"))
+          n = len(d["data"]); bad = sum(1 for v in d["data"].values() if v.get("error"))
+          print(f"asof={d['asof']} tickere={n} med_feil={bad} drivere={len(d.get('drivers') or {})}")
+          if not n or bad > n * 0.25:
+              print("::error::for mange feil i sektordata – ingen commit"); sys.exit(1)
+          PY
+
+      - name: Commit sector_fundamentals.json
+        run: |
+          for i in 1 2 3 4 5; do
+            git add signaltool/sector_fundamentals.json
+            git diff --cached --quiet && { echo "ingen endring"; exit 0; }
+            git -c user.name=GrokBot -c user.email=bot@box commit -q -m "Sektordata: ukentlig henting $(date +%F) [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}" && { echo "pushet"; exit 0; }
+            cp signaltool/sector_fundamentals.json /tmp/sf.json
+            git reset -q --hard HEAD~1
+            git fetch -q origin "${GITHUB_REF_NAME}" && git reset -q --hard "origin/${GITHUB_REF_NAME}"
+            cp /tmp/sf.json signaltool/sector_fundamentals.json
+            sleep $((i * 5))
+          done
+          echo "::error::kunne ikke pushe sector_fundamentals.json"; exit 1
