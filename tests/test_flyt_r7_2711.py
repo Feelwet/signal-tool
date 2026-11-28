@@ -226,10 +226,10 @@ def test_r7_playwright_landrader_og_varer_uten_ticker_telling(official_preview, 
         # navn alene
         names = {v["t"] for v in vare_rows}
         assert "Bauksitt" in names and "Alumina" in names
-        assert "Råaluminium" in names
+        assert "Råaluminium" not in names  # 7. vare etter antall/alfabet → «+5 andre»
         assert any("Halvfabrikata" in t for t in names)
         # varepanel: ingen «n ticker(e)»-telling
-        page.locator('.flyt-lab').filter(has_text="Råaluminium").first.click()
+        page.locator('.flyt-lab').filter(has_text="Halvfabrikata").first.click()
         page.wait_for_timeout(300)
         panel = page.inner_text("#flyt-panel")
         assert not TICKER_COUNT_RE.search(panel), panel

@@ -543,7 +543,9 @@ function overviewGraph() {
   const counts = new Map();
   const deg = new Map();
   mats = mats.map((n, i) => ({ n, i, c: selskaperPaaVare(n.id).length }))
-    .sort((a, b) => (b.c - a.c) || (a.i - b.i))
+    .sort((a, b) => (b.c - a.c)
+      || String(a.n.navn || a.n.id).localeCompare(String(b.n.navn || b.n.id), 'nb')   // UxBot 28.11: likt antall → alfabetisk (norsk)
+      || (a.i - b.i))
     .map((x) => x.n);
   for (const n of mats) {
     counts.set(n.id, selskaperPaaVare(n.id).length);
@@ -783,7 +785,8 @@ function layout(visu) {
     if (!g.length) return;
     // Etiketten krymper til (scenebredde − x) fra venstrekant; estimer linjer ut fra den bredden (ikke fast tegnantall),
     // ellers havner kolonnen under scenen når tekstene brytes smalt (AnalBot CLEAR 28.11).
-    const colW = Math.max(52, Math.min(W < 500 ? 118 : 160, W - x));
+    // Etikettene har nå width:max-content (min 120 px i fokus ved 390, maks 150/160), ikke lenger krympet av kantavstand.
+    const colW = W < 500 ? 124 : 160;
     const estH = (n) => {
       const name = String(n.navn || '');
       const val = fmtSceneVal(n) || '';
@@ -837,7 +840,14 @@ function layout(visu) {
     });
   };
   groups.forEach((g, hop) => {
-    const x = W * (0.18 + hop * 0.32);
+    let x = W * (0.18 + hop * 0.32);
+    if (W < 500) {
+      // UxBot 28.11 16:44: høyre kolonne x 250–374 ved 390 (midt W−78, 124 px bred). Uten venstre kolonne ligger
+      // fokusnoden til venstre med ≥16 px luft til kolonnen (strekene trenger 8 px på hver side).
+      const hasLeft = groups[0].length > 0;
+      if (hop === 2) x = W - 78;
+      else if (hop === 1 && !hasLeft) x = 128;
+    }
     packFocusCol(g, x, hop);
   });
   const cluster = visu.nodes.find((n) => n.type === 'verkgruppe');
@@ -1359,7 +1369,7 @@ function draw2D(visu, pos) {
       dimExcept && !dimExcept.has(e.fra) && !dimExcept.has(e.til) ? 'dim' : '',
       hit.has(edgeKey(e)) || (hitN.has(e.fra) && hitN.has(e.til)) ? 'hit' : '',
     ].filter(Boolean).join(' ');
-    svg += `<line class="${cls}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke-width="${thick}" />`;
+    svg += `<line class="${cls}" data-fra="${esc(e.fra)}" data-til="${esc(e.til)}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke-width="${thick}" />`;
   }
   svg += '</svg>';
   el.scene.innerHTML = `<div class="flyt-2d">${svg}</div>`;
@@ -1566,7 +1576,9 @@ function placeLabels(visu, pos, hitN) {
     const d = document.createElement('div');
     d.className = 'flyt-lab';
     d.dataset.id = n.id;
-    if (dimExcept && !dimExcept.has(n.id)) d.classList.add('dim');
+    if (dimExcept && !dimExcept.has(n.id) && n.type !== 'verkgruppe') d.classList.add('dim');
+    if (n.type === 'verkgruppe') d.classList.add('verkgruppe');
+    if (!visu.overview) d.classList.add('foc');
     if (path.has(n.id)) d.classList.add('path');
     if (n.id === (visu.focus?.id || fokus)) d.classList.add('on');
     if (hitN?.has(n.id)) d.classList.add('hit');
@@ -1585,6 +1597,62 @@ function placeLabels(visu, pos, hitN) {
     el.labels.appendChild(d);
   }
   resolveOverlaps(visu);
+  clampLabels();
+  relayoutEdges();
+}
+
+// Etiketter holdes innenfor scenen (4 px kant) etter at overlappløsningen er ferdig.
+function clampLabels() {
+  const parent = el.labels.getBoundingClientRect();
+  if (!parent.width) return;
+  for (const d of el.labels.querySelectorAll('.flyt-lab')) {
+    const r = d.getBoundingClientRect();
+    let cx = r.left - parent.left + r.width / 2;
+    const min = 4 + r.width / 2, max = parent.width - 4 - r.width / 2;
+    const nx = Math.max(min, Math.min(max, cx));
+    if (Math.abs(nx - cx) > 0.5 && max >= min) d.style.left = (nx / parent.width * 100) + '%';
+  }
+}
+
+// UxBot 28.11 16:44: strekene starter og slutter 8 px utenfor etikettboksene og krysser aldri en etikett.
+// Tegnes på nytt fra de endelige etikettposisjonene (SVG tegnes før overlappløsningen flytter etikettene).
+const EDGE_MARGIN = 8;
+function relayoutEdges() {
+  const svg = el.scene.querySelector('.flyt-2d svg');
+  if (!svg) return;
+  const parent = el.labels.getBoundingClientRect();
+  const boxes = new Map();
+  for (const d of el.labels.querySelectorAll('.flyt-lab[data-id]')) {
+    const r = d.getBoundingClientRect();
+    boxes.set(d.dataset.id, { l: r.left - parent.left, r: r.right - parent.left, t: r.top - parent.top, b: r.bottom - parent.top });
+  }
+  const M = EDGE_MARGIN;
+  const all = [...boxes.values()];
+  const crosses = (p1, p2, bx) => {
+    // segment mot rektangel (Liang–Barsky)
+    let t0 = 0, t1 = 1;
+    const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+    for (const [pp, qq] of [[-dx, p1[0] - bx.l], [dx, bx.r - p1[0]], [-dy, p1[1] - bx.t], [dy, bx.b - p1[1]]]) {
+      if (pp === 0) { if (qq < 0) return false; continue; }
+      const r = qq / pp;
+      if (pp < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+    }
+    return t0 < t1;
+  };
+  svg.querySelectorAll('line[data-fra]').forEach((line) => {
+    const A = boxes.get(line.dataset.fra), B = boxes.get(line.dataset.til);
+    line.removeAttribute('visibility');
+    if (!A || !B) { line.setAttribute('visibility', 'hidden'); return; }
+    const acy = (A.t + A.b) / 2, bcy = (B.t + B.b) / 2, acx = (A.l + A.r) / 2, bcx = (B.l + B.r) / 2;
+    let p1 = null, p2 = null;
+    if (A.r + M <= B.l - M) { p1 = [A.r + M, acy]; p2 = [B.l - M, bcy]; }
+    else if (B.r + M <= A.l - M) { p1 = [A.l - M, acy]; p2 = [B.r + M, bcy]; }
+    else if (A.b + M <= B.t - M) { p1 = [acx, A.b + M]; p2 = [bcx, B.t - M]; }
+    else if (B.b + M <= A.t - M) { p1 = [acx, A.t - M]; p2 = [bcx, B.b + M]; }
+    if (!p1 || all.some((bx) => crosses(p1, p2, bx))) { line.setAttribute('visibility', 'hidden'); return; }
+    line.setAttribute('x1', p1[0]); line.setAttribute('y1', p1[1]);
+    line.setAttribute('x2', p2[0]); line.setAttribute('y2', p2[1]);
+  });
 }
 
 function hasWebGL() {
@@ -1702,7 +1770,9 @@ function placeLabelsProjected(visu, pos, hitN, t) {
     const d = document.createElement('div');
     d.className = 'flyt-lab';
     d.dataset.id = n.id;
-    if (dimExcept && !dimExcept.has(n.id)) d.classList.add('dim');
+    if (dimExcept && !dimExcept.has(n.id) && n.type !== 'verkgruppe') d.classList.add('dim');
+    if (n.type === 'verkgruppe') d.classList.add('verkgruppe');
+    if (!visu.overview) d.classList.add('foc');
     if (path.has(n.id)) d.classList.add('path');
     if (n.id === (visu.focus?.id || fokus)) d.classList.add('on');
     if (hitN?.has(n.id)) d.classList.add('hit');
@@ -1721,6 +1791,7 @@ function placeLabelsProjected(visu, pos, hitN, t) {
     el.labels.appendChild(d);
   }
   resolveOverlaps(visu);
+  clampLabels();
 }
 
 function want3D() {

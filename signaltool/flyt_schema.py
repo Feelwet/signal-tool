@@ -761,18 +761,34 @@ def selskaper_paa_vare(noder: list, kanter: list, vare_id: str) -> list[str]:
             if plants & vset:
                 found.add(n["id"])
     return sorted(found)
-def sorter_varer_etter_selskap(noder: list, kanter: list, varer: list) -> list:
-    """Sorter varer etter antall distinkte selskapsnoder med publisert rapportkant.
+_NO_BOKST = {c: i for i, c in enumerate("abcdefghijklmnopqrstuvwxyz")}
+_NO_BOKST.update({"æ": 26, "ä": 26, "ø": 27, "ö": 27, "å": 28})
 
-    Lik telling beholder opprinnelig rekkefølge (stabilt), så offisiell NHY-rekkefølge
-    ikke endres når alle fire varer har samme antall.
+
+def norsk_sorteringsnokkel(navn) -> tuple:
+    """Alfabetisk nøkkel for norsk sortering: a–z, så æ, ø, å. Tegnsetting og mellomrom sorteres før bokstaver
+    (som ICU nb uten «alternate shifted»), så «Laks, fersk filet» kommer før «Laks, fersk, hel»."""
+    out = []
+    for ch in str(navn or "").lower():
+        if ch in _NO_BOKST:
+            out.append((1, _NO_BOKST[ch]))
+        else:
+            out.append((0, ord(ch)))
+    return tuple(out)
+
+
+def sorter_varer_etter_selskap(noder: list, kanter: list, varer: list) -> list:
+    """Sorter varer etter antall distinkte selskapsnoder med publisert rapportkant (flest først).
+
+    UxBot 28.11 16:44: ved likt antall alfabetisk etter visningsnavn (norsk sortering), deretter
+    opprinnelig rekkefølge som siste tie-break (stabilt).
     """
     keyed = []
     for i, n in enumerate(varer):
         c = len(selskaper_paa_vare(noder, kanter, n["id"]))
-        keyed.append(( -c, i, n))
-    keyed.sort()
-    return [n for _, _, n in keyed]
+        keyed.append((-c, norsk_sorteringsnokkel(n.get("navn") or n.get("id")), i, n))
+    keyed.sort(key=lambda x: x[:3])
+    return [n for *_, n in keyed]
 
 
 def ticker_har_publisert_flyt(ticker: str, noder: list, kanter: list) -> bool:

@@ -250,18 +250,33 @@ def test_selskaper_paa_vare_offisiell_nhy():
         assert len(s) == 1
 
 
-def test_vare_sort_stabil_naar_like():
+def test_vare_sort_antall_og_alfabetisk_tiebreak():
+    """UxBot 28.11 16:44: flest selskaper først; ved likt antall alfabetisk etter visningsnavn (norsk)."""
+    from signaltool.flyt_schema import norsk_sorteringsnokkel
     n, k = _off()
     ov = oversikt_varer_og_land(n, k)
-    ids = [v["id"] for v in ov["varer"]]
-    again = sorter_varer_etter_selskap(n, k, list(ov["varer"]))
-    assert [v["id"] for v in again] == ids
-    # synkende antall distinkte selskaper; NHY-varene (1 selskap hver) beholder sin innbyrdes rekkefølge
+    varer = ov["varer"]
+    ids = [v["id"] for v in varer]
+    navn = [v["navn"] for v in varer]
+    again = sorter_varer_etter_selskap(n, k, list(reversed(varer)))
+    assert [v["id"] for v in again] == ids  # uavhengig av inngangsrekkefølge
     counts = [len(selskaper_paa_vare(n, k, i)) for i in ids]
     assert counts == sorted(counts, reverse=True)
-    nhy = [i for i in ids if i in ("vare:bauksitt", "vare:alumina", "vare:raaaluminium", "vare:halvfabrikata")]
-    assert nhy == ["vare:bauksitt", "vare:alumina", "vare:raaaluminium", "vare:halvfabrikata"]
-    assert ids[:2] == ["vare:raaolje", "vare:naturgass"]  # 3 selskaper (EQNR, AKRBP, VAR)
+    for (c1, n1), (c2, n2) in zip(zip(counts, navn), list(zip(counts, navn))[1:]):
+        if c1 == c2:
+            assert norsk_sorteringsnokkel(n1) <= norsk_sorteringsnokkel(n2), (n1, n2)
+    # Topp 6 etter regelen (antall, så alfabetisk). NB: Naturgass og Råolje har begge 3 selskaper, og
+    # «N» kommer før «R»; UxBots forventede liste har Råolje først, men regelen gir Naturgass først.
+    assert navn[:6] == ["Naturgass", "Råolje", "Alumina", "Bauksitt",
+                        "Halvfabrikata av aluminium", "Laks, fersk filet"]
+    assert counts[:2] == [3, 3]
+
+
+def test_norsk_sorteringsnokkel():
+    from signaltool.flyt_schema import norsk_sorteringsnokkel as K
+    assert K("Zebra") < K("Ære") < K("Ørret") < K("Ål")
+    assert K("alumina") < K("Bauksitt") < K("råolje")
+    assert K("Laks, fersk filet") < K("Laks, fersk, hel") < K("Laks, fryst filet")
 
 
 def test_flyt_lenke_bare_ved_publisert_kant():
