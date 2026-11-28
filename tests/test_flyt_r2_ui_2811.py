@@ -165,6 +165,75 @@ def test_strommer_panel_synlig_etter_klikk_390(srv):
             b.close()
 
 
+
+def knyttet_til_vare(vare_id):
+    """Samme regel som flyt.js: publisert kant til fokusvaren, eller publisert kant med fokusvarens HS-kode."""
+    noder = json.loads((ROOT / "flyt" / "noder.json").read_text(encoding="utf-8"))
+    if isinstance(noder, dict):
+        noder = noder["noder"]
+    typ = {n["id"]: n.get("type") for n in noder}
+    pub = _kanter()
+    hs = {str(e["hs_kode"]) for e in pub if e.get("hs_kode") and vare_id in (e["fra"], e["til"])}
+    sel, land = set(), set()
+    for e in pub:
+        if vare_id not in (e["fra"], e["til"]) and str(e.get("hs_kode") or "") not in hs:
+            continue
+        for end in (e["fra"], e["til"]):
+            if end == vare_id:
+                continue
+            t = typ.get(end) or end.split(":")[0]
+            if t in ("selskap", "ticker") or end.startswith("ticker:") or end.startswith("selskap:"):
+                sel.add(end)
+            elif t == "land" or end.startswith("land:"):
+                land.add(end)
+    return sel, land
+
+
+@pytest.mark.parametrize("fokus", VARER + ["vare:laks_fersk_filet"])
+@pytest.mark.parametrize("w", [390, 1280])
+def test_vare_fokus_bare_koblede_selskaper_og_land(srv, fokus, w):
+    sel, land = knyttet_til_vare(fokus)
+    assert sel and land
+    with pw.sync_playwright() as p:
+        b = _launch(p)
+        try:
+            pg = _visit(b, srv, w, f"?fokus={fokus}")
+            labs = pg.evaluate(LABS_JS)
+            # ingen andre varer enn fokusnoden
+            andre_varer = [x for x in labs if (x["id"] or "").startswith("vare:") and x["id"] != fokus]
+            assert andre_varer == [], andre_varer
+            kol = [x for x in labs if x["id"] != fokus]
+            viste_sel = [x for x in kol if (x["id"] or "").startswith(("ticker:", "selskap:"))]
+            viste_land = [x for x in kol if (x["id"] or "").startswith("land:")]
+            for x in viste_sel:
+                assert x["id"] in sel, x
+            for x in viste_land:
+                assert x["id"] in land, x
+            # ingen noder utenom selskaper, land, verk knyttet hit, og «+n andre»
+            for x in kol:
+                i = x["id"] or ""
+                assert i.startswith(("ticker:", "selskap:", "land:", "andre:", "verk:")), x
+            n_andre = 0
+            for x in kol:
+                if (x["id"] or "").startswith("andre:"):
+                    import re
+                    m = re.match(r"\+(\d+) andre", x["t"])
+                    assert m, x
+                    n_andre += int(m.group(1))
+            viste = len(viste_sel) + len(viste_land)
+            koblet = len(sel) + len(land)
+            assert n_andre == koblet - viste, (fokus, w, n_andre, koblet, viste, [x["t"] for x in kol])
+            assert viste + n_andre == koblet
+            # hop-2-land med HS-kode får stå (Storbritannia/Tyskland for råolje)
+            if fokus == "vare:raaolje" and "land:GB" in land:
+                ids = {x["id"] for x in labs}
+                # vises direkte eller inngår i «+n»
+                assert "land:GB" in ids or n_andre >= 1
+            pg.close()
+        finally:
+            b.close()
+
+
 def test_r2_skjermbilder(srv):
     with pw.sync_playwright() as p:
         b = _launch(p)
@@ -173,6 +242,7 @@ def test_r2_skjermbilder(srv):
                 for fokus, navn in (("vare:raaolje", "raaolje"), ("vare:naturgass", "naturgass"), ("NHY.OL", "nhy")):
                     pg = _visit(b, srv, w, f"?fokus={fokus}")
                     pg.screenshot(path=str(SHOTS / f"r2_lokal_{w}_{navn}.png"))
+                    pg.screenshot(path=str(SHOTS / f"r2b_lokal_{w}_{navn}.png"))
                     pg.close()
         finally:
             b.close()

@@ -71,6 +71,40 @@ function isWide() { return matchMedia('(min-width:901px)').matches; }
 function isNarrow() { return matchMedia('(max-width:499px)').matches; }
 // UxBot 28.11 17:05: vare-fokus ved 390 = fokusnode i egen rad øverst, selskaper venstre og land høyre (maks 6 + «+n andre»).
 function vareNarrow(focus) { return !!focus && isVare(focus) && isNarrow(); }
+
+// UxBot 28.11 17:26: vare-fokus viser bare selskaper og land med en publisert kant til fokusvaren.
+// En kant teller når den går til/fra fokusvaren, eller når hs_kode er en av HS-kodene på
+// publiserte kanter inn/ut av fokusvaren (SSB land–land, f.eks. NO→GB for 27090009).
+// Hop-2-land som Storbritannia og Tyskland står derfor når de har en slik HS-kant.
+function hsKoderForVare(vareId) {
+  const s = new Set();
+  for (const e of pubKanter()) {
+    if ((e.fra === vareId || e.til === vareId) && e.hs_kode) s.add(String(e.hs_kode));
+  }
+  return s;
+}
+function knyttetTilVare(vareId) {
+  const hs = hsKoderForVare(vareId);
+  const sel = new Set(), land = new Set(), anlegg = new Set();
+  for (const e of pubKanter()) {
+    const direct = e.fra === vareId || e.til === vareId;
+    const byHs = !!(e.hs_kode && hs.has(String(e.hs_kode)));
+    if (!direct && !byHs) continue;
+    for (const id of [e.fra, e.til]) {
+      if (id === vareId) continue;
+      const n = byId.get(id);
+      if (isSelskap(n)) sel.add(id);
+      else if (n && n.type === 'land') land.add(id);
+      else if (isVerk(n)) anlegg.add(id);
+    }
+  }
+  return { sel, land, anlegg, hs };
+}
+function bareKobledeVareNoder(focusNode, raw) {
+  if (!isVare(focusNode)) return raw;
+  const kn = knyttetTilVare(focusNode.id);
+  return raw.filter((n) => n.id === focusNode.id || kn.sel.has(n.id) || kn.land.has(n.id) || kn.anlegg.has(n.id));
+}
 function inUniverse(ticker) { return !!(ticker && universe.includes(ticker)); }
 function tickerPageHref(ticker) {
   return inUniverse(ticker) ? `ticker/${slug(ticker)}.html` : null;
@@ -631,7 +665,13 @@ function visibleSet(focusId) {
     else if (e.til === focusNode.id) other = e.fra;
     if (other && !nb.ids.has(other) && byId.has(other)) extra.push(byId.get(other));
   }
-  const nodes = noder.filter((n) => nb.ids.has(n.id)).concat(extra);
+  let nodes = noder.filter((n) => nb.ids.has(n.id)).concat(extra);
+  // Vare-fokus: ikke 2-hop-tilbakefall til andre varer. Kolonnene viser bare koblede selskaper og land.
+  if (isVare(focusNode)) {
+    const kn = knyttetTilVare(focusNode.id);
+    const keep = new Set([focusNode.id, ...kn.sel, ...kn.land, ...kn.anlegg]);
+    nodes = noder.filter((n) => keep.has(n.id));
+  }
   const packed = packVisible(nodes, nb.edges, focusNode);
   packed.nodes = capFocusSides(packed.nodes, packed.edges, focusNode);
   const hidden = Math.max(0, packed.nodes.length - MAX_NODES);
