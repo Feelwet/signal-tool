@@ -202,12 +202,21 @@ DRIVER_SOURCES: dict[str, tuple] = {   # "sektor:indeks" → (type, id)
 }
 
 
+def driver_date_from_series(h):
+    """Dato og verdi fra siste sluttkurs i dagsserien, ikke fra hentetidspunktet."""
+    import pandas as pd
+    s = h.dropna()
+    if getattr(s, "empty", len(s) == 0):
+        raise ValueError("ingen kurser")
+    idx = s.index[-1]
+    d = idx.date() if hasattr(idx, "date") else pd.Timestamp(idx).date()
+    return str(d), float(s.iloc[-1])
+
+
 def _driver_yahoo(sym: str) -> dict:
     import yfinance as yf
-    h = yf.Ticker(sym).history(period="15d")["Close"].dropna()
-    if h.empty:
-        raise ValueError("ingen kurser")
-    return {"date": str(h.index[-1].date()), "value": float(h.iloc[-1]), "series": f"Yahoo {sym}"}
+    d, v = driver_date_from_series(yf.Ticker(sym).history(period="15d")["Close"])
+    return {"date": d, "value": v, "series": f"Yahoo {sym}"}
 
 
 def _driver_norgesbank(path: str) -> dict:

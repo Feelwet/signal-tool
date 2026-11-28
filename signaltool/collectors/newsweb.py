@@ -27,11 +27,103 @@ QUARTERLY = re.compile(r"\bQ[1-4]\s*20\d\d\b", re.I)
 REASON_SELF = "selskapet er selv kjøper (egen bestilling)"
 REASON_Q = "kvartalsrapport (Q[1-4] 20xx)"
 REASON_TWIN = "norsk/engelsk utgave av samme melding (telles én gang)"
+REASON_EXPECTED = "forventet, ikke tildelt kontrakt"
+REASON_LOI = "letter of intent / LOI (0 poeng)"
+REASON_PREV = "tidligere tildelt kontrakt, opprinnelig tildeling ligger i 14-dagersvinduet"
 TWIN_SECONDS = 300
+WINDOW_DAYS = 14
+# AnalBot 28.11 17:33: forventet/ikke tildelt ut; LOI = 0 poeng; letter of award teller; previously awarded ut
+# bare når den opprinnelige tildelingen ligger i 14-dagersvinduet.
+EXPECTED = re.compile(
+    r"\bexpected (contract|order|award|extension)\b|"
+    r"\b(contract|order|award|extension) expected\b|"
+    r"\bexpects? (a |an |the )?(contract|order|award|extension)\b|"
+    r"\bforventet(e)? (kontrakt|ordre|tildeling|forlengelse)\b|"
+    r"\bventer (kontrakt|ordre|tildeling|forlengelse)\b",
+    re.I,
+)
+LOI = re.compile(r"\bletter of intent\b|\bLOI\b", re.I)
+PREV_AWARDED = re.compile(r"previously awarded|tidligere tildelt", re.I)
+_MONTHS = {
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+    "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+    "januar": 1, "februar": 2, "mars": 3, "april": 4, "mai": 5, "juni": 6,
+    "juli": 7, "august": 8, "september": 9, "oktober": 10, "november": 11, "desember": 12,
+}
+# «announced on 2 February 2026», «børsmeldt 2. februar 2026», «kunngjort 4. november 2026»
+ANNOUNCED = re.compile(
+    r"(?:announced on|børsmeldt|kunngjort(?: den)?)\s+(\d{1,2})[./\s]+([A-Za-zæøåÆØÅ]+)\s+(\d{4})",
+    re.I,
+)
 
 
 def _nums(text: str) -> list[str]:
     return sorted(re.findall(r"\d+(?:[.,]\d+)?", text or ""))
+
+
+def window_start(now=None, days: int = WINDOW_DAYS):
+    """Starten på tellingsvinduet (UTC), samme regel som poengene i pipeline (nå minus 14 dager)."""
+    ts = pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now)
+    if ts.tzinfo is None:
+        ts = ts.tz_localize("UTC")
+    else:
+        ts = ts.tz_convert("UTC")
+    return ts - pd.Timedelta(days=days)
+
+
+def announced_dates(text: str) -> list[date]:
+    """Datoer for opprinnelig kunngjøring, hentet fra meldingsteksten."""
+    out = []
+    for m in ANNOUNCED.finditer(text or ""):
+        mon = _MONTHS.get(m.group(2).lower())
+        if not mon:
+            continue
+        try:
+            out.append(date(int(m.group(3)), mon, int(m.group(1))))
+        except ValueError:
+            continue
+    return out
+
+
+def _orig_in_window(row, df: pd.DataFrame, start, body_fn) -> bool:
+    """True hvis den opprinnelige tildelingen ligger i 14-dagersvinduet (dato i teksten, eller sitert melding i datasettet)."""
+    body = body_fn(int(row.id)) if body_fn is not None else None
+    pub0 = pd.Timestamp(row.published)
+    if pub0.tzinfo is None:
+        pub0 = pub0.tz_localize("UTC")
+    else:
+        pub0 = pub0.tz_convert("UTC")
+    start_d, end_d = start.date(), pub0.date()
+    for d in announced_dates(body or ""):
+        if start_d <= d <= end_d:
+            return True
+    if df is None or df.empty or not body:
+        return False
+    pub = pd.Timestamp(row.published)
+    if pub.tzinfo is None:
+        pub = pub.tz_localize("UTC")
+    else:
+        pub = pub.tz_convert("UTC")
+    for _, o in df.iterrows():
+        if int(o.id) == int(row.id) or (o.issuer or "") != (row.issuer or ""):
+            continue
+        op = pd.Timestamp(o.published)
+        if op.tzinfo is None:
+            op = op.tz_localize("UTC")
+        else:
+            op = op.tz_convert("UTC")
+        if not (start <= op < pub):
+            continue
+        title = (o.title or "").strip()
+        if title and title.lower() in body.lower():
+            # tell bare hvis den opprinnelige meldingen selv teller som kontrakt (ellers blir signeringen den eneste i vinduet)
+            if "excluded_reason" in df.columns and str(o.get("excluded_reason") or ""):
+                continue
+            if "contract" in df.columns and not bool(o.get("contract")) and not bool(o.get("contract_raw", True)):
+                continue
+            return True
+    return False
+
 
 
 def same_content(a: str, b: str, min_numbers: int = 3, min_share: float = 0.8) -> bool:
@@ -45,9 +137,11 @@ def same_content(a: str, b: str, min_numbers: int = 3, min_share: float = 0.8) -
     return len(sa & sb) / max(min(len(sa), len(sb)), 1) >= min_share   # den ene utgaven kan ha ekstra kontakttall
 
 
-def mark_contracts(df: pd.DataFrame, body_fn=None) -> pd.DataFrame:
-    """Rydder kontraktsflagget: tar ut egne bestillinger og kvartalsrapporter, slår sammen språktvillinger (samme utsteder, samme dag,
-    publisert innen 5 min, samme innhold). Setter kolonnene `excluded_reason` og `twin_of`. Idempotent (regner fra grunnflagget)."""
+def mark_contracts(df: pd.DataFrame, body_fn=None, now=None) -> pd.DataFrame:
+    """Rydder kontraktsflagget: tar ut egne bestillinger, kvartalsrapporter, forventede (ikke tildelte) meldinger og LOI,
+    slår sammen språktvillinger (samme utsteder, samme dag, publisert innen 5 min, samme innhold), og tar ut
+    «previously awarded» når den opprinnelige tildelingen ligger i 14-dagersvinduet.
+    Setter kolonnene `excluded_reason` og `twin_of`. Idempotent (regner fra grunnflagget)."""
     if df is None or df.empty or "title" not in df.columns:
         return df
     if "contract" not in df.columns:
@@ -59,9 +153,13 @@ def mark_contracts(df: pd.DataFrame, body_fn=None) -> pd.DataFrame:
     t = df["title"].fillna("")
     self_b = t.apply(lambda x: bool(SELF_BUYER.search(x)))
     qrep = t.apply(lambda x: bool(QUARTERLY.search(x)))
+    exp = t.apply(lambda x: bool(EXPECTED.search(x)))
+    loi = t.apply(lambda x: bool(LOI.search(x)))
     df["excluded_reason"] = ""
     df.loc[base & self_b, "excluded_reason"] = REASON_SELF
     df.loc[base & ~self_b & qrep, "excluded_reason"] = REASON_Q
+    df.loc[base & (df["excluded_reason"] == "") & exp, "excluded_reason"] = REASON_EXPECTED
+    df.loc[base & (df["excluded_reason"] == "") & loi, "excluded_reason"] = REASON_LOI
     df["twin_of"] = None
     live = base & (df["excluded_reason"] == "")
     if body_fn is not None and live.any():
@@ -79,6 +177,11 @@ def mark_contracts(df: pd.DataFrame, body_fn=None) -> pd.DataFrame:
             else:
                 df.loc[i, "excluded_reason"] = REASON_TWIN
                 df.loc[i, "twin_of"] = int(df.loc[twin, "id"])
+    start = window_start(now)
+    live = base & (df["excluded_reason"] == "")
+    for i, r in df[live].iterrows():
+        if PREV_AWARDED.search(r.title or "") and _orig_in_window(r, df, start, body_fn):
+            df.loc[i, "excluded_reason"] = REASON_PREV
     df["contract"] = base & (df["excluded_reason"] == "")
     return df
 
@@ -94,9 +197,9 @@ def mark_bids(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def _finish(df: pd.DataFrame) -> pd.DataFrame:
-    """Bud/oppkjøp, deretter egne bestillinger/kvartalsrapporter/språktvillinger. Tekst hentes bare for kontraktsmeldinger
-    fra samme utsteder og dag (≥ 2 treff)."""
+def _finish(df: pd.DataFrame, now=None) -> pd.DataFrame:
+    """Bud/oppkjøp, deretter egne bestillinger/kvartalsrapporter/forventet/LOI/språktvillinger/previously awarded.
+    Tekst hentes for kontraktsmeldinger fra samme utsteder og dag (≥ 2 treff), og for «previously awarded»-titler."""
     df = mark_bids(df)
     if df is None or df.empty:
         return df
@@ -104,9 +207,10 @@ def _finish(df: pd.DataFrame) -> pd.DataFrame:
     cand = df[df["contract"]].copy()
     cand["_d"] = cand["published"].dt.tz_convert("Europe/Oslo").dt.date
     need = set(cand[cand.duplicated(["issuer", "_d"], keep=False)]["id"].astype(int))
+    need |= set(cand[cand["title"].fillna("").apply(lambda x: bool(PREV_AWARDED.search(x)))]["id"].astype(int))
     def body(mid: int):
         return NWI.body(mid) if mid in need else None
-    return mark_contracts(df, body)
+    return mark_contracts(df, body, now=now)
 
 
 def _collect(days=60) -> tuple[pd.DataFrame, str]:
