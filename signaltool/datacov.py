@@ -58,18 +58,35 @@ def _fmt(k: str, v) -> str:
     return E(str(v)[:10] if k == "next_earnings" else str(v))
 
 
+NK_KEYS = {"marketCap": "mcap", "trailingPE": "pe"}   # AnalBot 28.11 (3a): Nøkkeltall er eneste kilde for disse på tickersiden
+
+
+def nk_value(e: dict, k: str):
+    """Visningsverdien fra Nøkkeltall (nokkeltall.compute) for markedsverdi/P/E; None når Nøkkeltall viser «mangler»."""
+    nk = e.get("_nk")
+    if nk is None:
+        from . import nokkeltall as NK
+        nk = NK.compute(e)
+    return next((f.get("value") for f in nk.get("fields") or [] if f.get("key") == NK_KEYS[k]), None)
+
+
 def card(e: dict) -> str:
     etf = is_etf(e)
-    rows = []
+    rows, have, of = [], 0, 0
     for k, lab in FIELDS:
         if etf and k not in ETF_ONLY:
             cell = f'<span class="mut">{NOT_REL}</span>'
         else:
-            v = _val(e, k)
-            cell = f'<span class="mut">{NA}</span>' if v is None else _fmt(k, v)
+            of += 1
+            if k in NK_KEYS:
+                v = nk_value(e, k)
+                cell = f'<span class="mut">{NA}</span>' if v is None else E(str(v))
+            else:
+                v = _val(e, k)
+                cell = f'<span class="mut">{NA}</span>' if v is None else _fmt(k, v)
+            have += v is not None
         rows.append(f"<tr><td>{lab}</td><td>{cell}</td></tr>")
-    c = coverage(e)
-    return (f'<div class="card dcov"><h2 style="margin-top:0">Grunndata <span class="mut" style="font-weight:400;font-size:.7em">{c["have"]} av {c["of"]}'
+    return (f'<div class="card dcov"><h2 style="margin-top:0">Grunndata <span class="mut" style="font-weight:400;font-size:.7em">{have} av {of}'
             f'{" (ETF)" if etf else ""}</span></h2><table>{"".join(rows)}</table></div>')
 
 

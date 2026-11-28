@@ -322,6 +322,10 @@ def cell_and_mobile(tr: dict) -> tuple[str, str]:
     return f'{svg}{_change_html(tr, mobile=False)}', f'{svg_m}{_change_html(tr, mobile=True)}'
 
 
+SCORE_MEANS = "Måler hvor mye temaet omtales i nyhetene, ikke retning eller kursvirkning."   # AnalBot 28.11 (5a)
+SCORE_MEANS_HTML = f'<p class="tt-means" style="font-size:13px;line-height:18px;color:var(--mut);margin:0 0 8px">{E(SCORE_MEANS)}</p>'
+
+
 def block(themes: list, snap: dict, *, score_badge, as_of: date | None = None,
           log_path: Path | None = None, ok: bool | None = None, pre: str = "",
           source_html: str = "", score_info_html: str = "", today: date | None = None) -> str:
@@ -354,7 +358,7 @@ def block(themes: list, snap: dict, *, score_badge, as_of: date | None = None,
             f'<td class="tt-tr">{desk}</td></tr>')
     js = JS if active else ""
     return (
-        f'{stripe}<div class="card tw tt-card"><h2 style="margin-top:0">Temascore{source_html}</h2>'
+        f'{stripe}<div class="card tw tt-card"><h2 style="margin-top:0">Temascore{source_html}</h2>' f'{SCORE_MEANS_HTML}'
         f'<table id="tt-tab"><thead><tr><th>#</th><th>Tema</th>'
         f'<th>Score {score_info_html}</th><th>Overskrifter 3d</th>{th_tr}</tr></thead>'
         f'<tbody>{"".join(rows)}</tbody></table>'

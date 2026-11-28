@@ -15,7 +15,7 @@ const MISS_CHAIN = 'Mangler data for verdikjeden';
 
 const meta = JSON.parse(document.getElementById('flyt-meta')?.textContent || '{}');
 const DATA_BASE = meta.data_base || 'flyt';
-const KURS_URL = meta.kurs_url || 'data.json';
+const KURS_URL = meta.kurs_url || 'flyt/kurs.json';
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -31,7 +31,7 @@ const el = {
 
 let noder = [], kanter = [], scenarioer = [];
 let byId = new Map();
-let kurs = {}; // ticker -> entry from data.json
+let kurs = {}; // ticker -> entry from flyt/kurs.json
 let universe = meta.universe || [];
 let fokus = null;
 let mode = 'kart'; // kart | liste

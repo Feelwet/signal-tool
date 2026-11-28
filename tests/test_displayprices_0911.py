@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import pytest
 from signaltool import displayprices as DP, stockrow as SR, trender as T, verdikjeder as V, site
 
-SNAP = Path(__file__).resolve().parent.parent / "site" / "data.json"
+SNAP = Path(__file__).resolve().parent / "fixtures" / "snap_2809.json"
 DISP = {"4063.T": {"last_date": "2026-11-09", "ret_5d": -0.088, "ret_20d": -0.1111},
         "AMAT": {"last_date": "2026-11-06", "ret_5d": -0.1471, "ret_20d": -0.3438},
         "MP": {"last_date": "2026-11-06", "ret_5d": -0.105, "ret_20d": 0.0},
@@ -149,7 +149,7 @@ def test_site_byte_identical_with_and_without_display_prices(tmp_path, monkeypat
     diff = [f for f in fa if (a / f).read_bytes() != (b / f).read_bytes()]
     assert diff == ['trender.html'], diff
     assert snaps['uten'] == snaps['med']
-    for f in ('index.html', 'portefolje.html', 'tickere.html', 'data.json'):
+    for f in ('index.html', 'portefolje.html', 'tickere.html', 'flyt/kurs.json'):
         if (a / f).exists():
             assert (a / f).read_bytes() == (b / f).read_bytes(), f
 

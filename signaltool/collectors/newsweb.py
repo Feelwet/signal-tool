@@ -12,6 +12,22 @@ MSG_URL = "https://newsweb.oslobors.no/message/{}"
 NOT_CONTRACT = re.compile(r"share related|share award|aksje|option|opsjon|incentive|legal|proceeding|terminat|cancel|dispute|arbitrat|lawsuit|søksmål|"
                           r"financial calendar|presentation|webcast|invitation|buy-?back", re.I)
 CONTRACT_WORDS = ["contract", "kontrakt", "order", "award", "framework agreement", "rammeavtale", "letter of intent"]
+# AnalBot 28.11 (1a): kontantbud, tilbud, tvangsinnløsning og pliktig tilbud er «Bud/oppkjøp», ikke kontrakt (0 poeng),
+# både for budgiver og målselskap. Gjelder titler som ellers ville vært «Kontrakter».
+BID = re.compile(r"purchase order for (all )?(the )?shares|cash purchase order|\boffer\b|tender offer|takeover|kontantbud|\bbud\b|"
+                 r"\btilbud\b|tilbudet|compulsory acquisition|tvangsinnl|mandatory offer|pliktig tilbud|squeeze-?out", re.I)
+BID_LABEL = "Bud/oppkjøp"
+
+
+def mark_bids(df: pd.DataFrame) -> pd.DataFrame:
+    """Setter bid=True og contract=False for bud-/oppkjøpsmeldinger. Idempotent; tom DataFrame uendret."""
+    if df is None or df.empty or "title" not in df.columns:
+        return df
+    t = df["title"].fillna("").str.lower()
+    old = df["contract"] if "contract" in df.columns else t.apply(lambda x: any(w in x for w in CONTRACT_WORDS) and not NOT_CONTRACT.search(x))
+    df["bid"] = t.apply(lambda x: bool(BID.search(x)))
+    df["contract"] = old & ~df["bid"]
+    return df
 
 
 def _collect(days=60) -> tuple[pd.DataFrame, str]:
@@ -36,6 +52,7 @@ def _collect(days=60) -> tuple[pd.DataFrame, str]:
     df["insider_trade"] = df["category"].str.contains("MANAGERS", case=False)
     t = df["title"].str.lower()
     df["contract"] = t.apply(lambda x: any(w in x for w in CONTRACT_WORDS) and not NOT_CONTRACT.search(x))
+    df = mark_bids(df)
     return df, f"ok ({len(df)} announcements in {days}d)"
 
 
@@ -46,7 +63,7 @@ def collect(days=60) -> tuple[pd.DataFrame, str]:
     if p.exists():
         try:
             df, st = pd.read_pickle(p)
-            return df, f"{st} – gjenbrukt fra dagens første kjøring"
+            return mark_bids(df), f"{st} – gjenbrukt fra dagens første kjøring"
         except Exception:
             pass
     df, st = _collect(days)

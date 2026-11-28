@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from signaltool import mine, site, tickerlist as TL
 
-SNAP = Path(__file__).resolve().parent.parent / "site" / "data.json"
+SNAP = Path(__file__).resolve().parent / "fixtures" / "snap_2809.json"
 
 
 def test_storage_key_and_param():
@@ -61,6 +61,6 @@ def test_build_wires_mine_without_touching_counts(tmp_path, monkeypatch):
     t = snap["tickers"][0]["ticker"]
     page = (out / "ticker" / f"{site.slug(t)}.html").read_text()
     assert f'class="mstar" data-t="{t}"' in page
-    assert "minliste" not in (out / "data.json").read_text()
+    assert "minliste" not in (out / "flyt" / "kurs.json").read_text() and not (out / "data.json").exists()
     assert json.dumps([(e["ticker"], e.get("category")) for e in snap["tickers"]]) == before
     assert not re.search("rob" + "ust", idx + tl, re.I)

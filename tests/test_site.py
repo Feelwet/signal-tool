@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from signaltool import site
 
-SNAP = Path(__file__).resolve().parent.parent / "site" / "data.json"
+SNAP = Path(__file__).resolve().parent / "fixtures" / "snap_2809.json"
 
 
 def test_css_is_dark():

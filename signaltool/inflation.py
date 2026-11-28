@@ -90,8 +90,7 @@ def imf_weo_cn(today=None) -> dict:
 
 def _prev_card(k):
     from .config import ROOT
-    for load in (lambda: json.loads((ROOT / "data" / "snapshots" / "latest.json").read_text()),
-                 lambda: requests.get("https://feelwet.github.io/signal-tool/data.json", timeout=30).json()):
+    for load in (lambda: json.loads((ROOT / "data" / "snapshots" / "latest.json").read_text()),):   # data.json publiseres ikke lenger
         try:
             v = load()["macro"]["inflation"]["cards"][k]
             if v:
@@ -195,8 +194,7 @@ def _rate_no():
         except Exception:
             time.sleep(2 * (i + 1))
     from .config import ROOT
-    loaders = (lambda: json.loads((ROOT / "data" / "snapshots" / "latest.json").read_text()),
-               lambda: requests.get("https://feelwet.github.io/signal-tool/data.json", timeout=30).json())
+    loaders = (lambda: json.loads((ROOT / "data" / "snapshots" / "latest.json").read_text()),)   # data.json publiseres ikke lenger
     for load in loaders:
         try:
             prev = load()["macro"]["inflation"]["rates"]["NO"]
@@ -281,9 +279,24 @@ def _E(x):
     return html.escape("" if x is None else str(x))
 
 
-def _next_meeting(cal, names):
-    ev = sorted((e for e in cal or [] if (e.get("kind") == "sentralbank") and any(n.lower() in (e.get("source", "") + " " + e.get("title", "")).lower() for n in names)), key=lambda e: e.get("date", ""))
-    return ev[0] if ev else None
+def _cb_url(e: dict) -> str | None:
+    """Kilde-URL for møtedatoen: sentralbankens egen kalenderside (aldri utledet dato)."""
+    from .collectors import calendar_cb as CB
+    if e.get("url"):
+        return e["url"]
+    src = (e.get("source") or "").lower()
+    return CB.FED_URL if "federal reserve" in src or "fomc" in src else CB.ECB_URL if src.startswith("ecb") else None
+
+
+def _next_meeting(cal, names, today=None):
+    """AnalBot 28.11 (3b): neste møte fra sentralbankens egen kalender, dato ≥ i dag; estimerte datoer brukes ikke.
+    None → «ikke i kalenderen»."""
+    from datetime import date as _d
+    t = (today or _d.today()).isoformat()
+    ev = sorted((e for e in cal or [] if (e.get("kind") == "sentralbank") and (e.get("date") or "") >= t
+                 and "estimert" not in (e.get("source") or "").lower() and not e.get("estimated") and _cb_url(e)
+                 and any(n.lower() in (e.get("source", "") + " " + e.get("title", "")).lower() for n in names)), key=lambda e: e.get("date", ""))
+    return dict(ev[0], url=_cb_url(ev[0])) if ev else None
 
 
 MN = ["jan", "feb", "mars", "april", "mai", "juni", "juli", "aug", "sept", "okt", "nov", "des"]
@@ -446,14 +459,16 @@ def html_block(inf: dict | None, cal: list | None, today=None) -> str:
             fcl = '<div class="fcl mut">Ingen prognose</div>'
         rt = R.get(k)
         tgt = (f'<div class="src">Mål: <a href="{_E(CN_TARGET["url"])}" target="_blank" rel="noopener">{_E(CN_TARGET["label"])}</a> – {_E(CN_TARGET["source"])}</div>' if k == "CN" else "")
-        nm = _next_meeting(cal, cb)
+        nm = _next_meeting(cal, cb, today)
+        nm_html = (f'{_E(nm["date"])} {_E(nm.get("time") or "")} <span class=src>· <a href="{_E(nm["url"])}" target="_blank" rel="noopener">'
+                   f'{_E(nm.get("source") or "kalender")}</a></span>') if nm else ""
         cards.append(f'<div class="infl-card"><b>{_E(name)}</b>'
                      f'<div class="big">{_E(meas)} {"–" if not last else _nf(last[1]) + " %"}</div>'
                      f'<div class="src">{_E(msrc)}{f" · {_E(last[0])}" if last else " · Mangler data"}{" · <b>⏱ Utdatert</b>" if stale else ""}</div>{sub}'
                      f'{(card_chart(hist, f, col, today, floor=-2.0, target=2.0, tlabel=CN_TARGET["label"]) if k == "CN" else card_chart(hist, f, col, today)) if len(hist) > 1 else ""}{fcl}'
                      f'{tgt}'
                      f'<p style="margin:6px 0 0">Styringsrente: {f"<b>{_nf(rt["rate"], 2)} %</b> <span class=src>{_E(rt["source"])}, {_E(rt["date"])}</span>" if rt else ("<span class=mut>ingen fri kilde</span>" if k == "CN" else "<span class=mut>ikke hentet</span>")}<br>'
-                     f'Neste møte: {"<span class=mut>LPR settes den 20. hver måned</span>" if k == "CN" else ""}{"" if k == "CN" else f"{_E(nm["date"])} {_E(nm.get("time") or "")}" + (" (estimert)" if "estimert" in nm.get("source", "").lower() else "") if nm else "<span class=mut>ikke i kalenderen (45 dager frem)</span>"}</p></div>'.replace("Neste møte: <span class=mut>LPR settes den 20. hver måned</span><span class=mut>ikke i kalenderen (45 dager frem)</span>", "Neste møte: <span class=mut>LPR settes den 20. hver måned</span>"))
+                     f'Neste møte: {"<span class=mut>LPR settes den 20. hver måned</span>" if k == "CN" else ""}{"" if k == "CN" else nm_html if nm else "<span class=mut>ikke i kalenderen (45 dager frem)</span>"}</p></div>'.replace("Neste møte: <span class=mut>LPR settes den 20. hver måned</span><span class=mut>ikke i kalenderen (45 dager frem)</span>", "Neste møte: <span class=mut>LPR settes den 20. hver måned</span>"))
     two = f'<line x1="{L}" x2="{W-8}" y1="{Y(2):.1f}" y2="{Y(2):.1f}" stroke="#8b949e" stroke-dasharray="1 3" stroke-width="1"/><text x="{W-10}" y="{Y(2)-4:.1f}" text-anchor="end">2 % mål</text>'
     svg = (f'<svg class="infl-svg" viewBox="0 0 {W} {H}" role="img" aria-label="Inflasjon siste 5 år, årlig prosent, per land">{grid}{years}{two}{"".join(lines)}</svg>')
     return (f'{CSS}<div class="card" id="inflasjon"><h2 style="margin-top:0">Inflasjon siste 5 år (årlig %, faktiske tall)</h2>'

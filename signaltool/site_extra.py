@@ -189,10 +189,11 @@ def decision_html(e: dict) -> str:
               ("Momentum 12-1 mnd", pct(d.get("mom12_1"))),
               ("Analytikerestimat i år, endring 30 / 90 d", f'{pct(d.get("eps_rev30"))} / {pct(d.get("eps_rev90"))}'
                + ("" if d.get("eps_up30") is None else f' <span class="mut">({int(d["eps_up30"])} opp, {int(d.get("eps_down30") or 0)} ned siste 30 d)</span>'))]
-    mc = d.get("marketCap")
-    rows_v = [("P/E siste 12 mnd / fremover", f'{num(d.get("trailingPE"), 1)} / {num(d.get("forwardPE"), 1)}'),
-              ("EV/EBITDA", num(d.get("enterpriseToEbitda"), 1)), ("P/B", num(d.get("priceToBook"), 1)),
-              ("Markedsverdi", "–" if not mc else (f"{mc/1e9:,.1f}".replace(",", " ").replace(".", ",") + f" mrd. {E(cur)}")),
+    from . import datacov as DC   # AnalBot 28.11 (3a): P/E, P/B og markedsverdi fra Nøkkeltall (samme verdi overalt)
+    nkv = lambda k: DC.nk_value(e, k) if k in DC.NK_KEYS else next((f.get("value") for f in (e.get("_nk") or {}).get("fields") or [] if f.get("key") == k), None)
+    rows_v = [("P/E siste 12 mnd / fremover", f'{E(nkv("trailingPE") or "–")} / {num(d.get("forwardPE"), 1)}'),
+              ("EV/EBITDA", num(d.get("enterpriseToEbitda"), 1)), ("P/B", E(nkv("pb") or "–")),
+              ("Markedsverdi", E(nkv("marketCap") or "–")),
               ("Utbytte", "–" if d.get("dividendYield") is None else f'{d["dividendYield"]:.2f} %'),
               ("Analytikere (gratis Yahoo-data)", "–" if not d.get("numberOfAnalystOpinions") else
                f'{E(REC_NO.get(d.get("recommendationKey"), d.get("recommendationKey")))}, {int(d["numberOfAnalystOpinions"])} stk, snittmål {num(d.get("targetMeanPrice"))} ({pct(d.get("target_upside"))})')]
@@ -350,6 +351,8 @@ def pead_exp_html(e: dict) -> str:
 
 def thesis_html(e: dict, themes: dict) -> str:
     th = P.thesis(e, themes, stop=False)   # AnalBot-veto 25.10: ingen stopp-/inngangsnivå på siden (regnes fortsatt)
+    if th.get("brutt"):   # AnalBot/UxBot 28.11 (2): brutt vilkår ved generering → ingen tese, bare statuslinje uten ramme/ikon
+        return f'<p class="tese-none" id="tese" style="font-size:13px;line-height:18px;color:var(--mut);margin:8px 0">{E(P.NO_THESIS)}</p>'
     return (f'<div class="card thesis" id="tese"><h2 style="margin-top:0">Testbar tese</h2>'
             f'<p><b>Tese:</b> {E(th["tese"])}</p><p class="ok-line"><b>✔ Bekreftes hvis</b> {E(th["bekreftes"])}</p>'
             f'<p class="no-line"><b>✘ Avkreftes hvis</b> {E(th["avkreftes"])}</p>'

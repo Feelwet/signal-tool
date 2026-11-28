@@ -188,8 +188,35 @@ def copy_static(site: Path | None = None) -> None:
         shutil.copy2(src_rm, site / "flyt" / "README.md")
 
 
+KURS_PATH = "flyt/kurs.json"   # AnalBot 28.11: erstatter site/data.json (hele snapshotet publiseres ikke lenger)
+
+
+def kurs_json(snap: dict | None) -> dict:
+    """Bare feltene Flyt-panelet viser: ticker, 5/20-dagers avkastning, risikonivå og røde flagg."""
+    out = []
+    for e in (snap or {}).get("tickers") or []:
+        st, rk = e.get("stats") or {}, e.get("_risk") or {}
+        r = {"ticker": e.get("ticker"), "stats": {"ret_5d": st.get("ret_5d"), "ret_20d": st.get("ret_20d")}}
+        if rk.get("level"):
+            r["_risk"] = {"level": rk["level"]}
+        for k in ("flags", "cat_flags", "_flag"):
+            if e.get(k):
+                r[k] = e[k]
+        out.append(r)
+    return {"date": (snap or {}).get("date"), "tickers": out}
+
+
+def write_kurs(path: Path, snap: dict | None) -> Path:
+    import json
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(kurs_json(snap), default=str, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
 def write(site: Path | None = None, snap=None, **kw) -> Path:
     site = Path(site or SITE)
+    kw.setdefault("kurs_url", KURS_PATH)
     copy_static(site)
     out = site / "flyt.html"
     if kw.get("noder") is None:

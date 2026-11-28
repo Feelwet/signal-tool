@@ -116,6 +116,9 @@ def _primary(e: dict) -> str | None:
     return ks[0] if ks else None
 
 
+NO_THESIS = "Ingen gyldig tese i dag"
+
+
 def thesis(e: dict, themes: dict | None = None, stop: bool = True) -> dict:
     """{'tese','bekreftes','avkreftes'} built from the ticker's actual signals and levels."""
     d, t = e.get("decision") or {}, e["ticker"]
@@ -140,29 +143,48 @@ def thesis(e: dict, themes: dict | None = None, stop: bool = True) -> dict:
     tese = (f"{t} kan stige fordi: {', '.join(parts)}{th_txt}." if parts else f"{t} har ingen tydelig signaltype i dag.") + hist
     # confirmation: one measurable level
     hi20, hi52, rel20 = d.get("hi20"), d.get("hi52"), d.get("rel_bench_20d")
+    close, sma20 = d.get("close"), d.get("sma20")
+    brudd = []   # AnalBot 28.11 (2): vilkår som allerede er brutt ved generering
+    below20 = bool(close is not None and sma20 and close < sma20)
+    neg = rel20 is not None and rel20 < 0
     if "pead" in types:
         conf = f"kursen holder seg over 20-dagers snitt ({_lvl(d.get('sma20'))}) og analytikerne fortsetter å oppjustere (estimat 30 d i dag {_p(d.get('eps_rev30'))})."
+        if below20:
+            brudd.append("sluttkurs under 20-dagers snitt")
     elif "theme_market" in types and th:
         conf = f"tema-scoren for «{th[0]['name']}» holder seg over 1,5 (i dag {th[0].get('score', 0):.2f})."
+        if (th[0].get("score") or 0) < 1.5:
+            brudd.append("tema-score under 1,5")
     elif near_level(hi20, d.get("close")):
         conf = f"sluttkurs over 20-dagers toppen {_lvl(hi20)} (i dag {_lvl(d['close'])})."
     elif near_level(hi52, d.get("close")):
         conf = f"sluttkurs over 52-ukers toppen {_lvl(hi52)} (i dag {_lvl(d['close'])}, {_p(d['close']/hi52-1)} under)."
     elif d.get("sma20"):
         conf = f"kursen holder seg over 20-dagers snitt ({_lvl(d['sma20'])}) og slår fortsatt {bn} over 20 d (i dag {_p(rel20)})."
+        if below20:
+            brudd.append("sluttkurs under 20-dagers snitt")
+        if neg:
+            brudd.append(f"svakere enn {bn} siste 20 d")
     else:
         conf = f"aksjen fortsetter å slå {bn} de neste 20 dagene (siste 20 d: {_p(rel20)})."
+        if neg:
+            brudd.append(f"svakere enn {bn} siste 20 d")
     lv = levels(e) if stop else {}
     inv = []
     if lv.get("stop"):
         inv.append(f"sluttkurs under {_lvl(lv['stop'])} ({lv['stop_name']})")
     if d.get("next_earnings") and d.get("days_to_earnings") is not None and 0 <= d["days_to_earnings"] <= 90:
         inv.append(f"neste rapport {d['next_earnings']} skuffer (kursfall på rapportdagen)")
+    lvc = lv if stop else levels(e)
+    if lvc.get("stop") and close is not None and close < lvc["stop"]:
+        brudd.append("sluttkurs under stopp-nivået")
     if th and not inv:
         inv.append(f"tema-scoren faller under 1 (i dag {th[0].get('score', 0):.2f})")
+        if (th[0].get("score") or 0) < 1:
+            brudd.append("tema-score under 1")
     if not inv:
         inv.append("signalet blir ikke fulgt opp med nye bekreftelser innen 20 handelsdager")
-    return {"tese": tese, "bekreftes": conf, "avkreftes": " – eller ".join(inv[:2]) + "."}
+    return {"tese": tese, "bekreftes": conf, "avkreftes": " – eller ".join(inv[:2]) + ".", "brutt": bool(brudd), "brudd": brudd}
 
 
 def near_level(level, close, max_dist: float = CONF_MAX_DIST) -> bool:
@@ -187,4 +209,6 @@ def net_note(e: dict) -> str:
 
 def one_liner(e: dict, themes: dict | None = None) -> str:
     th = thesis(e, themes)
+    if th.get("brutt"):
+        return NO_THESIS
     return f"Bekreftes hvis {th['bekreftes']} Avkreftes hvis {th['avkreftes']}"

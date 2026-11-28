@@ -18,7 +18,15 @@ REQUIRED = {
 }
 
 
-def check(site: Path) -> list[str]:
+def _snap_path(snap: Path | None) -> Path:
+    """Snapshotet bygget kom fra (data/snapshots/latest.json). site/data.json publiseres ikke lenger (AnalBot 28.11)."""
+    if snap is not None:
+        return Path(snap)
+    from .config import ROOT
+    return ROOT / "data" / "snapshots" / "latest.json"
+
+
+def check(site: Path, snap: Path | None = None) -> list[str]:
     problems = []
     idx = site / "index.html"
     if not idx.exists():
@@ -34,11 +42,11 @@ def check(site: Path) -> list[str]:
         txt = p.read_text(errors="replace")
         problems += [f"{f}: mangler «{x}»" for x in needles if x not in txt]
     try:
-        d = json.loads((site / "data.json").read_text())
+        d = json.loads(_snap_path(snap).read_text())
         if not d.get("date") or not d.get("themes"):
-            problems.append("data.json mangler dato eller temaer")
+            problems.append("snapshot mangler dato eller temaer")
     except (OSError, ValueError) as ex:
-        problems.append(f"data.json uleselig: {ex}")
+        problems.append(f"snapshot uleselig: {ex}")
     try:
         from .theme_maps import MAPS
         problems += [f"tema/{M['file']}.html mangler" for M in MAPS.values() if not (site / "tema" / f"{M['file']}.html").exists()]
@@ -48,13 +56,13 @@ def check(site: Path) -> list[str]:
         problems.append("ingen ticker-sider")
     try:
         from .config import LOGS
-        problems += log_page_problems(site, LOGS / "categories.csv")
+        problems += log_page_problems(site, LOGS / "categories.csv", snap)
     except Exception as ex:
         problems.append(f"loggsjekk feilet: {ex}")
     return problems
 
 
-def log_page_problems(site: Path, log: Path) -> list[str]:
+def log_page_problems(site: Path, log: Path, snap: Path | None = None) -> list[str]:
     """Hver ticker i fremoverloggen for siste dato (alle kategorier) skal ha ticker/<slug>.html. Sider for tickere som ikke er
     i dagens logg er bare lov for kandidater som bevisst ikke logges (ETF-er o.l., categories.loggable) – ellers feil."""
     import csv
@@ -69,7 +77,7 @@ def log_page_problems(site: Path, log: Path) -> list[str]:
     pages = {p.stem for p in (site / "ticker").glob("*.html")}
     out = [f"ticker/{slug(t)}.html mangler (i loggen {last})" for t in sorted(today) if slug(t) not in pages]
     try:
-        dj = json.loads((site / "data.json").read_text())
+        dj = json.loads(_snap_path(snap).read_text())
     except (OSError, ValueError):
         dj = {}
     if str(dj.get("date")) != last:

@@ -6,6 +6,8 @@ import re
 from datetime import date, datetime
 from .. import http
 
+FED_URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+ECB_URL = "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
 MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
                                         "September", "October", "November", "December"], 1)}
 
@@ -22,7 +24,7 @@ def fomc(html: str) -> list[dict]:
             last = re.findall(r"\d+", days)
             if mon in MONTHS and last:
                 out.append({"date": date(year, MONTHS[mon], int(last[-1])).isoformat(), "time": "20:00",
-                            "source": "Federal Reserve", "title": "FOMC rentebeslutning" + (" + prognoser (SEP)" if "*" in days else "")})
+                            "source": "Federal Reserve", "url": FED_URL, "title": "FOMC rentebeslutning" + (" + prognoser (SEP)" if "*" in days else "")})
     return out
 
 
@@ -31,19 +33,19 @@ def ecb(html: str) -> list[dict]:
     for d, txt in re.findall(r"<dt>\s*(\d{2}/\d{2}/\d{4})\s*</dt>\s*<dd>\s*([^<]+)", html):
         if "monetary policy meeting" in txt and "non-monetary" not in txt and ("Day 2" in txt or "Day" not in txt):
             out.append({"date": datetime.strptime(d, "%d/%m/%Y").date().isoformat(), "time": "14:15",
-                        "source": "ECB", "title": "ECB rentebeslutning og pressekonferanse"})
+                        "source": "ECB", "url": ECB_URL, "title": "ECB rentebeslutning og pressekonferanse"})
     return out
 
 
 def collect() -> tuple[list[dict], dict]:
     ev, st = [], {}
     try:
-        f = fomc(http.get("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", cache_hours=24).text)
+        f = fomc(http.get(FED_URL, cache_hours=24).text)
         ev += f; st["Fed FOMC calendar"] = f"ok ({len(f)} meetings)"
     except Exception as e:
         st["Fed FOMC calendar"] = f"FAILED: {e}"
     try:
-        e_ = ecb(http.get("https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html", cache_hours=24).text)
+        e_ = ecb(http.get(ECB_URL, cache_hours=24).text)
         ev += e_; st["ECB meeting calendar"] = f"ok ({len(e_)} meetings)"
     except Exception as e:
         st["ECB meeting calendar"] = f"FAILED: {e}"

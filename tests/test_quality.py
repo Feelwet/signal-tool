@@ -173,7 +173,7 @@ def test_failing_section_shows_stale_card(tmp_path, monkeypatch):
     assert "ikke oppdatert (siste: 2026-09-26)" in Q.source_note({"status": {"Newsweb": "FAILED: x"}, "source_last_ok": {"Newsweb": "2026-09-26"}}, "Newsweb")
 
 
-SNAP = Path(__file__).resolve().parent.parent / "site" / "data.json"
+SNAP = Path(__file__).resolve().parent / "fixtures" / "snap_2809.json"
 
 
 @pytest.mark.skipif(not SNAP.exists(), reason="no snapshot available")
@@ -190,17 +190,18 @@ def test_build_survives_broken_section_and_passes_check(tmp_path, monkeypatch):
     from signaltool import overview as OV
     monkeypatch.setattr(OV, "calendar_html", lambda s: 1 / 0)          # a broken section must not break the build
     site.build(snap)
+    snapf = tmp_path / "snap.json"; snapf.write_text(json.dumps(snap, default=str))   # site/data.json finnes ikke lenger
     out = tmp_path / "site"
     idx = (out / "index.html").read_text()
     assert "ikke oppdatert" in idx and "Datakvalitet i dag" in (out / "metode.html").read_text()  # flyttet til Metode
     k = (out / "metode.html").read_text()
     assert 'id="datakvalitet"' in k and "A.OL 2026-01-02" in k and "B.OL (5 dager" in k and 'id="kontroll"' in k
     assert not [p for p in out.rglob("*.html") if "robust" in p.read_text().lower()]
-    assert sitecheck.check(out) == []
+    assert sitecheck.check(out, snapf) == []
     (out / "metode.html").write_text("<html></html>")
-    assert any("datakvalitet" in p for p in sitecheck.check(out))
+    assert any("datakvalitet" in p for p in sitecheck.check(out, snapf))
     (out / "index.html").unlink()
-    assert sitecheck.check(out) == [f"{out / 'index.html'} mangler"]
+    assert sitecheck.check(out, snapf) == [f"{out / 'index.html'} mangler"]
 
 
 def test_oslo_universe_list_available_without_backtest_cache():

@@ -189,6 +189,22 @@ def _coverage_cut(snap: dict, pos: list, status: dict) -> None:
     status["Datakvalitet (≥ 4/7 for rangering)"] = f"ok ({len(kept)} rangert, {len(low)} ikke rangert: {', '.join(e['ticker'] for e in low) or '–'})"
 
 
+def insider_buys(rows, nwi=None) -> int:
+    """AnalBot 28.11 (1b): antall meldepliktige handler klassifisert som «kjøp» fra tittel + meldingstekst
+    (collectors.newsweb_insider.classify, samme regel som «Newsweb innsidehandel»). Uten tekst: teller ikke."""
+    if nwi is None:
+        from .collectors import newsweb_insider as nwi
+    n = 0
+    for r in rows.itertuples():
+        try:
+            b = nwi.body(int(r.id))
+        except Exception:
+            b = None
+        if b is not None and nwi.classify((r.title or "") + ". " + b)["kind"] == "kjøp":
+            n += 1
+    return n
+
+
 def run(fast: bool = False) -> dict:
     t0 = time.time()
     status: dict[str, str] = {}
@@ -426,9 +442,11 @@ def run(fast: bool = False) -> dict:
     # Oslo Børs announcements
     if not nw.empty:
         recent = nw[nw["published"] >= pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=14)]
+        from .collectors import newsweb_insider as NWI
         for iss, g in recent.groupby("issuer"):
             t = f"{iss}.OL"
             ncon, nins = int(g["contract"].sum()), int(g["insider_trade"].sum())
+            nbid = int(g["bid"].sum()) if "bid" in g.columns else 0
             if ncon == 0 and nins == 0 and t not in cand:
                 continue
             e = c(t)
@@ -438,10 +456,16 @@ def run(fast: bool = False) -> dict:
                 row = g[g["contract"]].iloc[0]
                 e.setdefault("signal_dates", {})["ose_contract"] = str(g.loc[g["contract"], "published"].max())[:10]
                 e["evidence"].append({"text": f"Newsweb: {ncon} kontrakt-/ordremelding(er) siste 14 d, f.eks. «{row['title']}»", "url": row["url"]})
+            if nbid:   # AnalBot 28.11 (1a): bud/oppkjøp gir 0 poeng (budgiver og målselskap)
+                row = g[g["bid"]].iloc[0]
+                e["evidence"].append({"text": f"Newsweb: {nbid} melding(er) om bud/oppkjøp siste 14 d (0 poeng), f.eks. «{row['title']}»", "url": row["url"]})
             if nins:
-                e["points"]["ose_insider_notices"] = min(2.0, 0.5 * nins)
+                # AnalBot 28.11 (1b): innsidepoeng bare for kjøp (klassifisert fra meldingsteksten); salg, «annet» og ukjent = 0
+                nbuy = insider_buys(g[g["insider_trade"]], NWI)
+                if nbuy:
+                    e["points"]["ose_insider_notices"] = min(2.0, 0.5 * nbuy)
                 row = g[g["insider_trade"]].iloc[0]
-                e["evidence"].append({"text": f"Newsweb: {nins} meldepliktige handler (primærinnsidere) siste 14 d – retning (kjøp/salg) må sjekkes i meldingen", "url": row["url"]})
+                e["evidence"].append({"text": f"Newsweb: {nins} meldepliktige handler (primærinnsidere) siste 14 d, {nbuy} klassifisert som kjøp – bare kjøp gir poeng; salg og «annet» gir 0", "url": row["url"]})
     # US federal awards
     if not awards.empty:
         for _, r in awards.dropna(subset=["ticker"]).iterrows():
@@ -601,6 +625,8 @@ def run(fast: bool = False) -> dict:
     if not nw.empty:
         rec = nw[nw["published"] >= pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=14)].sort_values("published", ascending=False)
         snap["newsweb_contracts"] = _records(rec[rec["contract"]], ["published", "issuer", "issuer_name", "title", "url"], 40)
+        if "bid" in rec.columns:   # AnalBot 28.11 (1a): «Bud/oppkjøp», 0 poeng
+            snap["newsweb_bids"] = _records(rec[rec["bid"]], ["published", "issuer", "issuer_name", "title", "url"], 40)
         snap["newsweb_insider"] = _records(rec[rec["insider_trade"]], ["published", "issuer", "issuer_name", "title", "url"], 40)
     pm_top = pm[(pm["themes"] != "") & (pm["volume_24h"] >= 25_000) & ~pm["resolving_soon"]].copy() if not pm.empty else pd.DataFrame()
     if not pm_top.empty:

@@ -6,7 +6,7 @@ FC = {"US": {"points": [["2026", 3.7], ["2027", 2.3]], "measure": "PCE", "source
 
 
 def test_block_renders_chart_cards_labels():
-    cal = [{"date": "2026-11-05", "time": "10:00", "source": "Norges Bank", "title": "Rentemøte", "kind": "sentralbank"}]
+    cal = [{"date": "2026-11-05", "time": "10:00", "source": "Norges Bank", "title": "Rentemøte", "kind": "sentralbank", "url": "https://www.norges-bank.no/tema/pengepolitikk/rentemoter/"}]
     h = INF.html_block({"series": S, "cards": S, "forecasts": FC, "rates": {"NO": {"rate": 4.5, "date": "2026-10-22", "source": "Norges Bank"}}}, cal, date(2026, 10, 24))
     assert h.count('class="infl-card"') == 8 and h.count('class="cchart"') == 6
     assert "KPI-U, ikke HICP" in h and "seriebrudd" in h and "Ingen fri kilde" in h and "polymarket" not in h.lower()

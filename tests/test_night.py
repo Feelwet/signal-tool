@@ -169,12 +169,13 @@ def test_every_logged_ticker_has_page_and_no_stray_pages(tmp_path):
                    "2026-10-25,HAS,hold,1,2026-10-23,SPY,1,1,pead,\n2026-10-25,EIOF.OL,watch,1,2026-10-23,OSEBX.OL,1,1,,\n"
                    "2026-10-25,KOG.OL,tema,1,2026-10-23,OSEBX.OL,,0,,\n")
     site = tmp_path / "site"; (site / "ticker").mkdir(parents=True)
-    (site / "data.json").write_text(json.dumps({"date": "2026-10-25", "tickers": [{"ticker": "SPY", "decision": {"quoteType": "ETF"}}]}))
+    snapf = tmp_path / "snap.json"
+    snapf.write_text(json.dumps({"date": "2026-10-25", "tickers": [{"ticker": "SPY", "decision": {"quoteType": "ETF"}}]}))
     for p in ("EIOF_OL", "KOG_OL", "SPY"):
         (site / "ticker" / f"{p}.html").write_text("x")
-    pr = log_page_problems(site, log)
+    pr = log_page_problems(site, log, snapf)
     assert pr == ["ticker/HAS.html mangler (i loggen 2026-10-25)"]
     (site / "ticker" / "HAS.html").write_text("x"); (site / "ticker" / "OLD.html").write_text("x")
-    assert log_page_problems(site, log) == ["ticker/OLD.html finnes, men tickeren er ikke i loggen 2026-10-25"]
+    assert log_page_problems(site, log, snapf) == ["ticker/OLD.html finnes, men tickeren er ikke i loggen 2026-10-25"]
     (site / "ticker" / "OLD.html").unlink()
-    assert log_page_problems(site, log) == []   # SPY: ETF, bevisst ikke logget
+    assert log_page_problems(site, log, snapf) == []   # SPY: ETF, bevisst ikke logget

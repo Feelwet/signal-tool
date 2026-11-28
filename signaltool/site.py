@@ -1045,7 +1045,8 @@ def build(snap: dict) -> Path:
     (SITE / "kilder.html").write_text(L.redirect("metode.html", "Metode"))
     from . import om_page   # UxBot/AnalBot 02.11: «Om siden» (øverst i Mer-arket)
     (SITE / "om.html").write_text(page("Om siden", sec("Om siden", om_page.html, snap), 0, snap))
-    (SITE / "data.json").write_text(json.dumps(snap, default=str))
+    FY.write_kurs(SITE / FY.KURS_PATH, snap)   # AnalBot 28.11: data.json (hele snapshotet) publiseres ikke lenger
+    (SITE / "data.json").unlink(missing_ok=True)
     try:
         from . import portfolio
         portfolio.write_json(SITE / "portfolio.json")
@@ -1085,6 +1086,7 @@ def theme_page(t, catmap=None, snap=None):
     red = "".join(f'<li><a href="{E(r["link"])}">{E(r["title"])}</a> <span class="mut">r/{E(r["sub"])}</span></li>' for r in t["reddit"])
     ek = "".join(f'<li><a href="{E(x["url"])}">{E(x["company"])}</a> <span class="mut">{E(x["date"])}</span></li>' for x in t["eightk_examples"])
     return f"""<h1>{E(t['name'])} {score_badge(t['score'], muted=True)}{score_info("Om temascore")}</h1>
+{TT.SCORE_MEANS_HTML}
 {TT.theme_chart(t, snap or {})}
 <div class="card"><h2 style="margin-top:0">Geopolitisk scenario</h2><p>{E(t['reasoning'])}</p>
 <p><b>⚠️ Hva kan gå galt:</b> {E(t['risks'])}</p>

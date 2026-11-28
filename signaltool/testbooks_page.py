@@ -78,7 +78,24 @@ def no_run_dates(d: dict, today: str | None = None) -> list[str]:
     return [x for x in B.NO_RUN_DATES if x < today and x not in own and (not d["start"] or x > d["start"])]
 
 
-def book_card(d: dict, all_dates: list[str], today: str | None = None) -> str:
+def cash_line(book: str = "rules_v1", logs: Path = LOGS) -> str:
+    """AnalBot/UxBot 28.11 (5c): statuslinje «100 % kontanter» + grunnen fra regelloggen (siste handelsrad med «reason»).
+    Står boka ikke i kontanter, eller loggen har ingen grunn: ingen linje (tom streng)."""
+    tp, npth = (logs / "portfolio_trades.csv", logs / "portfolio_nav.csv") if book == "rules_v1" else B.paths(book, logs)
+    navs = P._read(npth)
+    try:
+        nav, cash = float(navs[-1]["nav"]), float(navs[-1]["cash"])
+    except (IndexError, KeyError, TypeError, ValueError):
+        return ""
+    if not nav or cash / nav < 0.995:
+        return ""
+    why = next((str(r.get("reason") or "").strip() for r in reversed(P._read(tp)) if str(r.get("reason") or "").strip()), "")
+    if not why:
+        return ""
+    return f'<p class="tb-cash" style="font-size:13px;line-height:18px;color:var(--mut);margin:4px 0">100 % kontanter: {E(why)}</p>'
+
+
+def book_card(d: dict, all_dates: list[str], today: str | None = None, logs: Path | None = None) -> str:
     """AnalBot 02.11: ingen grafer, ingen NAV-tall, ingen tall mot referansen. Kjøringer, åpne/lukkede, univers, hull, regler."""
     book = d["book"]
     own = set(d["dates"])
@@ -105,7 +122,7 @@ def book_card(d: dict, all_dates: list[str], today: str | None = None) -> str:
     if d["no_price"]:
         u.append(f"Uten kurs siste kjøring: {', '.join(d['no_price'])}. Selges første dag det finnes kurs.")
     return (f'<div class="tb-card" id="tb-{E(book)}"><div class="tb-h"><b>{E(BOOK_TITLES.get(book, book))}</b><code>{E(book)}</code>'
-            f'<a href="#{"regler" if book == "rules_v1" else "regler-" + E(book)}">Regler</a></div>{k}'
+            f'<a href="#{"regler" if book == "rules_v1" else "regler-" + E(book)}">Regler</a></div>{cash_line(book, logs) if logs and book == "rules_v1" else ""}{k}'
             + "".join(f'<p class="tb-u">{E(x)}</p>' for x in u) + "</div>")
 
 
@@ -180,7 +197,7 @@ def rules_html(logs: Path = LOGS, gs_path: Path = G.OUT) -> str:
 def section_html(logs: Path = LOGS, gs_path: Path = G.OUT, snap: dict | None = None) -> str:
     data = [book_data(b, logs, snap) for b in ("rules_v1", "hoy_risiko_v1", "kontroll_tilfeldig_v1")]
     all_dates = sorted({x for d in data for x in d["dates"]})
-    cards = [book_card(d, all_dates) for d in data if d["dates"]] + [gs_card(gs_path)]
+    cards = [book_card(d, all_dates, logs=logs) for d in data if d["dates"]] + [gs_card(gs_path)]
     return (f'<style>{CSS}</style><section class="tb-sec" id="testportefoljer"><h2>Testporteføljer (under måling)</h2>'
             '<p class="tb-lead">Papirporteføljer med fiktive 1 000 000 kr. Ingen resultater vises før 30 lukkede handler per portefølje. '
             'Ikke investeringsråd.</p>'
