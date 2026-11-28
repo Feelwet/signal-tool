@@ -188,3 +188,9 @@ body.pg-flyt .flyt-lab.foc.vtop{min-width:120px;max-width:340px;padding:4px 8px;
 body.pg-flyt .flyt-lab.foc.vcol{width:170px;min-width:170px;max-width:170px}
 .flyt-lab[data-id^="andre:"]{opacity:1}
 .flyt-lab[data-id^="andre:"] .n{color:var(--ink,#e6edf3)}
+/* UxBot 28.11 17:55: vare-fokus ≥500 px – kolonner à 200 px, prikker, grå land, selskap uten data */
+body.pg-flyt .flyt-lab.foc.vcol.vw{width:200px;min-width:200px;max-width:200px}
+.flyt-2d circle.flyt-prikk{fill:#8b949e;stroke:none}
+.flyt-lab.vcol.dim[data-id^="land:"]{opacity:1}
+.flyt-lab.vcol.dim[data-id^="land:"] .n{color:#9ea9b5}
+.flyt-2d line.miss{stroke:#3a4350;stroke-width:1px;stroke-dasharray:none}

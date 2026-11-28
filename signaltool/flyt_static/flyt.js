@@ -71,6 +71,8 @@ function isWide() { return matchMedia('(min-width:901px)').matches; }
 function isNarrow() { return matchMedia('(max-width:499px)').matches; }
 // UxBot 28.11 17:05: vare-fokus ved 390 = fokusnode i egen rad øverst, selskaper venstre og land høyre (maks 6 + «+n andre»).
 function vareNarrow(focus) { return !!focus && isVare(focus) && isNarrow(); }
+// UxBot 28.11 17:55: vare-fokus har samme kolonneoppsett ved alle bredder (390: 170 px-kolonner, 1280: 200 px-kolonner).
+function vareKol(focus) { return !!focus && isVare(focus); }
 
 // UxBot 28.11 17:26: vare-fokus viser bare selskaper og land med en publisert kant til fokusvaren.
 // En kant teller når den går til/fra fokusvaren, eller når hs_kode er en av HS-kodene på
@@ -672,7 +674,13 @@ function visibleSet(focusId) {
     const keep = new Set([focusNode.id, ...kn.sel, ...kn.land, ...kn.anlegg]);
     nodes = noder.filter((n) => keep.has(n.id));
   }
-  const packed = packVisible(nodes, nb.edges, focusNode);
+  let kantListe = nb.edges;
+  if (isVare(focusNode)) {
+    // Bare kanter der varen eller HS-koden er fokusvaren (ikke SSB-kanter for andre varer mellom de samme landene).
+    const hsF = hsKoderForVare(focusNode.id);
+    kantListe = kantListe.filter((e) => e.fra === focusNode.id || e.til === focusNode.id || (e.hs_kode && hsF.has(String(e.hs_kode))));
+  }
+  const packed = packVisible(nodes, kantListe, focusNode);
   packed.nodes = capFocusSides(packed.nodes, packed.edges, focusNode);
   const hidden = Math.max(0, packed.nodes.length - MAX_NODES);
   let pnodes = packed.nodes;
@@ -708,10 +716,10 @@ function capFocusSides(nodes, edges, focus) {
     } else flat.push(n);
   }
   nodes = flat;
-  if (vareNarrow(focus)) {
-    const capSide = (arr, key, filter) => {
-      const vis = arr.slice(0, MAX_LAND_PER_LAG);
-      const rest = arr.slice(MAX_LAND_PER_LAG);
+  if (vareKol(focus)) {
+    const capSide = (arr, key, filter, max = MAX_LAND_PER_LAG) => {
+      const vis = arr.slice(0, max);
+      const rest = arr.slice(max);
       if (rest.length) {
         vis.push({
           id: 'andre:' + key, type: 'andre', navn: '+' + rest.length + ' andre',
@@ -727,7 +735,8 @@ function capFocusSides(nodes, edges, focus) {
     const lands = nodes.filter((n) => n.type === 'land')
       .map((n, i) => ({ n, i, h: hopOf(n.id, focus.id) }))
       .sort((a, b) => (a.h - b.h) || (a.i - b.i)).map((x) => x.n);
-    return fokusN.concat(verkg, capSide(sels, 'opp', 'selskaper'), capSide(lands, 'ned', 'land'));
+    // UxBot 17:55 (b): Verk (n) nederst i venstre kolonne, rett under selskapene, og teller med i maks 6.
+    return fokusN.concat(capSide(sels, 'opp', 'selskaper', Math.max(0, MAX_LAND_PER_LAG - verkg.length)), verkg, capSide(lands, 'ned', 'land'));
   }
   const mid = [], up = [], down = [];
   for (const n of nodes) {
@@ -903,21 +912,35 @@ function layout(visu) {
       y += h + usedGap;
     });
   };
-  if (W < 500 && vareNarrow(focusN)) {
-    // UxBot 28.11 17:05: fokusnoden sentrert i egen rad øverst (44 px); under den to kolonner à ca. 170 px,
-    // selskaper (og verkgruppe) til venstre, land til høyre.
-    const colW = 170, mx = 12, topH = 44;
-    // Zoom-stacken (+, −, Tilbakestill) ligger øverst til venstre i scenen; kolonnene starter under den (som i oversikten),
-    // begge på samme rad, med ≥16 px luft så strekene fra fokusnoden får plass.
+  if (vareKol(focusN)) {
+    // UxBot 28.11 17:05/17:55: fokusnoden sentrert i egen rad øverst (44 px); under den to kolonner,
+    // selskaper venstre (Verk (n) nederst), land høyre med Norge øverst.
+    // 390: kolonner à 170 px. ≥500: kolonner à 200 px, ≥240 px mellom, sentrert under fokusnoden, start 56 px under den.
+    const topH = 44;
+    const smal = W < 500;
     const zoomEl = document.querySelector('.flyt-zoom');
     const zoomBottom = zoomEl ? zoomEl.getBoundingClientRect().bottom - el.scene.getBoundingClientRect().top : 0;
-    const startY = Math.max(8 + topH + 20, zoomBottom + 16);
+    let colW, xL, xR, startY;
+    if (smal) {
+      colW = 170;
+      const mx = 12;
+      xL = mx + colW / 2; xR = W - mx - colW / 2;
+      // Zoom-stacken ligger øverst til venstre; kolonnene starter under den, med ≥16 px luft til strekene.
+      startY = Math.max(8 + topH + 20, zoomBottom + 16);
+    } else {
+      const minMellom = 240;
+      colW = Math.max(120, Math.min(200, Math.floor((W - 24 - minMellom) / 2)));
+      xL = W / 2 - (minMellom / 2 + colW / 2);
+      xR = W / 2 + (minMellom / 2 + colW / 2);
+      startY = 8 + topH + 56;
+    }
     const o = { colW, startY, avail: Math.max(44, H - startY - 8), gap: 8 };
     pos.set(focusId, { x: W / 2, y: 8 + topH / 2, z: 0, hop: 1, labH: topH });
-    const left = visu.nodes.filter((n) => n.type === 'verkgruppe' || (n.id !== focusId && (isSelskap(n) || (n.type === 'andre' && n.filter === 'selskaper'))));
+    const left = visu.nodes.filter((n) => n.type === 'verkgruppe' || (n.id !== focusId && (isSelskap(n) || (n.type === 'andre' && n.filter === 'selskaper'))))
+      .map((n, i) => ({ n, i })).sort((a, b) => ((a.n.type === 'verkgruppe') - (b.n.type === 'verkgruppe')) || (a.i - b.i)).map((x) => x.n);
     const right = visu.nodes.filter((n) => n.type === 'land' || (n.type === 'andre' && n.filter === 'land'));
-    packFocusCol(left, mx + colW / 2, 0, o);
-    packFocusCol(right, W - mx - colW / 2, 2, o);
+    packFocusCol(left, xL, 0, o);
+    packFocusCol(right, xR, 2, o);
     return pos;
   }
   groups.forEach((g, hop) => {
@@ -1450,6 +1473,8 @@ function draw2D(visu, pos) {
       e.status === 'estimat' ? 'est' : '',
       dimExcept && !dimExcept.has(e.fra) && !dimExcept.has(e.til) ? 'dim' : '',
       hit.has(edgeKey(e)) || (hitN.has(e.fra) && hitN.has(e.til)) ? 'hit' : '',
+      // UxBot 17:55 (5): selskaper med «Mangler data» (kant uten verdi) får heltrukket 1 px strek #3a4350, ikke stiplet.
+      !visu.overview && vareKol(visu.focus) && e.lag === 'selskap' && (e.verdi == null || e.verdi === '') ? 'miss' : '',
     ].filter(Boolean).join(' ');
     svg += `<line class="${cls}" data-fra="${esc(e.fra)}" data-til="${esc(e.til)}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke-width="${thick}" />`;
   }
@@ -1662,7 +1687,10 @@ function placeLabels(visu, pos, hitN) {
     if (dimExcept && !dimExcept.has(n.id) && n.type !== 'verkgruppe' && n.type !== 'andre') d.classList.add('dim');
     if (n.type === 'verkgruppe') d.classList.add('verkgruppe');
     if (!visu.overview) d.classList.add('foc');
-    if (!visu.overview && vareNarrow(visu.focus)) d.classList.add(n.id === visu.focus.id ? 'vtop' : 'vcol');
+    if (!visu.overview && vareKol(visu.focus)) {
+      d.classList.add(n.id === visu.focus.id ? 'vtop' : 'vcol');
+      if (el.scene.clientWidth >= 500) d.classList.add('vw');
+    }
     if (path.has(n.id)) d.classList.add('path');
     if (n.id === (visu.focus?.id || fokus)) d.classList.add('on');
     if (hitN?.has(n.id)) d.classList.add('hit');
@@ -1723,6 +1751,42 @@ function relayoutEdges() {
     }
     return t0 < t1;
   };
+  // UxBot 28.11 17:55: vare-fokus ≥500 px. Prikk inntil hver etikett (vertikalt sentrert, på siden mot fokusnoden),
+  // streker fra fokusnodens underkant til prikken. Land–land-kanter (SSB) går prikk til prikk langs kolonnen.
+  const fokusEl = el.labels.querySelector('.flyt-lab.vtop.vw');
+  svg.querySelectorAll('circle.flyt-prikk').forEach((c) => c.remove());
+  if (fokusEl) {
+    const fid = fokusEl.dataset.id;
+    const fb = boxes.get(fid);
+    const R = 5, GAP = 9;   // prikkradius 5 px, senter 9 px fra etikettkanten → 4 px mellom prikk og etikett
+    const dots = new Map();
+    for (const [id, bx] of boxes) {
+      if (id === fid) continue;
+      const left = (bx.l + bx.r) / 2 < parent.width / 2;
+      dots.set(id, [left ? bx.r + GAP : bx.l - GAP, (bx.t + bx.b) / 2]);
+    }
+    svg.querySelectorAll('line[data-fra]').forEach((line) => {
+      const fa = line.dataset.fra, ti = line.dataset.til;
+      line.removeAttribute('visibility');
+      let p1 = null, p2 = null;
+      if (fa === fid || ti === fid) {
+        const d = dots.get(fa === fid ? ti : fa);
+        if (fb && d) { p1 = [(fb.l + fb.r) / 2, fb.b + M]; p2 = d; }
+      } else {
+        const da = dots.get(fa), db = dots.get(ti);
+        if (da && db && Math.abs(da[0] - db[0]) < 1) { p1 = da; p2 = db; }
+      }
+      if (!p1 || all.some((bx) => crosses(p1, p2, bx))) { line.setAttribute('visibility', 'hidden'); return; }
+      line.setAttribute('x1', p1[0]); line.setAttribute('y1', p1[1]);
+      line.setAttribute('x2', p2[0]); line.setAttribute('y2', p2[1]);
+    });
+    let circles = '';
+    for (const [id, [cx, cy]] of dots) {
+      circles += `<circle class="flyt-prikk" data-id="${esc(id)}" cx="${cx}" cy="${cy}" r="${R}" />`;
+    }
+    svg.insertAdjacentHTML('beforeend', circles);
+    return;
+  }
   svg.querySelectorAll('line[data-fra]').forEach((line) => {
     const A = boxes.get(line.dataset.fra), B = boxes.get(line.dataset.til);
     line.removeAttribute('visibility');
@@ -1858,7 +1922,10 @@ function placeLabelsProjected(visu, pos, hitN, t) {
     if (dimExcept && !dimExcept.has(n.id) && n.type !== 'verkgruppe' && n.type !== 'andre') d.classList.add('dim');
     if (n.type === 'verkgruppe') d.classList.add('verkgruppe');
     if (!visu.overview) d.classList.add('foc');
-    if (!visu.overview && vareNarrow(visu.focus)) d.classList.add(n.id === visu.focus.id ? 'vtop' : 'vcol');
+    if (!visu.overview && vareKol(visu.focus)) {
+      d.classList.add(n.id === visu.focus.id ? 'vtop' : 'vcol');
+      if (el.scene.clientWidth >= 500) d.classList.add('vw');
+    }
     if (path.has(n.id)) d.classList.add('path');
     if (n.id === (visu.focus?.id || fokus)) d.classList.add('on');
     if (hitN?.has(n.id)) d.classList.add('hit');
@@ -1896,7 +1963,7 @@ function redraw() {
     el.listView.hidden = true;
     el.wrap.style.display = '';
     // Oversikten er to faste kolonner; 3D-projeksjon med pitch forskyver x/y og bryter R4.
-    if (want3D() && !vis.overview) draw3D(vis, pos);
+    if (want3D() && !vis.overview && !vareKol(vis.focus)) draw3D(vis, pos);
     else {
       if (three) { three.renderer.dispose(); three = null; }
       draw2D(vis, pos);
