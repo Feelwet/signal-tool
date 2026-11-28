@@ -191,3 +191,17 @@ def test_sector_stale_line_visible_without_js():
     assert 'f"Sektordataene er ikke oppdatert siden {_sdt:%d.%m}."' in src and "stale_text=_stxt, stale_ref=_sref" in src
     css = S.CSS[S.CSS.index(".stale-line{"):]
     assert "height:44px" in css.split("}")[0] and "background:#1f2733" in css.split("}")[0] and "border-left:3px solid var(--warn)" in css.split("}")[0]
+
+
+# Endringsstripen regnes fra samme utvalg som tabellen (AnalBot 11.11: inn + står fortsatt == tabellens rader)
+def test_change_strip_matches_ranked_table(tmp_path):
+    from signaltool import ov_changes as CHG
+    s = snap()
+    s["tickers"].append({"ticker": "JACK.OL", "score": 1.5, "decision": {"quoteType": "EQUITY"}})
+    tk = [e["ticker"] for e in OV.candidates(s)]
+    m = tmp_path / "list_members.csv"
+    m.write_text("date,ticker\n" + "".join(f"2026-11-27,{t}\n" for t in tk if t != "C") + "".join(f"2026-11-28,{t}\n" for t in tk))
+    h = CHG.strip_html(s, members_path=m, exits_path=tmp_path / "none.csv") + OV.candidates_table_html(s)
+    chk = CHG.strip_check(h)
+    assert chk["ok"], chk
+    assert chk["rows"] == len(OV.ranked_candidates(s)) == 5 and chk["text"] == "Siden 27.11: 1 inn · 0 ut · 4 står fortsatt"

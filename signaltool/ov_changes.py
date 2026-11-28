@@ -393,6 +393,11 @@ def strip_html(snap: dict | None = None, path: Path | None = None, exits_path: P
     dd = diff(by_date(path, members_path=members_path))
     if not dd:
         return ""
+    if snap is not None:   # 28.11: samme utvalg som kandidattabellen (ETF-er og tvangsinnløsning står ikke i tabellen)
+        from .overview import is_fund
+        from .ikke_rangert import excluded
+        skip = excluded() | {e["ticker"] for e in snap.get("tickers") or [] if e.get("ticker") and is_fund(e)}
+        dd = {**dd, **{k: [t for t in dd[k] if t not in skip] for k in ("inn", "ut", "stay")}}
     pages = {e["ticker"] for e in (snap or {}).get("tickers") or [] if e.get("ticker")} if snap is not None else None
     ex, nr = exits(exits_path), no_reason(exits_path)
     line = f'Siden {_dm(dd["prev"])}: {len(dd["inn"])} inn · {len(dd["ut"])} ut · {len(dd["stay"])} står fortsatt'
