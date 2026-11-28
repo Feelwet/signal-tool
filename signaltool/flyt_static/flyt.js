@@ -4,7 +4,7 @@ const LAG_SRC = { 'råvare': 'Handelsdata', 'selskap': 'Selskapsrapport' };
 const TYPE_LAB = { selskap: 'Selskaper', ticker: 'Selskaper', råvare: 'Råvarer', vare: 'Råvarer', land: 'Land', sluttbruk: 'Sluttbruk', verk: 'Verk og anlegg', anlegg: 'Verk og anlegg', energi: 'Råvarer' };
 const MAX_LAND_PER_LAG = 6;
 const MAX_SELSKAP_OVERSIKT = 8;
-const MAX_VARER_OVERSIKT = 9;
+const MAX_VARER_OVERSIKT = 6;
 const TONN = new Set(['tonn', 't', 'tonnes', 'metric tonnes', 'metriske tonn', 'mt']);
 const MAX_NODES = 40;
 const YAW_MAX = Math.PI / 6;      // ±30°
@@ -727,10 +727,6 @@ function layout(visu) {
       let usedGap = gap;
       if (n > 1 && n * labH + (n - 1) * gap > avail) {
         usedGap = Math.max(4, (avail - n * labH) / (n - 1));
-        // Mange varer (AnalBot CLEAR 28.11: 11): krymp raden mot 44 px trykkflate før noe havner under scenen.
-        if (n * labH + (n - 1) * usedGap > avail) {
-          labH = Math.max(44, Math.floor((avail - (n - 1) * usedGap) / n));
-        }
       }
       overviewPackGap = Math.min(overviewPackGap, usedGap);
       col.forEach((node, i) => {

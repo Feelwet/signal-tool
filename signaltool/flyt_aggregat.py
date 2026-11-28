@@ -23,7 +23,7 @@ from .flyt_schema import (
 MAX_NODES = 40
 MAX_LAND = 6
 MAX_SELSKAP = 8
-MAX_VARER = 9   # 9 + «+n andre»: 11 varer (AnalBot CLEAR 28.11) sprenger scenen ved 390 og er unødvendig ved 1280
+MAX_VARER = 6   # UxBot-spesifikasjon: maks 6/8 + «+n andre» (samme 6 som landkolonnen)
 OFFICIAL_ONLY = ("noder.json", "kanter.json", "scenarios.json")
 
 

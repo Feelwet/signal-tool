@@ -218,7 +218,7 @@ def test_r7_playwright_landrader_og_varer_uten_ticker_telling(official_preview, 
         assert len(land_rows) == 6, land_rows
         assert len(andre) == 1 and andre[0]["t"] == "+110 andre", andre
         vare_rows = [x for x in labs if (x["id"] or "").startswith("vare:")]
-        assert len(vare_rows) == 9, vare_rows  # 9 synlige + «+2 andre» (varer uten selskap)
+        assert len(vare_rows) == 6, vare_rows  # UxBot 6/8: 6 synlige + «+5 andre»
         for v in vare_rows:
             assert v["t"] == v["t"].split("  ")[0] or True
             assert "ticker" not in v["t"].lower(), v

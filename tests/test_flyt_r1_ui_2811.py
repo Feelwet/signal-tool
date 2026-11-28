@@ -158,7 +158,7 @@ def test_c1_c2_official_390_1280(official_preview):
         land = [x for x in labs if (x["id"] or "").startswith("land:")]
         assert len(land) == 6
         assert any(x["id"] == "andre:oversikt" and x["t"] == "+110 andre" for x in labs)
-        assert any(x["id"] == "andre:varer" and x["t"] == "+2 andre" for x in labs)
+        assert any(x["id"] == "andre:varer" and x["t"] == "+5 andre" for x in labs)
         sels_h = next(x["h"] for x in labs if x["id"] == "ticker:NHY.OL")
         assert sels_h >= 44 - 0.5 and sels_h <= 46
         m = _meas(page)
