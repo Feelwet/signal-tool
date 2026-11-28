@@ -1,5 +1,5 @@
 """Markedsstripe øverst i Oversikt (UxBot 29.10): to felt, Brent og Bitcoin. Pris 20 px, «1d x % · 20d y %» 13 px med farge/fortegn (Brent bare 1d, AnalBot 29.10),
-kilde og dato 11 px grått. Ingen poengsum, signal eller vurderingsord. Dikter aldri opp en pris: mangler data -> «Ingen kursdata»."""
+kilde og dato 12 px grått. Ingen poengsum, signal eller vurderingsord. Dikter aldri opp en pris: mangler data -> «Ingen kursdata»."""
 from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 from html import escape as E
@@ -177,12 +177,12 @@ def _now(snap: dict) -> datetime:
 
 CSS = (".mstrip{display:flex;gap:8px;margin:4px 0 10px;justify-content:flex-start}"
        ".ms-f{box-sizing:border-box;width:200px;padding:6px 10px;border:1px solid var(--bd,#30363d);border-radius:8px;background:var(--card,#161b22)}"
-       ".ms-t{font-size:11px;line-height:14px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+       ".ms-t{font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
        ".ms-p{font-size:20px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.ms-p .sc-i{font-size:14px;font-weight:400;margin-left:4px;vertical-align:middle}"
        ".ms-na{font-size:14px;line-height:24px;font-weight:400;color:#94a3b8}"
        ".ms-c{font-size:13px;line-height:16px;white-space:nowrap;font-variant-numeric:tabular-nums}.ms-c .sc-i{font-size:14px;vertical-align:middle}"
        ".msu{color:#22c55e}.msd{color:#ef4444}.ms0{color:#94a3b8}"
-       ".ms-s{font-size:11px;line-height:14px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ms-w{display:block;font-size:12px;line-height:16px;color:#fdba74;white-space:normal;overflow:visible}"
+       ".ms-s{font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ms-w{display:block;font-size:12px;line-height:16px;color:#fdba74;white-space:normal;overflow:visible}"
        "@media(max-width:699px){.mstrip{gap:6px}.ms-f{flex:1 1 0;width:auto;min-width:0;padding:5px 8px}}")
 
 

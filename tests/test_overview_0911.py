@@ -93,7 +93,7 @@ def test_score_header_once_on_pc_and_per_card_on_mobile():
     assert ".ov-ct .sc .sl,.ov-ct .sc .snt{display:none}" in css
     mob = css.split("@media(max-width:699px){\n.ov-go", 1)[1]
     assert ".ov-ct thead{display:none}" in mob and ".ov-ct .sc{font-size:13px;line-height:18px}.ov-ct .sc .sl,.ov-ct .sc .snt{display:inline}" in mob
-    assert '"sc sc sc rt"' in mob   # score og «ikke testet» på samme linje
+    assert '"sc sc sc rt rt"' in mob   # score og «ikke testet» på samme linje
 
 
 def test_mobile_card_compact_without_clipping():

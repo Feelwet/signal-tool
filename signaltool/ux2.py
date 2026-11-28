@@ -87,7 +87,7 @@ CSS = (
     "@media(min-width:600px){#tf-table table:not(.ur-tab) tr:first-child th{padding-top:12px;padding-bottom:10px;vertical-align:top}}"
     "#tf-table>p.catdisc.rk-status,p.catdisc.rk-status{margin-top:12px;font-size:12px;color:#cbd5e1}"
     ".xscroll,.card.tw{position:relative}"   # skjermleser-spenn (.sr) i rulletabeller lekket ut og gjorde siden 790 px bred på mobil (Metode)
-    ".sc-i .tip.pop,.ri.ri-c .tip.pop{position:fixed;right:auto;bottom:auto;z-index:1000;box-sizing:border-box;width:max-content;max-width:calc(100vw - 16px);white-space:normal;overflow-wrap:break-word;text-align:left}"
+    ".sc-i .tip.pop,.ri.ri-c .tip.pop{position:fixed;right:auto;bottom:auto;z-index:1000;box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);white-space:normal;overflow-wrap:break-word;text-align:left}"
     ".tf-wrap{position:sticky;top:0;z-index:20;background:var(--bg,#0b0f14);padding:6px 0;margin:0 0 6px}"
     ".tf-wrap .tf-q{flex:1 1 auto;min-width:0;height:44px;min-height:44px;box-sizing:border-box;padding:0 10px;border-radius:6px;border:1px solid #6b7787;background:var(--card,#161b22);color:inherit;font:inherit;font-size:14px}"
     "@media(min-width:700px){.tf-wrap .tf-q{flex:0 0 280px;width:280px;max-width:280px}}"

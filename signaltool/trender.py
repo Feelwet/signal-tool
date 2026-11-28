@@ -32,6 +32,7 @@ body:has(.tr-page) main{padding:16px;max-width:1032px}
 @media(max-width:600px){.tr-page h2{font-size:21px}.tr-explanation,.tr-companies,.tr-follow{padding:16px 12px}.tr-chain{grid-template-columns:minmax(0,1fr)}.tr-chain>div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px;padding:0}.tr-chain dd{margin:0;font-size:17px;line-height:26px}}
 .tr-page .tr-source a,.tr-page .tr-source-short a,.tr-company h4>a{display:inline-flex;align-items:center;min-width:44px;min-height:44px;max-width:100%}.tr-doc li{margin:0 0 16px}.tr-card{margin-bottom:32px}
 @media(max-width:600px){.tr-card{margin-bottom:24px}}
+.tr-page p.tr-age{font-size:13px;line-height:18px;color:var(--mut);margin:0 0 12px}.tr-uferdig{display:inline-block;margin-left:8px;padding:0 6px;font-size:12px;line-height:16px;font-weight:400;color:inherit;border:1px solid var(--line);border-radius:4px;background:transparent;vertical-align:middle}
 '''
 
 
@@ -134,13 +135,13 @@ def html(data=None, available_tickers=(), snap=None, disp=None):
                   '<p class="tr-missing">Dokumentert virkning på produksjon: Mangler data.</p>'
                   '<h3>Hva følger vi videre?</h3><p>Vi undersøker lagerbeholdning, eksportvedtak, rapporterte leveranser, ordre og marginer. '
                   'Dette er en undersøkelsesliste, ikke en prognose.</p>' + documentation)
-        cards.append(f'<article class="tr-card" id="{E(t["id"])}"><header class="tr-trend-head"><h2>{E(t["title"])}</h2>'
+        cards.append(f'<article class="tr-card" id="{E(t["id"])}"><header class="tr-trend-head"><h2>{E(t["title"])} <span class="tr-uferdig">Uferdig</span></h2>'
                      f'<p class="tr-meta">Først registrert {date} · {E(t["status"])}</p>'
                      '<p class="tr-status">Ikke testet for tidlighet</p></header>'
                      '<div class="tr-layout"><section class="tr-explanation"><h3>Dokumentert bruk</h3>' + ''.join(chains) +
                      '</section>'
                      '<section class="tr-companies"><h3>Eksponert for trenden (ikke testet for avkastning)</h3>' +
-                     (''.join(companies) or '<p class="tr-missing">Dokumenterte selskapskoblinger: Mangler data.</p>') + '</section>' +
+                     (''.join(companies) or '<p class="tr-none">Ingen børsnoterte selskaper i kjeden ennå</p>') + '</section>' +
                      '<section class="tr-follow">' + follow + '</section></div></article>')
     reviewed = datetime.fromisoformat(data['reviewed_at']).strftime('%d.%m.%Y kl. %H:%M')
     # Sektoroversikt (bruker/UxBot 09.11): kort øverst, ett åpent panel om gangen, alt innhold og alle forbehold bak sektoren.
@@ -157,7 +158,7 @@ def html(data=None, available_tickers=(), snap=None, disp=None):
     grid = []
     for sid, name, tag, rows, _x, content in sectors:
         pid = f'sektor-{sid}'
-        tg = f'<span class="tr-tag">{E(tag)}</span>' if tag else ''
+        tg = (f'<span class="tr-tag">{E(tag)}</span>' if tag else '<span class="tr-uferdig">Uferdig</span>')
         grid.append(f'<button type="button" class="tr-sec" id="kort-{E(sid)}" aria-expanded="false" aria-controls="{E(pid)}">'
                     f'<span class="tr-sec-nm">{E(name)}</span>{tg}<span class="tr-sec-st">{E(SR.status(rows, snap, disp))}</span></button>')
     panels = []
@@ -168,9 +169,45 @@ def html(data=None, available_tickers=(), snap=None, disp=None):
                       f'<a class="tr-deep" href="#{E(pid)}">Lenke til sektoren</a>'
                       '<button type="button" class="tr-close">Lukk</button></div>' + meta + SR.date_line(rows, snap, disp) + content + '</section>')
     return ('<style>' + CSS + VK.CSS + SR.CSS + SECTOR_CSS + '</style><div class="tr-page">'
-            '<header class="tr-head"><h1>Trender</h1>' + INTRO.html('Trender') + '</header>'
+            '<header class="tr-head"><h1>Trender</h1>' + INTRO.html('Trender') + age_line(vk, snap, disp) + '</header>'
             '<div class="tr-secgrid" role="group" aria-label="Sektorer">' + ''.join(grid) + ''.join(panels) + '</div>'
             '</div>' + SECTOR_JS + VK.JS)
+
+
+
+def closed_price_date(symbols, snap: dict | None) -> str:
+    """AnalBot 28.11 (R4-A1): eldste LUKKEDE sluttkursdato blant symbolene (hvert på sin børs). En dato teller bare når børsens
+    stengetid + 30 min har passert ved kjøringen (closedbars.ok), så datoen ruller først da. Ingen kurs, ukjent kjøretid eller
+    en bar som ikke er lukket gir '' (aldri gjettet)."""
+    from . import closedbars as CB
+    gen = CB.gen_time(snap or {})
+    em = {e.get("ticker"): e for e in (snap or {}).get("tickers") or []}
+    ds = []
+    for sym in symbols:
+        d = str(((em.get(sym) or {}).get("stats") or {}).get("last_date") or "")[:10]
+        if len(d) != 10:
+            continue
+        if gen is None or not CB.ok(sym, d, gen):
+            return ""
+        ds.append(d)
+    return min(ds) if ds else ""
+
+
+def age_line(vk: dict | None, snap: dict | None, disp: dict | None = None) -> str:
+    """UxBot 17:01 + AnalBot 17:58: «Kjede kontrollert 09.11 · Kurser per DD.MM (sluttkurs)», 13/18.
+    Datoene kommer fra kildesjekken og fra de lukkede sluttkursene til kortets tickere (VK.OVERVIEW_TICKERS), aldri diktet."""
+    import datetime as _dt
+    parts = []
+    if vk and vk.get("checked"):
+        try:
+            d = _dt.date.fromisoformat(str(vk["checked"])[:10])
+            parts.append(f"Kjede kontrollert {d.strftime('%d.%m')}")
+        except ValueError:
+            pass
+    kd = closed_price_date(VK.OVERVIEW_TICKERS, snap)
+    if kd:
+        parts.append(f"Kurser per {kd[8:10]}.{kd[5:7]} (sluttkurs)")
+    return f'<p class="tr-age">{E(" · ".join(parts))}</p>' if parts else ""
 
 
 def trend_row(c):
@@ -194,7 +231,8 @@ SECTOR_CSS = r"""
 .tr-sec-nm{font-size:16px;line-height:24px;font-weight:600}
 /* UxBot 09.11: tall klippes aldri – ingen max-height/overflow; inntil 3 linjer ved 1280, kortene i raden like høye */
 .tr-sec-st{font-size:13px;line-height:18px;color:var(--mut)}
-.tr-page p.tr-pmeta{font-size:13px;line-height:18px;color:var(--mut);margin:0 0 12px}.tr-page p.sr-cov{margin:0 0 8px}
+.tr-page p.tr-pmeta{font-size:13px;line-height:18px;color:var(--mut);margin:0 0 12px}
+.tr-page p.sr-cov{margin:0 0 8px}
 .tr-tag{font-size:12px;line-height:16px;padding:0 6px;border:1px solid var(--line);border-radius:999px;color:var(--mut)}
 .tr-panel{grid-column:1/-1;border-top:1px solid var(--line);padding:16px 0 0;min-width:0}
 .tr-secgrid.js .tr-panel[hidden]{display:none}

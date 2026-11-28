@@ -278,7 +278,7 @@ CSS = """<style>
 .scard{display:block;text-decoration:none;color:inherit;border:1px solid #445;border-radius:6px;padding:12px}.scard:hover,.scard:focus{border-color:#5b9cff}
 .flt{margin:8px 0}.flt button{margin:0 6px 6px 0;padding:3px 10px;border:1px solid #778;border-radius:3px;background:transparent;color:inherit;cursor:pointer;font:inherit}
 .flt button[aria-pressed=true]{background:#5b9cff;border-color:#5b9cff;color:#0b0f17}
-.src{font-size:.8em;color:#999}
+.src{font-size:.8em;color:#999}.sb.miss{font-size:12px;line-height:16px}
 \n.tv{color:var(--acc,#6cb6ff);text-decoration:none;white-space:nowrap}.tv:hover,.tv:focus{text-decoration:underline}\n.tvcell{min-height:44px;height:44px}@media(max-width:480px){.tvcell a{display:block;padding:12px 0;min-height:44px}}
 .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.tscroll table{min-width:640px}
 .tscroll td:first-child,.tscroll th:first-child{position:sticky;left:0;background:var(--card,#151a24);z-index:1}
@@ -499,7 +499,7 @@ def index_html(fund: dict | None = None) -> str:
         drv = "".join(f"<li>{_E(x['name'])}</li>" for x in S["drivers"])
         cards.append(f'<a class="scard" id="{k}" href="tema/{S["file"]}.html"><h3 style="margin:0 0 6px">{_E(S["name"])}</h3><ul class="mut">{drv}</ul>'
                      '<div>' + " ".join(_badge(st, f" {c[st]}") for st in ("CLEAR", "FAIL", "MISSING")) + '</div>'
-                     f'<div class="src">n={c["n"]}{flag}</div></a>')
+                     '<div class="src">' + (flag.strip() or f'n={c["n"]}') + '</div></a>')
     stale = " · <b>⏱ Utdatert</b>" if fund_stale(fund.get("asof")) else ""
     from .site_intro import html as intro_html
     from .ux2 import meta as _meta

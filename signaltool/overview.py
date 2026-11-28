@@ -35,7 +35,7 @@ CSS = """
 .ov-list li>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ov-low h2{font-size:1.05em;margin:0 0 6px}
 .ov-th,.ov-2 .card,.ov-low{padding:10px 14px}.ov-th h2,.ov-2 h2,.ov-low h2{font-size:1.05em;margin:0 0 4px}.ov-bar{padding:0;line-height:1.28}
-.ov-list li{padding:1px 0;align-items:center}.ov-list .tn{line-height:1.12}.ov-list .tn .tk{font-size:11px}.ov-2 .card>p{margin:4px 0 0!important}.ov-list li>span:last-child{white-space:nowrap;flex:none}.ov-th .vis-alle{margin:0}.ov-foot{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-top:4px}.ov-foot details[open]{flex-basis:100%}.ov-strip{margin:2px 0 8px}.ov-2>*,.ov-strip>*,.ov-th{min-width:0}.ov-tile{padding:8px 12px}.ov-tile .big{font-size:1.3em;margin:0}.ov-2{margin:0 0 10px}
+.ov-list li{padding:1px 0;align-items:center}.ov-list .tn{line-height:1.12}.ov-list .tn .tk{font-size:12px}.ov-2 .card>p{margin:4px 0 0!important}.ov-list li>span:last-child{white-space:nowrap;flex:none}.ov-th .vis-alle{margin:0}.ov-foot{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-top:4px}.ov-foot details[open]{flex-basis:100%}.ov-strip{margin:2px 0 8px}.ov-2>*,.ov-strip>*,.ov-th{min-width:0}.ov-tile{padding:8px 12px}.ov-tile .big{font-size:1.3em;margin:0}.ov-2{margin:0 0 10px}
 @media(max-width:599px){.ov-bar{grid-template-columns:1fr auto auto;row-gap:2px;padding:3px 0}.ov-bar .nm{grid-column:1/-1;white-space:normal}}
 @media(min-width:600px) and (max-width:699px){.ov-bar{grid-template-columns:minmax(0,1fr) 30% 2.6em 3.4em}}
 @media(max-width:699px){.ov-strip{grid-template-columns:1fr 1fr}.ov-2{grid-template-columns:1fr}}
@@ -171,7 +171,7 @@ def candidates_html(snap: dict) -> str:
                  f'{RK.chip(e.get("_risk"), small=True, ticker=e["ticker"])}</span><span class="sc-mu" title="Rangering, ikke testet">{_nb(e["score"], 1)} p<span class="score-note">Rangering, ikke testet</span></span></li>' for e in tk)
     from .site import score_info
     left = (f'<div class="card"><h2>Kandidater {score_info()}</h2><ul class="ov-list">{li or "<li class=mut>Ingen.</li>"}</ul>'
-            f'<p style="margin:6px 0 0"><a href="tickere.html">Alle tickere →</a></p></div>')
+            f'<p style="margin:6px 0 0"><a class="ov-all" href="tickere.html">Alle tickere →</a></p></div>')
     return left
 
 
@@ -278,17 +278,27 @@ CSS += """
 .ov-funds{margin:8px 0 0;border-top:1px solid #21262d}.ov-funds>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:15px;line-height:20px;font-weight:600}
 .ov-fl{list-style:none;margin:0;padding:0}.ov-fl li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;min-height:44px;border-top:1px solid #21262d}.ov-fl .rt{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px;line-height:18px}
 .ov-more{min-height:44px;margin:4px 0 0;padding:0;background:none;border:0;color:var(--acc,#6cb6ff);font:inherit;cursor:pointer}.ov-more[hidden]{display:none}
+.ov-ct a.ov-ak{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;min-height:44px;color:inherit;text-decoration:none}
+.ov-ct a.ov-ak .nm{color:var(--acc,#6cb6ff);text-decoration:underline}
+.ov-ct a.ov-kj{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding:0 2px;font-size:13px;line-height:18px;color:var(--acc,#6cb6ff);text-decoration:none;white-space:nowrap}
+.ov-all{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px}
+
 .ov-steps{display:flex;gap:2px;margin:4px 0}.ov-steps a{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border-radius:4px;background:#1c2430;color:#cbd5e1;font-size:12px;line-height:16px;text-decoration:none}
 .ov-steps a{position:relative;z-index:1}body.pg-index .ov-tile .sub2.ov-r0,.ov-tile .sub2.ov-r0{display:block;margin:2px 0 0;font-size:13px;line-height:18px;color:#94a3b8}.ov-steps a b{font-weight:600}
 @media(max-width:699px){
 .ov-go{grid-template-columns:minmax(0,1fr)}
 .ov-page>header,.ov-page>section.ov-entry{margin-bottom:16px}.ov-page .ov-cand{padding:12px}
 .ov-page table.ov-ct,.ov-ct tbody{display:block;width:100%}.ov-ct thead{display:none}
-.ov-ct tr{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"nm nm nm dg" "rk fl sg sg" "sc sc sc rt";gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid #21262d}
+.ov-ct tr{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto 44px;grid-template-areas:"nm nm nm dg tv" "rk fl sg sg sg" "sc sc sc rt rt";gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid #21262d}
 .ov-ct tr[hidden]{display:none}
 .ov-ct td{display:block;padding:0;border:0;min-width:0}
-.ov-ct td.nmc{grid-area:nm}.ov-ct td.rkc{grid-area:rk}.ov-ct td.fl{grid-area:fl}.ov-ct td.sgt{grid-area:sg}.ov-ct td.sc{grid-area:sc}.ov-ct td.rt{grid-area:rt;justify-self:end}
-.ov-ct .tn .nm{display:inline;font-size:15px;line-height:20px}.ov-ct .tn .tk{display:inline;margin-left:6px}
+.ov-ct td.nmc{display:contents}.ov-ct td.rkc{grid-area:rk}.ov-ct td.fl{grid-area:fl}.ov-ct td.sgt{grid-area:sg}.ov-ct td.sc{grid-area:sc}.ov-ct td.rt{grid-area:rt;justify-self:end}
+.ov-ct a.ov-ak{grid-area:nm;min-width:0;flex-direction:row;justify-content:flex-start;align-items:center}
+.ov-ct a.tv{grid-area:tv;justify-self:end;align-self:start;margin:0;min-width:44px;min-height:44px}
+.ov-ct tr.kj{grid-template-areas:"nm nm nm dg tv" "kj kj kj kj kj" "rk fl sg sg sg" "sc sc sc rt rt"}
+.ov-ct a.ov-kj{grid-area:kj;justify-self:start;margin-top:-4px}
+.ov-ct .tn{display:flex;flex-direction:row;align-items:baseline;gap:6px;min-width:0}
+.ov-ct .tn .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-width:0;font-size:15px;line-height:20px}.ov-ct .tn .tk{display:block;flex:none;margin-left:0}
 .ov-ct .sgn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov-ct .sc{font-size:13px;line-height:18px}.ov-ct .sc .sl,.ov-ct .sc .snt{display:inline}
 .ov-ct .rt .rtl{display:inline;font-size:13px;line-height:18px;color:#94a3b8}
@@ -412,8 +422,24 @@ def _flag_cell(t: str, checked: set, fm: dict) -> tuple[str, bool]:
     return '<td class="fl n0">ikke sjekket</td>', False
 
 
+
+def _aksje_cell(e: dict) -> str:
+    """Hele Aksje-cellen er én lenke (min-height 44). TradingView-↗ og ev. kjedelenke er egne 44 px-flater (annen URL)."""
+    from . import sectors as SEC
+    from . import verdikjeder as VK
+    t = e["ticker"]
+    href = "ticker/" + _slug(t) + ".html"
+    n = NM.name(t, e.get("name"))
+    if n:
+        inner = f'<span class="tn"><span class="nm" title="{E(n)}">{E(n)}</span><span class="tk">{E(t)}</span></span>'
+    else:
+        inner = f'<span class="tn"><span class="nm">{E(t)}</span></span>'
+    return f'<a class="ov-ak" href="{href}">{inner}</a>{SEC.tv_ext(t)}{VK.overview_link(t)}'
+
+
 def candidates_table_html(snap: dict) -> str:
     from . import site_risk as RK
+    from . import verdikjeder as VK
     tk = ranked_candidates(snap)
     checked, fm = _flag_state(snap)
     dmap, since = CHG.days_ctx()   # UxBot 27.11: overskrift «På lista siden», celle «DD.MM»
@@ -423,8 +449,9 @@ def candidates_table_html(snap: dict) -> str:
         fl, nf = _flag_cell(t, checked, fm)
         st = e.get("stats") or {}
         rt = "–" if e.get("unranked") else _ret("5d", st.get("ret_5d")) + " " + _ret("20d", st.get("ret_20d"))
-        rows.append(f'<tr data-nf="{1 if nf else 0}"{" class=\"more\" hidden" if i >= TOP_N else ""}>'
-                    f'<td class="nmc">{NM.cell(t, "ticker/" + _slug(t) + ".html", e.get("name"))}</td>'
+        cls = " ".join(c for c, on in (("more", i >= TOP_N), ("kj", bool(VK.overview_link(t)))) if on)
+        rows.append(f'<tr data-nf="{1 if nf else 0}"{f" class=\"{cls}\"" if cls else ""}{" hidden" if i >= TOP_N else ""}>'
+                    f'<td class="nmc">{_aksje_cell(e)}</td>'
                     f'<td class="rkc">{RK.chip(e.get("_risk"), small=True, ticker=e["ticker"])}</td>{fl}<td class="sgt">{_main_signal_cell(e)}</td>'
                     f'<td class="sc"><span class="sl">Score </span><span class="sv">{_nb(e["score"], 1)}</span><span class="snt"> · ikke testet</span></td>'
                     f'<td class="rt"><span class="rtl">{E(RET_HEAD)} </span>{rt}</td>{CHG.days_cell(t, dmap, since)}</tr>')
@@ -437,7 +464,7 @@ def candidates_table_html(snap: dict) -> str:
     body = (f'<table class="ov-ct">{head}<tbody>{"".join(rows)}</tbody></table>' if rows else '<p class="mut">Ingen.</p>')
     score_line = f'<p class="ov-scoreline">{E(SCORE_LINE)}</p>' if rows else ""
     return (f'<div class="card ov-candidates ov-cand" id="kandidater"><h2>Kandidater</h2>{fbar}{empty}{body}{more}{score_line}'
-            f'{funds_html(snap)}<p style="margin:6px 0 0"><a href="tickere.html">Alle tickere →</a></p></div>{CAND_JS}')
+            f'{funds_html(snap)}<p style="margin:6px 0 0"><a class="ov-all" href="tickere.html">Alle tickere →</a></p></div>{CAND_JS}')
 
 
 SCORE_LINE = "Score = sum av signalpoeng. Rangeringen er ikke testet mot avkastning."   # AnalBot 28.11 (1b), ordrett

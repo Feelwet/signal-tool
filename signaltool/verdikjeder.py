@@ -173,6 +173,51 @@ def stock_rows(links):
     return out
 
 
+
+# AnalBot 09.11 (kildesjekk): første stikkprøve 19/20 FLAG; runde 2 «CLEAR når rettelsen er lagt inn».
+# Kjederettelsen gjelder linje 31–34 og holder (checked_by i halvledere.json); «fabless» er fjernet.
+# Oversikt viser lenken bare for disse fire (UxBot 13:31/17:01), og bare når de står i kjededataene.
+OVERVIEW_TICKERS = ("TSM", "NVDA", "MU", "NOD.OL")
+CHAIN_HREF = {"halvledere": "trender.html#halvledere"}
+CHAIN_LABEL = {"halvledere": "Kjede: Halvledere"}   # UxBot 13:31 / 17:01, ordrett
+
+
+def approved(chain: str = "halvledere", base: Path = DIR) -> bool:
+    """True bare når kildesjekken er bestått og påkrevde rettelser ligger i loggen. Uklart -> False (lenken skjules)."""
+    if chain != "halvledere":
+        return False
+    try:
+        d = load(chain, base)
+    except Exception:
+        return False
+    if d.get("checked") != "2026-11-09":
+        return False
+    return any(l.get("replaces") == 25 and l.get("line") == 34 and "fabless" not in (l.get("claim") or "").lower()
+               for l in d["links"])
+
+
+def listed_symbols(chain: str = "halvledere", base: Path = DIR) -> set[str]:
+    """Tickere som faktisk står i kjededataene (både kildens ticker og Yahoo-/Oslo-symbol)."""
+    try:
+        d = load(chain, base)
+    except Exception:
+        return set()
+    out: set[str] = set()
+    for r in stock_rows(d["links"]):
+        for x in r[1:3] + ((r[5],) if len(r) > 5 else ()):
+            if x:
+                out.add(x)
+    return out
+
+
+def overview_link(ticker: str, pre: str = "", chain: str = "halvledere") -> str:
+    """«Kjede: Halvledere» 44 px -> trender.html#halvledere, bare for godkjent kjede og tickere i kjededataene."""
+    if ticker not in OVERVIEW_TICKERS or not approved(chain) or ticker not in listed_symbols(chain):
+        return ""
+    href = pre + CHAIN_HREF[chain]
+    return f'<a class="ov-kj" href="{E(href)}">{E(CHAIN_LABEL[chain])}</a>'
+
+
 def visible_stages(links):
     """Tomme ledd vises ikke (UxBot 09.11); ledd 3–4 kommer automatisk med når loggen får kildebelagte linjer."""
     return [s for s in STAGES if s[0] == 5 or any(l['ui_stage'] == s[0] for l in links)]

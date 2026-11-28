@@ -20,6 +20,7 @@ from . import ux2 as UX2
 from . import ux390 as U390
 from . import tema_trend as TT
 from . import tabbar as TB
+from . import min12 as MIN12
 from . import nyheter_page as NP
 from . import sectors as SEC
 from . import calendar_view as CV
@@ -383,9 +384,9 @@ def score_badge(s, hi=2.0, mid=1.0, muted=False):
 SCORE_I_JS = ("<script>(()=>{if(window.__scI)return;window.__scI=1;const d=document,Q='.sc-i,.ri.ri-c',QO='.sc-i[aria-expanded=true],.ri.ri-c[aria-expanded=true]',x=k=>d.querySelectorAll(QO).forEach(b=>b!==k&&b.setAttribute('aria-expanded','false'));"
               "d.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(Q);if(!b){x(null);return}if(e.target.closest('.tip a'))return;e.preventDefault();x(b);"
               "b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')==='true'?'false':'true');if(b.getAttribute('aria-expanded')==='true')P(b)});"
-              # kant-sikker boble (01.11): fast plassert, klemt 8 px innenfor viewport, snur opp ved bunnkant
-              "const P=b=>{const t=b.querySelector('.tip');if(!t)return;t.classList.add('pop');const W=innerWidth,w=Math.min(280,W-16);t.style.maxWidth=w+'px';t.style.left='8px';t.style.top='0px';"
-              "const r=b.getBoundingClientRect(),tw=Math.min(t.offsetWidth||w,w),th=t.offsetHeight;t.style.left=Math.max(8,Math.min(r.left+r.width/2-tw/2,W-tw-8))+'px';"
+              # kant-sikker boble (01.11): fast plassert, klemt 16 px innenfor viewport (UxBot 28.11), snur opp ved bunnkant
+              "const P=b=>{const t=b.querySelector('.tip');if(!t)return;t.classList.add('pop');const W=innerWidth,w=Math.min(280,W-32);t.style.maxWidth=w+'px';t.style.left='16px';t.style.top='0px';"
+              "const r=b.getBoundingClientRect(),tw=Math.min(t.offsetWidth||w,w),th=t.offsetHeight;t.style.left=Math.max(16,Math.min(r.left+r.width/2-tw/2,W-tw-16))+'px';"
               "let y=r.bottom+6;if(y+th>innerHeight-8&&r.top-th-6>8)y=r.top-th-6;t.style.top=y+'px'};"
               "addEventListener('scroll',()=>d.querySelectorAll(QO).forEach(P),{passive:true});addEventListener('resize',()=>d.querySelectorAll(QO).forEach(P));"
               "d.addEventListener('keydown',e=>{if(e.key==='Escape')x(null)})})()</script>")
@@ -933,6 +934,16 @@ def overview_html(snap: dict, bad=()) -> str:
     return "".join(b)
 
 
+def full_css() -> str:
+    """Hele style.css slik build() skriver den (også brukt av målingstestene)."""
+    css = (CSS + RTAB_CSS + NK.CSS + "\n" + PC.CSS + "\n" + MINE.CSS + DC.CSS + SN.CSS + RK.CSS + CG.CSS + SS.CSS + FRZ_CSS + STAR_CSS + SCORE_CSS + CHIP_CSS + ES.CSS + RF.CSS + SC.CSS + X.CSS_EXTRA + L.CSS + EV.CSS + OV.CSS + TL.CSS + NM.CSS + ".card.stale{border-left:4px solid var(--down)}\n"
+                                   ".fold-sum{font-weight:400;font-size:.8em;color:var(--mut)}\n"
+                                   ".xscroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.vis-alle{margin:6px 0 10px}.vis-alle summary{cursor:pointer;color:var(--acc);min-height:32px}\n"
+                                   "@media(max-width:699px){main,.card{min-width:0;max-width:100%}.card{overflow-wrap:anywhere}pre{white-space:pre-wrap}svg{max-width:100%}}\n")
+    css += PWA.CSS + UX2.CSS + TB.CSS + FY.LINK_CSS + TR.CSS + US.CSS + CHG.CSS + U390.CSS + TT.CSS + NP.PAGE_CSS + TL.CSS + MIN12.CSS   # U390 sist av mobilradene (≤ 599 px); TT etter; Nyheter; Tickere-filter sist så spesifikasjonen vinner over ux2
+    return css
+
+
 def build(snap: dict) -> Path:
     snap = _prep(snap)
     RF.set_now(snap.get("generated"))
@@ -940,11 +951,7 @@ def build(snap: dict) -> Path:
         shutil.rmtree(SITE)
     (SITE / "tema").mkdir(parents=True)
     (SITE / "ticker").mkdir()
-    _css = (CSS + RTAB_CSS + NK.CSS + "\n" + PC.CSS + "\n" + MINE.CSS + DC.CSS + SN.CSS + RK.CSS + CG.CSS + SS.CSS + FRZ_CSS + STAR_CSS + SCORE_CSS + CHIP_CSS + ES.CSS + RF.CSS + SC.CSS + X.CSS_EXTRA + L.CSS + EV.CSS + OV.CSS + TL.CSS + NM.CSS + ".card.stale{border-left:4px solid var(--down)}\n"
-                                   ".fold-sum{font-weight:400;font-size:.8em;color:var(--mut)}\n"
-                                   ".xscroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.vis-alle{margin:6px 0 10px}.vis-alle summary{cursor:pointer;color:var(--acc);min-height:32px}\n"
-                                   "@media(max-width:699px){main,.card{min-width:0;max-width:100%}.card{overflow-wrap:anywhere}pre{white-space:pre-wrap}svg{max-width:100%}}\n")
-    _css += PWA.CSS + UX2.CSS + TB.CSS + FY.LINK_CSS + TR.CSS + US.CSS + CHG.CSS + U390.CSS + TT.CSS + NP.PAGE_CSS + TL.CSS   # U390 sist av mobilradene (≤ 599 px); TT etter; Nyheter; Tickere-filter sist så spesifikasjonen vinner over ux2
+    _css = full_css()
     CSS_V[0] = hashlib.sha1(_css.encode()).hexdigest()[:10]
     (SITE / "style.css").write_text(_css)
     PWA.write(SITE, hashlib.sha1(f'{snap.get("generated")}|{CSS_V[0]}|{hashlib.sha1(TR.DATA.read_bytes()).hexdigest()}'.encode()).hexdigest()[:12])   # ny build -> ny SW-cache

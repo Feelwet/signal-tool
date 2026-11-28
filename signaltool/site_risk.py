@@ -94,14 +94,14 @@ CSS = """
 .rk{display:inline-flex;align-items:center;box-sizing:border-box;height:28px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;color:var(--ink,#e6edf3);vertical-align:middle}
 /* UxBot/AnalBot 17.11: nøytralt merke uten fargevariant. Ingen --up/--down/--warn på merket. */
 .rk-lav,.rk-middels,.rk-hoy,.rk-na{background:transparent;color:var(--ink,#e6edf3);border:1px solid #6b7787}
-.rk.rk-s{height:20px;padding:0 7px;font-size:11px;border-radius:5px}
+.rk.rk-s{height:20px;padding:0 7px;font-size:12px;line-height:16px;border-radius:5px}
 p.since.rk-line{display:flex;align-items:center;gap:0;overflow:visible;white-space:nowrap;margin:0 0 8px;min-height:28px}
 p.since.rk-line .sl-t{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .rk-i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px 0 -8px -6px;padding:0;border:0;background:none;color:var(--mut);font:inherit;font-size:16px;cursor:pointer}
 .rt-i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px -10px -8px -10px;padding:0;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}.sl-r{flex:none;white-space:nowrap}.rt-i[aria-expanded=true],.rk-i[aria-expanded=true]{color:var(--fg,#e6edf3)}
 .rk-tip{margin:0 0 6px;padding:8px 10px;font-size:13px;line-height:1.4;border:1px solid #30363d;border-radius:6px;background:#161b22}
-.rk-src{margin:-6px 0 0;font-size:11px;line-height:14px;color:#8b949e}
-p.catdisc.rk-status{margin:2px 0 4px;font-size:11px;line-height:1.3;color:#8b949e;white-space:nowrap}
+.rk-src{margin:-6px 0 0;font-size:12px;line-height:16px;color:#8b949e}
+p.catdisc.rk-status{margin:2px 0 4px;font-size:12px;line-height:1.3;color:#8b949e;white-space:nowrap}
 @media(max-width:599px){p.since.rk-line{margin:-8px 0 8px}}
 td.rk-c{white-space:nowrap}
 td.rk-c,th.rk-h{width:1%;min-width:64px;box-sizing:border-box}

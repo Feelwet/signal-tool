@@ -488,7 +488,7 @@ CSS = (".vn{padding:12px 16px}.vn h2{margin:0 0 2px;font-size:18px;line-height:2
        ".vn-meta{margin:0 0 8px;font-size:12px;line-height:16px;color:#94a3b8}"
        ".vn-warn{margin:0 0 8px;font-size:12px;line-height:16px;color:#fdba74}"
        ".vn-ing{margin:0 0 10px;font-size:16px;line-height:1.55;color:#e6edf3}"
-       ".vn-l{font-size:12px;text-decoration:none;margin-left:3px;white-space:nowrap}"
+       ".vn-l{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:44px;min-height:44px;font-size:12px;text-decoration:none;margin-left:3px;white-space:nowrap;vertical-align:middle}"
        ".vn-sak{padding:6px 0;border-top:1px solid #3b4757;min-height:80px}"
        ".vn-t{margin:0;font-size:15px;line-height:19px;font-weight:600;color:#e6edf3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
        ".vn-m{margin:2px 0 0;font-size:12px;line-height:16px;color:#94a3b8}.vn-m .vn-l{margin-left:2px}"
@@ -501,10 +501,10 @@ CSS = (".vn{padding:12px 16px}.vn h2{margin:0 0 2px;font-size:18px;line-height:2
        ".vn-k{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.vn-f .vn-l{flex:none;margin-left:0}"
        ".vn-sc{color:#94a3b8}"
        ".vn-h{display:block;font-size:14px;line-height:19px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-       ".vn-more>summary{cursor:pointer;color:var(--acc,#60a5fa);font-size:14px;min-height:32px;line-height:32px;border-top:1px solid #3b4757;list-style:none}"
+       ".vn-more>summary{cursor:pointer;color:var(--acc,#60a5fa);font-size:14px;line-height:20px;display:flex;align-items:center;box-sizing:border-box;min-height:44px;border-top:1px solid #3b4757;list-style:none}"
        ".vn-more>summary::-webkit-details-marker{display:none}.vn-more[open]>summary{display:none}"
        ".vn-fn{margin:8px 0 0;font-size:12px;line-height:16px;color:#94a3b8}"
-       ".vn,.vn *{min-width:0;max-width:100%;box-sizing:border-box}.vn{overflow-wrap:anywhere}")
+       ".vn,.vn *{min-width:0;max-width:100%;box-sizing:border-box}.vn{overflow-wrap:anywhere}.vn a.vn-l{min-width:44px;min-height:44px;max-width:none;flex:none;box-sizing:border-box}")
 
 
 def _gen(snap: dict) -> datetime | None:

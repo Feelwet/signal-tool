@@ -149,7 +149,8 @@ def test_chains_never_touch_score_candidates_or_signal_book():
     users = [p.name for p in Path('signaltool').rglob('*.py')
              if re.search(r'\bVK\b|import verdikjeder|verdikjeder as', p.read_text(errors='ignore')) and p.name != 'verdikjeder.py']
     # 09.11 runde 2: displayprices.py (kurs bare for visning) leser kjedens symboler; den brukes bare av byggingen/hentingen
-    assert sorted(users) == ['displayprices.py', 'trender.py']
+    # 28.11 runde 4: overview.py viser bare lenken «Kjede: Halvledere» (UxBot 17:01); den rører ikke score, rangering eller Signal-boka
+    assert sorted(users) == ['displayprices.py', 'overview.py', 'trender.py']
     trender_users = {p.name for p in Path('signaltool').rglob('*.py')
                      if re.search(r'import trender|trender as|from \.trender|from \. import .*\btrender\b', p.read_text(errors='ignore'))}
     assert trender_users <= {'site.py', 'displayprices.py'}
@@ -272,7 +273,7 @@ def test_laering_fwd_not_used_by_scoring():
     assert users <= {'close_valid.py', 'since.py', 'closedbars.py'}   # 11.11: revisjonsloggen, Yahoo-innkursen og closedbars bruker day_closed
     # closedbars (AnalBot 11.11) brukes av papirbøkene, GS-indeksen, learn_raw og Siden-kursen – aldri av scoring/kategorier/kandidater
     cb = {p.name for p in Path('signaltool').rglob('*.py') if re.search(r'closedbars', p.read_text(errors='ignore'))} - {'closedbars.py'}
-    assert cb <= {'portfolio.py', 'learnloop.py', 'gs_index.py', 'site.py', 'intraday_fills.py', 'r20_close.py', 'shared_closes.py'}   # r20_close (17.11): siste lukkede bar før kjøringens start, ikke scoring. shared_closes (27.11): felles lukket serie for siden og learn_raw, ikke scoring
+    assert cb <= {'portfolio.py', 'learnloop.py', 'gs_index.py', 'site.py', 'intraday_fills.py', 'r20_close.py', 'shared_closes.py', 'trender.py'}   # r20_close (17.11): siste lukkede bar før kjøringens start, ikke scoring. shared_closes (27.11): felles lukket serie for siden og learn_raw, ikke scoring. trender (28.11 R4-A1): stengetidsregelen for datoen «Kurser per DD.MM (sluttkurs)», bare visning
     sn = Path('signaltool/since.py').read_text()
     body = sn.split('def yahoo_entry', 1)[1].split('\ndef ', 1)[0]
     assert sn.count('laering_fwd') == body.count('laering_fwd') and sn.count('displayprices') == body.count('displayprices')
