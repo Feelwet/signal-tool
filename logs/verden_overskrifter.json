@@ -1,50 +1,49 @@
 {
- "hentet": "2026-11-29T00:07:01+0100",
+ "hentet": "2026-11-29T01:48:06+0100",
  "dato": "2026-11-29",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (4312) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (2624) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "ok (7065 i 95d-uttrekket)",
-  "Norges Bank": "ok (5)"
+  "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 108
+   "antall": 110
   },
   {
    "tema": "conflict_defense",
-   "antall": 85
+   "antall": 76
   },
   {
    "tema": "risk_off_haven",
-   "antall": 25
+   "antall": 19
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 14
+   "antall": 18
   },
   {
    "tema": "food_agri",
-   "antall": 10
+   "antall": 8
+  },
+  {
+   "tema": "rare_earths_semis",
+   "antall": 6
   },
   {
    "tema": "elections_political",
    "antall": 5
   },
   {
-   "tema": "rare_earths_semis",
-   "antall": 5
+   "tema": "sentralbanker",
+   "antall": 4
   },
   {
    "tema": "tariffs_trade",
-   "antall": 5
-  },
-  {
-   "tema": "sentralbanker",
    "antall": 4
   },
   {
@@ -58,11 +57,325 @@
  ],
  "saker": [
   {
-   "tittel": "Doctors Without Borders condemns Israeli strike that killed 2 Gaza staff, and other Mideast news",
-   "url": "http://www.idahopress.com/ap_news/us/doctors-without-borders-condemns-israeli-strike-that-killed-2-gaza-staff-and-other-mideast-news/article_16cedcd3-5ad7-53cd-940f-0c453bfed7e1.html",
+   "tittel": "10 Items You Should Not Take To Saudi Arabia When Travelling",
+   "url": "https://leadership.ng/10-items-you-should-not-take-to-saudi-arabia-when-travelling/",
    "kilde": "GDELT",
-   "domene": "idahopress.com",
-   "publisert": "2026-11-28T23:15:00Z",
+   "domene": "leadership.ng",
+   "publisert": "2026-11-29T00:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Items You Must Declare Or Obtain Approval For When Travelling To Saudi Arabia",
+   "url": "https://leadership.ng/items-you-must-declare-or-obtain-approval-for-when-travelling-to-saudi-arabia/",
+   "kilde": "GDELT",
+   "domene": "leadership.ng",
+   "publisert": "2026-11-29T00:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Iran warns Iraq against becoming Trump's 'instrument' amid border crackdown | US-Israel war on Iran News",
+   "url": "https://www.aljazeera.com/news/2026/11/28/iran-warns-iraq-against-becoming-trumps-instrument-amid-border-crackdown",
+   "kilde": "GDELT",
+   "domene": "aljazeera.com",
+   "publisert": "2026-11-29T00:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iran",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Iran war live: Tanker on fire in Hormuz as fighting in Yemen continues | US-Israel war on Iran News",
+   "url": "https://www.aljazeera.com/news/liveblog/2026/11/29/iran-war-live-tanker-on-fire-in-hormuz-as-fighting-in-yemen-continues?update=5194630",
+   "kilde": "GDELT",
+   "domene": "aljazeera.com",
+   "publisert": "2026-11-29T00:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "At least 9 reported killed across Ukraine, while Russia downs near-record number of drones",
+   "url": "https://www.channelnewsasia.com/world/least-9-reported-killed-across-ukraine-while-russia-downs-near-record-number-drones-6589491",
+   "kilde": "GDELT",
+   "domene": "channelnewsasia.com",
+   "publisert": "2026-11-29T00:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Swimming the Strait of Hormuz: Lewis Pugh on war's overlooked environmental toll — Global Issues",
+   "url": "https://www.globalissues.org/news/2026/11/28/44713",
+   "kilde": "GDELT",
+   "domene": "globalissues.org",
+   "publisert": "2026-11-29T00:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia intercepts missiles as Houthis claim attacks on Riyadh",
+   "url": "https://www.jpost.com/middle-east/article-916404",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-11-29T00:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "NJ Gov. Sherrill lifts state of emergency following Thanksgiving storm",
+   "url": "https://www.wfmz.com/news/area/newjersey/nj-gov-sherrill-lifts-state-of-emergency-following-thanksgiving-storm/article_eb7193a1-d1df-4a1d-b9f0-580a6a47c176.html",
+   "kilde": "GDELT",
+   "domene": "wfmz.com",
+   "publisert": "2026-11-29T00:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Iran security chief warns against foreign interference in economic ties with Iraq",
+   "url": "http://www.heraldglobe.com/news/279471753/iran-security-chief-warns-against-foreign-interference-in-economic-ties-with-iraq",
+   "kilde": "GDELT",
+   "domene": "heraldglobe.com",
+   "publisert": "2026-11-29T00:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iran",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Iraq seeks higher OPEC oil production quota",
+   "url": "https://tribune.com.pk/story/2642867/iraq-seeks-higher-opec-oil-production-quota",
+   "kilde": "GDELT",
+   "domene": "tribune.com.pk",
+   "publisert": "2026-11-29T00:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iraq",
+    "opec"
+   ]
+  },
+  {
+   "tittel": "\"From Paykan to Dena\": Araghchi highlights Iran Navy's role in Strait of Hormuz",
+   "url": "http://www.bignewsnetwork.com/news/279471820/from-paykan-to-dena-araghchi-highlights-iran-navy-role-in-strait-of-hormuz",
+   "kilde": "GDELT",
+   "domene": "bignewsnetwork.com",
+   "publisert": "2026-11-29T00:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Iranian army chief asserts Strait of Hormuz to",
+   "url": "http://www.bignewsnetwork.com/news/279471826/iranian-army-chief-asserts-strait-of-hormuz-to-remain-closed-until-tehran-conditions-are-met",
+   "kilde": "GDELT",
+   "domene": "bignewsnetwork.com",
+   "publisert": "2026-11-29T00:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "hormuz"
+   ]
+  },
+  {
+   "tittel": "Elderly woman's eviction and death prompts snap election in Spain - 29-Nov-2026",
+   "url": "https://home.nzcity.co.nz/news/article.aspx?id=458932",
+   "kilde": "GDELT",
+   "domene": "nzcity.co.nz",
+   "publisert": "2026-11-29T00:15:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "snap election",
+    "election"
+   ]
+  },
+  {
+   "tittel": "Donald Trump's 'Friend' Remark About Putin Slammed by Ukraine's President",
+   "url": "https://www.realitytea.com/2026/11/28/donald-trump-putin-friend-remark-volodymyr-zelensky/",
+   "kilde": "GDELT",
+   "domene": "realitytea.com",
+   "publisert": "2026-11-29T00:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "How Much Cash Does USA Rare Earth Have Left, and How Long Will It Last?",
+   "url": "https://www.aol.com/articles/much-cash-does-usa-rare-225002000.html",
+   "kilde": "GDELT",
+   "domene": "aol.com",
+   "publisert": "2026-11-29T00:00:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy urges U.S. to pressure Putin after Trump calls him 'friend'",
+   "url": "https://www.cnbc.com/2026/11/28/zelenskyy-trump-putin-war.html",
+   "kilde": "GDELT",
+   "domene": "cnbc.com",
+   "publisert": "2026-11-29T00:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Russia downs over 1,200 drones as deadly strikes rock Ukraine",
+   "url": "https://www.tribuneindia.com/news/world/russia-downs-over-1200-drones-as-deadly-strikes-rock-ukraine/",
+   "kilde": "GDELT",
+   "domene": "tribuneindia.com",
+   "publisert": "2026-11-29T00:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Gunmen board and seize UAE-owned container ship in Gulf of Aden",
+   "url": "https://article.wn.com/view/2026/11/28/Gunmen_board_and_seize_UAEowned_container_ship_in_Gulf_of_Ad/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-11-28T23:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "container ship"
+   ]
+  },
+  {
+   "tittel": "Iranian army chief asserts Strait of Hormuz to \"remain closed\" until Tehran's conditions are met",
+   "url": "https://news.webindia123.com/news/Articles/World/20261129/4525858.html",
+   "kilde": "GDELT",
+   "domene": "webindia123.com",
+   "publisert": "2026-11-28T23:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "hormuz",
+    "tehran"
+   ]
+  },
+  {
+   "tittel": "\"From Paykan to Dena\": Araghchi highlights Iran Navys role in Strait of Hormuz",
+   "url": "https://news.webindia123.com/news/Articles/World/20261129/4525861.html",
+   "kilde": "GDELT",
+   "domene": "webindia123.com",
+   "publisert": "2026-11-28T23:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Strait of Hormuz: Iran Says Two Tankers Hit Mines Near Oman as Shipping Attacks Peak",
+   "url": "https://www.el-balad.com/17070566",
+   "kilde": "GDELT",
+   "domene": "el-balad.com",
+   "publisert": "2026-11-28T23:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Doctors Without Borders condemns Israeli strike that killed 2 Gaza staff, and other Mideast news",
+   "url": "https://www.weny.com/wires/doctors-without-borders-condemns-israeli-strike-that-killed-2-gaza-staff-and-other-mideast-news/article_32abdcf3-aca4-536a-bb58-a9a78c244138.html",
+   "kilde": "GDELT",
+   "domene": "weny.com",
+   "publisert": "2026-11-28T23:45:00Z",
    "tema": "mideast_energy",
    "temaer": [
     "mideast_energy"
@@ -73,18 +386,32 @@
    ]
   },
   {
-   "tittel": "Iran security chief warns against foreign interference in economic ties with Iraq",
-   "url": "http://www.kenyastar.com/news/279471753/iran-security-chief-warns-against-foreign-interference-in-economic-ties-with-iraq",
+   "tittel": "Are We Watching the Opening Salvos of a Cyber World War?",
+   "url": "https://hotair.com/headlines/2026/11/28/are-we-watching-the-opening-salvos-of-a-cyber-world-war-n3821405",
    "kilde": "GDELT",
-   "domene": "kenyastar.com",
-   "publisert": "2026-11-28T23:15:00Z",
+   "domene": "hotair.com",
+   "publisert": "2026-11-28T23:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "world war"
+   ]
+  },
+  {
+   "tittel": "World News: MSF condemns Israeli strike that killed two staff in Gaza",
+   "url": "https://www.gdnonline.com:443/Details/1414272",
+   "kilde": "GDELT",
+   "domene": "gdnonline.com",
+   "publisert": "2026-11-28T23:30:00Z",
    "tema": "mideast_energy",
    "temaer": [
     "mideast_energy"
    ],
    "matchede_ord": [
-    "iran",
-    "iraq"
+    "israeli",
+    "gaza"
    ]
   },
   {
@@ -176,21 +503,6 @@
    ]
   },
   {
-   "tittel": "Elderly woman's eviction and death prompts snap election in Spain - 29-Nov-2026",
-   "url": "https://home.nzcity.co.nz/news/article.aspx?id=458932&fm=psp,tst",
-   "kilde": "GDELT",
-   "domene": "nzcity.co.nz",
-   "publisert": "2026-11-28T23:00:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "snap election",
-    "election"
-   ]
-  },
-  {
    "tittel": "MSF 'outraged' as two workers killed in Israeli strike on Gaza",
    "url": "https://abc17news.com/news/national-world/cnn-world/2026/11/28/msf-outraged-as-two-workers-killed-in-israeli-strike-on-gaza/",
    "kilde": "GDELT",
@@ -279,20 +591,6 @@
    ]
   },
   {
-   "tittel": "Saudi Arabia intercepts missiles as Houthis claim attacks on Riyadh",
-   "url": "http://www.jpost.com/middle-east/article-916404",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-11-28T22:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "Watch: Zelensky Calls Putin \"A Killer\"... Wants Crimea Bridge \"Demolished Completely\" As Russia Warns Nuclear War 'Inching Closer'",
    "url": "http://www.zerohedge.com/geopolitical/watch-zelensky-wants-putins-crimean-bridge-demolished-completely-russia-warns-nuclear",
    "kilde": "GDELT",
@@ -338,20 +636,6 @@
    ]
   },
   {
-   "tittel": "Saudi Arabia expects strong economic recovery in 2027",
-   "url": "https://tradearabia.com:443/News/490439/Saudi-Arabia-expects-strong-economic-recovery-in-2027/BANK",
-   "kilde": "GDELT",
-   "domene": "tradearabia.com",
-   "publisert": "2026-11-28T22:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "How an elderly woman's eviction and subsequent death prompted a snap election in Spain",
    "url": "https://www.abc.net.au/news/2026-11-29/spain-election-pedro-sanchez-nunez-feijoo-abascal/107438538",
    "kilde": "GDELT",
@@ -367,20 +651,6 @@
    ]
   },
   {
-   "tittel": "Houthis claim attacks on Riyadh airport and energy sites in Saudi Arabia",
-   "url": "https://www.breakingnews.ie/world/houthis-claim-attacks-on-riyadh-airport-and-energy-sites-in-saudi-arabia-1960533.html",
-   "kilde": "GDELT",
-   "domene": "breakingnews.ie",
-   "publisert": "2026-11-28T22:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "Spaniards vote after elderly woman's eviction prompted snap election",
    "url": "https://cedarnews.net/newstasks/1209388/spaniards-vote-elderly-womans-eviction-prompted-snap/",
    "kilde": "GDELT",
@@ -393,140 +663,6 @@
    "matchede_ord": [
     "snap election",
     "election"
-   ]
-  },
-  {
-   "tittel": "Iran urges Iraq to reject US interference in cross-border trade",
-   "url": "https://ksevradio.com/iran-urges-iraq-to-reject-us-interference-in-cross-border-trade/",
-   "kilde": "GDELT",
-   "domene": "ksevradio.com",
-   "publisert": "2026-11-28T22:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "MSF Charity Condemns Israeli Drone Strike That Killed Two Staff Outside Gaza Clinic",
-   "url": "https://english.aawsat.com/arab-world/5346508-msf-charity-condemns-israeli-drone-strike-killed-two-staff-outside-gaza-clinic",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-11-28T22:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Hormuz to remain closed until Iran's conditions are met: Army chief",
-   "url": "https://www.presstv.co.uk/Detail/2026/11/28/781829/hormuz-to-remain-closed-until-irans-conditions-are-met-army-chief",
-   "kilde": "GDELT",
-   "domene": "presstv.co.uk",
-   "publisert": "2026-11-28T22:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "'War crime': Hamas condemns Israeli strike on Gaza clinic that killed two MSF staff members",
-   "url": "https://www.presstv.co.uk/Detail/2026/11/28/781839/hamas-condemns-as-war-crime-israeli-strike-on-gaza-clinic-that-killed-two-msf-staff-members",
-   "kilde": "GDELT",
-   "domene": "presstv.co.uk",
-   "publisert": "2026-11-28T22:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Exchange of strikes between Saudi Arabia and the Houthis shakes Yemen and Riyadh",
-   "url": "http://www.bgnes.com/conflicts/exchange-of-strikes-between-saudi-arabia-and-the-houthis-shakes-yemen-and-riyadh",
-   "kilde": "GDELT",
-   "domene": "bgnes.com",
-   "publisert": "2026-11-28T21:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "George Mason U. Cancels Adult Education Class on Israel's 'Genocide' in Gaza",
-   "url": "https://legalinsurrection.com/2026/11/george-mason-u-cancels-adult-education-class-on-israels-genocide-in-gaza/",
-   "kilde": "GDELT",
-   "domene": "legalinsurrection.com",
-   "publisert": "2026-11-28T21:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "MSF 'outraged' as two workers killed in Israeli strike on Gaza - LocalNews8.com",
-   "url": "https://localnews8.com/news/national-world/cnn-world/2026/11/28/msf-outraged-as-two-workers-killed-in-israeli-strike-on-gaza/",
-   "kilde": "GDELT",
-   "domene": "localnews8.com",
-   "publisert": "2026-11-28T21:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Iran's pressure campaign is taking a growing toll at home - Israel & Jewish News",
-   "url": "https://www.jns.org/analysis/irans-pressure-campaign-is-taking-a-growing-toll-at-home",
-   "kilde": "GDELT",
-   "domene": "jns.org",
-   "publisert": "2026-11-28T21:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Tehran has 'more surprises' if US resumes large-scale attacks: Iranian envoy to Pakistan amid slowed-down talks",
-   "url": "https://news.webindia123.com/news/Articles/World/20261128/4525606.html",
-   "kilde": "GDELT",
-   "domene": "webindia123.com",
-   "publisert": "2026-11-28T21:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "tehran"
    ]
   },
   {
@@ -681,21 +817,6 @@
    ]
   },
   {
-   "tittel": "At least 9 reported killed across Ukraine, while Russia downs near-record number of drones",
-   "url": "http://www.sitkasentinel.com/stories/at-least-9-reported-killed-across-ukraine-while-russia-downs-near-record-number-of-drones,189505",
-   "kilde": "GDELT",
-   "domene": "sitkasentinel.com",
-   "publisert": "2026-11-28T17:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Arab News | Ukraine's attack on Russian ship in Libya 'not coordinated with partners,' Zelensky says",
    "url": "https://www.arabnews.com/world/ukraines-attack-on-russian-ship-in-libya-not-coordinated-with-partners-zelensky-says-3014387",
    "kilde": "GDELT",
@@ -740,21 +861,6 @@
    ]
   },
   {
-   "tittel": "Putin unveils new Russian nuclear-powered submarine with hypersonic weapons",
-   "url": "https://kaieteurnewsonline.com/2026/11/28/putin-unveils-new-russian-nuclear-powered-submarine-with-hypersonic-weapons/",
-   "kilde": "GDELT",
-   "domene": "kaieteurnewsonline.com",
-   "publisert": "2026-11-28T16:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "putin"
-   ]
-  },
-  {
    "tittel": "Governor issues State of Emergency as areas recover from coastal storm",
    "url": "https://www.29news.com/2026/11/28/governor-issues-state-emergency-areas-recover-coastal-storm/",
    "kilde": "GDELT",
@@ -781,36 +887,6 @@
    "matchede_ord": [
     "svalbard",
     "arctic"
-   ]
-  },
-  {
-   "tittel": "Russia downs near-record number of drones as deaths mount in Ukraine",
-   "url": "https://www.theglobeandmail.com/world/article-russia-downs-drones-ukraine-deaths-war/",
-   "kilde": "GDELT",
-   "domene": "theglobeandmail.com",
-   "publisert": "2026-11-28T16:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Ukraine drone attacks kill at least nine civilians as Russia downs drones",
-   "url": "https://www.orissapost.com/ukraine-drone-attacks-kill-at-least-nine-civilians-as-russia-downs-drones/",
-   "kilde": "GDELT",
-   "domene": "orissapost.com",
-   "publisert": "2026-11-28T16:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -1295,133 +1371,6 @@
    "kilde": "GDELT",
    "domene": "fox5dc.com",
    "publisert": "2026-11-28T01:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Gold price prediction: Gold rate to touch USD 4,500 to USD 5,000 again? What we know so far",
-   "url": "https://economictimes.indiatimes.com/world/business/gold-price-prediction-gold-rate-to-touch-usd-4500-to-usd-5000-again-what-we-know-so-far/articleshow/136235579.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-11-28T00:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Gov. Spanberger declares state of emergency following severe holiday storm",
-   "url": "https://wjla.com/newsletter-daily/gov-spanberger-declares-state-of-emergency-following-severe-holiday-storm-weather-thanksgiving-november-2026",
-   "kilde": "GDELT",
-   "domene": "wjla.com",
-   "publisert": "2026-11-28T00:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Appeal to Save the \"Göbeklitepe of the Black Sea\" From a Reservoir",
-   "url": "https://www.ancient-origins.net/news-history-archaeology/kahintepe-gobeklitepe-black-sea-arac-dam-reservoir-appeal-00128467",
-   "kilde": "GDELT",
-   "domene": "ancient-origins.net",
-   "publisert": "2026-11-28T00:15:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "Senior IRGC officials vow to break US blockade on Strait of Hormuz",
-   "url": "https://www.jpost.com/middle-east/iran-news/article-916347",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-11-28T00:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Refinery Strikes Push Russia to Extend Jet Fuel Export Ban Into 2027",
-   "url": "https://www.kyivpost.com/post/91444",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2026-11-28T00:15:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "export ban"
-   ]
-  },
-  {
-   "tittel": "WATCH: U.S. Military Strikes Commercial Ship that 'Refused to Comply' with Naval Blockade Near Strait of Hormuz",
-   "url": "https://www.breitbart.com/middle-east/2026/11/27/watch-u-s-military-strikes-commercial-ship-that-refused-to-comply-with-naval-blockade-near-strait-of-hormuz/",
-   "kilde": "GDELT",
-   "domene": "breitbart.com",
-   "publisert": "2026-11-28T00:00:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "US Tariff Threat May Accelerate India-US Trade Deal, Says Jefferies",
-   "url": "https://www.businessworld.in/article/us-tariff-threat-may-accelerate-india-us-trade-deal-says-jefferies-635588",
-   "kilde": "GDELT",
-   "domene": "businessworld.in",
-   "publisert": "2026-11-28T00:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal",
-    "tariff"
-   ]
-  },
-  {
-   "tittel": "Gold price pares gains as Fed hike risks linger, eyes first weekly rise in three weeks",
-   "url": "https://www.mining.com/web/gold-price-pares-gains-as-fed-hike-risks-linger-eyes-first-weekly-rise-in-three-weeks/",
-   "kilde": "GDELT",
-   "domene": "mining.com",
-   "publisert": "2026-11-28T00:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Marcel Colomb First Nation declares state of emergency over unsafe drinking water",
-   "url": "https://www.cbc.ca/news/canada/manitoba/marcel-colomb-first-nation-water-state-of-emergency-9.7439285",
-   "kilde": "GDELT",
-   "domene": "cbc.ca",
-   "publisert": "2026-11-27T23:45:00Z",
    "tema": "risk_off_haven",
    "temaer": [
     "risk_off_haven"
