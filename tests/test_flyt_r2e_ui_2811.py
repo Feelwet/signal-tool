@@ -49,6 +49,39 @@ def _kanter():
     return [e for e in (k["kanter"] if isinstance(k, dict) else k) if e.get("publisert") is True]
 
 
+def _noder():
+    n = json.loads((ROOT / "flyt" / "noder.json").read_text(encoding="utf-8"))
+    return n["noder"] if isinstance(n, dict) else n
+
+
+def knyttet_til_vare_anlegg(vare_id: str) -> set[str]:
+    """Samme regel som flyt.js knyttetTilVare(vareId).anlegg i vare-fokus:
+    anlegg med publisert kant til varen selv."""
+    by = {x["id"]: x for x in _noder()}
+    anlegg: set[str] = set()
+    for e in _kanter():
+        if vare_id not in (e.get("fra"), e.get("til")):
+            continue
+        for nid in (e["fra"], e["til"]):
+            if nid == vare_id:
+                continue
+            typ = (by.get(nid) or {}).get("type")
+            if typ in ("verk", "anlegg"):
+                anlegg.add(nid)
+    return anlegg
+
+
+# Indre kant av selve tekstetiketten (.n / .v), ikke den faste 200 px-boksen.
+TEKST_KANT_JS = """(id) => {
+  const sc = document.querySelector('#flyt-scene').getBoundingClientRect();
+  const lab = document.querySelector('.flyt-lab[data-id="'+id+'"]');
+  const bits = [...lab.querySelectorAll('.n, .v')];
+  const rs = (bits.length ? bits : [lab]).map((el) => el.getBoundingClientRect());
+  return { l: Math.min(...rs.map((r) => r.left)) - sc.left,
+           r: Math.max(...rs.map((r) => r.right)) - sc.left };
+}"""
+
+
 @pytest.mark.parametrize("w", [390, 1280])
 @pytest.mark.parametrize("fokus", FOKUS4)
 def test_r2e_prikk_strek_tekst(srv, fokus, w):
@@ -104,6 +137,10 @@ def test_r2e_prikk_strek_tekst(srv, fokus, w):
                 assert abs(d["cy"] - (x["top"] + x["b"]) / 2) <= 0.5, (x["id"], d)
                 gap = (d["cx"] - d["r"]) - x["r"] if x in ven else x["l"] - (d["cx"] + d["r"])
                 assert 0 <= gap <= 8, (x["id"], gap)
+                if w == 1280:
+                    tk = pg.evaluate(TEKST_KANT_JS, x["id"])
+                    tgap = (d["cx"] - d["r"]) - tk["r"] if x in ven else tk["l"] - (d["cx"] + d["r"])
+                    assert 0 <= tgap <= 8, (x["id"], tgap, tk)
             fl = [ln for ln in lines if fokus in (ln["fra"], ln["til"])]
             andre = {ln["til"] if ln["fra"] == fokus else ln["fra"] for ln in fl}
             med_kant = [x for x in rader if x["id"] in andre]
@@ -122,7 +159,9 @@ def test_r2e_prikk_strek_tekst(srv, fokus, w):
 
 @pytest.mark.parametrize("w", [390, 1280])
 def test_r2e_bauksitt_fokus_oeverst_verk_venstre(srv, w):
-    """AVVIK 2: Bauksitt i egen rad øverst, 44 px, sentrert; Verk (12) i venstre kolonne under den."""
+    """AVVIK 2: Bauksitt i egen rad øverst, 44 px, sentrert; Verk (n) nederst i venstre kolonne.
+    I vare-fokus er n = |knyttetTilVare(vareId).anlegg| (publiserte kanter til varen)."""
+    forventet = knyttet_til_vare_anlegg("vare:bauksitt")
     with pw.sync_playwright() as p:
         b = _launch(p)
         try:
@@ -133,8 +172,35 @@ def test_r2e_bauksitt_fokus_oeverst_verk_venstre(srv, w):
             assert abs((top["l"] + top["r"]) / 2 - W / 2) <= 1.5
             assert top["top"] <= 9
             verk = [x for x in ven if (x["id"] or "").startswith("verk:")]
-            assert len(verk) == 1 and verk[0]["t"].startswith("Verk ("), ven
+            assert len(verk) == 1, ven
+            m = re.fullmatch(r"Verk \((\d+)\)", verk[0]["t"].strip())
+            assert m and int(m.group(1)) == len(forventet), (verk[0]["t"], len(forventet), sorted(forventet))
             assert verk[0]["top"] >= top["b"] + 16 - 1.5
+            assert verk[0]["id"] == ven[-1]["id"]
+            pg.close()
+        finally:
+            b.close()
+
+
+@pytest.mark.parametrize("w", [390, 1280])
+@pytest.mark.parametrize("fokus", VARER)
+def test_r2e_vare_fokus_verk_n_equals_knyttet_til_vare_anlegg(srv, fokus, w):
+    """I vare-fokus er n i «Verk (n)» lik |knyttetTilVare(vareId).anlegg|."""
+    forventet = knyttet_til_vare_anlegg(fokus)
+    with pw.sync_playwright() as p:
+        b = _launch(p)
+        try:
+            pg = _vindu(b, srv, w, f"?fokus={fokus}")
+            labs = pg.evaluate(LABS_JS)
+            names = [x["t"].strip() for x in labs]
+            verk = [x for x in labs if (x["id"] or "").startswith("verk:")]
+            if not forventet:
+                assert not verk
+                assert not any(re.fullmatch(r"Verk \(\d+\)", t) for t in names)
+            else:
+                assert len(verk) == 1
+                m = re.fullmatch(r"Verk \((\d+)\)", verk[0]["t"].strip())
+                assert m and int(m.group(1)) == len(forventet), (fokus, verk[0]["t"], len(forventet), sorted(forventet))
             pg.close()
         finally:
             b.close()

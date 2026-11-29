@@ -192,6 +192,9 @@ body.pg-flyt .flyt-lab.foc.vcol.vright{text-align:left;align-items:flex-start;tr
 .flyt-lab[data-id^="andre:"] .n{color:var(--ink,#e6edf3)}
 /* UxBot 28.11 17:55: vare-fokus ≥500 px – kolonner à 200 px uendret (råolje/naturgass godkjent). */
 body.pg-flyt .flyt-lab.foc.vcol.vw{width:200px;min-width:200px;max-width:200px;text-align:center;align-items:center;transform:translate(-50%,-50%)}
+/* Korte 1280-etiketter: teksten inntil indre kant, prikk høyst 8 px fra teksten. Boks 200 px og transform uendret. */
+body.pg-flyt .flyt-lab.foc.vcol.vw.vleft{text-align:right;align-items:flex-end;padding-right:0}
+body.pg-flyt .flyt-lab.foc.vcol.vw.vright{text-align:left;align-items:flex-start;padding-left:0}
 .flyt-2d circle.flyt-prikk{fill:#8b949e;stroke:none}
 .flyt-lab.vcol.dim[data-id^="land:"]{opacity:1}
 .flyt-lab.vcol.dim[data-id^="land:"] .n{color:#9ea9b5}

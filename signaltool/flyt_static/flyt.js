@@ -100,7 +100,7 @@ function knyttetTilVare(vareId) {
       const n = byId.get(id);
       if (isSelskap(n)) sel.add(id);
       else if (n && n.type === 'land') land.add(id);
-      else if (isVerk(n)) anlegg.add(id);
+      else if (isVerk(n) && direct) anlegg.add(id);
     }
   }
   return { sel, land, anlegg, hs };
@@ -279,7 +279,11 @@ function verkLabel(verks) {
 function packVisible(rawNodes, edges, focus) {
   const focusId = focus?.id;
   const fromNb = rawNodes.filter((n) => isVerk(n));
-  const verks = focusId ? verkFor(focusId) : fromNb;
+  // Vare-fokus: bare anlegg med publisert kant til varen (knyttetTilVare.anlegg).
+  // Materiale-utvidelsen i verkFor gjelder bare selskapsfokus.
+  const verks = (focus && isVare(focus))
+    ? noder.filter((n) => isVerk(n) && knyttetTilVare(focus.id).anlegg.has(n.id))
+    : (focusId ? verkFor(focusId) : fromNb);
   let nodes = rawNodes.filter((n) => !isVerk(n));
   if (verks.length && focusId) {
     nodes.push({
@@ -1776,8 +1780,8 @@ function placeLabels(visu, pos, hitN) {
       if (n.id === visu.focus.id) d.classList.add('vtop');
       else if (!isVerk(n)) {
         d.classList.add('vcol');
+        d.classList.add(p.side === 'R' ? 'vright' : 'vleft');
         if (!smalKol) d.classList.add('vw');
-        else d.classList.add(p.side === 'R' ? 'vright' : 'vleft');
       }
     }
     if (path.has(n.id)) d.classList.add('path');
