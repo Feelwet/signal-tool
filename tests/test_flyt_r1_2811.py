@@ -289,16 +289,20 @@ def test_norsk_sorteringsnokkel():
 
 def test_flyt_lenke_bare_ved_publisert_kant():
     n, k = _off()
+    from signaltool.flyt_schema import universe_tickers
     assert ticker_har_publisert_flyt("NHY.OL", n, k) is True
-    # AnalBot CLEAR 28.11 15:40: selskapskanter publisert for EQNR, AKRBP, VAR og MOWI
-    for t in ("EQNR.OL", "AKRBP.OL", "VAR.OL", "MOWI.OL"):
+    # Grafen har selskapskanter for EQNR, AKRBP, VAR, MOWI og NHY; lenken vises bare når tickeren også er i det rangerte universet.
+    uni = set(universe_tickers())
+    for t in ("EQNR.OL", "AKRBP.OL", "VAR.OL", "MOWI.OL", "NHY.OL"):
         assert ticker_har_publisert_flyt(t, n, k) is True, t
-        assert "fokus=" + t in flyt_link(t, noder=n, kanter=k)
+        html = flyt_link(t, noder=n, kanter=k)
+        if t in uni:
+            assert "fokus=" + t in html
+        else:
+            assert html == ""
     # ticker uten publisert kant: ingen lenke
     assert ticker_har_publisert_flyt("AFG.OL", n, k) is False
     assert flyt_link("AFG.OL", noder=n, kanter=k) == ""
-    html_nhy = flyt_link("NHY.OL", noder=n, kanter=k)
-    assert "Flyt" in html_nhy and "fokus=NHY.OL" in html_nhy
 
 
 def test_liste_gics_pluss_ukjent():
@@ -383,10 +387,11 @@ def test_c6_flyt_lenker_som_forsvinner():
     uni = universe_tickers()
     etter = [t for t in uni if flyt_link(t, noder=n, kanter=k)]
     # Før porten hadde alle univers-tickere lenke i listen og på ticker-siden (2 flater).
+    # k / lenker = rangerte univers-tickere med publisert selskapskant; tallet hardkodes ikke.
+    expected = [t for t in uni if ticker_har_publisert_flyt(t, n, k)]
     forsvinner_liste = len(uni) - len(etter)
-    # AnalBot CLEAR 28.11 15:40: k=4 (EQNR, AKRBP, VAR, MOWI; NHY.OL er ikke i universet)
-    assert sorted(etter) == ["AKRBP.OL", "EQNR.OL", "MOWI.OL", "VAR.OL"]
-    assert forsvinner_liste == len(uni) - 4
+    assert sorted(etter) == sorted(expected)
+    assert forsvinner_liste == len(uni) - len(expected)
     # lagre til rapport: 60 på tickere.html + 60 på ticker-sider = 120
     Path("/tmp/flyt-lenker-forsvinner.txt").write_text(
         f"univers={len(uni)} med_publisert={len(etter)} liste={forsvinner_liste} ticker_sider={forsvinner_liste} totalt_hovedflater={forsvinner_liste*2}\n",

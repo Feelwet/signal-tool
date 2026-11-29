@@ -38,8 +38,13 @@ def fokus_href(ticker: str, pre: str = "") -> str:
     return f"{pre}flyt.html?fokus={quote(str(ticker), safe='')}"
 
 
-def link(ticker: str, pre: str = "", *, noder=None, kanter=None) -> str:
-    """Synlig «Flyt»-lenke (min 44×44) bare ved minst én publisert kant. Ellers ingenting."""
+def link(ticker: str, pre: str = "", *, noder=None, kanter=None, universe=None) -> str:
+    """Synlig «Flyt»-lenke (min 44×44) bare for tickere i nattens rangerte univers med minst én publisert
+    selskapskant (samme regel som k, uten NHY.OL når den ikke er i universet). Ellers ingenting. Ingen layoutendring."""
+    if universe is None:
+        universe = universe_tickers()
+    if str(ticker) not in set(universe):
+        return ""
     if noder is None or kanter is None:
         noder, kanter = _official_graph()
     if not ticker_har_publisert_flyt(ticker, noder, kanter):

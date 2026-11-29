@@ -69,14 +69,29 @@ def test_nav_and_tabbar_include_flyt():
 
 
 def test_ticker_row_and_page_have_flyt_link():
+    # Lenke bare for tickere i det rangerte universet med publisert selskapskant (samme regel som k).
+    from signaltool.flyt_schema import ticker_har_publisert_flyt, universe_tickers
+    n = json.loads((Path(__file__).resolve().parents[1] / "flyt" / "noder.json").read_text(encoding="utf-8"))
+    k = json.loads((Path(__file__).resolve().parents[1] / "flyt" / "kanter.json").read_text(encoding="utf-8"))
+    if isinstance(n, dict):
+        n = n.get("noder") or n
+    if isinstance(k, dict):
+        k = k.get("kanter") or k
+    uni = set(universe_tickers())
+    # NHY.OL er ikke i nattens rangerte univers: ingen lenke på Tickere eller tickersiden.
     e = {"ticker": "NHY.OL", "name": "Norsk Hydro", "score": 1, "points": {}, "stats": {},
          "themes": [], "evidence": [], "flags": [], "why": "", "risks": "", "unranked": True}
     row = S.ticker_row(e)
-    assert 'href="flyt.html?fokus=NHY.OL"' in row
-    assert 'class="flyt-l"' in row
-    # ticker-side (depth 1)
-    assert "flyt.html?fokus=" in FY.jump("NHY.OL", "../")
-    assert "../flyt.html?fokus=NHY.OL" in FY.jump("NHY.OL", "../")
+    assert 'class="flyt-l"' not in row and "fokus=NHY.OL" not in row
+    assert FY.jump("NHY.OL", "../") == '<p class="flyt-jump"></p>'
+    linked = [t for t in uni if ticker_har_publisert_flyt(t, n, k)]
+    assert linked, "forventet minst én rangert ticker med publisert selskapskant"
+    t0 = linked[0]
+    e2 = {**e, "ticker": t0, "name": t0}
+    row2 = S.ticker_row(e2)
+    assert f'href="flyt.html?fokus={t0}"' in row2
+    assert 'class="flyt-l"' in row2
+    assert f"../flyt.html?fokus={t0}" in FY.jump(t0, "../")
 
 
 def test_hva_hvis_copy_has_no_course_or_profit_claims():

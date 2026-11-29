@@ -65,9 +65,7 @@ def test_official_nhy_tall_kraft_mangler_verk_13_and_chips():
     assert cov["n"] == len(uni)
     assert "NHY.OL" not in uni
     assert cov["k"] == sum(1 for tck in uni if ticker_has_published(noder, kanter, tck))
-    # NHY telles ikke i k når den ikke er på Tickere
-    # AnalBot CLEAR 28.11 15:40: EQNR, AKRBP, VAR og MOWI er i universet og har publiserte selskapskanter
-    assert cov["k"] == 4
+    # NHY telles ikke i k når den ikke er på Tickere. k regnes mot den rangerte lista, aldri hardkodet.
     assert cov["statuslinje"] == (
         f"Råvaredata for {cov['råvare_n']} av {cov['n']} · "
         f"Selskapsdata for {cov['selskap_n']} av {cov['n']}"

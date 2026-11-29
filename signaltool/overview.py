@@ -317,7 +317,7 @@ def _flag_state(snap: dict) -> tuple[set, dict]:
 
 
 def candidates(snap: dict) -> list:
-    """Alle tickere med score, høyest først. Grunnlaget for logs/list_members.csv (uendret 28.11)."""
+    """Alle tickere med score, høyest først (inkl. ETF-er). list_members skrives fra ranked_candidates()."""
     return sorted([e for e in snap.get("tickers") or [] if e.get("score") is not None], key=lambda e: -e["score"])
 
 

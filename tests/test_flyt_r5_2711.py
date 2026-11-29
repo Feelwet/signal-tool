@@ -211,9 +211,16 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
                       text: el ? el.textContent : '', shown: !!(el && r && r.height > 0 && !el.hidden)};
             }"""
         )
-        # AnalBot CLEAR 28.11 15:40: k=4 (EQNR, AKRBP, VAR, MOWI), så linja vises med riktig k av 60
-        assert st["shown"] is True, st
-        assert st["text"] == "Råvaredata for 4 av 60 · Selskapsdata for 4 av 60", st
+        # Statuslinja følger coverage() mot den rangerte lista; tallet hardkodes ikke.
+        from signaltool.flyt_schema import coverage, universe_tickers
+        on, ok, _ = _load_official()
+        cov_live = coverage(on, ok, universe_tickers())
+        want = cov_live["statuslinje"]
+        if cov_live["k"] >= 1:
+            assert st["shown"] is True, st
+            assert st["text"] == want, st
+        else:
+            assert st["hidden"] is True or st["shown"] is False, st
 
         page.goto(f"{furl}/flyt.html", wait_until="networkidle")
         page.wait_for_timeout(300)

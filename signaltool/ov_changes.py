@@ -103,18 +103,19 @@ def members(path=None) -> dict[str, set]:
 
 
 def write_members(snap: dict, path: Path | None = None) -> int:
-    """Skriver dagens kandidatliste (samme utvalg som kandidattabellen på Oversikt: tickere med score, også uten sluttkurs;
-    tema-rader bare hvis de står i tabellen) til logs/list_members.csv. En ny kjøring samme dag erstatter dagens rader."""
-    from .overview import candidates
+    """Skriver dagens kandidatliste (samme utvalg som kandidattabellen på Oversikt: ranked_candidates(),
+    også uten sluttkurs; tema-rader bare hvis de står i tabellen) til logs/list_members.csv.
+    En ny kjøring samme dag erstatter dagens rader. Historiske datoer skrives ikke om."""
+    from .overview import ranked_candidates
     p, day = Path(path or MEMBERS), str(snap.get("date") or "")
     if not day:
         return 0
     from .not_listed import NOT_LISTED   # AnalBot 16.11: «tatt ut: ikke notert»
-    rows = [{"date": day, "ticker": t} for t in sorted({e["ticker"] for e in candidates(snap)} - NOT_LISTED)]
+    rows = [{"date": day, "ticker": t} for t in sorted({e["ticker"] for e in ranked_candidates(snap)} - NOT_LISTED)]
     old = [r for r in _read(p) if r.get("date") != day]
     p.parent.mkdir(parents=True, exist_ok=True)
     with p.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=MEMBER_COLS, extrasaction="ignore")
+        w = csv.DictWriter(f, fieldnames=MEMBER_COLS, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         w.writerows(old + rows)
     return len(rows)

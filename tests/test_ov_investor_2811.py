@@ -115,7 +115,7 @@ def test_compulsory_acquisition_file_has_source_and_no_ticker_in_code():
     # default i ranked_candidates leser fila
     s = snap(); s["tickers"].append({"ticker": "JACK.OL", "score": 9.0, "decision": {"quoteType": "EQUITY"}})
     assert "JACK.OL" not in [e["ticker"] for e in OV.ranked_candidates(s)]
-    assert "JACK.OL" in [e["ticker"] for e in OV.candidates(s)]   # list_members-grunnlaget er uendret
+    assert "JACK.OL" in [e["ticker"] for e in OV.candidates(s)]   # candidates() inkluderer JACK; write_members bruker ranked_candidates()
 
 
 def test_status_line_counts_ranked_candidates():
