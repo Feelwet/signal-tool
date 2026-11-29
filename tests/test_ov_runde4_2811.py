@@ -17,7 +17,7 @@ from signaltool import trender as TR
 from signaltool import verdikjeder as VK
 from signaltool import verden as VN
 
-SHOTS = Path("/workspace/oversikt-investor-2811/r4b-shots")
+SHOTS = Path("/workspace/oversikt-investor-2811/r4c-shots")
 CHAIN = ("TSM", "NVDA", "MU", "NOD.OL")
 
 
@@ -196,6 +196,15 @@ def test_ny_has_8px_before_and_tooltips_clamped_16():
     assert "max-width:calc(100vw - 32px)" in ux2.CSS
 
 
+def test_css_390_layout_1944_score_and_date_on_own_rows():
+    mob = OV.CSS.split("@media(max-width:699px){", 1)[1]
+    assert "grid-template-columns:auto auto minmax(0,1fr) 44px" in mob
+    assert '"nm nm nm tv"' in mob
+    assert '"sc sc sc sc"' in mob and '"rt rt rt rt"' in mob
+    assert "td.dg:not(:has(.dgl)){display:none}" in mob
+    assert '"sc sc sc rt rt"' not in mob
+
+
 def test_css_press_targets_min_44():
     assert "a.ov-ak{display:flex" in OV.CSS and "min-height:44px" in OV.CSS.split("a.ov-ak{", 1)[1].split("}", 1)[0]
     assert "a.ov-kj{" in OV.CSS and "min-height:44px" in OV.CSS.split("a.ov-kj{", 1)[1].split("}", 1)[0]
@@ -261,17 +270,53 @@ M_JS = """() => {
 
 CARD_JS = """() => {
   const rows = [...document.querySelectorAll('.ov-ct tbody tr')].filter(r => r.getBoundingClientRect().height > 0);
+  const vis = e => { if (!e) return false; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
   return rows.map(r => {
-    const g = s => { const e = r.querySelector(s); if (!e || !e.getBoundingClientRect().height) return null; const b = e.getBoundingClientRect(), c = r.getBoundingClientRect();
-      return {t: +(b.top - c.top).toFixed(1), l: +(b.left - c.left).toFixed(1), r: +(c.right - b.right).toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1)}; };
+    const g = s => { const e = r.querySelector(s); if (!vis(e)) return null; const b = e.getBoundingClientRect(), c = r.getBoundingClientRect();
+      return {t: +(b.top - c.top).toFixed(1), bot: +(b.bottom - c.top).toFixed(1), l: +(b.left - c.left).toFixed(1), r: +(c.right - b.right).toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1)}; };
     const nm = r.querySelector('.tn .nm');
     const lh = parseFloat(getComputedStyle(nm).lineHeight);
+    const dg = r.querySelector('td.dg');
+    const dash = !!(dg && vis(dg) && (dg.textContent || '').trim() === '–');
+    const cand = r.closest('.ov-cand') || r;
+    const cs = getComputedStyle(cand);
+    const pad = (parseFloat(cs.paddingLeft)||0) + (parseFloat(cs.paddingRight)||0);
+    const inner = cand.getBoundingClientRect().width - pad;
     return {tk: (r.querySelector('.tn .tk') || {}).textContent, h: +r.getBoundingClientRect().height.toFixed(1),
-            kj: !!r.querySelector('a.ov-kj'), ak: g('a.ov-ak'), tv: g('a.tv'), kjb: g('a.ov-kj'), dg: g('td.dg'),
+            inner: +inner.toFixed(1),
+            kj: !!vis(r.querySelector('a.ov-kj')), ak: g('a.ov-ak'), tv: g('a.tv'), kjb: g('a.ov-kj'), dg: g('td.dg'),
+            sc: g('td.sc'), rt: g('td.rt'), rk: g('td.rkc .rk, td.rkc'), fl: g('td.fl'),
             nmLines: Math.round(nm.getBoundingClientRect().height / lh), title: nm.getAttribute('title'), nmText: nm.textContent,
-            nmTrunc: nm.scrollHeight > nm.clientHeight + 1,
-            ny: (() => { const y = r.querySelector('.dg-ny'), v = r.querySelector('.dgv'); if (!y || !v) return null;
+            nmTrunc: nm.scrollHeight > nm.clientHeight + 1, dash,
+            ny: (() => { const y = r.querySelector('.dg-ny'), v = r.querySelector('.dgv'); if (!vis(y) || !vis(v)) return null;
                          return +(y.getBoundingClientRect().left - v.getBoundingClientRect().right).toFixed(1); })()};
+  });
+}"""
+
+OVERLAP_JS = """() => {
+  const ov = (a, b) => !(a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.bot <= b.t + 0.5 || b.bot <= a.t + 0.5);
+  const rows = [...document.querySelectorAll('.ov-ct tbody tr')].filter(r => r.getBoundingClientRect().height > 0);
+  return rows.map(r => {
+    const boxes = [];
+    const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      const t = n.textContent.replace(/\\s+/g, ' ').trim();
+      if (!t) continue;
+      const e = n.parentElement, cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      const b = rg.getBoundingClientRect();
+      if (b.width < 0.5 || b.height < 0.5) continue;
+      boxes.push({t, l: +b.left.toFixed(1), r: +b.right.toFixed(1), top: +b.top.toFixed(1), bot: +b.bottom.toFixed(1)});
+    }
+    const hits = [];
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (ov({l:a.l,r:a.r,t:a.top,bot:a.bot}, {l:b.l,r:b.r,t:b.top,bot:b.bot})) hits.push([a.t, b.t]);
+    }
+    return {tk: (r.querySelector('.tn .tk') || {}).textContent, n: boxes.length, hits, h: +r.getBoundingClientRect().height.toFixed(1)};
   });
 }"""
 
@@ -330,18 +375,33 @@ def test_real_pages_hscroll_fonts_x0_tooltips_390_1280(tmp_path):
                                                          indent=2, ensure_ascii=False))
 
 
-@pytest.mark.skipif(not _chrome(), reason="ingen headless Chrome")
-def test_real_card_height_arrow_row_name_two_lines_ny_gap_press_390(tmp_path, monkeypatch):
-    pw = pytest.importorskip("playwright.sync_api")
-    from signaltool import site as S
+def _six_snap():
     snap = r4_snap()
     snap["tickers"][0]["name"] = "Taiwan Semiconductor Manufacturing Company Limited"
     snap["tickers"].append(_tk("ASML", "ASML Holding", 3.0, "Lav"))
+    return snap
+
+
+def _stub_days(monkeypatch):
+    from signaltool import ov_changes as CHG
+    dmap = {"TSM": 3, "NVDA": 2, "MU": 1, "ASML": 4}
+    since = {"TSM": "2026-11-05", "NVDA": "2026-11-10", "MU": "2026-11-28", "ASML": "2026-11-20"}
+    monkeypatch.setattr(CHG, "days_ctx", lambda path=None, entry_path=None, members_path=None: (dmap, since))
+
+
+@pytest.mark.skipif(not _chrome(), reason="ingen headless Chrome")
+def test_real_card_height_arrow_row_name_two_lines_ny_gap_press_390(tmp_path, monkeypatch):
+    """UxBot 19:44: ↗ øverst til høyre, dato på egen rad, score og kurs på hver sin linje, kjedelenke ≤ +44."""
+    pw = pytest.importorskip("playwright.sync_api")
+    from signaltool import site as S
+    _stub_days(monkeypatch)
+    snap = _six_snap()
     with_link = tmp_path / "with.html"
     with_link.write_text(_inline(S.page("Oversikt", S.overview_html(snap) + _verden_block(), 0, snap)))
     monkeypatch.setattr(VK, "approved", lambda chain="halvledere", base=None: False)
     without = tmp_path / "without.html"
     without.write_text(_inline(S.page("Oversikt", S.overview_html(snap) + _verden_block(), 0, snap)))
+    SHOTS.mkdir(parents=True, exist_ok=True)
     out = {}
     with pw.sync_playwright() as p:
         b = _launch(p)
@@ -352,31 +412,121 @@ def test_real_card_height_arrow_row_name_two_lines_ny_gap_press_390(tmp_path, mo
             if name == "with":
                 out["press"] = pg.evaluate("""() => { const bx = s => { const e = [...document.querySelectorAll(s)].find(x => x.getBoundingClientRect().height); if (!e) return null; const b = e.getBoundingClientRect(); return {w: +b.width.toFixed(1), h: +b.height.toFixed(1)}; };
                     return {ak: bx('a.ov-ak'), kj: bx('a.ov-kj'), tv: bx('a.tv'), alle: bx('a.ov-all'), visalle: bx('.vn-more > summary'), vnl: bx('a.vn-l')}; }""")
+                pg.locator("#kandidater").screenshot(path=str(SHOTS / "kandidater-390.png"))
             pg.close()
+        # 1280 candidates
+        pg = b.new_page(viewport={"width": 1280, "height": 1400})
+        pg.goto(with_link.as_uri())
+        pg.locator("#kandidater").screenshot(path=str(SHOTS / "kandidater-1280.png"))
+        pg.close()
         b.close()
     wl, wo = {r["tk"]: r for r in out["with"]}, {r["tk"]: r for r in out["without"]}
+    assert set(wl) == {"TSM", "NVDA", "MU", "NOD.OL", "EQNR.OL", "ASML"}
     eq = wl["EQNR.OL"]["h"]
     assert wl["EQNR.OL"]["kj"] is False
     for sym in CHAIN:
-        # U2: kort med kjedelenke maks 44 px høyere enn samme kort uten, og maks Equinor + 44
         assert wl[sym]["kj"] and not wo[sym]["kj"]
         assert wl[sym]["h"] - wo[sym]["h"] <= 44.01, (sym, wl[sym]["h"], wo[sym]["h"])
-        assert wl[sym]["h"] <= eq + 44.01, (sym, wl[sym]["h"], eq)
         assert wl[sym]["kjb"]["h"] >= 44 - 0.5
     for sym, r in wl.items():
-        # ↗ på «På lista siden»-raden (ingen egen rad), høyrejustert 44×44
         assert abs(r["tv"]["w"] - 44) < 0.6 and abs(r["tv"]["h"] - 44) < 0.6, (sym, r["tv"])
-        assert r["tv"]["t"] <= 10 and abs(r["tv"]["t"] - r["dg"]["t"]) <= 8, (sym, r["tv"], r["dg"])
-        assert r["tv"]["r"] <= 1, (sym, r["tv"])             # høyrejustert: ligger ved kortets høyre kant
-        assert r["dg"]["l"] + r["dg"]["w"] <= r["tv"]["l"] + 0.5, (sym, r["dg"], r["tv"])   # ikke oppå «På lista siden»
-        # navn: maks 2 linjer, ellipse, fullt navn i title
+        assert r["tv"]["t"] <= 10, (sym, r["tv"])
+        assert r["tv"]["r"] <= 1, (sym, r["tv"])
+        # navnebredde = indre kort − 52 (↗ 44 + gap 8)
+        assert r["ak"]["w"] <= r["inner"] - 52 + 1.0, (sym, r["ak"]["w"], r["inner"])
         assert r["nmLines"] <= 2 and r["title"] == r["nmText"], (sym, r["nmLines"], r["title"], r["nmText"])
         assert r["ak"]["h"] >= 44 - 0.5, (sym, r["ak"])
+        assert r["dash"] is False, (sym, "løs – vises")
+        if sym in ("NOD.OL", "EQNR.OL"):
+            assert r["dg"] is None, (sym, r["dg"])  # manglende dato: raden vises ikke
+        else:
+            assert r["dg"] is not None and r["dg"]["t"] >= r["ak"]["t"] + 20, (sym, r["dg"], r["ak"])
+            assert r["dg"]["h"] >= 17.5, (sym, r["dg"])  # 13/18
         if r["ny"] is not None:
             assert r["ny"] >= 8 - 0.5, (sym, r["ny"])
-    assert wl["TSM"]["nmLines"] == 2    # lang navn: 2 linjer + ellipse, ikke 3
+        # score på egen linje, kurs under
+        assert r["sc"] and r["rt"], (sym, r["sc"], r["rt"])
+        assert r["sc"]["bot"] <= r["rt"]["t"] + 0.5, (sym, r["sc"], r["rt"])
+        # «ikke sjekket» minst 8 px til høyre for risikopillen
+        if r["rk"] and r["fl"]:
+            assert r["fl"]["l"] - (r["rk"]["l"] + r["rk"]["w"]) >= 8 - 0.5, (sym, r["rk"], r["fl"])
+    assert wl["TSM"]["nmLines"] == 2
+    assert wl["MU"]["ny"] is not None and wl["MU"]["ny"] >= 8 - 0.5
     pr = out["press"]
     for k in ("ak", "kj", "tv", "alle", "visalle", "vnl"):
         assert pr[k] is not None and pr[k]["h"] >= 44 - 0.5, (k, pr[k])
     assert pr["tv"]["w"] >= 43.5 and pr["vnl"]["w"] >= 43.5
-    (SHOTS / "cards-r4b.json").write_text(json.dumps({"with": out["with"], "without": out["without"], "press": out["press"]}, indent=2, ensure_ascii=False))
+    (SHOTS / "cards-r4c.json").write_text(json.dumps({"with": out["with"], "without": out["without"], "press": out["press"]}, indent=2, ensure_ascii=False))
+
+
+@pytest.mark.skipif(not _chrome(), reason="ingen headless Chrome")
+def test_no_text_overlap_in_all_six_candidate_cards_390(tmp_path, monkeypatch):
+    """UxBot 19:44: ingen to tekstbokser i et kort overlapper, alle 6 kort ved 390."""
+    pw = pytest.importorskip("playwright.sync_api")
+    from signaltool import site as S
+    _stub_days(monkeypatch)
+    snap = _six_snap()
+    f = tmp_path / "ov.html"
+    f.write_text(_inline(S.page("Oversikt", S.overview_html(snap) + _verden_block(), 0, snap)))
+    with pw.sync_playwright() as p:
+        b = _launch(p)
+        pg = b.new_page(viewport={"width": 390, "height": 1600})
+        pg.goto(f.as_uri())
+        rows = pg.evaluate(OVERLAP_JS)
+        pg.close()
+        b.close()
+    assert len(rows) == 6, [r["tk"] for r in rows]
+    for r in rows:
+        assert r["hits"] == [], (r["tk"], r["hits"])
+    (SHOTS / "overlap-390.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False))
+
+
+@pytest.mark.skipif(not _chrome(), reason="ingen headless Chrome")
+def test_mstrip_tooltip_stays_inside_own_card_390(tmp_path):
+    """UxBot 19:44: tooltip under ⓘ, inni samme markedskort, dekker ikke tekst i et annet kort."""
+    pw = pytest.importorskip("playwright.sync_api")
+    from signaltool import site as S
+    snap = r4_snap()
+    f = tmp_path / "ov.html"
+    f.write_text(_inline(S.page("Oversikt", S.overview_html(snap) + _verden_block(), 0, snap)))
+    js = """() => {
+      const cards = [...document.querySelectorAll('.ms-f')];
+      const box = e => { const b = e.getBoundingClientRect(); return {l:+b.left.toFixed(1), r:+b.right.toFixed(1), t:+b.top.toFixed(1), bot:+b.bottom.toFixed(1)}; };
+      const hits = [];
+      cards.forEach((c, i) => {
+        document.querySelectorAll('.ms-f .ri').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        c.querySelector('.ri').click();
+        const tip = c.querySelector('.tip');
+        const cs = getComputedStyle(tip);
+        const tb = box(tip), cb = box(c);
+        const inside = tb.l >= cb.l - 0.5 && tb.r <= cb.r + 0.5 && tb.t >= cb.t - 0.5 && tb.bot <= cb.bot + 0.5;
+        const others = cards.filter((_, j) => j !== i);
+        const cover = [];
+        others.forEach(o => {
+          const w = document.createTreeWalker(o, NodeFilter.SHOW_TEXT);
+          let n;
+          while ((n = w.nextNode())) {
+            const t = n.textContent.trim(); if (!t) continue;
+            const rg = document.createRange(); rg.selectNodeContents(n);
+            const b = rg.getBoundingClientRect();
+            if (b.width < 0.5 || b.height < 0.5) continue;
+            if (!(tb.r <= b.left + 0.5 || b.right <= tb.l + 0.5 || tb.bot <= b.top + 0.5 || b.bottom <= tb.t + 0.5))
+              cover.push({card: o.getAttribute('data-sym'), t: t.slice(0, 40)});
+          }
+        });
+        hits.push({sym: c.getAttribute('data-sym'), shown: cs.display !== 'none', inside, cover, tip: tb, card: cb});
+      });
+      return hits;
+    }"""
+    with pw.sync_playwright() as p:
+        b = _launch(p)
+        pg = b.new_page(viewport={"width": 390, "height": 1400})
+        pg.goto(f.as_uri())
+        res = pg.evaluate(js)
+        pg.locator(".mstrip").screenshot(path=str(SHOTS / "mstrip-tips-390.png"))
+        pg.close()
+        b.close()
+    assert len(res) >= 2
+    for t in res:
+        assert t["shown"] and t["inside"] and t["cover"] == [], t
+    (SHOTS / "tips-in-card-390.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))

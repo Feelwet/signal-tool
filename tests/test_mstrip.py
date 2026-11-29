@@ -79,4 +79,4 @@ def test_collector_failure_gives_empty(monkeypatch):
 
 def test_css_sizes():
     assert ".ms-p{font-size:20px" in M.CSS and ".ms-c{font-size:13px" in M.CSS and ".ms-s{font-size:12px" in M.CSS
-    assert ".ms-f{box-sizing:border-box;width:200px" in M.CSS and ".msu{color:#22c55e}.msd{color:#ef4444}" in M.CSS
+    assert ".ms-f{box-sizing:border-box;position:relative;width:200px" in M.CSS and ".msu{color:#22c55e}.msd{color:#ef4444}" in M.CSS

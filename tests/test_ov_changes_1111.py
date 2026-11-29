@@ -164,7 +164,7 @@ def test_candidate_table_has_days_column(tmp_path, monkeypatch):
     assert ".ov-ct td.dg{font-size:14px;line-height:20px;color:#94a3b8" in C.CSS and ".ov-ct th.dg-h,.ov-ct td.dg{text-align:right" in C.CSS
     assert ".ov-ct .dgl{display:none}" in C.CSS
     assert ".ov-ct td.dg .dgl{display:inline;font-size:13px;line-height:18px;color:#94a3b8" in C.CSS.split("@media(max-width:699px)", 1)[1]
-    assert '"nm nm nm dg tv" "rk fl sg sg sg"' in OV.CSS and ".ov-ct td.dg{grid-area:dg;justify-self:end;" in C.CSS   # < 600: navnelinja
+    assert '"nm nm nm tv"' in OV.CSS and '"dg dg dg dg"' in OV.CSS and ".ov-ct td.dg{grid-area:dg;justify-self:start;" in C.CSS  # UxBot 19:44: dato på egen rad
 
 
 # ---------------------------------------------------------------- logging av ut-grunner
@@ -403,11 +403,12 @@ def _mobile_rule(css, sel):
 def test_mobile_days_on_name_line_not_signal_row():
     areas = re.search(r'\.ov-ct tr\{display:grid;grid-template-columns:([^;]+);grid-template-areas:((?:"[^"]+" ?)+);', OV.CSS)
     rows = re.findall(r'"([^"]+)"', areas.group(2))
-    assert rows[0].split() == ["nm", "nm", "nm", "dg", "tv"]      # «På lista siden» + «DD.MM»/«Ny» på navnelinja, høyre; ↗ (44×44) ytterst til høyre på samme linje (UxBot 28.11 U2)
-    assert "dg" not in rows[1].split() and rows[1].split()[-2:] == ["sg", "sg"]   # linje 2: risiko · flagg · signal, full bredde
+    assert rows[0].split() == ["nm", "nm", "nm", "tv"]      # UxBot 19:44: rad 1 navn+ticker, ↗ øverst til høyre; dato er egen rad
+    assert "dg" not in rows[1].split() and rows[1].split() == ["rk", "fl", "sg", "sg"]
+    assert '"dg dg dg dg"' in OV.CSS and "td.dg:not(:has(.dgl)){display:none}" in OV.CSS
     assert "minmax(0,1fr)" in areas.group(1)                       # navnet tar resten og brytes
     m = C.CSS.split("@media(max-width:699px){", 1)[1]
-    assert ".ov-ct td.dg{grid-area:dg;justify-self:end;align-self:start;font-size:13px;line-height:18px;color:#94a3b8" in m
+    assert ".ov-ct td.dg{grid-area:dg;justify-self:start;align-self:start;font-size:13px;line-height:18px;color:#94a3b8" in m
     assert ".ov-ct td.sgt .sgc{white-space:normal;overflow:visible;text-overflow:clip" in m
     t = OV.candidates_table_html({"tickers": [{"ticker": "NVDA", "score": 5.0, "points": {"price_move": 1.0}}], "oslo_universe_flags": []})
     row = re.search(r"<tr data-nf=.*?</tr>", t).group(0)

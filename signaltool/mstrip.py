@@ -176,7 +176,7 @@ def _now(snap: dict) -> datetime:
 
 
 CSS = (".mstrip{display:flex;gap:8px;margin:4px 0 10px;justify-content:flex-start}"
-       ".ms-f{box-sizing:border-box;width:200px;padding:6px 10px;border:1px solid var(--bd,#30363d);border-radius:8px;background:var(--card,#161b22)}"
+       ".ms-f{box-sizing:border-box;position:relative;width:200px;padding:6px 10px;border:1px solid var(--bd,#30363d);border-radius:8px;background:var(--card,#161b22)}"
        ".ms-t{font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
        ".ms-p{font-size:20px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.ms-p .sc-i{font-size:14px;font-weight:400;margin-left:4px;vertical-align:middle}"
        ".ms-na{font-size:14px;line-height:24px;font-weight:400;color:#94a3b8}"

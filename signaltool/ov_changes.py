@@ -509,7 +509,7 @@ CSS = """
 .ov-ct th.dg-h,.ov-ct td.dg{text-align:right;white-space:nowrap}.ov-ct td.dg{font-size:14px;line-height:20px;color:#94a3b8;font-variant-numeric:tabular-nums}
 .ov-ct .dgl{display:none}
 .ov-ct .dg-ny{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid #3b4757;border-radius:999px;font-size:12px;line-height:16px;color:#94a3b8;vertical-align:1px}
-@media(max-width:699px){.ov-ct td.dg{grid-area:dg;justify-self:end;align-self:start;font-size:13px;line-height:18px;color:#94a3b8;padding-top:1px}.ov-ct td.dg .dgl{display:inline;font-size:13px;line-height:18px;color:#94a3b8}.ov-ct td.dg .dg-ny{margin-left:8px}
+@media(max-width:699px){.ov-ct td.dg{grid-area:dg;justify-self:start;align-self:start;font-size:13px;line-height:18px;color:#94a3b8;padding-top:0}.ov-ct td.dg .dgl{display:inline;font-size:13px;line-height:18px;color:#94a3b8}.ov-ct td.dg .dg-ny{margin-left:8px}
 .ov-ct td.sgt .sgc{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%}.ov-ct td.nmc{min-width:0}}
 .lp-note,.lp-list{font-size:13px;line-height:18px;color:#94a3b8}.lp-note{margin:6px 0 2px}.lp-list{list-style:none;margin:0;padding:0}.lp-list li{margin:0;padding:0;white-space:normal;overflow:visible;text-overflow:clip}
 @media(max-width:599px){.lp-list li{max-height:58px}.lp-list .lp-r{display:block}.lp-list .lp-r+.lp-g{display:inline}}
