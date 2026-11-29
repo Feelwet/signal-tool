@@ -212,9 +212,9 @@ def test_workflow_commits_new_logs():
 
 def test_filter_ny_i_dag_last_hidden_when_zero():
     from signaltool import tickerlist as TL
-    z = TL.filter_row({"tickers": [{"ticker": "A", "_ret": {"new": False}}]})
+    z = TL.filter_row({"tickers": [{"ticker": "A", "score": 1.0, "_ret": {"new": False}}]})
     assert 'data-k="ny"' in z and "Ingen avkastning (0)" in z and "is-zero" in z
-    h = TL.filter_row({"tickers": [{"ticker": "A", "_ret": {"new": True}}, {"ticker": "B", "_ret": {"new": True}}, {"ticker": "C", "_ret": None}]})
+    h = TL.filter_row({"tickers": [{"ticker": "A", "score": 1.0, "_ret": {"new": True}}, {"ticker": "B", "score": 1.0, "_ret": {"new": True}}, {"ticker": "C", "score": 1.0, "_ret": None}]})
     assert 'data-k="ny"' in h and "Ingen avkastning (2)" in h
     assert "Ny i dag" not in TL.JS
 

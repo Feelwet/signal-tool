@@ -397,12 +397,21 @@ def test_mobile_days_on_name_line_not_signal_row():
     areas = re.search(r'\.ov-ct tr\{display:grid;grid-template-columns:([^;]+);grid-template-areas:((?:"[^"]+" ?)+);', OV.CSS)
     rows = re.findall(r'"([^"]+)"', areas.group(2))
     assert rows[0].split() == ["nm", "nm", "nm", "tv"]      # UxBot 19:44: rad 1 navn+ticker, ↗ øverst til høyre; dato er egen rad
-    assert "dg" not in rows[1].split() and rows[1].split() == ["rk", "fl", "sg", "sg"]
+    assert rows[1].split() == ["rk", "fl", ".", "."]         # UxBot 20:49: Risiko-raden bare pille + «ikke sjekket»/flagg
+    assert rows[2].split() == ["sg", "sg", "sg", "sg"]       # Hovedsignal egen rad rett under
+    assert "dg" not in rows[1].split() and "dg" not in rows[2].split()
     assert '"dg dg dg dg"' in OV.CSS and "td.dg:not(:has(.dgl)){display:none}" in OV.CSS
+    # dato- og kjede-varianter: dg ikke på Risiko-raden eller signalraden
+    assert 'tr:has(td.dg .dgl){grid-template-areas:"nm nm nm tv" "dg dg dg dg" "rk fl . ." "sg sg sg sg" "sc sc sc sc" "rt rt rt rt"}' in OV.CSS
+    assert 'tr.kj{grid-template-areas:"nm nm nm tv" "kj kj kj kj" "rk fl . ." "sg sg sg sg" "sc sc sc sc" "rt rt rt rt"}' in OV.CSS
+    assert 'tr.kj:has(td.dg .dgl){grid-template-areas:"nm nm nm tv" "dg dg dg dg" "kj kj kj kj" "rk fl . ." "sg sg sg sg" "sc sc sc sc" "rt rt rt rt"}' in OV.CSS
     assert "minmax(0,1fr)" in areas.group(1)                       # navnet tar resten og brytes
     m = C.CSS.split("@media(max-width:699px){", 1)[1]
     assert ".ov-ct td.dg{grid-area:dg;justify-self:start;align-self:start;font-size:13px;line-height:18px;color:#94a3b8" in m
     assert ".ov-ct td.sgt .sgc{white-space:normal;overflow:visible;text-overflow:clip" in m
+    mob = OV.CSS.split("@media(max-width:699px){")[-1]
+    assert ".ov-ct .sgn{display:inline;font-size:13px;line-height:18px;white-space:normal;overflow:visible;text-overflow:clip}" in mob
+    assert ".ov-ct .sgn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" not in OV.CSS
     t = OV.candidates_table_html({"tickers": [{"ticker": "NVDA", "score": 5.0, "points": {"price_move": 1.0}}], "oslo_universe_flags": []})
     row = re.search(r"<tr data-nf=.*?</tr>", t).group(0)
     assert re.search(r'<td class="sgt">.*?</td>', row) and 'class="dgv"' not in re.search(r'<td class="sgt">.*?</td>', row).group(0)

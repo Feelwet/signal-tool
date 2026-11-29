@@ -198,8 +198,10 @@ def nokurs(e: dict) -> str:
 
 
 def listed_tickers(snap: dict) -> list[dict]:
-    """Rader brukeren ser i tabellen, inkludert «Ikke rangert»."""
-    return list(snap.get("tickers") or [])
+    """Rader i kandidattabellen på Tickere. Samme sett som Oversikt: ranked_candidates() (AnalBot 20:53).
+    ETF-er (quoteType) og selskaper i tvangsinnlosning.csv er ikke med. Tallet hardkodes ikke."""
+    from . import overview as OV
+    return OV.ranked_candidates(snap)
 
 
 def listed_count(snap: dict) -> int:

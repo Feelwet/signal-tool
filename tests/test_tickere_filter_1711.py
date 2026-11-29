@@ -168,8 +168,8 @@ def test_risk_badge_neutral_no_color_variant():
 
 def test_filter_row_url_localstorage_and_sheet():
     h = TL.filter_row({"tickers": [
-        {"ticker": "EQNR.OL", "decision": {"sector": "Energy"}, "_risk": {"level": "Høy", "market": "Oslo", "in_universe": 1}, "_ret": {"new": True}},
-        {"ticker": "AAPL", "decision": {}, "_risk": {"level": "Lav", "market": "US", "in_universe": 1}},
+        {"ticker": "EQNR.OL", "score": 1.0, "decision": {"sector": "Energy"}, "_risk": {"level": "Høy", "market": "Oslo", "in_universe": 1}, "_ret": {"new": True}},
+        {"ticker": "AAPL", "score": 1.0, "decision": {}, "_risk": {"level": "Lav", "market": "US", "in_universe": 1}},
     ], "date": "2026-11-17"})
     assert 'id="tf-fbtn"' in h and "Filter (0)" in h
     assert 'id="tf-sheet"' in h and 'id="tf-slukk"' in h and 'aria-label="Lukk"' in h
@@ -217,7 +217,7 @@ def _fixture(tmp_path: Path) -> Path:
         for t, name, risk, sec, bors, flag, ny, cat in rows
     )
     body = TL.filter_row({"tickers": [
-        {"ticker": t, "name": n, "decision": {"sector": {
+        {"ticker": t, "name": n, "score": 1.0, "decision": {"sector": {
             "teknologi": "Technology", "energi": "Energy", "finans": "Financial Services",
             "industri": "Industrials", "ukjent-sektor": "", "syklisk-forbruk": "Consumer Discretionary",
         }[sec]}, "_risk": {"level": cat, "market": {"usa": "US", "oslo": "Oslo", "tyskland": "US"}[bors],
@@ -366,7 +366,7 @@ def test_headless_filter_logic_sizes_and_counts(tmp_path):
 def test_risk_filter_hidden_when_older_than_8_days():
     from datetime import date
     snap_old = {"tickers": [
-        {"ticker": "EQNR.OL", "decision": {"sector": "Energy"},
+        {"ticker": "EQNR.OL", "score": 1.0, "decision": {"sector": "Energy"},
          "_risk": {"level": "Høy", "market": "Oslo", "in_universe": 1}},
     ], "date": "2026-11-17", "_risk_asof": date(2026, 11, 1), "_risk_today": date(2026, 11, 17)}
     h = TL.filter_row(snap_old)
@@ -686,8 +686,8 @@ def test_headless_totals_nullstill_target_and_no_check_on_options(tmp_path):
 def test_unfiltered_zero_facet_options_omitted():
     """UxBot 23.11: børs/sektor/risiko med 0 rader i ufiltrert liste vises ikke. Annet beholder 0 (★ Mine)."""
     h = TL.filter_row({"tickers": [
-        {"ticker": "EQNR.OL", "decision": {"sector": "Energy"}, "_risk": {"level": "Høy", "market": "Oslo", "in_universe": 1}},
-        {"ticker": "AAPL", "decision": {}, "_risk": {"level": "Lav", "market": "US", "in_universe": 1}},
+        {"ticker": "EQNR.OL", "score": 1.0, "decision": {"sector": "Energy"}, "_risk": {"level": "Høy", "market": "Oslo", "in_universe": 1}},
+        {"ticker": "AAPL", "score": 1.0, "decision": {}, "_risk": {"level": "Lav", "market": "US", "in_universe": 1}},
     ], "date": "2026-11-17"})
     risiko = _facet_counts(h, "risiko")
     sektor = _facet_counts(h, "sektor")
