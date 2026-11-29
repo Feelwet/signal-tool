@@ -137,10 +137,9 @@ def test_r2e_prikk_strek_tekst(srv, fokus, w):
                 assert abs(d["cy"] - (x["top"] + x["b"]) / 2) <= 0.5, (x["id"], d)
                 gap = (d["cx"] - d["r"]) - x["r"] if x in ven else x["l"] - (d["cx"] + d["r"])
                 assert 0 <= gap <= 8, (x["id"], gap)
-                if w == 1280:
-                    tk = pg.evaluate(TEKST_KANT_JS, x["id"])
-                    tgap = (d["cx"] - d["r"]) - tk["r"] if x in ven else tk["l"] - (d["cx"] + d["r"])
-                    assert 0 <= tgap <= 8, (x["id"], tgap, tk)
+                tk = pg.evaluate(TEKST_KANT_JS, x["id"])
+                tgap = (d["cx"] - d["r"]) - tk["r"] if x in ven else tk["l"] - (d["cx"] + d["r"])
+                assert 0 <= tgap <= 8, (x["id"], tgap, tk)
             fl = [ln for ln in lines if fokus in (ln["fra"], ln["til"])]
             andre = {ln["til"] if ln["fra"] == fokus else ln["fra"] for ln in fl}
             med_kant = [x for x in rader if x["id"] in andre]

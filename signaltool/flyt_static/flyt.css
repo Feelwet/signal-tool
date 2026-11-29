@@ -186,8 +186,8 @@ a.flyt-l{position:relative;z-index:2;color:var(--acc,#6cb6ff);background:transpa
 /* UxBot 28.11 17:05 / 20:12 r2e: fokusnode i egen rad (44 px). Ved 390: etikett maks 140 px, uten orddeling, høyre-/venstrejustert. */
 body.pg-flyt .flyt-lab.foc.vtop{min-width:120px;max-width:340px;padding:4px 8px;min-height:44px}
 body.pg-flyt .flyt-lab.foc.vcol{width:max-content;min-width:44px;max-width:140px;min-height:44px;box-sizing:border-box;overflow-wrap:normal;word-break:normal;hyphens:none}
-body.pg-flyt .flyt-lab.foc.vcol.vleft{text-align:right;align-items:flex-end;transform:translate(-100%,-50%)}
-body.pg-flyt .flyt-lab.foc.vcol.vright{text-align:left;align-items:flex-start;transform:translate(0,-50%)}
+body.pg-flyt .flyt-lab.foc.vcol.vleft{text-align:right;align-items:flex-end;transform:translate(-100%,-50%);padding-right:0}
+body.pg-flyt .flyt-lab.foc.vcol.vright{text-align:left;align-items:flex-start;transform:translate(0,-50%);padding-left:0}
 .flyt-lab[data-id^="andre:"]{opacity:1}
 .flyt-lab[data-id^="andre:"] .n{color:var(--ink,#e6edf3)}
 /* UxBot 28.11 17:55: vare-fokus ≥500 px – kolonner à 200 px uendret (råolje/naturgass godkjent). */
