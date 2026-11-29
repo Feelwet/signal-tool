@@ -20,11 +20,13 @@ def _snap():
         "date": "2026-11-28",
         "tickers": [
             {"ticker": "VAR.OL", "name": "Vår Energi", "score": 5.0, "points": {"theme_attention": 1.0},
-             "decision": {"quoteType": "EQUITY"}, "_risk": {"level": "Lav", "in_universe": 1, "market": "Oslo"}},
+             "decision": {"quoteType": "EQUITY"}, "_risk": {"level": "Lav", "in_universe": 1, "market": "Oslo", "date": "2026-11-27"}},
+            {"ticker": "EQNR.OL", "name": "Equinor", "score": 4.5, "points": {"theme_attention": 1.0},
+             "decision": {"quoteType": "EQUITY"}, "_risk": {"level": "Høy", "in_universe": 1, "market": "Oslo", "date": "2026-11-27"}},
             {"ticker": "TSM", "name": "TSMC", "score": 4.0, "points": {"pead": 1.0},
-             "decision": {"quoteType": "EQUITY"}, "_risk": {"level": "Middels", "in_universe": 0, "market": "US"}},
+             "decision": {"quoteType": "EQUITY"}, "_risk": {"level": "Middels", "in_universe": 0, "market": "US", "date": "2026-11-27"}},
             {"ticker": "BBIO", "name": "BridgeBio", "score": 3.0, "points": {"unusual_volume": 1.0},
-             "decision": {"quoteType": "EQUITY"}, "_risk": {"level": "Høy", "in_universe": 0, "market": "US"}},
+             "decision": {"quoteType": "EQUITY"}, "_risk": {"level": "Høy", "in_universe": 0, "market": "US", "date": "2026-11-27"}},
             {"ticker": "SPY", "name": "SPDR", "score": 6.0, "points": {"price_move": 1.0},
              "decision": {"quoteType": "ETF"}, "_risk": {"level": "Lav", "in_universe": 1, "market": "US"}},
             {"ticker": "GDX", "name": "VanEck Gold", "score": 2.0, "points": {"price_move": 1.0},
@@ -64,7 +66,7 @@ def test_listed_tickers_is_ranked_candidates_drops_etf_and_tvangsinnlosning():
     row_html = "".join(re.findall(r"<tr data-nf=.*?</tr>", table))
     for bad in ("SPY", "GDX", "EWZ", "JACK.OL"):
         assert bad not in row_html
-    assert "VAR.OL" in row_html and "TSM" in row_html and "BBIO" in row_html
+    assert "VAR.OL" in row_html and "EQNR.OL" in row_html and "TSM" in row_html and "BBIO" in row_html
 
 
 def test_list_tsm_still_ingen_risikonivaa():
@@ -81,44 +83,105 @@ def test_list_tsm_still_ingen_risikonivaa():
     assert "Risiko: Middels" not in row
 
 
-def _page_entry(ticker, level, in_universe, market="US"):
-    e = {
-        "ticker": ticker, "name": ticker, "score": 4.0, "points": {"pead": 1.0},
-        "evidence": [], "themes": [], "why": "", "risks": "", "flags": [],
-        "stats": {}, "decision": {"quoteType": "EQUITY"},
-        "_risk": {"level": level, "in_universe": in_universe, "date": "2026-11-27", "market": market},
-        "_since": None, "_ret": None, "_px": None, "_px_date": None, "_analyst": None,
-        "_congress": [], "_srcline": "", "unranked": False,
+def _for_page(e: dict) -> dict:
+    """Utfyll felt ticker_page krever, uten å endre ticker/_risk/score."""
+    out = {
+        **e,
+        "name": e.get("name") or e["ticker"],
+        "points": dict(e.get("points") or {"pead": 1.0}),
+        "evidence": list(e.get("evidence") or []),
+        "themes": list(e.get("themes") or []),
+        "why": e.get("why") or "",
+        "risks": e.get("risks") or "",
+        "flags": list(e.get("flags") or []),
+        "stats": dict(e.get("stats") or {}),
+        "decision": dict(e.get("decision") or {}),
+        "_since": e.get("_since"),
+        "_ret": e.get("_ret"),
+        "_px": e.get("_px"),
+        "_px_date": e.get("_px_date"),
+        "_analyst": e.get("_analyst"),
+        "_congress": list(e.get("_congress") or []),
+        "_srcline": e.get("_srcline") or "",
+        "unranked": bool(e.get("unranked")),
     }
-    e["_nk"] = NK.compute(e)
-    return e
+    out["_nk"] = e.get("_nk") or NK.compute(out)
+    return out
+
+
+def _ticker_page_functions(src: str) -> dict[str, str]:
+    out = {}
+    for name in ("ticker_page", "tema_ticker_page"):
+        key = f"def {name}"
+        if key not in src:
+            continue
+        start = src.index(key)
+        end = src.find("\ndef ", start + 1)
+        out[name] = src[start:] if end < 0 else src[start:end]
+    return out
 
 
 def test_ticker_page_uses_shown_level_hides_level_outside_universe():
+    """Synlig nivå på tickersiden = shown_level(r, ticker) for alle rader i lista.
+    Hvert RK.chip/RK.cell/RK.src på tickersiden sender ticker=. ticker is None bare i enhetstester."""
     src = Path("signaltool/site.py").read_text()
-    start = src.index("def ticker_page")
-    end = src.find("\ndef ", start + 1)
-    page_fn = src[start:] if end < 0 else src[start:end]
-    assert 'RK.chip(e.get("_risk"), ticker=e["ticker"])' in page_fn
-    assert "RK.chip(e.get(\"_risk\"))" not in page_fn
-    assert "RK.cell(" not in page_fn or "ticker=" in page_fn[page_fn.find("RK.cell("):page_fn.find("RK.cell(")+80]
+    fns = _ticker_page_functions(src)
+    assert "ticker_page" in fns
+    call_re = re.compile(r"RK\.(chip|cell|src)\((?:[^()]|\([^()]*\))*\)")
+    for name, body in fns.items():
+        calls = call_re.findall(body)  # just names; check full matches
+        for m in call_re.finditer(body):
+            assert "ticker=" in m.group(0), (name, m.group(0))
+        if name == "ticker_page":
+            assert 'RK.chip(e.get("_risk"), ticker=e["ticker"])' in body
+            assert 'RK.src(e.get("_risk"), ticker=e["ticker"])' in body
+            assert "RK.src(e.get(\"_risk\"))" not in body
+    # unntaket ticker is None står bare som standard i signaturen, dokumentert for enhetstester
+    risk_src = Path("signaltool/site_risk.py").read_text()
+    assert "Når ticker er None (enhetstester av chip/cell)" in risk_src
+    for fn in ("def chip", "def cell", "def src", "def shown_level"):
+        block = risk_src[risk_src.index(fn):]
+        sig = block.split("\n", 1)[0]
+        assert "ticker: str | None = None" in sig, sig
 
-    for tkr, level in (("TSM", "Middels"), ("BBIO", "Høy")):
-        e = _page_entry(tkr, level, 0)
-        shown = RK.shown_level(e["_risk"], e["ticker"])
-        assert shown is None
-        h = S.ticker_page(e, {})
-        for lab in ("Middels", "Høy", "Lav"):
-            assert f"Risiko: {lab}" not in h, (tkr, lab)
-        list_chip = RK.chip(e["_risk"], ticker=e["ticker"])
-        assert "Risiko: Ingen risikonivå" in list_chip
-        assert "Risiko: Ingen risikonivå" in h
-        # samme viste nivå som lista
-        assert RK.NA_LABEL in h and (shown is None)
+    s = _snap()
+    listed = TL.listed_tickers(s)
+    assert listed and listed == OV.ranked_candidates(s)
+    n_hidden = n_shown = 0
+    for e in listed:
+        tkr = e["ticker"]
+        rk = e.get("_risk") if isinstance(e.get("_risk"), dict) else None
+        shown = RK.shown_level(rk, tkr)
+        list_chip = RK.chip(rk, ticker=tkr)
+        h = S.ticker_page(_for_page(e), {})
+        if shown is None:
+            n_hidden += 1
+            assert "Risiko: Ingen risikonivå" in list_chip, tkr
+            assert "Risiko: Ingen risikonivå" in h, tkr
+            for lab in ("Middels", "Høy", "Lav"):
+                assert f"Risiko: {lab}" not in h, (tkr, lab)
+            assert RK.NA_LABEL in h
+            srcs = re.findall(r'<p class="rk-src">[^<]*</p>', h)
+            assert srcs == [], (tkr, srcs)  # ingen beregningsdato når nivået er skjult
+            assert RK.src(rk, ticker=tkr) == ""
+        else:
+            n_shown += 1
+            assert f"Risiko: {shown}" in list_chip, tkr
+            assert f"Risiko: {shown}" in h, tkr
+            assert "Risiko: Ingen risikonivå" not in h, tkr
+            date = RK._dm((rk or {}).get("date"))
+            expect = f'<p class="rk-src">Beregnet fra kursdata · {date}</p>'
+            assert expect in h, (tkr, h[h.find("rk-src")-20:h.find("rk-src")+80] if "rk-src" in h else "no rk-src")
+            assert RK.src(rk, ticker=tkr) == expect
+    assert n_hidden >= 1 and n_shown >= 1, (n_hidden, n_shown, [e["ticker"] for e in listed])
 
-    # i universet vises nivået fortsatt
-    inn = _page_entry("EQNR.OL", "Høy", 1, "Oslo")
-    assert RK.shown_level(inn["_risk"], "EQNR.OL") == "Høy"
-    h = S.ticker_page(inn, {})
-    assert "Risiko: Høy" in h
-    assert "Risiko: Ingen risikonivå" not in h
+
+def test_rk_src_date_only_when_shown_level():
+    """I universet vises datoen som før; utenfor universet ingen beregningsdato. Ingen ny forklaringstekst."""
+    inn = {"level": "Høy", "in_universe": 1, "market": "Oslo", "date": "2026-11-27"}
+    assert RK.shown_level(inn, "EQNR.OL") == "Høy"
+    assert RK.src(inn, ticker="EQNR.OL") == '<p class="rk-src">Beregnet fra kursdata · 27.11</p>'
+    ut = {"level": "Middels", "in_universe": 0, "market": "US", "date": "2026-11-27"}
+    assert RK.shown_level(ut, "TSM") is None
+    assert RK.src(ut, ticker="TSM") == ""
+    assert "Beregnet fra kursdata" not in RK.src(ut, ticker="TSM")

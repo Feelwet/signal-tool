@@ -65,7 +65,11 @@ def tip() -> str:
     return f'<p id="rk-tip" class="rk-tip" hidden>{E(INFO)}</p>'
 
 
-def src(r: dict | None) -> str:
+def src(r: dict | None, ticker: str | None = None) -> str:
+    """Beregningsdato ved vist nivå. Ingen dato når shown_level er None (AnalBot 20:06).
+    ticker=None bare i enhetstester, samme unntak som shown_level."""
+    if shown_level(r, ticker) is None:
+        return ""
     return f'<p class="rk-src">Beregnet fra kursdata · {_dm((r or {}).get("date"))}</p>'
 
 
