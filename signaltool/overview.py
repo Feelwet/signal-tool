@@ -290,21 +290,24 @@ CSS += """
 .ov-page>header,.ov-page>section.ov-entry{margin-bottom:16px}.ov-page .ov-cand{padding:12px}
 .ov-page table.ov-ct,.ov-ct tbody{display:block;width:100%}.ov-ct thead{display:none}
 /* UxBot 19:44: rad 1 navn+ticker (bredde = indre − 52) og ↗ 44×44 øverst til høyre; dato egen rad;
-   score egen linje, kurs+piller under; tom datocelle skjules. Kolonnegap 8 px (↗-kolonne 44 + gap 8 = 52). */
-.ov-ct tr{display:grid;grid-template-columns:auto auto minmax(0,1fr) 44px;grid-template-areas:"nm nm nm tv" "rk fl sg sg" "sc sc sc sc" "rt rt rt rt";gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid #21262d}
+   score egen linje, kurs+piller under; tom datocelle skjules. Kolonnegap 8 px (↗-kolonne 44 + gap 8 = 52).
+   UxBot 20:49: Risiko-raden bare pille + «ikke sjekket»/flagg (minst 8 px mellom). Hovedsignal egen rad
+   under, hele kortets bredde, 13/18; tittel uten ellipse, maks 2 linjer; status på samme rad ved minst
+   8 px luft, ellers på linja under. */
+.ov-ct tr{display:grid;grid-template-columns:auto auto minmax(0,1fr) 44px;grid-template-areas:"nm nm nm tv" "rk fl . ." "sg sg sg sg" "sc sc sc sc" "rt rt rt rt";gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid #21262d}
 .ov-ct tr[hidden]{display:none}
 .ov-ct td{display:block;padding:0;border:0;min-width:0}
 .ov-ct td.nmc{display:contents}.ov-ct td.rkc{grid-area:rk}.ov-ct td.fl{grid-area:fl}.ov-ct td.sgt{grid-area:sg}.ov-ct td.sc{grid-area:sc}.ov-ct td.rt{grid-area:rt;justify-self:start}
 .ov-ct a.ov-ak{grid-area:nm;min-width:0;max-width:100%;flex-direction:row;justify-content:flex-start;align-items:center}
 .ov-ct a.tv{grid-area:tv;justify-self:end;align-self:start;margin:0;width:44px;height:44px;min-width:44px;min-height:44px}
-.ov-ct tr:has(td.dg .dgl){grid-template-areas:"nm nm nm tv" "dg dg dg dg" "rk fl sg sg" "sc sc sc sc" "rt rt rt rt"}
-.ov-ct tr.kj{grid-template-areas:"nm nm nm tv" "kj kj kj kj" "rk fl sg sg" "sc sc sc sc" "rt rt rt rt"}
-.ov-ct tr.kj:has(td.dg .dgl){grid-template-areas:"nm nm nm tv" "dg dg dg dg" "kj kj kj kj" "rk fl sg sg" "sc sc sc sc" "rt rt rt rt"}
+.ov-ct tr:has(td.dg .dgl){grid-template-areas:"nm nm nm tv" "dg dg dg dg" "rk fl . ." "sg sg sg sg" "sc sc sc sc" "rt rt rt rt"}
+.ov-ct tr.kj{grid-template-areas:"nm nm nm tv" "kj kj kj kj" "rk fl . ." "sg sg sg sg" "sc sc sc sc" "rt rt rt rt"}
+.ov-ct tr.kj:has(td.dg .dgl){grid-template-areas:"nm nm nm tv" "dg dg dg dg" "kj kj kj kj" "rk fl . ." "sg sg sg sg" "sc sc sc sc" "rt rt rt rt"}
 .ov-ct a.ov-kj{grid-area:kj;justify-self:start;margin-top:-4px}
 .ov-ct td.dg:not(:has(.dgl)){display:none}
 .ov-ct .tn{display:flex;flex-direction:row;align-items:baseline;gap:6px;min-width:0;max-width:100%}
 .ov-ct .tn .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-width:0;flex:1 1 auto;font-size:15px;line-height:20px}.ov-ct .tn .tk{display:block;flex:none;margin-left:0}
-.ov-ct .sgn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-ct td.sgt{display:block;width:100%;max-width:100%;font-size:13px;line-height:18px}.ov-ct .sgn{display:inline;font-size:13px;line-height:18px;white-space:normal;overflow:visible;text-overflow:clip}.ov-ct .sgs{display:inline-flex;vertical-align:baseline;margin-left:8px}
 .ov-ct .sc{font-size:13px;line-height:18px}.ov-ct .sc .sl,.ov-ct .sc .snt{display:inline}
 .ov-ct .rt .rtl{display:inline;font-size:13px;line-height:18px;color:#94a3b8}
 }
