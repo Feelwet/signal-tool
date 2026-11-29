@@ -255,11 +255,11 @@ def test_ux_playwright_verk_land_kraft_hvis(preview):
         assert label in names_closed
         assert not any(n in names_closed for n in plant_names)
 
-        # åpne igjen og lukk med Tilbakestill
+        # åpne igjen og lukk med Tilbakestill (knappen er skjult i selskapsfokus ved 1280, UxBot 20:12)
         page.locator('.flyt-lab[data-id="verk:NHY.OL"]').click(force=True)
         page.wait_for_timeout(200)
         page.evaluate("() => { const p=document.getElementById('flyt-panel'); if(p) p.hidden=true; }")
-        page.locator("#flyt-reset").click()
+        page.evaluate("() => document.getElementById('flyt-reset').click()")
         page.wait_for_timeout(300)
         names_reset = [labs.nth(i).inner_text().strip() for i in range(labs.count())]
         assert label in names_reset

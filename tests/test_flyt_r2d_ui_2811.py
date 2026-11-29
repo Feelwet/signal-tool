@@ -183,12 +183,12 @@ def test_v1_v2_zoomknapper_skjult_kolonner_16px_streker_8px_under_teksten(srv, f
             b.close()
 
 
-@pytest.mark.parametrize("w", [390, 1280])
-def test_v1_selskapsfokus_beholder_knapper_og_3d(srv, w):
+def test_v1_selskapsfokus_beholder_knapper_ved_390(srv):
+    """NHY ved 390 er uendret (UxBot 20:12 AVVIK 3): knapper synlige, ikke vcol/vtop."""
     with pw.sync_playwright() as p:
         b = _launch(p)
         try:
-            pg = _vindu(b, srv, w, "?fokus=NHY.OL")
+            pg = _vindu(b, srv, 390, "?fokus=NHY.OL")
             for i in ("flyt-zoom-in", "flyt-zoom-out", "flyt-reset"):
                 assert pg.locator(f"#{i}").is_visible(), i
             labs = pg.evaluate(LABS_JS)
@@ -198,14 +198,28 @@ def test_v1_selskapsfokus_beholder_knapper_og_3d(srv, w):
             b.close()
 
 
-def test_v1_nhy_1280_bruker_samme_tegnemodus_som_for(srv):
-    """NHY ved 1280 er uendret: samme flate (WebGL når nettleseren har det, ellers 2D) som origin/master – ingen prikker."""
+def test_v1_nhy_1280_samme_2d_oppsett_som_vare_fokus(srv):
+    """UxBot 20:12 AVVIK 3: selskapsfokus ved 1280 bruker samme 2D-oppsett som vare-fokus, knapper skjult."""
     with pw.sync_playwright() as p:
         b = _launch(p)
         try:
             pg = _vindu(b, srv, 1280, "?fokus=NHY.OL")
-            assert pg.evaluate("document.querySelectorAll('circle.flyt-prikk').length") == 0
-            assert pg.evaluate("document.querySelectorAll('path.flyt-bue').length") == 0
+            for i in ("flyt-zoom-in", "flyt-zoom-out", "flyt-reset"):
+                assert not pg.locator(f"#{i}").is_visible(), i
+            assert pg.evaluate("document.querySelectorAll('#flyt-scene canvas').length") == 0
+            assert pg.evaluate("document.querySelectorAll('.flyt-2d svg').length") == 1
+            labs = pg.evaluate(LABS_JS)
+            assert any("vtop" in x["kids"] for x in labs)
+            assert any("vcol" in x["kids"] for x in labs)
+            W, top, ven, hoy = _split(labs, "ticker:NHY.OL")
+            assert abs(top["h"] - 44) <= 0.5, top
+            assert abs((top["l"] + top["r"]) / 2 - W / 2) <= 1.5, top
+            assert top["top"] <= 9
+            for x in ven + hoy:
+                assert abs(x["w"] - 200) <= 0.6, x
+            if ven:
+                assert abs(ven[0]["top"] - (top["b"] + 16)) <= 1.5, (ven[0], top)
+            assert any((x["id"] or "").startswith("verk:") for x in ven), ven
             pg.close()
         finally:
             b.close()

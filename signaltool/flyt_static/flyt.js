@@ -71,8 +71,11 @@ function isWide() { return matchMedia('(min-width:901px)').matches; }
 function isNarrow() { return matchMedia('(max-width:499px)').matches; }
 // UxBot 28.11 17:05: vare-fokus ved 390 = fokusnode i egen rad øverst, selskaper venstre og land høyre (maks 6 + «+n andre»).
 function vareNarrow(focus) { return !!focus && isVare(focus) && isNarrow(); }
-// UxBot 28.11 17:55: vare-fokus har samme kolonneoppsett ved alle bredder (390: 170 px-kolonner, 1280: 200 px-kolonner).
+// UxBot 28.11 17:55: vare-fokus har samme kolonneoppsett ved alle bredder (390: 140 px-etiketter, 1280: 200 px-kolonner).
 function vareKol(focus) { return !!focus && isVare(focus); }
+// UxBot 20:12 r2e: selskapsfokus ved 1280 bruker samme 2D-kolonneoppsett som vare-fokus (knapper skjult).
+// NHY ved 390 er uendret (hop-oppsett, knapper synlige).
+function kolonneLayout(focus) { return !!focus && (isVare(focus) || (isSelskap(focus) && isWide())); }
 
 // UxBot 28.11 17:26: vare-fokus viser bare selskaper og land med en publisert kant til fokusvaren.
 // En kant teller når den går til/fra fokusvaren, eller når hs_kode er en av HS-kodene på
@@ -746,6 +749,37 @@ function capFocusSides(nodes, edges, focus) {
     // UxBot 17:55 (b): Verk (n) nederst i venstre kolonne, rett under selskapene, og teller med i maks 6.
     return fokusN.concat(capSide(sels, 'opp', 'selskaper', Math.max(0, MAX_LAND_PER_LAG - verkg.length)), verkg, capSide(lands, 'ned', 'land'));
   }
+  if (isSelskap(focus) && isWide()) {
+    // UxBot 20:12 (AVVIK 3): samme caps som vare-fokus, Verk nederst i venstre og teller i maks 6.
+    const capSide = (arr, key, filter, max = MAX_LAND_PER_LAG) => {
+      const vis = arr.slice(0, max);
+      const rest = arr.slice(max);
+      if (rest.length) {
+        vis.push({
+          id: 'andre:' + key, type: 'andre', navn: '+' + rest.length + ' andre',
+          hva_det_er: 'Øvrige noder på denne siden.', medlemmer: rest, filter,
+          lag: 'råvare', status: 'kontekst',
+        });
+      }
+      return vis;
+    };
+    const fokusN = nodes.filter((n) => n.id === focus.id);
+    const verkg = nodes.filter((n) => n.type === 'verkgruppe');
+    const up = [], down = [];
+    for (const n of nodes) {
+      if (n.id === focus.id || n.type === 'verkgruppe' || isVerk(n)) continue;
+      if (sideOf(n, focus, edges) === 'up') up.push(n);
+      else down.push(n);
+    }
+    const capFilter = (arr) => isSelskap(arr[0]) ? 'selskaper' : (isVare(arr[0]) ? 'varer' : 'land');
+    const plants = nodes.filter((n) => isVerk(n));
+    return fokusN.concat(
+      capSide(up, 'opp', capFilter(up), Math.max(0, MAX_LAND_PER_LAG - verkg.length)),
+      verkg,
+      plants,
+      capSide(down, 'ned', capFilter(down)),
+    );
+  }
   const mid = [], up = [], down = [];
   for (const n of nodes) {
     const s = sideOf(n, focus, edges);
@@ -920,32 +954,64 @@ function layout(visu) {
       y += h + usedGap;
     });
   };
-  if (vareKol(focusN)) {
-    // UxBot 28.11 17:05/17:55: fokusnoden sentrert i egen rad øverst (44 px); under den to kolonner,
-    // selskaper venstre (Verk (n) nederst), land høyre med Norge øverst.
-    // 390: kolonner à 170 px. ≥500: kolonner à 200 px, ≥240 px mellom, sentrert under fokusnoden, start 56 px under den.
+  if (kolonneLayout(focusN)) {
+    // UxBot 28.11 17:05/17:55 og 20:12 r2e: fokusnoden sentrert i egen rad øverst (44 px); under den to kolonner.
+    // Vare: selskaper venstre (Verk (n) nederst), land høyre med Norge øverst.
+    // Selskapsfokus ved 1280: samme 2D-oppsett (inn-noder venstre med Verk nederst, ut-noder høyre).
+    // 390 vare: etikett maks 140 px, høyre-/venstrejustert, prikk 8 px fra etiketten, gapet i midten til strekene.
+    // ≥500: kolonner à 200 px, ≥240 px mellom, uendret for råolje/naturgass.
     const topH = 44;
     const smal = W < 500;
-    let colW, xL, xR, startY;
+    let colW, xL, xR, startY, innerL, innerR;
     if (smal) {
-      colW = 170;
-      const mx = 12;
-      xL = mx + colW / 2; xR = W - mx - colW / 2;
-      startY = 8 + topH + 16;   // UxBot 18:16 (V1): zoom-stacken er skjult; kolonnene starter 16 px under fokusnoden
+      colW = 140;
+      const mx = 8;
+      innerL = mx + colW;
+      innerR = W - mx - colW;
+      xL = innerL - colW / 2;
+      xR = innerR + colW / 2;
+      startY = 8 + topH + 16;
     } else {
       const minMellom = 240;
       colW = Math.max(120, Math.min(200, Math.floor((W - 24 - minMellom) / 2)));
       xL = W / 2 - (minMellom / 2 + colW / 2);
       xR = W / 2 + (minMellom / 2 + colW / 2);
+      innerL = xL + colW / 2;
+      innerR = xR - colW / 2;
       startY = 8 + topH + 16;
     }
     const o = { colW, startY, avail: Math.max(44, H - startY - 8), gap: 8 };
     pos.set(focusId, { x: W / 2, y: 8 + topH / 2, z: 0, hop: 1, labH: topH });
-    const left = visu.nodes.filter((n) => n.type === 'verkgruppe' || (n.id !== focusId && (isSelskap(n) || (n.type === 'andre' && n.filter === 'selskaper'))))
-      .map((n, i) => ({ n, i })).sort((a, b) => ((a.n.type === 'verkgruppe') - (b.n.type === 'verkgruppe')) || (a.i - b.i)).map((x) => x.n);
-    const right = visu.nodes.filter((n) => n.type === 'land' || (n.type === 'andre' && n.filter === 'land'));
+    let left, right;
+    if (isVare(focusN)) {
+      left = visu.nodes.filter((n) => n.type === 'verkgruppe' || (n.id !== focusId && (isSelskap(n) || (n.type === 'andre' && n.filter === 'selskaper'))))
+        .map((n, i) => ({ n, i })).sort((a, b) => ((a.n.type === 'verkgruppe') - (b.n.type === 'verkgruppe')) || (a.i - b.i)).map((x) => x.n);
+      right = visu.nodes.filter((n) => n.type === 'land' || (n.type === 'andre' && n.filter === 'land'));
+    } else {
+      left = visu.nodes.filter((n) => n.type === 'verkgruppe' || (n.id !== focusId && (sideOf(n, focusN, visu.edges || []) === 'up' || (n.type === 'andre' && (n.filter === 'selskaper' || n.id === 'andre:opp')))))
+        .map((n, i) => ({ n, i })).sort((a, b) => ((a.n.type === 'verkgruppe') - (b.n.type === 'verkgruppe')) || (a.i - b.i)).map((x) => x.n);
+      right = visu.nodes.filter((n) => n.id !== focusId && n.type !== 'verkgruppe' && !isVerk(n)
+        && (sideOf(n, focusN, visu.edges || []) !== 'up' && !(n.type === 'andre' && (n.filter === 'selskaper' || n.id === 'andre:opp'))));
+    }
     packFocusCol(left, xL, 0, o);
     packFocusCol(right, xR, 2, o);
+    for (const n of left) {
+      const p = pos.get(n.id);
+      if (p) { p.side = 'L'; p.inner = innerL; }
+    }
+    for (const n of right) {
+      const p = pos.get(n.id);
+      if (p) { p.side = 'R'; p.inner = innerR; }
+    }
+    const cluster = visu.nodes.find((n) => n.type === 'verkgruppe');
+    const plants = visu.nodes.filter((n) => isVerk(n));
+    if (cluster && verkOpen && plants.length) {
+      const c = pos.get(cluster.id) || { x: xL, y: startY + 22 };
+      plants.forEach((pl, i) => {
+        const ang = (Math.PI / 2) * ((i + 0.5) / plants.length - 0.5);
+        pos.set(pl.id, { x: c.x + Math.cos(ang) * (W * 0.08), y: c.y + Math.sin(ang) * (H * 0.42), z: 0, hop: 0 });
+      });
+    }
     return pos;
   }
   groups.forEach((g, hop) => {
@@ -1476,10 +1542,14 @@ function draw2D(visu, pos) {
   const hit = new Set(scenario ? (scenario.kanter || []).map((k) => k.includes('>') ? k : '') : []);
   const hitN = new Set(scenario?.noder || []);
   let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
+  const sett = new Set();
   for (const e of visu.edges) {
     if (e.status === 'mangler') continue;
     const a = pos.get(e.fra), b = pos.get(e.til);
     if (!a || !b) continue;
+    const par = e.fra < e.til ? e.fra + '\0' + e.til : e.til + '\0' + e.fra;
+    if (sett.has(par)) continue;
+    sett.add(par);
     const thick = scale.get(e) || 1.4;
     const cls = [
       e.status === 'estimat' ? 'est' : '',
@@ -1510,7 +1580,7 @@ function resolveOverlaps(visu) {
   const focusId = visu.focus?.id || fokus;
   const hydro = labs.find((d) => d.dataset.id === focusId);
   const verk = labs.find((d) => (d.dataset.id || '').startsWith('verk:'));
-  if (hydro && verk) {
+  if (hydro && verk && !kolonneLayout(visu.focus)) {
     const a = toBox(hydro), b = toBox(verk);
     if (boxesOverlap(a, b, 4)) {
       const dx = (a.right + 8) - b.left;
@@ -1588,7 +1658,8 @@ function resolveOverlaps(visu) {
           const right = A.b.left >= B.b.left ? A : B;
           const left = right === A ? B : A;
           const dx = (left.b.right + minGap) - right.b.left;
-          if (dx > 0 && right.b.right + dx <= parent.right - 4) {
+          const pinX = (el) => el.classList.contains('vleft') || el.classList.contains('vright') || el.classList.contains('vtop');
+          if (dx > 0 && right.b.right + dx <= parent.right - 4 && !pinX(right.d) && !pinX(left.d)) {
             const cx = (right.b.left - parent.left) + right.b.width / 2 + dx;
             right.d.style.left = (cx / parent.width * 100) + '%';
             moved = true;
@@ -1699,14 +1770,24 @@ function placeLabels(visu, pos, hitN) {
     if (dimExcept && !dimExcept.has(n.id) && n.type !== 'verkgruppe' && n.type !== 'andre') d.classList.add('dim');
     if (n.type === 'verkgruppe') d.classList.add('verkgruppe');
     if (!visu.overview) d.classList.add('foc');
-    if (!visu.overview && vareKol(visu.focus)) {
-      d.classList.add(n.id === visu.focus.id ? 'vtop' : 'vcol');
-      if (el.scene.clientWidth >= 500) d.classList.add('vw');
+    const kol = !visu.overview && kolonneLayout(visu.focus);
+    const smalKol = kol && el.scene.clientWidth < 500;
+    if (kol) {
+      if (n.id === visu.focus.id) d.classList.add('vtop');
+      else if (!isVerk(n)) {
+        d.classList.add('vcol');
+        if (!smalKol) d.classList.add('vw');
+        else d.classList.add(p.side === 'R' ? 'vright' : 'vleft');
+      }
     }
     if (path.has(n.id)) d.classList.add('path');
     if (n.id === (visu.focus?.id || fokus)) d.classList.add('on');
     if (hitN?.has(n.id)) d.classList.add('hit');
-    d.style.left = (p.x / (el.scene.clientWidth) * 100) + '%';
+    if (smalKol && n.id !== visu.focus.id && p.inner != null) {
+      d.style.left = (p.inner / el.scene.clientWidth * 100) + '%';
+    } else {
+      d.style.left = (p.x / (el.scene.clientWidth) * 100) + '%';
+    }
     d.style.top = (p.y / (el.scene.clientHeight) * 100) + '%';
     fillLabel(d, n, visu, counts);
     d.addEventListener('click', (ev) => { ev.stopPropagation(); onAndreOrNode(n); });
@@ -1722,7 +1803,30 @@ function placeLabels(visu, pos, hitN) {
   }
   resolveOverlaps(visu);
   clampLabels();
+  stackKolonneLabels();
   relayoutEdges();
+}
+
+// Etter at etikettene har endelig høyde: kolonnene stables med 8 px luft, 16 px under fokusnoden.
+function stackKolonneLabels() {
+  const parent = el.labels.getBoundingClientRect();
+  const fokus = el.labels.querySelector('.flyt-lab.vtop');
+  if (!parent.width || !fokus) return;
+  const startY = (fokus.getBoundingClientRect().bottom - parent.top) + 16;
+  const mid = parent.left + parent.width / 2;
+  const cols = [[], []];
+  for (const d of el.labels.querySelectorAll('.flyt-lab.vcol')) {
+    const r = d.getBoundingClientRect();
+    cols[(r.left + r.width / 2) >= mid ? 1 : 0].push({ d, h: r.height });
+  }
+  for (const col of cols) {
+    col.sort((a, b) => a.d.getBoundingClientRect().top - b.d.getBoundingClientRect().top);
+    let y = startY;
+    for (const it of col) {
+      it.d.style.top = ((y + it.h / 2) / parent.height * 100) + '%';
+      y += it.h + 8;
+    }
+  }
 }
 
 // Etiketter holdes innenfor scenen (4 px kant) etter at overlappløsningen er ferdig.
@@ -1730,6 +1834,7 @@ function clampLabels() {
   const parent = el.labels.getBoundingClientRect();
   if (!parent.width) return;
   for (const d of el.labels.querySelectorAll('.flyt-lab')) {
+    if (d.classList.contains('vleft') || d.classList.contains('vright')) continue;
     const r = d.getBoundingClientRect();
     let cx = r.left - parent.left + r.width / 2;
     const min = 4 + r.width / 2, max = parent.width - 4 - r.width / 2;
@@ -1763,15 +1868,15 @@ function relayoutEdges() {
     }
     return t0 < t1;
   };
-  // UxBot 28.11 17:55/18:16: vare-fokus (alle bredder). Prikk inntil hver etikett (vertikalt sentrert, på siden mot
+  // UxBot 28.11 17:55/18:16 og 20:12 r2e: prikk inntil hver etikett (vertikalt sentrert, på siden mot
   // fokusnoden; ingen prikk på fokusnoden og ingen på «+n andre»). Streker fra 8 px under fokusteksten til prikken.
-  // Land–land-kanter (SSB, f.eks. Norge → GB) er egne buer mot venstre (kontrollpunkt x−48) når kolonnene er ≥500 px.
+  // Ingen streker skjules. Land–land-buer i gapet: kontrollpunkt x−48 ved ≥500 px, x−24 ved 390.
   const fokusEl = el.labels.querySelector('.flyt-lab.vtop');
   svg.querySelectorAll('circle.flyt-prikk, path.flyt-bue').forEach((c) => c.remove());
   if (fokusEl) {
     const fid = fokusEl.dataset.id;
     const bred = parent.width >= 500;
-    const R = 5, GAP = R + (bred ? 4 : 2);   // 1280: 4 px mellom prikk og etikett; 390: 2 px (kolonnene står bare 25 px fra hverandre)
+    const R = 5, GAP = R + (bred ? 4 : 8);   // 1280: 4 px luft (godkjent); 390: 8 px fra etiketten
     const rg = document.createRange(); rg.selectNodeContents(fokusEl);
     const tekstBunn = rg.getBoundingClientRect().bottom - parent.top;
     const startY = tekstBunn + M;
@@ -1782,13 +1887,8 @@ function relayoutEdges() {
       const left = (bx.l + bx.r) / 2 < parent.width / 2;
       dots.set(id, [left ? bx.r + GAP : bx.l - GAP, (bx.t + bx.b) / 2]);
     }
-    const others = [...boxes].filter(([id]) => id !== fid).map(([, bx]) => bx);
-    const dist = (p, a, b) => {
-      const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
-      const t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0;
-      return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
-    };
     const drawn = new Set();
+    const ctrl = bred ? 48 : 24;
     svg.querySelectorAll('line[data-fra]').forEach((line) => {
       const fa = line.dataset.fra, ti = line.dataset.til;
       line.removeAttribute('visibility');
@@ -1798,9 +1898,6 @@ function relayoutEdges() {
         const d = dots.get(mal);
         if (!d) return skjul();
         const p1 = [startX, startY];
-        const blokkert = others.some((bx) => crosses(p1, d, bx))
-          || [...dots].some(([id, q]) => id !== mal && dist(q, p1, d) < R + 2);
-        if (blokkert) return skjul();
         line.setAttribute('x1', p1[0]); line.setAttribute('y1', p1[1]);
         line.setAttribute('x2', d[0]); line.setAttribute('y2', d[1]);
         return;
@@ -1808,16 +1905,8 @@ function relayoutEdges() {
       skjul();
       const da = dots.get(fa), db = dots.get(ti);
       const key = fa + '>' + ti;
-      if (!bred || !da || !db || Math.abs(da[0] - db[0]) > 1 || drawn.has(key)) return;
-      const cx = da[0] - 48, cy = (da[1] + db[1]) / 2;
-      const pts = [];
-      for (let k = 0; k <= 32; k++) {
-        const t = k / 32, u = 1 - t;
-        pts.push([u * u * da[0] + 2 * u * t * cx + t * t * db[0], u * u * da[1] + 2 * u * t * cy + t * t * db[1]]);
-      }
-      const gjennom = pts.some((q) => others.some((bx) => q[0] > bx.l - 2 && q[0] < bx.r + 2 && q[1] > bx.t - 2 && q[1] < bx.b + 2))
-        || pts.some((q) => [...dots].some(([id, c]) => id !== fa && id !== ti && Math.hypot(q[0] - c[0], q[1] - c[1]) < R + 2));
-      if (gjennom) return;
+      if (!da || !db || Math.abs(da[0] - db[0]) > 1 || drawn.has(key)) return;
+      const cx = da[0] - ctrl, cy = (da[1] + db[1]) / 2;
       drawn.add(key);
       svg.insertAdjacentHTML('beforeend', `<path class="flyt-bue" data-fra="${esc(fa)}" data-til="${esc(ti)}" d="M${da[0]},${da[1]} Q${cx},${cy} ${db[0]},${db[1]}" />`);
     });
@@ -1995,9 +2084,10 @@ function want3D() {
 function redraw() {
   sizeScene();
   vis = visibleSet(fokus);
-  // UxBot 18:16 (V1): vare-fokus er alltid 2D uten +, − og Tilbakestill; selskapsfokus beholder 3D og knappene.
+  // UxBot 18:16 (V1) og 20:12 (AVVIK 3): vare-fokus, og selskapsfokus ved 1280, er 2D uten +, − og Tilbakestill.
+  // Selskapsfokus ved 390 beholder knappene og det gamle oppsettet.
   const zoomStack = document.querySelector('.flyt-zoom');
-  if (zoomStack) zoomStack.style.display = (!vis.overview && vareKol(vis.focus)) ? 'none' : '';
+  if (zoomStack) zoomStack.style.display = (!vis.overview && kolonneLayout(vis.focus)) ? 'none' : '';
   const pos = layout(vis);
   if (mode === 'liste') {
     el.wrap.hidden = false;
@@ -2007,7 +2097,7 @@ function redraw() {
     el.listView.hidden = true;
     el.wrap.style.display = '';
     // Oversikten er to faste kolonner; 3D-projeksjon med pitch forskyver x/y og bryter R4.
-    if (want3D() && !vis.overview && !vareKol(vis.focus)) draw3D(vis, pos);
+    if (want3D() && !vis.overview && !kolonneLayout(vis.focus)) draw3D(vis, pos);
     else {
       if (three) { three.renderer.dispose(); three = null; }
       draw2D(vis, pos);

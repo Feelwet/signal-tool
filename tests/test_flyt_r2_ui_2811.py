@@ -53,9 +53,9 @@ def test_vare_fokus_390_layout(srv, fokus):
             venstre = [x for x in andre if (x["l"] + x["r"]) / 2 < W / 2]
             hoyre = [x for x in andre if (x["l"] + x["r"]) / 2 >= W / 2]
             assert venstre and hoyre
-            # to kolonner à 170 px, uten å krysse midtlinja
+            # to kolonner, etikett maks 140 px (UxBot 20:12 r2e), uten å krysse midtlinja
             for x in venstre + hoyre:
-                assert 160 <= x["w"] <= 172, x
+                assert 44 - 0.6 <= x["w"] <= 140 + 0.6, x
             assert all(x["r"] <= W / 2 for x in venstre) and all(x["l"] >= W / 2 for x in hoyre)
             # selskaper til venstre, land til høyre, maks 6 + «+n andre»
             sel_pref = ("ticker:", "selskap:", "andre:opp", "verk:")
@@ -141,10 +141,7 @@ def test_strommer_panel_lister_alle_strommer(srv, fokus, w):
                 assert any(r.startswith(navn[annen] + ":") for r in rader), (annen, rader)
             tittel = pg.evaluate("[...document.querySelectorAll('#flyt-panel h3')].map(e => e.innerText.toLowerCase())")
             assert "strømmer koblet hit" in tittel
-            # panelet viser alle strømmene selv om kartet skjuler noen streker
-            synlige = len(pg.evaluate(LINES_JS))
-            if w == 390 and fokus in VARER:
-                assert synlige < len(flows), (synlige, len(flows))
+            # UxBot 20:12: streker skjules ikke lenger. Panelet lister likevel alle strømmene (sjekket over).
             pg.close()
         finally:
             b.close()

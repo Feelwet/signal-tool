@@ -77,8 +77,10 @@ def _check(page, width, height, url, shot_name):
             box = panel.bounding_box()
             if box:
                 assert abs(box["width"] - 400) <= 2 or box["width"] <= 400
-    # trykkflater minst 44
-    sels = ["#flyt-kart", "#flyt-liste", "#flyt-hvis", "#flyt-zoom-in", "#flyt-zoom-out", "#flyt-reset", "#flyt-q"]
+    # trykkflater minst 44. UxBot 20:12: selskapsfokus ved 1280 skjuler +, − og Tilbakestill.
+    sels = ["#flyt-kart", "#flyt-liste", "#flyt-hvis", "#flyt-q"]
+    if width == 390:
+        sels += ["#flyt-zoom-in", "#flyt-zoom-out", "#flyt-reset"]
     for sel in sels:
         box = page.locator(sel).bounding_box()
         assert box, sel
@@ -95,12 +97,13 @@ def _check(page, width, height, url, shot_name):
     }""")
     assert fonts, "ingen etiketter"
     assert all(f >= 13 - 0.1 for f in fonts), fonts
-    # tilbakestill: lukk detaljpanelet så det ikke dekker knappene
+    # tilbakestill: lukk detaljpanelet så det ikke dekker knappene (bare ved 390, der knappene vises)
     page.evaluate("() => { const p=document.getElementById('flyt-panel'); if(p) p.hidden=true; }")
     page.wait_for_timeout(100)
-    page.locator("#flyt-zoom-in").click()
-    page.locator("#flyt-reset").click()
-    page.wait_for_timeout(200)
+    if width == 390:
+        page.locator("#flyt-zoom-in").click()
+        page.locator("#flyt-reset").click()
+        page.wait_for_timeout(200)
     # URL-fokus beholdes, visningen er tilbake
     assert "fokus=NHY.OL" in page.url
     SHOTS.mkdir(parents=True, exist_ok=True)

@@ -237,17 +237,16 @@ def test_5_selskap_mangler_data_heltrukket_1px_3a4350(srv, fokus, w):
             b.close()
 
 
-def test_nhy_fokus_uendret_ved_1280_og_390(srv):
-    """Selskapsfokus (NHY) skal ikke endres: ingen vare-kolonner, ingen prikker, 3D/oppsett som før."""
+def test_nhy_fokus_uendret_ved_390(srv):
+    """Selskapsfokus (NHY) ved 390 er uendret (UxBot 20:12): ingen vare-kolonner, ingen prikker, knapper synlige."""
     with pw.sync_playwright() as p:
         b = _launch(p)
         try:
-            for w in (390, 1280):
-                pg = _visit(b, srv, w, "?fokus=NHY.OL")
-                labs = pg.evaluate(LABS_JS)
-                assert not any("vcol" in x["kids"] or "vtop" in x["kids"] for x in labs)
-                assert pg.evaluate("document.querySelectorAll('circle.flyt-prikk').length") == 0
-                assert {"Norsk Hydro", "Råaluminium", "Halvfabrikata av aluminium"} <= {x["t"] for x in labs}
-                pg.close()
+            pg = _visit(b, srv, 390, "?fokus=NHY.OL")
+            labs = pg.evaluate(LABS_JS)
+            assert not any("vcol" in x["kids"] or "vtop" in x["kids"] for x in labs)
+            assert pg.evaluate("document.querySelectorAll('circle.flyt-prikk').length") == 0
+            assert {"Norsk Hydro", "Råaluminium", "Halvfabrikata av aluminium"} <= {x["t"] for x in labs}
+            pg.close()
         finally:
             b.close()
