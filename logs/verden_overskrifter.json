@@ -1,34 +1,35 @@
 {
- "hentet": "2026-11-29T20:41:11+0100",
- "dato": "2026-11-29",
+ "hentet": "2026-11-30T00:32:51+0100",
+ "dato": "2026-11-30",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (3784) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (4480) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "fra forrige henting"
+  "Oslo Børs Newsweb": "ok (6786 i 95d-uttrekket)",
+  "Norges Bank": "ok (5)"
  },
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 107
+   "antall": 101
   },
   {
    "tema": "conflict_defense",
-   "antall": 50
+   "antall": 49
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 18
-  },
-  {
-   "tema": "risk_off_haven",
-   "antall": 16
+   "antall": 20
   },
   {
    "tema": "elections_political",
-   "antall": 13
+   "antall": 14
+  },
+  {
+   "tema": "risk_off_haven",
+   "antall": 12
   },
   {
    "tema": "rare_earths_semis",
@@ -41,13 +42,421 @@
   {
    "tema": "food_agri",
    "antall": 1
-  },
-  {
-   "tema": "nordic_arctic",
-   "antall": 1
   }
  ],
  "saker": [
+  {
+   "tittel": "Israel allows entry of International Stabilisation Force into Gaza with",
+   "url": "http://www.middleeaststar.com/news/279473822/israel-allows-entry-of-international-stabilisation-force-into-gaza-with-one-defined-mission-of-disarming-hamas",
+   "kilde": "GDELT",
+   "domene": "middleeaststar.com",
+   "publisert": "2026-11-29T23:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "George Mason U Cancels Adult Education Class on Israel's 'Genocide' in Gaza Amid Uproar – HotAir",
+   "url": "https://hotair.com/headlines/2026/11/29/george-mason-u-cancels-adult-education-class-on-israels-genocide-in-gaza-amid-uproar-n3821421",
+   "kilde": "GDELT",
+   "domene": "hotair.com",
+   "publisert": "2026-11-29T23:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israel to allow stabilisation force into Gaza",
+   "url": "https://www.bordermail.com.au/story/9400235/israel-to-allow-stabilisation-force-into-gaza/",
+   "kilde": "GDELT",
+   "domene": "bordermail.com.au",
+   "publisert": "2026-11-29T23:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Kremlin says Europe hindering Ukraine peace prospects",
+   "url": "https://www.bordermail.com.au/story/9400245/kremlin-says-europe-hindering-ukraine-peace-prospects/",
+   "kilde": "GDELT",
+   "domene": "bordermail.com.au",
+   "publisert": "2026-11-29T23:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "kremlin"
+   ]
+  },
+  {
+   "tittel": "IRGC Navy says third offending oil tanker explodes south of Strait of Hormuz",
+   "url": "https://www.presstv.co.uk/Detail/2026/11/29/781940/irgc-navy-says-third-offending-oil-tanker-explodes-south-of-strait-of-hormuz",
+   "kilde": "GDELT",
+   "domene": "presstv.co.uk",
+   "publisert": "2026-11-29T23:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Voter turnout in Spain's snap election rises to 67.7%, surpasses 2023 polls",
+   "url": "http://www.caribbeanherald.com/news/279473592/voter-turnout-in-spain-snap-election-rises-to-677-surpasses-2023-polls",
+   "kilde": "GDELT",
+   "domene": "caribbeanherald.com",
+   "publisert": "2026-11-29T23:00:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "snap election",
+    "election"
+   ]
+  },
+  {
+   "tittel": "Spain's conservative People's Party projected to emerge as largest party in snap elections; Vox may hold key to majority",
+   "url": "http://www.caribbeanherald.com/news/279473798/spain-conservative-people-party-projected-to-emerge-as-largest-party-in-snap-elections-vox-may-hold-key-to-majority",
+   "kilde": "GDELT",
+   "domene": "caribbeanherald.com",
+   "publisert": "2026-11-29T23:00:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "snap election",
+    "election"
+   ]
+  },
+  {
+   "tittel": "Pakistan deploys troops to Saudi Arabia over escalating Houthi conflict",
+   "url": "http://www.pakistantelegraph.com/news/279473525/pakistan-deploys-troops-to-saudi-arabia-over-escalating-houthi-conflict",
+   "kilde": "GDELT",
+   "domene": "pakistantelegraph.com",
+   "publisert": "2026-11-29T22:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Attacks kill at least 6 in Ukraine and Russia as Moscow says it downed over 1,000 drones",
+   "url": "https://krcgtv.com/news/nation-world/attacks-kill-at-least-6-in-ukraine-and-russia-as-moscow-says-it-downed-over-1000-drones",
+   "kilde": "GDELT",
+   "domene": "krcgtv.com",
+   "publisert": "2026-11-29T22:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Mladenov praises Israel's approval of Gaza force deployment: Critical and meaningful",
+   "url": "https://www.israelnationalnews.com/news/437416",
+   "kilde": "GDELT",
+   "domene": "israelnationalnews.com",
+   "publisert": "2026-11-29T22:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Spain's conservatives win snap election - with far right set to enter government for first time since Franco dictatorship",
+   "url": "https://www.lbc.co.uk/article/spain-election-right-sanchez-vox-party-5HjdnhY_2/",
+   "kilde": "GDELT",
+   "domene": "lbc.co.uk",
+   "publisert": "2026-11-29T22:45:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "snap election",
+    "election"
+   ]
+  },
+  {
+   "tittel": "Pakistan will send troops to Saudi Arabia to defend against Houthi attacks",
+   "url": "https://www.wgauradio.com/news/pakistan-will-send/BN4LQKC5445TLBOBSGBAWLYKUQ/",
+   "kilde": "GDELT",
+   "domene": "wgauradio.com",
+   "publisert": "2026-11-29T22:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Spain's conservative Peoples Party projected to emerge as largest party in snap elections; Vox may hold key to majority",
+   "url": "https://news.webindia123.com/news/Articles/World/20261130/4526168.html",
+   "kilde": "GDELT",
+   "domene": "webindia123.com",
+   "publisert": "2026-11-29T22:30:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "snap election",
+    "election"
+   ]
+  },
+  {
+   "tittel": "McCaul Statement on TSMC's Consideration of Brazos County for Historic Semiconductor Manufacturing Facility",
+   "url": "https://www.texasgopvote.com/economy/mccaul-statement-tsmcs-consideration-brazos-county-historic-semiconductor-0017268",
+   "kilde": "GDELT",
+   "domene": "texasgopvote.com",
+   "publisert": "2026-11-29T22:30:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "semiconductor",
+    "tsmc"
+   ]
+  },
+  {
+   "tittel": "GLOBAL STRIKES: Ukraine Targets Russian Oil Facilities And Warships Despite Washington's Objections – The Yeshiva World",
+   "url": "https://www.theyeshivaworld.com/news/general/2629689/global-strikes-ukraine-targets-russian-oil-facilities-and-warships-despite-washingtons-objections.html",
+   "kilde": "GDELT",
+   "domene": "theyeshivaworld.com",
+   "publisert": "2026-11-29T22:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Pakistan Army troops depart for Saudi Arabia Archives",
+   "url": "https://dailythepatriot.com/tag/pakistan-army-troops-depart-for-saudi-arabia/",
+   "kilde": "GDELT",
+   "domene": "dailythepatriot.com",
+   "publisert": "2026-11-29T22:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Doctors Without Borders Condemns Israeli Strike That Killed Two of Its Staff in Gaza",
+   "url": "https://news.antiwar.com/2026/11/29/doctors-without-borders-condemns-israeli-strike-that-killed-two-of-its-staff-in-gaza/",
+   "kilde": "GDELT",
+   "domene": "antiwar.com",
+   "publisert": "2026-11-29T22:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "IRGC reports three oil tanker explosions in Strait of Hormuz in one day",
+   "url": "https://www.arabtimesonline.com/news/irgc-reports-three-oil-tanker-explosions-in-strait-of-hormuz-in-one-day/",
+   "kilde": "GDELT",
+   "domene": "arabtimesonline.com",
+   "publisert": "2026-11-29T22:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Shocking German Defence Spending Growth: 4 Powerful Takeaways You Should Know",
+   "url": "https://www.oyetimes.com/news/europe/415070-german-defence-spending-growth",
+   "kilde": "GDELT",
+   "domene": "oyetimes.com",
+   "publisert": "2026-11-29T22:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "defence spending"
+   ]
+  },
+  {
+   "tittel": "Iran's FM says Tehran, Baghdad must not let third parties harm bilateral ties",
+   "url": "http://www.iranherald.com/news/279473397/iran-fm-says-tehran-baghdad-must-not-let-third-parties-harm-bilateral-ties",
+   "kilde": "GDELT",
+   "domene": "iranherald.com",
+   "publisert": "2026-11-29T22:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Israel says it will allow an initial pilot of International Stabilization Force into Gaza",
+   "url": "https://whbl.com/2026/11/29/israel-says-it-will-allow-an-initial-pilot-of-international-stabilization-force-into-gaza/",
+   "kilde": "GDELT",
+   "domene": "whbl.com",
+   "publisert": "2026-11-29T22:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israel will allow pilot of International Stabilization Force into Gaza",
+   "url": "https://www.cnbc.com/2026/11/29/israel-international-stabilization-force-gaza.html",
+   "kilde": "GDELT",
+   "domene": "cnbc.com",
+   "publisert": "2026-11-29T22:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Zelensky opens to truce with Putin: \"Let's stop here and move on to diplomacy\"",
+   "url": "https://www.thevermilion.com/zelensky-opens-to-truce-with-putin-lets-stop-here-and-move-on-to-diplomacy/article_23373/",
+   "kilde": "GDELT",
+   "domene": "thevermilion.com",
+   "publisert": "2026-11-29T22:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Israel's Security Cabinet approves entry of international force to Gaza",
+   "url": "http://www.jpost.com/israel-news/article-916523",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-11-29T21:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia Urges Unified Global Efforts Toward Two-State Solution",
+   "url": "https://english.aawsat.com/gulf/5347056-saudi-arabia-urges-unified-global-efforts-toward-two-state-solution",
+   "kilde": "GDELT",
+   "domene": "aawsat.com",
+   "publisert": "2026-11-29T21:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Five Palestinians injured, one critically, in two Israeli drone strikes west of Gaza City",
+   "url": "https://english.wafa.ps/Pages/Details/177403",
+   "kilde": "GDELT",
+   "domene": "english.wafa.ps",
+   "publisert": "2026-11-29T21:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Houthis claim strikes on Jeddah port, gas facilities and military targets across Saudi Arabia",
+   "url": "https://www.hindustantimes.com/world-news/houthis-claim-strikes-on-jeddah-port-gas-facilities-and-military-targets-across-saudi-arabia-101795982946486.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2026-11-29T21:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Russia says it intercepted over 1,000 Ukrainian drones for second consecutive night",
+   "url": "https://www.hindustantimes.com/world-news/russia-says-it-intercepted-over-1-000-ukrainian-drones-for-second-consecutive-night-101795977892616.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2026-11-29T21:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russia"
+   ]
+  },
   {
    "tittel": "Spain votes in snap election with Sanchez's future at stake",
    "url": "http://www.europesun.com/news/279473072/spain-votes-in-snap-election-with-sanchez-future-at-stake",
@@ -76,20 +485,6 @@
    "matchede_ord": [
     "snap election",
     "election"
-   ]
-  },
-  {
-   "tittel": "Pakistan deploys troops to Saudi Arabia over escalating Houthi conflict",
-   "url": "http://www.vietnamtribune.com/news/279473525/pakistan-deploys-troops-to-saudi-arabia-over-escalating-houthi-conflict",
-   "kilde": "GDELT",
-   "domene": "vietnamtribune.com",
-   "publisert": "2026-11-29T19:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -148,21 +543,6 @@
    "matchede_ord": [
     "israeli",
     "gaza"
-   ]
-  },
-  {
-   "tittel": "Voter turnout in Spain's snap election rises to 67.7%, surpasses 2023 polls",
-   "url": "http://www.bignewsnetwork.com/news/279473592/voter-turnout-in-spain-snap-election-rises-to-677-surpasses-2023-polls",
-   "kilde": "GDELT",
-   "domene": "bignewsnetwork.com",
-   "publisert": "2026-11-29T19:30:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "snap election",
-    "election"
    ]
   },
   {
@@ -268,36 +648,6 @@
    ]
   },
   {
-   "tittel": "Eisenkot's potential rise to power could reshape Israel's approach to Iran",
-   "url": "http://www.jpost.com/israel-news/defense-news/article-916514",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-11-29T19:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Iran, Turkey extend gas deal to 2032 despite Tehran's looming winter shortages",
-   "url": "http://www.jpost.com/middle-east/iran-news/article-916505",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-11-29T19:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "tehran",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Poland Ready to Deploy Troops Against Russia in the Baltics Without Waiting for NATO's Article 5 — UNITED24 Media",
    "url": "https://united24media.com/world/poland-ready-to-deploy-troops-against-russia-in-the-baltics-without-waiting-for-natos-article-5-24809",
    "kilde": "GDELT",
@@ -324,36 +674,6 @@
    ],
    "matchede_ord": [
     "rare earth"
-   ]
-  },
-  {
-   "tittel": "Attacks kill at least 6 in Ukraine and Russia as Moscow says it downed over 1,000 drones",
-   "url": "https://www.dailypress.com/2026/11/29/attacks-kill-at-least-6-in-ukraine-and-russia-as-moscow-says-it-downed-over-1000-drones/",
-   "kilde": "GDELT",
-   "domene": "dailypress.com",
-   "publisert": "2026-11-29T19:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Khamenei orders Iranian intelligence overhaul after Israeli operations",
-   "url": "https://www.israelnationalnews.com/flashes/698863",
-   "kilde": "GDELT",
-   "domene": "israelnationalnews.com",
-   "publisert": "2026-11-29T19:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "israeli"
    ]
   },
   {
@@ -402,21 +722,6 @@
    ]
   },
   {
-   "tittel": "WSJ, Israeli TV Expose Alleged IDF Use Of Palestinians As Human Shields During Gaza War",
-   "url": "https://dailycaller.com/2026/11/29/idf-palestinians-human-shields-gaza-israeli-tv-report/",
-   "kilde": "GDELT",
-   "domene": "dailycaller.com",
-   "publisert": "2026-11-29T18:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "US, Europe should give Ukraine $328B in seized Russian assets, ex-general Petraeus urges",
    "url": "https://nypost.com/2026/11/29/world-news/us-europe-should-give-ukraine-328b-in-seized-russian-assets-ex-general-petraeus-urges/",
    "kilde": "GDELT",
@@ -429,21 +734,6 @@
    "matchede_ord": [
     "ukraine",
     "russian"
-   ]
-  },
-  {
-   "tittel": "Iran presses for border security as Iraqi security official visits Tehran",
-   "url": "https://thefrontierpost.com/iran-presses-for-border-security-as-iraqi-security-official-visits-tehran/",
-   "kilde": "GDELT",
-   "domene": "thefrontierpost.com",
-   "publisert": "2026-11-29T18:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "tehran",
-    "iran"
    ]
   },
   {
@@ -491,65 +781,6 @@
    ]
   },
   {
-   "tittel": "OPEC+ to hold oil output targets steady in Q1 2027 amid Iran war and supply concerns",
-   "url": "https://www.hindustantimes.com/world-news/us-news/opec-to-hold-oil-output-targets-steady-in-q1-2027-amid-iran-war-and-supply-concerns-101795973710571.html",
-   "kilde": "GDELT",
-   "domene": "hindustantimes.com",
-   "publisert": "2026-11-29T18:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "opec"
-   ]
-  },
-  {
-   "tittel": "Iraq assures Iran it will prevent hostile acts launched from its territory",
-   "url": "https://www.presstv.co.uk/Detail/2026/11/29/781915/iraq-vows-to-prevent-hostile-acts-against-iran-from-its-territory",
-   "kilde": "GDELT",
-   "domene": "presstv.co.uk",
-   "publisert": "2026-11-29T18:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "MILITARY REINFORCEMENTS: Pakistan Announces Troop Deployment To Defend Saudi Arabia",
-   "url": "https://www.theyeshivaworld.com/news/general/2629727/military-reinforcements-pakistan-announces-troop-deployment-to-defend-saudi-arabia.html",
-   "kilde": "GDELT",
-   "domene": "theyeshivaworld.com",
-   "publisert": "2026-11-29T18:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "MYSTERY HIT: IRGC-Linked Sunni Cleric Gunned Down In Iran As Regime Blames U.S. And Israel",
-   "url": "https://www.theyeshivaworld.com/news/israel-news/2629832/mystery-hit-irgc-linked-sunni-cleric-gunned-down-in-iran-as-regime-blames-u-s-and-israel.html",
-   "kilde": "GDELT",
-   "domene": "theyeshivaworld.com",
-   "publisert": "2026-11-29T18:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
    "tittel": "First Estonia, Now Latvia: Kremlin Accuses Another NATO Member Of Seeking \"Open Conflict\"",
    "url": "http://www.zerohedge.com/geopolitical/first-estonia-now-latvia-kremlin-accuses-another-nato-member-seeking-open-conflict",
    "kilde": "GDELT",
@@ -581,52 +812,6 @@
    ]
   },
   {
-   "tittel": "Araghchi: Strait of Hormuz could reopen within days if US meets Iran's demands",
-   "url": "https://www.israelnationalnews.com/news/437392",
-   "kilde": "GDELT",
-   "domene": "israelnationalnews.com",
-   "publisert": "2026-11-29T18:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Iran's FM says Tehran, Baghdad must not let third parties harm bilateral ties",
-   "url": "http://www.bignewsnetwork.com/news/279473397/iran-fm-says-tehran-baghdad-must-not-let-third-parties-harm-bilateral-ties",
-   "kilde": "GDELT",
-   "domene": "bignewsnetwork.com",
-   "publisert": "2026-11-29T18:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "tehran",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "OPEC+ set to keep oil output unchanged as Iran war, capacity rifts persist",
-   "url": "https://economictimes.indiatimes.com/industry/energy/oil-gas/opec-set-to-keep-oil-output-unchanged-as-iran-war-capacity-rifts-persist/articleshow/136271728.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-11-29T18:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "opec"
-   ]
-  },
-  {
    "tittel": "JMIC: 17 Tankers Hit in Strait of Hormuz in November",
    "url": "https://english.aawsat.com/world/5347031-jmic-17-tankers-hit-strait-hormuz-november",
    "kilde": "GDELT",
@@ -653,35 +838,6 @@
    "matchede_ord": [
     "kremlin",
     "putin"
-   ]
-  },
-  {
-   "tittel": "Islamic NATO activated as Pakistan deploys troops to Saudi Arabia amid sweeping Houthi strikes",
-   "url": "https://www.bankingnews.gr/diethni/articles/913936/islamic-nato-activated-as-pakistan-deploys-troops-to-saudi-arabia-amid-sweeping-houthi-strikes",
-   "kilde": "GDELT",
-   "domene": "bankingnews.gr",
-   "publisert": "2026-11-29T17:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Why is OPEC+ keeping oil production unchanged despite the Iran war, and what does it mean for global crude prices?",
-   "url": "https://www.livemint.com/news/world/why-is-opec-keeping-oil-production-unchanged-despite-the-iran-war-and-what-does-it-mean-for-global-crude-prices-11795967654766.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2026-11-29T17:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "opec"
    ]
   },
   {
@@ -745,21 +901,6 @@
    ]
   },
   {
-   "tittel": "4 dead in attacks in Ukraine, Russia as Moscow says it downed 1,000 drones",
-   "url": "https://www.koaa.com/world/4-dead-in-attacks-in-ukraine-russia-as-moscow-says-it-downed-1-000-drones",
-   "kilde": "GDELT",
-   "domene": "koaa.com",
-   "publisert": "2026-11-29T17:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Spain Votes in Snap Election",
    "url": "https://politicalwire.com/2026/11/29/spain-votes-in-snap-election/",
    "kilde": "GDELT",
@@ -787,68 +928,6 @@
    "matchede_ord": [
     "snap election",
     "election"
-   ]
-  },
-  {
-   "tittel": "At least 4 killed in Ukraine and Russia as Moscow says it downed 1,000 drones",
-   "url": "http://www.washingtonexaminer.com/news/world/4817089/attacks-kill-ukraine-russia-moscow-drones/",
-   "kilde": "GDELT",
-   "domene": "washingtonexaminer.com",
-   "publisert": "2026-11-29T17:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy says Ukraine ready for ceasefire along current front line",
-   "url": "https://article.wn.com/view/2026/11/29/Zelenskyy_says_Ukraine_ready_for_ceasefire_along_current_fro_7/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-11-29T17:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine"
-   ]
-  },
-  {
-   "tittel": "Zelensky rejects US-mediated peace deal with Russia that 'makes Ukraine pay'",
-   "url": "https://article.wn.com/view/2026/11/29/zelensky_rejects_usmediated_peace_deal_with_russia_that_8216/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-11-29T17:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Russian Defense Ministry: Ship carrying military cargo for Ukraine struck by drones in Black Sea",
-   "url": "https://en.apa.az/cis-countries/russian-defense-ministry-ship-carrying-military-cargo-for-ukraine-struck-by-drones-in-black-sea-539182",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-11-29T17:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense",
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
    ]
   },
   {
@@ -1133,106 +1212,6 @@
    ],
    "matchede_ord": [
     "container ship"
-   ]
-  },
-  {
-   "tittel": "Are We Watching the Opening Salvos of a Cyber World War?",
-   "url": "https://hotair.com/headlines/2026/11/28/are-we-watching-the-opening-salvos-of-a-cyber-world-war-n3821405",
-   "kilde": "GDELT",
-   "domene": "hotair.com",
-   "publisert": "2026-11-28T23:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "world war"
-   ]
-  },
-  {
-   "tittel": "New Jersey lifts state of emergency as storm cleanup continues after Thanksgiving nor'easter",
-   "url": "https://www.fox5ny.com/news/new-jersey-lifts-state-emergency-storm-cleanup-continues-after-thanksgiving-noreaster",
-   "kilde": "GDELT",
-   "domene": "fox5ny.com",
-   "publisert": "2026-11-28T23:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Thailand to issue ban on exports of chemicals used in Myanmar rare earth mining on Monday",
-   "url": "https://www.channelnewsasia.com/asia/thailand-ban-myanmar-export-chemicals-rare-earth-mining-6589501",
-   "kilde": "GDELT",
-   "domene": "channelnewsasia.com",
-   "publisert": "2026-11-28T22:45:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Spiegel: Germany concerned about Ukraine conflict spreading to Baltic Sea",
-   "url": "https://en.apa.az/europe/spiegel-germany-concerned-about-ukraine-conflict-spreading-to-baltic-sea-539149",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-11-28T22:30:00Z",
-   "tema": "nordic_arctic",
-   "temaer": [
-    "nordic_arctic"
-   ],
-   "matchede_ord": [
-    "baltic sea"
-   ]
-  },
-  {
-   "tittel": "New Jersey Governor Sherrill Lifts State of Emergency After Thanksgiving Nor'easter",
-   "url": "https://newsroomamerica.com/a/ICXi0FlJtFgbhNPmYqND0RJfGU9/the_order_declared_november_25_ahead_of_the_storm_ended_at_3_p_m_saturday_as_the_state_shifts_from_storm_response_to_damage_assessment_with_coastal_flood_hit_towns_promised_help.html",
-   "kilde": "GDELT",
-   "domene": "newsroomamerica.com",
-   "publisert": "2026-11-28T22:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "How an elderly woman's eviction and subsequent death prompted a snap election in Spain",
-   "url": "https://www.abc.net.au/news/2026-11-29/spain-election-pedro-sanchez-nunez-feijoo-abascal/107438538",
-   "kilde": "GDELT",
-   "domene": "abc.net.au",
-   "publisert": "2026-11-28T22:30:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "snap election",
-    "election"
-   ]
-  },
-  {
-   "tittel": "Spaniards vote after elderly woman's eviction prompted snap election",
-   "url": "https://cedarnews.net/newstasks/1209388/spaniards-vote-elderly-womans-eviction-prompted-snap/",
-   "kilde": "GDELT",
-   "domene": "cedarnews.net",
-   "publisert": "2026-11-28T22:15:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "snap election",
-    "election"
    ]
   },
   {
