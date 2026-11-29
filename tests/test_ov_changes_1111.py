@@ -36,15 +36,8 @@ def _exits(tmp_path, rows):
 
 
 def _real_sets():
-    by = {}
-    with LOG.open(newline="") as f:
-        for r in csv.DictReader(f):
-            if r["category"] != "tema":
-                by.setdefault(r["date"], set()).add(r["ticker"])
-    with Path("logs/entry_prices.csv").open(newline="") as f:   # ikke-loggbare kandidater (ETF-er o.l.) fra sideloggen
-        for r in csv.DictReader(f):
-            if r["date"] in by:
-                by[r["date"]].add(r["ticker"])
+    """Siste to kjøringer i samme modell som stripen: list_members.csv (ranked_candidates) når den finnes."""
+    by = C.by_date()
     ds = sorted(by)
     return ds[-2], ds[-1], by[ds[-2]], by[ds[-1]]
 
