@@ -126,7 +126,7 @@ svg.spark{vertical-align:middle}svg.spark polyline{stroke:var(--acc)}
 .app{flex-direction:column}.side{position:fixed;inset:0 auto 0 0;transform:translateX(-105%);transition:transform .18s ease;z-index:40;height:100vh;box-shadow:8px 0 24px rgba(0,0,0,.45)}
 body.nav-open .side{transform:none}body.nav-open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
 }
-@media (max-width:600px){body{font-size:15px}main{padding:10px}th,td{padding:5px}}
+@media (max-width:600px){body{font-size:15px}main{padding:16px}th,td{padding:5px}}
 """
 
 DISCLAIMER = ("<b>Ikke finansiell rådgivning.</b> Automatisk informasjonsverktøy basert på offentlige data og enkle, "

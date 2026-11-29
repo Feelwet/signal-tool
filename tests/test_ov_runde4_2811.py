@@ -323,8 +323,9 @@ def test_real_pages_hscroll_fonts_x0_tooltips_390_1280(tmp_path):
         # U3: ingen synlig tekst under 12 px (skjult font-size 0 på radlenkene er ikke synlig tekst)
         for k in ("oversikt", "trender", "tickere", "sektorer"):
             assert res[(w, k)]["small"] == [], (w, k, res[(w, k)]["small"])
-    # U5: med den ekte CSS-en ligger ingen tekst ved x=0 (Oversikt/Tickere 10 px, Trender 16 px); manglende CSS i det lokale bildet var årsaken
-    assert res[(390, "oversikt")]["minLeft"] >= 9.5 and res[(390, "trender")]["minLeft"] >= 9.5
+    # U5: UxBot krevde 16 px; main hadde padding 10 px under 600 px (Trender overstyrte til 16). Synlig tekst i main skal ligge minst 16 px fra kanten ved 390.
+    for k in ("oversikt", "trender", "tickere", "sektorer"):
+        assert res[(390, k)]["minLeft"] >= 15.5, (k, res[(390, k)]["minLeft"])
     (SHOTS / "measures-r4b.json").write_text(json.dumps({f"{w}-{k}": res[(w, k)] for w in (390, 1280) for k in ("oversikt", "trender", "tickere", "sektorer", "tips") if (w, k) in res},
                                                          indent=2, ensure_ascii=False))
 
