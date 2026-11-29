@@ -10,7 +10,7 @@ import pytest
 from signaltool.config import ROOT
 from signaltool.flyt_page import prepare_preview
 from tests.test_flyt_r1_ui_2811 import SHOTS, _launch, _server
-from tests.test_flyt_ux1644_2811 import LABS_JS, LINES_JS, ORD_DELT_JS, _seg_rect, _visit
+from tests.test_flyt_ux1644_2811 import LABS_JS, LINES_JS, ORD_DELT_JS, _seg_rect
 
 pw = pytest.importorskip("playwright.sync_api")
 
@@ -59,6 +59,23 @@ def srv_syn(tmp_path_factory):
     httpd.shutdown()
 
 
+def _visit(browser, url, w, path):
+    """Ekte vindu (UxBot 18:16): 1280×800 og 390×844."""
+    pg = browser.new_page(viewport={"width": w, "height": 800 if w == 1280 else 844})
+    pg.goto(f"{url}/flyt.html{path}", wait_until="networkidle")
+    pg.wait_for_timeout(900)
+    return pg
+
+
+FOKUSTEKST_JS = """() => {
+  const sc = document.querySelector('#flyt-scene').getBoundingClientRect();
+  const f = document.querySelector('.flyt-lab.vtop');
+  const g = document.createRange(); g.selectNodeContents(f);
+  const r = g.getBoundingClientRect();
+  return { l: r.left - sc.left, r: r.right - sc.left, top: r.top - sc.top, b: r.bottom - sc.top };
+}"""
+
+
 def _split(labs, fokus):
     W = labs[0]["sceneW"]
     top = next(x for x in labs if x["id"] == fokus)
@@ -80,12 +97,12 @@ def test_1280_oppsett_prikker_streker(srv, fokus):
             assert abs(top["h"] - 44) <= 0.5, top
             assert abs((top["l"] + top["r"]) / 2 - W / 2) <= 1.5, top
             assert top["top"] <= 9
-            # kolonner: 200 px, start 56 px under fokusnoden, ≥240 mellom, sentrert under fokusnoden
+            # kolonner: 200 px, start 16 px under fokusnoden (UxBot 18:16 V1; var 56 px i 17:55), ≥240 mellom, sentrert under fokusnoden
             for x in ven + hoy:
                 assert abs(x["w"] - 200) <= 0.6, x
             for kol in (ven, hoy):
                 if kol:
-                    assert abs(kol[0]["top"] - (top["b"] + 56)) <= 1.5, (kol[0], top)
+                    assert abs(kol[0]["top"] - (top["b"] + 16)) <= 1.5, (kol[0], top)
             if ven:
                 assert abs((ven[0]["l"] + ven[0]["r"]) / 2 - (W / 2 - 220)) <= 1.5
             if hoy:
@@ -95,8 +112,10 @@ def test_1280_oppsett_prikker_streker(srv, fokus):
                 assert mellom >= 240 - 1.5, mellom
             # 2. prikk inntil egen etikett, vertikalt sentrert, på siden mot fokusnoden
             dots = {d["id"]: d for d in pg.evaluate(PRIKK_JS)}
-            assert set(dots) == {x["id"] for x in ven + hoy}
+            assert set(dots) == {x["id"] for x in ven + hoy if not x["id"].startswith("andre:")}  # V5: ingen prikk på «+n andre»
             for x in ven + hoy:
+                if x["id"].startswith("andre:"):
+                    continue
                 d = dots[x["id"]]
                 assert abs(d["cy"] - (x["top"] + x["b"]) / 2) <= 1, (x, d)
                 if x in ven:
@@ -109,11 +128,12 @@ def test_1280_oppsett_prikker_streker(srv, fokus):
             # 3. streker: fra fokusnodens underkant til prikken; ingen krysser en etikett eller fokusteksten
             lines = pg.evaluate(LINES_JS)
             assert lines
+            ft = pg.evaluate(FOKUSTEKST_JS)  # selve fokusteksten (etikettboksen har luft under teksten)
             for ln in lines:
-                for L in labs:
+                for L in [x for x in labs if x["id"] != fokus] + [ft]:
                     assert not _seg_rect(ln["p1"], ln["p2"], L), (ln, L)
                 if fokus in (ln["fra"], ln["til"]):
-                    assert abs(ln["p1"][1] - top["b"]) <= 9 and abs(ln["p1"][0] - (top["l"] + top["r"]) / 2) <= 1.5, ln
+                    assert abs(ln["p1"][1] - (ft["b"] + 8)) <= 1.5 and abs(ln["p1"][0] - (top["l"] + top["r"]) / 2) <= 1.5, ln
                     annen = ln["til"] if ln["fra"] == fokus else ln["fra"]
                     assert abs(ln["p2"][0] - dots[annen]["cx"]) <= 0.6 and abs(ln["p2"][1] - dots[annen]["cy"]) <= 0.6, ln
             # laveste kant under 788, ingen overlapp, ingen delte ord, ingen hscroll
@@ -229,19 +249,5 @@ def test_nhy_fokus_uendret_ved_1280_og_390(srv):
                 assert pg.evaluate("document.querySelectorAll('circle.flyt-prikk').length") == 0
                 assert {"Norsk Hydro", "Råaluminium", "Halvfabrikata av aluminium"} <= {x["t"] for x in labs}
                 pg.close()
-        finally:
-            b.close()
-
-
-def test_r2c_skjermbilder(srv):
-    with pw.sync_playwright() as p:
-        b = _launch(p)
-        try:
-            for w in (390, 1280):
-                for fokus, navn in (("vare:raaolje", "raaolje"), ("vare:naturgass", "naturgass"),
-                                    ("vare:bauksitt", "bauksitt"), ("NHY.OL", "nhy")):
-                    pg = _visit(b, srv, w, f"?fokus={fokus}")
-                    pg.screenshot(path=str(SHOTS / f"r2c_lokal_{w}_{navn}.png"))
-                    pg.close()
         finally:
             b.close()

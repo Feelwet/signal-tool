@@ -732,9 +732,17 @@ function capFocusSides(nodes, edges, focus) {
     const fokusN = nodes.filter((n) => n.id === focus.id);
     const verkg = nodes.filter((n) => n.type === 'verkgruppe');
     const sels = nodes.filter((n) => n.id !== focus.id && isSelskap(n));
+    // AnalBot 18:16 (H1): land rangeres etter publisert volum på kantene (HS-kodene hentes fra kantene, ikke hardkodet):
+    // land med direkte kant til varen først (Norge), deretter summert verdi på varens HS-kanter, størst først.
+    const score = new Map();
+    for (const e of edges) {
+      const v = Number(e.verdi);
+      if (!Number.isFinite(v) || e.status === 'mangler') continue;
+      for (const id of [e.fra, e.til]) score.set(id, (score.get(id) || 0) + v);
+    }
     const lands = nodes.filter((n) => n.type === 'land')
-      .map((n, i) => ({ n, i, h: hopOf(n.id, focus.id) }))
-      .sort((a, b) => (a.h - b.h) || (a.i - b.i)).map((x) => x.n);
+      .map((n, i) => ({ n, i, h: hopOf(n.id, focus.id), v: score.get(n.id) || 0 }))
+      .sort((a, b) => (a.h - b.h) || (b.v - a.v) || (a.i - b.i)).map((x) => x.n);
     // UxBot 17:55 (b): Verk (n) nederst i venstre kolonne, rett under selskapene, og teller med i maks 6.
     return fokusN.concat(capSide(sels, 'opp', 'selskaper', Math.max(0, MAX_LAND_PER_LAG - verkg.length)), verkg, capSide(lands, 'ned', 'land'));
   }
@@ -918,21 +926,18 @@ function layout(visu) {
     // 390: kolonner à 170 px. ≥500: kolonner à 200 px, ≥240 px mellom, sentrert under fokusnoden, start 56 px under den.
     const topH = 44;
     const smal = W < 500;
-    const zoomEl = document.querySelector('.flyt-zoom');
-    const zoomBottom = zoomEl ? zoomEl.getBoundingClientRect().bottom - el.scene.getBoundingClientRect().top : 0;
     let colW, xL, xR, startY;
     if (smal) {
       colW = 170;
       const mx = 12;
       xL = mx + colW / 2; xR = W - mx - colW / 2;
-      // Zoom-stacken ligger øverst til venstre; kolonnene starter under den, med ≥16 px luft til strekene.
-      startY = Math.max(8 + topH + 20, zoomBottom + 16);
+      startY = 8 + topH + 16;   // UxBot 18:16 (V1): zoom-stacken er skjult; kolonnene starter 16 px under fokusnoden
     } else {
       const minMellom = 240;
       colW = Math.max(120, Math.min(200, Math.floor((W - 24 - minMellom) / 2)));
       xL = W / 2 - (minMellom / 2 + colW / 2);
       xR = W / 2 + (minMellom / 2 + colW / 2);
-      startY = 8 + topH + 56;
+      startY = 8 + topH + 16;
     }
     const o = { colW, startY, avail: Math.max(44, H - startY - 8), gap: 8 };
     pos.set(focusId, { x: W / 2, y: 8 + topH / 2, z: 0, hop: 1, labH: topH });
@@ -1022,6 +1027,14 @@ function fmtVal(row) {
   const num = typeof v === 'number' ? v.toLocaleString('nb-NO') : String(v);
   const y = yearOf(row);
   return [num, row.enhet, y].filter((x) => x != null && x !== '').join(' ');
+}
+// AnalBot 28.11 17:55 (T1): selskapskanter uten volum (kobling fra rapporttekst, status «kilde») sier ikke «Mangler data».
+// «Mangler data» bare når en verdi faktisk mangler.
+function strommeVerdi(e) {
+  const v = fmtVal(e);
+  if (v) return v;
+  if (e.lag === 'selskap' && e.status === 'kilde' && e.side) return `Kobling fra årsrapport (s. ${e.side}), uten volum`;
+  return 'Mangler data';
 }
 function roundTonnHalfUp(v) {
   const n = Number(v);
@@ -1303,8 +1316,7 @@ function renderPanel(node, opts) {
       row.className = 'flyt-strom-rad';
       const other = byId.get(e.fra === node.id ? e.til : e.fra);
       const p = document.createElement('p');
-      const ev = fmtVal(e);
-      p.textContent = `${other?.navn || (e.fra === node.id ? e.til : e.fra)}: ${ev || 'Mangler data'}`;
+      p.textContent = `${other?.navn || (e.fra === node.id ? e.til : e.fra)}: ${strommeVerdi(e)}`;
       if (e.status === 'estimat') p.append(' (Estimat' + (e.metode ? ': ' + e.metode : '') + ')');
       row.appendChild(p);
       row.appendChild(srcLine(e));
@@ -1751,34 +1763,63 @@ function relayoutEdges() {
     }
     return t0 < t1;
   };
-  // UxBot 28.11 17:55: vare-fokus ≥500 px. Prikk inntil hver etikett (vertikalt sentrert, på siden mot fokusnoden),
-  // streker fra fokusnodens underkant til prikken. Land–land-kanter (SSB) går prikk til prikk langs kolonnen.
-  const fokusEl = el.labels.querySelector('.flyt-lab.vtop.vw');
-  svg.querySelectorAll('circle.flyt-prikk').forEach((c) => c.remove());
+  // UxBot 28.11 17:55/18:16: vare-fokus (alle bredder). Prikk inntil hver etikett (vertikalt sentrert, på siden mot
+  // fokusnoden; ingen prikk på fokusnoden og ingen på «+n andre»). Streker fra 8 px under fokusteksten til prikken.
+  // Land–land-kanter (SSB, f.eks. Norge → GB) er egne buer mot venstre (kontrollpunkt x−48) når kolonnene er ≥500 px.
+  const fokusEl = el.labels.querySelector('.flyt-lab.vtop');
+  svg.querySelectorAll('circle.flyt-prikk, path.flyt-bue').forEach((c) => c.remove());
   if (fokusEl) {
     const fid = fokusEl.dataset.id;
-    const fb = boxes.get(fid);
-    const R = 5, GAP = 9;   // prikkradius 5 px, senter 9 px fra etikettkanten → 4 px mellom prikk og etikett
+    const bred = parent.width >= 500;
+    const R = 5, GAP = R + (bred ? 4 : 2);   // 1280: 4 px mellom prikk og etikett; 390: 2 px (kolonnene står bare 25 px fra hverandre)
+    const rg = document.createRange(); rg.selectNodeContents(fokusEl);
+    const tekstBunn = rg.getBoundingClientRect().bottom - parent.top;
+    const startY = tekstBunn + M;
+    const startX = (boxes.get(fid).l + boxes.get(fid).r) / 2;
     const dots = new Map();
     for (const [id, bx] of boxes) {
-      if (id === fid) continue;
+      if (id === fid || id.startsWith('andre:')) continue;
       const left = (bx.l + bx.r) / 2 < parent.width / 2;
       dots.set(id, [left ? bx.r + GAP : bx.l - GAP, (bx.t + bx.b) / 2]);
     }
+    const others = [...boxes].filter(([id]) => id !== fid).map(([, bx]) => bx);
+    const dist = (p, a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+      const t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0;
+      return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+    };
+    const drawn = new Set();
     svg.querySelectorAll('line[data-fra]').forEach((line) => {
       const fa = line.dataset.fra, ti = line.dataset.til;
       line.removeAttribute('visibility');
-      let p1 = null, p2 = null;
+      const skjul = () => line.setAttribute('visibility', 'hidden');
       if (fa === fid || ti === fid) {
-        const d = dots.get(fa === fid ? ti : fa);
-        if (fb && d) { p1 = [(fb.l + fb.r) / 2, fb.b + M]; p2 = d; }
-      } else {
-        const da = dots.get(fa), db = dots.get(ti);
-        if (da && db && Math.abs(da[0] - db[0]) < 1) { p1 = da; p2 = db; }
+        const mal = fa === fid ? ti : fa;
+        const d = dots.get(mal);
+        if (!d) return skjul();
+        const p1 = [startX, startY];
+        const blokkert = others.some((bx) => crosses(p1, d, bx))
+          || [...dots].some(([id, q]) => id !== mal && dist(q, p1, d) < R + 2);
+        if (blokkert) return skjul();
+        line.setAttribute('x1', p1[0]); line.setAttribute('y1', p1[1]);
+        line.setAttribute('x2', d[0]); line.setAttribute('y2', d[1]);
+        return;
       }
-      if (!p1 || all.some((bx) => crosses(p1, p2, bx))) { line.setAttribute('visibility', 'hidden'); return; }
-      line.setAttribute('x1', p1[0]); line.setAttribute('y1', p1[1]);
-      line.setAttribute('x2', p2[0]); line.setAttribute('y2', p2[1]);
+      skjul();
+      const da = dots.get(fa), db = dots.get(ti);
+      const key = fa + '>' + ti;
+      if (!bred || !da || !db || Math.abs(da[0] - db[0]) > 1 || drawn.has(key)) return;
+      const cx = da[0] - 48, cy = (da[1] + db[1]) / 2;
+      const pts = [];
+      for (let k = 0; k <= 32; k++) {
+        const t = k / 32, u = 1 - t;
+        pts.push([u * u * da[0] + 2 * u * t * cx + t * t * db[0], u * u * da[1] + 2 * u * t * cy + t * t * db[1]]);
+      }
+      const gjennom = pts.some((q) => others.some((bx) => q[0] > bx.l - 2 && q[0] < bx.r + 2 && q[1] > bx.t - 2 && q[1] < bx.b + 2))
+        || pts.some((q) => [...dots].some(([id, c]) => id !== fa && id !== ti && Math.hypot(q[0] - c[0], q[1] - c[1]) < R + 2));
+      if (gjennom) return;
+      drawn.add(key);
+      svg.insertAdjacentHTML('beforeend', `<path class="flyt-bue" data-fra="${esc(fa)}" data-til="${esc(ti)}" d="M${da[0]},${da[1]} Q${cx},${cy} ${db[0]},${db[1]}" />`);
     });
     let circles = '';
     for (const [id, [cx, cy]] of dots) {
@@ -1954,6 +1995,9 @@ function want3D() {
 function redraw() {
   sizeScene();
   vis = visibleSet(fokus);
+  // UxBot 18:16 (V1): vare-fokus er alltid 2D uten +, − og Tilbakestill; selskapsfokus beholder 3D og knappene.
+  const zoomStack = document.querySelector('.flyt-zoom');
+  if (zoomStack) zoomStack.style.display = (!vis.overview && vareKol(vis.focus)) ? 'none' : '';
   const pos = layout(vis);
   if (mode === 'liste') {
     el.wrap.hidden = false;

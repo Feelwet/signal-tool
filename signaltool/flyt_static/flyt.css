@@ -194,3 +194,5 @@ body.pg-flyt .flyt-lab.foc.vcol.vw{width:200px;min-width:200px;max-width:200px}
 .flyt-lab.vcol.dim[data-id^="land:"]{opacity:1}
 .flyt-lab.vcol.dim[data-id^="land:"] .n{color:#9ea9b5}
 .flyt-2d line.miss{stroke:#3a4350;stroke-width:1px;stroke-dasharray:none}
+/* UxBot 18:16 (V4): Norge → land som egne buer mot venstre, 1 px #3a4350. (V5): «+n andre» uten prikk (etiketten er ≥44×44 px via .flyt-lab). */
+.flyt-2d path.flyt-bue{fill:none;stroke:#3a4350;stroke-width:1px;stroke-dasharray:none}
