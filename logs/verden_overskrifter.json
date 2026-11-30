@@ -1,14 +1,13 @@
 {
- "hentet": "2026-11-30T00:32:51+0100",
+ "hentet": "2026-11-30T01:42:47+0100",
  "dato": "2026-11-30",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (4480) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (1468) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "ok (6786 i 95d-uttrekket)",
-  "Norges Bank": "ok (5)"
+  "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
@@ -17,15 +16,15 @@
   },
   {
    "tema": "conflict_defense",
-   "antall": 49
-  },
-  {
-   "tema": "shipping_chokepoints",
-   "antall": 20
+   "antall": 48
   },
   {
    "tema": "elections_political",
-   "antall": 14
+   "antall": 15
+  },
+  {
+   "tema": "shipping_chokepoints",
+   "antall": 15
   },
   {
    "tema": "risk_off_haven",
@@ -46,11 +45,41 @@
  ],
  "saker": [
   {
-   "tittel": "Israel allows entry of International Stabilisation Force into Gaza with",
-   "url": "http://www.middleeaststar.com/news/279473822/israel-allows-entry-of-international-stabilisation-force-into-gaza-with-one-defined-mission-of-disarming-hamas",
+   "tittel": "Voter turnout in Spain's snap election rises to 67.7%, surpasses 2023 polls",
+   "url": "http://www.europesun.com/news/279473592/voter-turnout-in-spain-snap-election-rises-to-677-surpasses-2023-polls",
    "kilde": "GDELT",
-   "domene": "middleeaststar.com",
-   "publisert": "2026-11-29T23:30:00Z",
+   "domene": "europesun.com",
+   "publisert": "2026-11-30T00:15:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "snap election",
+    "election"
+   ]
+  },
+  {
+   "tittel": "Moscow Meltdown: Putin Mouthpiece Rages As Tiny Latvia Dares to Speak Latvian and Arm Ukraine",
+   "url": "https://redstate.com/streiff/2026/11/29/moscow-meltdown-putin-mouthpiece-rages-as-tiny-latvia-dares-to-speak-latvian-and-arm-ukraine-n2209928",
+   "kilde": "GDELT",
+   "domene": "redstate.com",
+   "publisert": "2026-11-30T00:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Israel approves 'pilot' deployment of Gaza stabilisation force",
+   "url": "https://www.freemalaysiatoday.com/category/highlight/2026/11/30/israel-approves-pilot-deployment-of-gaza-stabilisation-force",
+   "kilde": "GDELT",
+   "domene": "freemalaysiatoday.com",
+   "publisert": "2026-11-30T00:15:00Z",
    "tema": "mideast_energy",
    "temaer": [
     "mideast_energy"
@@ -58,6 +87,255 @@
    "matchede_ord": [
     "israel",
     "gaza"
+   ]
+  },
+  {
+   "tittel": "Spain awaits results as snap election puts Sanchez era to the test",
+   "url": "https://www.freemalaysiatoday.com/category/highlight/2026/11/30/spain-awaits-results-as-snap-election-puts-sanchez-era-to-the-test",
+   "kilde": "GDELT",
+   "domene": "freemalaysiatoday.com",
+   "publisert": "2026-11-30T00:15:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "snap election",
+    "election"
+   ]
+  },
+  {
+   "tittel": "Ghalibaf claims Iran ready for another war, was victorious over Israel, US",
+   "url": "https://www.jpost.com/middle-east/iran-news/article-916530",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-11-30T00:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Kremlin says Europe hindering Ukraine peace prospects",
+   "url": "https://www.northerndailyleader.com.au/story/9400245/kremlin-says-europe-hindering-ukraine-peace-prospects/",
+   "kilde": "GDELT",
+   "domene": "northerndailyleader.com.au",
+   "publisert": "2026-11-30T00:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "kremlin"
+   ]
+  },
+  {
+   "tittel": "Yemen's Houthis say they attacked Saudi Arabia's port",
+   "url": "https://www.northerndailyleader.com.au/story/9400373/yemens-houthis-say-they-attacked-saudi-arabias-port/",
+   "kilde": "GDELT",
+   "domene": "northerndailyleader.com.au",
+   "publisert": "2026-11-30T00:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Spain votes in a snap election | Morning News Bulletin 30 November 2026",
+   "url": "https://www.sbs.com.au/news/podcast-episode/spain-votes-in-a-snap-election-morning-news-bulletin-30-november-2026/85xrsanp8",
+   "kilde": "GDELT",
+   "domene": "sbs.com.au",
+   "publisert": "2026-11-30T00:15:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "snap election",
+    "election"
+   ]
+  },
+  {
+   "tittel": "Attacks kill at least 6 in Ukraine and Russia as Moscow says it downed over 1,000 drones",
+   "url": "https://www.wwaytv3.com/attacks-kill-at-least-6-in-ukraine-and-russia-as-moscow-says-it-downed-over-1000-drones/",
+   "kilde": "GDELT",
+   "domene": "wwaytv3.com",
+   "publisert": "2026-11-30T00:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Israel allows entry of International Stabilisation Force into Gaza with",
+   "url": "http://www.batonrougepost.com/news/279473822/israel-allows-entry-of-international-stabilisation-force-into-gaza-with-one-defined-mission-of-disarming-hamas",
+   "kilde": "GDELT",
+   "domene": "batonrougepost.com",
+   "publisert": "2026-11-30T00:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Arab News | Board of Peace threatens to quit Gaza role over Israeli delays",
+   "url": "https://www.arabnews.com/middle-east/board-of-peace-threatens-to-quit-gaza-role-over-israeli-delays-3014537",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-11-30T00:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Arab News | Kremlin says Europe hindering Ukraine peace prospects",
+   "url": "https://www.arabnews.com/world/kremlin-says-europe-hindering-ukraine-peace-prospects-3014536",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-11-30T00:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "kremlin"
+   ]
+  },
+  {
+   "tittel": "Pakistan sends troops to Saudi Arabia for defense amid intensifying war with Houthis",
+   "url": "https://www.columbian.com/news/2026/nov/29/pakistan-sends-troops-to-saudi-arabia-for-defense-amid-intensifying-war-with-houthis/",
+   "kilde": "GDELT",
+   "domene": "columbian.com",
+   "publisert": "2026-11-30T00:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Israel says it will allow an initial pilot of International Stabilization Force into Gaza",
+   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/israel-approves-deployment-experimental-force-disarm-hamas-gaza",
+   "kilde": "GDELT",
+   "domene": "middleeasteye.net",
+   "publisert": "2026-11-30T00:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israeli drone strikes injure five Palestinians in Gaza",
+   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/israeli-drone-strikes-injure-five-palestinians-one-critically",
+   "kilde": "GDELT",
+   "domene": "middleeasteye.net",
+   "publisert": "2026-11-30T00:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Thailand to issue ban on exports of chemicals used in Myanmar rare earth mining on Monday",
+   "url": "https://www.mining.com/web/thailand-to-issue-ban-on-exports-of-chemicals-used-in-myanmar-rare-earth-mining-on-monday/",
+   "kilde": "GDELT",
+   "domene": "mining.com",
+   "publisert": "2026-11-30T00:00:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Pakistan will send troops to Saudi Arabia to strengthen defenses after Houthi attacks",
+   "url": "http://www.thegazette.com/news/world/pakistan-will-send-troops-to-saudi-arabia-to-strengthen-defenses-after-houthi-attacks/article_e59f809b-9524-51fa-8bfd-e06881b212d8.html",
+   "kilde": "GDELT",
+   "domene": "thegazette.com",
+   "publisert": "2026-11-29T23:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "How the world is loosening the Strait of Hormuz's grip on oil",
+   "url": "https://www.businesstimes.com.sg/opinion-features/how-world-loosening-hormuzs-grip-oil",
+   "kilde": "GDELT",
+   "domene": "businesstimes.com.sg",
+   "publisert": "2026-11-29T23:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Israel's cabinet approves Gaza force pilot to disarm Hamas",
+   "url": "https://www.inquisitr.com/israel-approves-gaza-force-pilot-hamas/",
+   "kilde": "GDELT",
+   "domene": "inquisitr.com",
+   "publisert": "2026-11-29T23:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Pakistan sends troops to Saudi Arabia under 3-nation pact",
+   "url": "https://www.inquisitr.com/pakistan-deploys-troops-saudi-arabia/",
+   "kilde": "GDELT",
+   "domene": "inquisitr.com",
+   "publisert": "2026-11-29T23:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
    ]
   },
   {
@@ -91,21 +369,6 @@
    ]
   },
   {
-   "tittel": "Kremlin says Europe hindering Ukraine peace prospects",
-   "url": "https://www.bordermail.com.au/story/9400245/kremlin-says-europe-hindering-ukraine-peace-prospects/",
-   "kilde": "GDELT",
-   "domene": "bordermail.com.au",
-   "publisert": "2026-11-29T23:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "kremlin"
-   ]
-  },
-  {
    "tittel": "IRGC Navy says third offending oil tanker explodes south of Strait of Hormuz",
    "url": "https://www.presstv.co.uk/Detail/2026/11/29/781940/irgc-navy-says-third-offending-oil-tanker-explodes-south-of-strait-of-hormuz",
    "kilde": "GDELT",
@@ -117,21 +380,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Voter turnout in Spain's snap election rises to 67.7%, surpasses 2023 polls",
-   "url": "http://www.caribbeanherald.com/news/279473592/voter-turnout-in-spain-snap-election-rises-to-677-surpasses-2023-polls",
-   "kilde": "GDELT",
-   "domene": "caribbeanherald.com",
-   "publisert": "2026-11-29T23:00:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "snap election",
-    "election"
    ]
   },
   {
@@ -161,21 +409,6 @@
    ],
    "matchede_ord": [
     "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Attacks kill at least 6 in Ukraine and Russia as Moscow says it downed over 1,000 drones",
-   "url": "https://krcgtv.com/news/nation-world/attacks-kill-at-least-6-in-ukraine-and-russia-as-moscow-says-it-downed-over-1000-drones",
-   "kilde": "GDELT",
-   "domene": "krcgtv.com",
-   "publisert": "2026-11-29T22:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -340,21 +573,6 @@
    ]
   },
   {
-   "tittel": "Israel says it will allow an initial pilot of International Stabilization Force into Gaza",
-   "url": "https://whbl.com/2026/11/29/israel-says-it-will-allow-an-initial-pilot-of-international-stabilization-force-into-gaza/",
-   "kilde": "GDELT",
-   "domene": "whbl.com",
-   "publisert": "2026-11-29T22:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Israel will allow pilot of International Stabilization Force into Gaza",
    "url": "https://www.cnbc.com/2026/11/29/israel-international-stabilization-force-gaza.html",
    "kilde": "GDELT",
@@ -382,64 +600,6 @@
    "matchede_ord": [
     "zelensky",
     "putin"
-   ]
-  },
-  {
-   "tittel": "Israel's Security Cabinet approves entry of international force to Gaza",
-   "url": "http://www.jpost.com/israel-news/article-916523",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-11-29T21:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia Urges Unified Global Efforts Toward Two-State Solution",
-   "url": "https://english.aawsat.com/gulf/5347056-saudi-arabia-urges-unified-global-efforts-toward-two-state-solution",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-11-29T21:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Five Palestinians injured, one critically, in two Israeli drone strikes west of Gaza City",
-   "url": "https://english.wafa.ps/Pages/Details/177403",
-   "kilde": "GDELT",
-   "domene": "english.wafa.ps",
-   "publisert": "2026-11-29T21:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Houthis claim strikes on Jeddah port, gas facilities and military targets across Saudi Arabia",
-   "url": "https://www.hindustantimes.com/world-news/houthis-claim-strikes-on-jeddah-port-gas-facilities-and-military-targets-across-saudi-arabia-101795982946486.html",
-   "kilde": "GDELT",
-   "domene": "hindustantimes.com",
-   "publisert": "2026-11-29T21:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -517,35 +677,6 @@
    ]
   },
   {
-   "tittel": "Pakistan Will Send Troops to Saudi Arabia to Strengthen Defenses After Houthi Attacks",
-   "url": "https://www.military.com/pakistan-will-send-troops-to-saudi-arabia-to-strengthen-defenses-after-houthi-attacks",
-   "kilde": "GDELT",
-   "domene": "military.com",
-   "publisert": "2026-11-29T19:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Palestinian Health Ministry rips Israeli occupation's shelling of Gaza medical facilities",
-   "url": "http://thepeninsulaqatar.com/article/29/11/2026/palestinian-health-ministry-rips-israeli-occupations-shelling-of-gaza-medical-facilities",
-   "kilde": "GDELT",
-   "domene": "thepeninsulaqatar.com",
-   "publisert": "2026-11-29T19:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "ASX200 vs Wall Street: Why the Australian sharemarket is becoming a safe haven against the AI bubble",
    "url": "https://www.brisbanetimes.com.au/business/banking-and-finance/why-investors-flocked-to-australia-when-wall-street-fell-apart-20261130-p61hp9.html",
    "kilde": "GDELT",
@@ -575,35 +706,6 @@
    ]
   },
   {
-   "tittel": "Arab News | Saudi Arabia reaffirms support for Palestinian statehood at solidarity event",
-   "url": "https://www.arabnews.com/saudi-arabia/saudi-arabia-reaffirms-support-for-palestinian-statehood-at-solidarity-event-3014518",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-11-29T19:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "OPEC+ To Keep Oil Output Unchanged For First 3 Months Of 2027 Amid Iran War",
-   "url": "https://www.cinaradio.com/2026/11/29/opec-to-keep-oil-output-unchanged-for-first-3-months-of-2027-amid-iran-war/",
-   "kilde": "GDELT",
-   "domene": "cinaradio.com",
-   "publisert": "2026-11-29T19:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "opec"
-   ]
-  },
-  {
    "tittel": "Spain voting in snap election dominated by housing concerns, possible far-right gains",
    "url": "https://www.cinaradio.com/2026/11/29/spain-voting-in-snap-election-dominated-by-housing-concerns-possible-far-right-gains/",
    "kilde": "GDELT",
@@ -616,20 +718,6 @@
    "matchede_ord": [
     "snap election",
     "election"
-   ]
-  },
-  {
-   "tittel": "Pakistan to send troops to Saudi Arabia to bolster defenses following Houthi attacks",
-   "url": "https://www.kwit.org/2026-11-29/pakistan-to-send-troops-to-saudi-arabia-to-bolster-defenses-following-houthi-attacks",
-   "kilde": "GDELT",
-   "domene": "kwit.org",
-   "publisert": "2026-11-29T19:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -841,21 +929,6 @@
    ]
   },
   {
-   "tittel": "Russia Ukraine War",
-   "url": "https://www.wfmz.com/news/russia-ukraine-war/image_613022fd-9818-50d7-a635-666cbbf229cb.html",
-   "kilde": "GDELT",
-   "domene": "wfmz.com",
-   "publisert": "2026-11-29T17:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Houthis warn of strikes on Saudi Red Sea Ports after Riyadh attacked Yemen's Ras Isa Port",
    "url": "http://www.arabherald.com/news/279472817/houthis-warn-of-strikes-on-saudi-red-sea-ports-after-riyadh-attacked-yemen-ras-isa-port",
    "kilde": "GDELT",
@@ -883,21 +956,6 @@
    "matchede_ord": [
     "snap election",
     "election"
-   ]
-  },
-  {
-   "tittel": "Russian stuff blowing up: Ukraine hits chemical plant, refinery",
-   "url": "https://www.dailykos.com/stories/2026/11/29/800135084/community/russian-stuff-blowing-up/",
-   "kilde": "GDELT",
-   "domene": "dailykos.com",
-   "publisert": "2026-11-29T17:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
    ]
   },
   {
@@ -1169,49 +1227,6 @@
    ],
    "matchede_ord": [
     "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Elderly woman's eviction and death prompts snap election in Spain - 29-Nov-2026",
-   "url": "https://home.nzcity.co.nz/news/article.aspx?id=458932",
-   "kilde": "GDELT",
-   "domene": "nzcity.co.nz",
-   "publisert": "2026-11-29T00:15:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "snap election",
-    "election"
-   ]
-  },
-  {
-   "tittel": "How Much Cash Does USA Rare Earth Have Left, and How Long Will It Last?",
-   "url": "https://www.aol.com/articles/much-cash-does-usa-rare-225002000.html",
-   "kilde": "GDELT",
-   "domene": "aol.com",
-   "publisert": "2026-11-29T00:00:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Gunmen board and seize UAE-owned container ship in Gulf of Aden",
-   "url": "https://article.wn.com/view/2026/11/28/Gunmen_board_and_seize_UAEowned_container_ship_in_Gulf_of_Ad/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-11-28T23:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "container ship"
    ]
   },
   {
