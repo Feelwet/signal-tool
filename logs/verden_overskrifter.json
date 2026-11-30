@@ -1,10 +1,10 @@
 {
- "hentet": "2026-11-30T01:42:47+0100",
+ "hentet": "2026-11-30T11:31:07+0100",
  "dato": "2026-11-30",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (1468) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (6951) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
   "Oslo Børs Newsweb": "fra forrige henting"
@@ -12,23 +12,23 @@
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 101
+   "antall": 95
   },
   {
    "tema": "conflict_defense",
    "antall": 48
   },
   {
-   "tema": "elections_political",
-   "antall": 15
+   "tema": "shipping_chokepoints",
+   "antall": 17
   },
   {
-   "tema": "shipping_chokepoints",
-   "antall": 15
+   "tema": "elections_political",
+   "antall": 14
   },
   {
    "tema": "risk_off_haven",
-   "antall": 12
+   "antall": 11
   },
   {
    "tema": "rare_earths_semis",
@@ -39,11 +39,735 @@
    "antall": 3
   },
   {
+   "tema": "tariffs_trade",
+   "antall": 3
+  },
+  {
    "tema": "food_agri",
+   "antall": 1
+  },
+  {
+   "tema": "sanctions_energy",
    "antall": 1
   }
  ],
  "saker": [
+  {
+   "tittel": "Oil prices fall, heading for first monthly loss in five months",
+   "url": "https://sana.sy/en/economic/2363052/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2026-11-30T10:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Egypt, Libya condemn Houthi militia attacks on Saudi Arabia amid regional tensions",
+   "url": "https://sana.sy/en/international/2362955/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2026-11-30T10:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "U.S. destroys Iranian boat in Hormuz as Saudi-led coalition strikes Houthi targets",
+   "url": "https://sana.sy/en/middle-east/2362956/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2026-11-30T10:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "hormuz"
+   ]
+  },
+  {
+   "tittel": "U.S. forces destroy Iranian unmanned boat in Strait of Hormuz",
+   "url": "https://sana.sy/en/middle-east/2363003/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2026-11-30T10:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "hormuz"
+   ]
+  },
+  {
+   "tittel": "Five Palestinians injured in Israeli strikes west of Gaza City",
+   "url": "https://sana.sy/en/middle-east/2363008/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2026-11-30T10:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israeli Cabinet Approves International Force For Gaza",
+   "url": "https://wjno.iheart.com/content/2026-11-30-israeli-cabinet-approves-international-force-for-gaza/",
+   "kilde": "GDELT",
+   "domene": "iheart.com",
+   "publisert": "2026-11-30T10:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "What the ICJ's landmark genocide finding could mean for the case against Israel in Gaza",
+   "url": "https://www.bizcommunity.com/article/what-the-icjs-landmark-genocide-finding-could-mean-for-the-case-against-israel-in-gaza-851943a",
+   "kilde": "GDELT",
+   "domene": "bizcommunity.com",
+   "publisert": "2026-11-30T10:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israel to allow first foreign peacekeepers to deploy in Gaza",
+   "url": "https://www.stripes.com/theaters/middle_east/2026-11-30/israel-allow-first-foreign-peacekeepers-gaza-23618397.html",
+   "kilde": "GDELT",
+   "domene": "stripes.com",
+   "publisert": "2026-11-30T10:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia's Hormuz bypass is under Houthi threat",
+   "url": "https://www.ynetnews.com/opinions-analysis/article/h10wbtc1qe",
+   "kilde": "GDELT",
+   "domene": "ynetnews.com",
+   "publisert": "2026-11-30T10:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia",
+    "hormuz"
+   ]
+  },
+  {
+   "tittel": "US trade delegation meets Commerce Secretary Rajesh Agrawal as talks begin to finalise bilateral trade deal",
+   "url": "http://www.indiagazette.com/news/279474345/us-trade-delegation-meets-commerce-secretary-rajesh-agrawal-as-talks-begin-to-finalise-bilateral-trade-deal",
+   "kilde": "GDELT",
+   "domene": "indiagazette.com",
+   "publisert": "2026-11-30T10:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "US Military Destroys Iranian Vessel Allegedly Deploying Mines in Strait of Hormuz",
+   "url": "https://dailypioneer.com/world/us-destroys-iranian-sea-drone-strait-of-hormuz",
+   "kilde": "GDELT",
+   "domene": "dailypioneer.com",
+   "publisert": "2026-11-30T10:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "hormuz"
+   ]
+  },
+  {
+   "tittel": "Iran says its mines struck three more ships in the Strait of Hormuz",
+   "url": "https://www.ksmu.org/2026-11-30/iran-says-its-mines-struck-three-more-ships-in-the-strait-of-hormuz",
+   "kilde": "GDELT",
+   "domene": "ksmu.org",
+   "publisert": "2026-11-30T10:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Houthis Claim Attacks on Saudi Arabia's Jeddah Port, Gas Facilities",
+   "url": "http://www.maritimeprofessional.com/news/houthis-claim-attacks-saudi-arabia-424545",
+   "kilde": "GDELT",
+   "domene": "maritimeprofessional.com",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Poland would immediately send troops to the Baltic states in the event of a Russian attack, without waiting for NATO's decision",
+   "url": "https://bnn-news.com/world/poland-would-immediately-send-troops-to-the-baltic-states-in-the-event-of-a-russian-attack-without-waiting-for-nato-s-de-rd98zgx",
+   "kilde": "GDELT",
+   "domene": "bnn-news.com",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Right-wing parties emerge victorious in Spanish snap election",
+   "url": "https://bnn-news.com/world/right-wing-parties-emerge-victorious-in-spanish-snap-election-mncmtem",
+   "kilde": "GDELT",
+   "domene": "bnn-news.com",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "snap election",
+    "election"
+   ]
+  },
+  {
+   "tittel": "Ukraine War, Day 1,740: 6+ Civilians Murdered, Dozens Wounded by Russia",
+   "url": "https://eaworldview.com/2026/11/ukraine-war-russia-murders-5-civilians-wounds-dozens/",
+   "kilde": "GDELT",
+   "domene": "eaworldview.com",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "US War on Iran, Day 277: Amid Tehran's Attacks on Shipping, US Destroys Mine-Laying Drone",
+   "url": "https://eaworldview.com/2026/11/us-war-on-iran-amid-tehran-attacks-on-shipping-us-destroys-mine-laying-drone/",
+   "kilde": "GDELT",
+   "domene": "eaworldview.com",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Lavrov has warned about the possible increase in the risks of a direct clash between Russia and NATO in Ukraine",
+   "url": "https://nt.am/en/news/364079/",
+   "kilde": "GDELT",
+   "domene": "nt.am",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Oil prices: Brent, WTI set for first monthly decline since June",
+   "url": "https://www.cnbc.com/2026/11/30/oil-prices-brent-wti-opec-iran-war.html",
+   "kilde": "GDELT",
+   "domene": "cnbc.com",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Oil prices set for first monthly decline since June as rifts emerge at OPEC+ meeting",
+   "url": "https://www.cnbcafrica.com/2026/oil-prices-set-for-first-monthly-decline-since-june-as-rifts-emerge-at-opec-meeting",
+   "kilde": "GDELT",
+   "domene": "cnbcafrica.com",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price",
+    "opec"
+   ]
+  },
+  {
+   "tittel": "Head of Russia's spy agency issues nuclear weapon threat",
+   "url": "https://www.dailymail.com/news/article-16332187/Head-Russias-spy-agency-issues-nuclear-weapon-threat-satellite-images-suggest-Putins-Satan-2-doomsday-weapon-finally-entered-service.html",
+   "kilde": "GDELT",
+   "domene": "dailymail.com",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "nuclear weapon"
+   ]
+  },
+  {
+   "tittel": "Piero Cipollone: Interview with The Asian Banker",
+   "url": "https://www.ecb.europa.eu//press/inter/date/2026/html/ecb.in261130~cc79fb101a.en.html",
+   "kilde": "ECB",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "sentralbanker",
+   "temaer": [
+    "sentralbanker"
+   ]
+  },
+  {
+   "tittel": "Attacks kill at least 6 in Ukraine and Russia as Moscow downs over 1,000 drones",
+   "url": "https://www.naharnet.com/stories/en/324090-attacks-kill-at-least-6-in-ukraine-and-russia-as-moscow-downs-over-1-000-drones",
+   "kilde": "GDELT",
+   "domene": "naharnet.com",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Why falling oil prices may not mean cheaper fuel at the pumps",
+   "url": "https://www.rte.ie/brainstorm/2026/1126/1600738-falling-oil-prices-not-cheaper-fuel-petrol-pumps-economics-trading/",
+   "kilde": "GDELT",
+   "domene": "rte.ie",
+   "publisert": "2026-11-30T10:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Attacks kill at least 6 in Ukraine and Russia as Moscow says it downed over 1,000 drones – KTBB News, Weather, Talk",
+   "url": "https://ktbb.com/post/?p=1565139",
+   "kilde": "GDELT",
+   "domene": "ktbb.com",
+   "publisert": "2026-11-30T09:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "US forces destroy Iranian sea drone attempting to lay mines in Strait of Hormuz, military says",
+   "url": "https://nypost.com/2026/11/30/us-news/us-forces-destroy-iranian-sea-drone-attempting-to-lay-mines-in-strait-of-hormuz-military-says/",
+   "kilde": "GDELT",
+   "domene": "nypost.com",
+   "publisert": "2026-11-30T09:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "hormuz"
+   ]
+  },
+  {
+   "tittel": "Russia warns Italy could be used for 'terrorist attack' in NATO threat",
+   "url": "https://nypost.com/2026/11/30/world-news/russia-warns-italy-could-be-used-for-terrorist-attack-in-nato-threat/",
+   "kilde": "GDELT",
+   "domene": "nypost.com",
+   "publisert": "2026-11-30T09:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russia",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Can Arafura Rare Earths Shares Turn a Corner?",
+   "url": "https://thebull.com.au/news/can-arafura-rare-earths-shares-turn-a-corner/",
+   "kilde": "GDELT",
+   "domene": "thebull.com.au",
+   "publisert": "2026-11-30T09:45:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Nearly half of Poles Back Cutting Diplomatic Ties with Russia After Missile Incursions",
+   "url": "https://www.kyivpost.com/post/91557",
+   "kilde": "GDELT",
+   "domene": "kyivpost.com",
+   "publisert": "2026-11-30T09:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "'No Gift for Putin': Zelensky Rejects Ceding Occupied Land",
+   "url": "https://www.kyivpost.com/post/91562",
+   "kilde": "GDELT",
+   "domene": "kyivpost.com",
+   "publisert": "2026-11-30T09:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Kaluga Region Man Killed as Ukraine Launches Strikes Across Russia",
+   "url": "https://www.themoscowtimes.com/2026/11/30/kaluga-region-man-killed-as-ukraine-launches-strikes-across-russia-a812404",
+   "kilde": "GDELT",
+   "domene": "themoscowtimes.com",
+   "publisert": "2026-11-30T09:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Uzbekistan, Saudi Arabia seek to expand industrial cooperation",
+   "url": "https://www.trend.az/casia/uzbekistan/4252062.html",
+   "kilde": "GDELT",
+   "domene": "trend.az",
+   "publisert": "2026-11-30T09:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Uzbekistan, Saudi Arabia discuss joint research and technology transfer",
+   "url": "https://www.trend.az/casia/uzbekistan/4252118.html",
+   "kilde": "GDELT",
+   "domene": "trend.az",
+   "publisert": "2026-11-30T09:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Israel approves limited International Stabilization Force mission to enter Gaza - Middle East and Africa",
+   "url": "http://www.thejakartapost.com/world/2026/11/30/israel-approves-limited-international-stabilization-force-mission-to-enter-gaza",
+   "kilde": "GDELT",
+   "domene": "thejakartapost.com",
+   "publisert": "2026-11-30T09:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Is Russia putting a nuclear weapon in space? That would be a direct violation of international law",
+   "url": "https://www.cbc.ca/news/science/russia-nuclear-weapon-9.7439192",
+   "kilde": "GDELT",
+   "domene": "cbc.ca",
+   "publisert": "2026-11-30T09:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "nuclear weapon"
+   ]
+  },
+  {
+   "tittel": "UAE Gold Prices Rise Amid Global Rally, But Third Monthly Decline Looms",
+   "url": "https://gulfnews.com/your-money/uae-gold-edges-up-as-global-rally-lifts-bullion-but-poised-for-third-monthly-decline-1.500765734",
+   "kilde": "GDELT",
+   "domene": "gulfnews.com",
+   "publisert": "2026-11-30T09:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "New exhibition explores India's Second World War history",
+   "url": "https://www.asianimage.co.uk/news/26768975.new-exhibition-explores-indias-second-world-war-history/",
+   "kilde": "GDELT",
+   "domene": "asianimage.co.uk",
+   "publisert": "2026-11-30T09:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "world war"
+   ]
+  },
+  {
+   "tittel": "ADAPTIVE INDOMITABLE UKRAINE's Coming Gripen Fighters With Meteor Missiles … Kryptonite to Ru's Su-34 & Su-35 Glide Bomb Launching Jets",
+   "url": "https://www.dailykos.com/stories/2026/11/30/800135166/community/adaptive-indomitable-ukraines-gripen-fighters-with-meteor/",
+   "kilde": "GDELT",
+   "domene": "dailykos.com",
+   "publisert": "2026-11-30T09:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "India-Canada trade deal talks advance; $50 billion trade target set for 2030",
+   "url": "https://www.thehindubusinessline.com/economy/india-canada-free-trade-agreement-talks-at-advanced-stage-says-commerce-secretary/article71760037.ece",
+   "kilde": "GDELT",
+   "domene": "thehindubusinessline.com",
+   "publisert": "2026-11-30T09:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Gold Rate Today November 30: Check latest Gold prices in Coimbatore, Nagpur, Visakhapatnam, Surat, Jaipur, Lucknow, Chandigarh & Other Cities",
+   "url": "https://www.thehindubusinessline.com/gold-rate-today/gold-price-today-in-coimbatore-nagpur-visakhapatnam-surat-jaipur-lucknow-chandigarh-gold-rates-other-cities-november-30-2026/article71760274.ece",
+   "kilde": "GDELT",
+   "domene": "thehindubusinessline.com",
+   "publisert": "2026-11-30T09:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Gold Rate Today November 30: Check latest Gold prices in Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune & Other Cities",
+   "url": "https://www.thehindubusinessline.com/gold-rate-today/gold-price-today-in-delhi-mumbai-kolkata-chennai-bengaluru-hyderabad-pune-gold-rates-metro-cities-november-30-2026/article71760273.ece",
+   "kilde": "GDELT",
+   "domene": "thehindubusinessline.com",
+   "publisert": "2026-11-30T09:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "MCX gold prices tank Rs 14,000/10 grams in November. Should investors capitalise on the decline?",
+   "url": "https://economictimes.indiatimes.com/markets/commodities/mcx-gold-prices-tank-rs-14000/10-grams-in-november-should-investors-capitalise-on-the-decline/articleshow/136287116.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-11-30T09:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "NATO Gears Up to Go Underground Amid 'Russia Threat' Fears – Report",
+   "url": "https://sputnikglobe.com/20261130/nato-gears-up-to-go-underground-amid-russia-threat-fears--report--1125163567.html",
+   "kilde": "GDELT",
+   "domene": "sputnikglobe.com",
+   "publisert": "2026-11-30T09:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russia",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Angry intervention by Russia: Are you crazy at NATO - What is happening: Ukraine asks for a truce, turmoil in Romania",
+   "url": "https://www.bankingnews.gr/diethni/articles/914008/angry-intervention-by-russia-are-you-crazy-at-nato-what-is-happening-ukraine-asks-for-a-truce-turmoil-in-romania",
+   "kilde": "GDELT",
+   "domene": "bankingnews.gr",
+   "publisert": "2026-11-30T09:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Ukraine's Strike on Russian Warship in Libya Raises Fears of Wider International Confrontation",
+   "url": "https://article.wn.com/view/2026/11/30/Ukraine_s_Strike_on_Russian_Warship_in_Libya_Raises_Fears_of/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-11-30T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Ukraine says laser weapon has downed a Russian drone",
+   "url": "https://www.abc.net.au/listen/programs/abc-newsradio/ukraine-blysk-laser-air-defence-russian-drone-downed/107433672",
+   "kilde": "GDELT",
+   "domene": "abc.net.au",
+   "publisert": "2026-11-30T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Gold prices to recover 30% YoY to around  ₹425,891 per 28 grams by Q4 2027, says JPMorgan strategist — Here's why",
+   "url": "https://www.livemint.com/money/gold-prices-recovery-30-pc-yoy-q4-2027-around-rs-425891-per-28-grams-jp-morgan-strategist-why-demand-rise-policy-dollar-11796016400195.html",
+   "kilde": "GDELT",
+   "domene": "livemint.com",
+   "publisert": "2026-11-30T08:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Energy bills to soar as price cap set to rise in January - see how much yours will increase by",
+   "url": "https://www.nottinghampost.com/news/uk-world-news/energy-bills-soar-price-cap-11255839",
+   "kilde": "GDELT",
+   "domene": "nottinghampost.com",
+   "publisert": "2026-11-30T08:45:00Z",
+   "tema": "sanctions_energy",
+   "temaer": [
+    "sanctions_energy"
+   ],
+   "matchede_ord": [
+    "price cap"
+   ]
+  },
+  {
+   "tittel": "HC defers verdict on Skoda Volkswagen's customs duty dispute",
+   "url": "https://www.siasat.com/hc-defers-verdict-on-skoda-volkswagens-customs-duty-dispute-3590111/",
+   "kilde": "GDELT",
+   "domene": "siasat.com",
+   "publisert": "2026-11-30T08:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "customs duty"
+   ]
+  },
   {
    "tittel": "Voter turnout in Spain's snap election rises to 67.7%, surpasses 2023 polls",
    "url": "http://www.europesun.com/news/279473592/voter-turnout-in-spain-snap-election-rises-to-677-surpasses-2023-polls",
@@ -75,21 +799,6 @@
    ]
   },
   {
-   "tittel": "Israel approves 'pilot' deployment of Gaza stabilisation force",
-   "url": "https://www.freemalaysiatoday.com/category/highlight/2026/11/30/israel-approves-pilot-deployment-of-gaza-stabilisation-force",
-   "kilde": "GDELT",
-   "domene": "freemalaysiatoday.com",
-   "publisert": "2026-11-30T00:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Spain awaits results as snap election puts Sanchez era to the test",
    "url": "https://www.freemalaysiatoday.com/category/highlight/2026/11/30/spain-awaits-results-as-snap-election-puts-sanchez-era-to-the-test",
    "kilde": "GDELT",
@@ -105,21 +814,6 @@
    ]
   },
   {
-   "tittel": "Ghalibaf claims Iran ready for another war, was victorious over Israel, US",
-   "url": "https://www.jpost.com/middle-east/iran-news/article-916530",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-11-30T00:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Kremlin says Europe hindering Ukraine peace prospects",
    "url": "https://www.northerndailyleader.com.au/story/9400245/kremlin-says-europe-hindering-ukraine-peace-prospects/",
    "kilde": "GDELT",
@@ -132,20 +826,6 @@
    "matchede_ord": [
     "ukraine",
     "kremlin"
-   ]
-  },
-  {
-   "tittel": "Yemen's Houthis say they attacked Saudi Arabia's port",
-   "url": "https://www.northerndailyleader.com.au/story/9400373/yemens-houthis-say-they-attacked-saudi-arabias-port/",
-   "kilde": "GDELT",
-   "domene": "northerndailyleader.com.au",
-   "publisert": "2026-11-30T00:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -179,36 +859,6 @@
    ]
   },
   {
-   "tittel": "Israel allows entry of International Stabilisation Force into Gaza with",
-   "url": "http://www.batonrougepost.com/news/279473822/israel-allows-entry-of-international-stabilisation-force-into-gaza-with-one-defined-mission-of-disarming-hamas",
-   "kilde": "GDELT",
-   "domene": "batonrougepost.com",
-   "publisert": "2026-11-30T00:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Arab News | Board of Peace threatens to quit Gaza role over Israeli delays",
-   "url": "https://www.arabnews.com/middle-east/board-of-peace-threatens-to-quit-gaza-role-over-israeli-delays-3014537",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-11-30T00:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Arab News | Kremlin says Europe hindering Ukraine peace prospects",
    "url": "https://www.arabnews.com/world/kremlin-says-europe-hindering-ukraine-peace-prospects-3014536",
    "kilde": "GDELT",
@@ -221,50 +871,6 @@
    "matchede_ord": [
     "ukraine",
     "kremlin"
-   ]
-  },
-  {
-   "tittel": "Pakistan sends troops to Saudi Arabia for defense amid intensifying war with Houthis",
-   "url": "https://www.columbian.com/news/2026/nov/29/pakistan-sends-troops-to-saudi-arabia-for-defense-amid-intensifying-war-with-houthis/",
-   "kilde": "GDELT",
-   "domene": "columbian.com",
-   "publisert": "2026-11-30T00:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Israel says it will allow an initial pilot of International Stabilization Force into Gaza",
-   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/israel-approves-deployment-experimental-force-disarm-hamas-gaza",
-   "kilde": "GDELT",
-   "domene": "middleeasteye.net",
-   "publisert": "2026-11-30T00:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Israeli drone strikes injure five Palestinians in Gaza",
-   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/israeli-drone-strikes-injure-five-palestinians-one-critically",
-   "kilde": "GDELT",
-   "domene": "middleeasteye.net",
-   "publisert": "2026-11-30T00:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -282,20 +888,6 @@
    ]
   },
   {
-   "tittel": "Pakistan will send troops to Saudi Arabia to strengthen defenses after Houthi attacks",
-   "url": "http://www.thegazette.com/news/world/pakistan-will-send-troops-to-saudi-arabia-to-strengthen-defenses-after-houthi-attacks/article_e59f809b-9524-51fa-8bfd-e06881b212d8.html",
-   "kilde": "GDELT",
-   "domene": "thegazette.com",
-   "publisert": "2026-11-29T23:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "How the world is loosening the Strait of Hormuz's grip on oil",
    "url": "https://www.businesstimes.com.sg/opinion-features/how-world-loosening-hormuzs-grip-oil",
    "kilde": "GDELT",
@@ -307,65 +899,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Israel's cabinet approves Gaza force pilot to disarm Hamas",
-   "url": "https://www.inquisitr.com/israel-approves-gaza-force-pilot-hamas/",
-   "kilde": "GDELT",
-   "domene": "inquisitr.com",
-   "publisert": "2026-11-29T23:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Pakistan sends troops to Saudi Arabia under 3-nation pact",
-   "url": "https://www.inquisitr.com/pakistan-deploys-troops-saudi-arabia/",
-   "kilde": "GDELT",
-   "domene": "inquisitr.com",
-   "publisert": "2026-11-29T23:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "George Mason U Cancels Adult Education Class on Israel's 'Genocide' in Gaza Amid Uproar – HotAir",
-   "url": "https://hotair.com/headlines/2026/11/29/george-mason-u-cancels-adult-education-class-on-israels-genocide-in-gaza-amid-uproar-n3821421",
-   "kilde": "GDELT",
-   "domene": "hotair.com",
-   "publisert": "2026-11-29T23:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Israel to allow stabilisation force into Gaza",
-   "url": "https://www.bordermail.com.au/story/9400235/israel-to-allow-stabilisation-force-into-gaza/",
-   "kilde": "GDELT",
-   "domene": "bordermail.com.au",
-   "publisert": "2026-11-29T23:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
    ]
   },
   {
@@ -398,35 +931,6 @@
    ]
   },
   {
-   "tittel": "Pakistan deploys troops to Saudi Arabia over escalating Houthi conflict",
-   "url": "http://www.pakistantelegraph.com/news/279473525/pakistan-deploys-troops-to-saudi-arabia-over-escalating-houthi-conflict",
-   "kilde": "GDELT",
-   "domene": "pakistantelegraph.com",
-   "publisert": "2026-11-29T22:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Mladenov praises Israel's approval of Gaza force deployment: Critical and meaningful",
-   "url": "https://www.israelnationalnews.com/news/437416",
-   "kilde": "GDELT",
-   "domene": "israelnationalnews.com",
-   "publisert": "2026-11-29T22:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Spain's conservatives win snap election - with far right set to enter government for first time since Franco dictatorship",
    "url": "https://www.lbc.co.uk/article/spain-election-right-sanchez-vox-party-5HjdnhY_2/",
    "kilde": "GDELT",
@@ -439,20 +943,6 @@
    "matchede_ord": [
     "snap election",
     "election"
-   ]
-  },
-  {
-   "tittel": "Pakistan will send troops to Saudi Arabia to defend against Houthi attacks",
-   "url": "https://www.wgauradio.com/news/pakistan-will-send/BN4LQKC5445TLBOBSGBAWLYKUQ/",
-   "kilde": "GDELT",
-   "domene": "wgauradio.com",
-   "publisert": "2026-11-29T22:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -501,35 +991,6 @@
    ]
   },
   {
-   "tittel": "Pakistan Army troops depart for Saudi Arabia Archives",
-   "url": "https://dailythepatriot.com/tag/pakistan-army-troops-depart-for-saudi-arabia/",
-   "kilde": "GDELT",
-   "domene": "dailythepatriot.com",
-   "publisert": "2026-11-29T22:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Doctors Without Borders Condemns Israeli Strike That Killed Two of Its Staff in Gaza",
-   "url": "https://news.antiwar.com/2026/11/29/doctors-without-borders-condemns-israeli-strike-that-killed-two-of-its-staff-in-gaza/",
-   "kilde": "GDELT",
-   "domene": "antiwar.com",
-   "publisert": "2026-11-29T22:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "IRGC reports three oil tanker explosions in Strait of Hormuz in one day",
    "url": "https://www.arabtimesonline.com/news/irgc-reports-three-oil-tanker-explosions-in-strait-of-hormuz-in-one-day/",
    "kilde": "GDELT",
@@ -555,66 +1016,6 @@
    ],
    "matchede_ord": [
     "defence spending"
-   ]
-  },
-  {
-   "tittel": "Iran's FM says Tehran, Baghdad must not let third parties harm bilateral ties",
-   "url": "http://www.iranherald.com/news/279473397/iran-fm-says-tehran-baghdad-must-not-let-third-parties-harm-bilateral-ties",
-   "kilde": "GDELT",
-   "domene": "iranherald.com",
-   "publisert": "2026-11-29T22:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "tehran",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Israel will allow pilot of International Stabilization Force into Gaza",
-   "url": "https://www.cnbc.com/2026/11/29/israel-international-stabilization-force-gaza.html",
-   "kilde": "GDELT",
-   "domene": "cnbc.com",
-   "publisert": "2026-11-29T22:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Zelensky opens to truce with Putin: \"Let's stop here and move on to diplomacy\"",
-   "url": "https://www.thevermilion.com/zelensky-opens-to-truce-with-putin-lets-stop-here-and-move-on-to-diplomacy/article_23373/",
-   "kilde": "GDELT",
-   "domene": "thevermilion.com",
-   "publisert": "2026-11-29T22:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Russia says it intercepted over 1,000 Ukrainian drones for second consecutive night",
-   "url": "https://www.hindustantimes.com/world-news/russia-says-it-intercepted-over-1-000-ukrainian-drones-for-second-consecutive-night-101795977892616.html",
-   "kilde": "GDELT",
-   "domene": "hindustantimes.com",
-   "publisert": "2026-11-29T21:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russia"
    ]
   },
   {
@@ -662,21 +1063,6 @@
    ]
   },
   {
-   "tittel": "Six killed in Ukraine and Russia attacks as Moscow says it downed 1,000 drones",
-   "url": "https://www.hackneygazette.co.uk/news/national/26772179.six-killed-ukraine-russia-attacks-moscow-says-downed-1-000-drones/",
-   "kilde": "GDELT",
-   "domene": "hackneygazette.co.uk",
-   "publisert": "2026-11-29T19:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "ASX200 vs Wall Street: Why the Australian sharemarket is becoming a safe haven against the AI bubble",
    "url": "https://www.brisbanetimes.com.au/business/banking-and-finance/why-investors-flocked-to-australia-when-wall-street-fell-apart-20261130-p61hp9.html",
    "kilde": "GDELT",
@@ -688,21 +1074,6 @@
    ],
    "matchede_ord": [
     "safe haven"
-   ]
-  },
-  {
-   "tittel": "New: Zelensky Is Willing to Freeze the Front Lines to Bring Peace to Ukraine",
-   "url": "https://redstate.com/wardclark/2026/11/29/new-zelensky-is-willing-to-freeze-the-front-lines-to-bring-peace-to-ukraine-n2209914",
-   "kilde": "GDELT",
-   "domene": "redstate.com",
-   "publisert": "2026-11-29T19:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine"
    ]
   },
   {
@@ -721,36 +1092,6 @@
    ]
   },
   {
-   "tittel": "Attacks kill at least 6 in Ukraine and Russia as Moscow says it downed over 1,000 drones – Winnipeg Free Press",
-   "url": "https://www.winnipegfreepress.com/breakingnews/2026/11/29/russian-attacks-kill-at-least-3-in-ukraine-as-moscow-says-it-downed-over-1000-drones-again",
-   "kilde": "GDELT",
-   "domene": "winnipegfreepress.com",
-   "publisert": "2026-11-29T19:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Poland Ready to Deploy Troops Against Russia in the Baltics Without Waiting for NATO's Article 5 — UNITED24 Media",
-   "url": "https://united24media.com/world/poland-ready-to-deploy-troops-against-russia-in-the-baltics-without-waiting-for-natos-article-5-24809",
-   "kilde": "GDELT",
-   "domene": "united24media.com",
-   "publisert": "2026-11-29T19:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "nato"
-   ]
-  },
-  {
    "tittel": "Midwest looks for bigger pull in India's rare-earth magnet market",
    "url": "https://www.business-standard.com/industry/news/midwest-looks-for-bigger-pull-in-india-s-rare-earth-magnet-market-126112900513_1.html",
    "kilde": "GDELT",
@@ -762,81 +1103,6 @@
    ],
    "matchede_ord": [
     "rare earth"
-   ]
-  },
-  {
-   "tittel": "Deadly Blow to Putin's Drone Army as Ukraine Strike on Elite unit Claims 30 Killed",
-   "url": "https://www.kyivpost.com/post/91539",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2026-11-29T19:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Russia Preparing New Strikes, Zelensky Warns",
-   "url": "https://www.kyivpost.com/post/91545",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2026-11-29T19:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Ukraine restricts reporting on impact of Russian strikes",
-   "url": "https://www.omanobserver.om/article/1200411/world/europe/ukraine-restricts-reporting-on-impact-of-russian-strikes",
-   "kilde": "GDELT",
-   "domene": "omanobserver.om",
-   "publisert": "2026-11-29T19:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "US, Europe should give Ukraine $328B in seized Russian assets, ex-general Petraeus urges",
-   "url": "https://nypost.com/2026/11/29/world-news/us-europe-should-give-ukraine-328b-in-seized-russian-assets-ex-general-petraeus-urges/",
-   "kilde": "GDELT",
-   "domene": "nypost.com",
-   "publisert": "2026-11-29T18:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Four killed in Ukraine, Russia as Moscow downs over 1,000 drones",
-   "url": "https://www.ckom.com/2026/11/29/four-killed-in-ukraine-russia-as-moscow-downs-over-1000-drones/",
-   "kilde": "GDELT",
-   "domene": "ckom.com",
-   "publisert": "2026-11-29T18:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -869,37 +1135,6 @@
    ]
   },
   {
-   "tittel": "First Estonia, Now Latvia: Kremlin Accuses Another NATO Member Of Seeking \"Open Conflict\"",
-   "url": "http://www.zerohedge.com/geopolitical/first-estonia-now-latvia-kremlin-accuses-another-nato-member-seeking-open-conflict",
-   "kilde": "GDELT",
-   "domene": "zerohedge.com",
-   "publisert": "2026-11-29T18:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "kremlin",
-    "nato"
-   ]
-  },
-  {
-   "tittel": "Zelensky Offers His \"Very Big Compromise\"... As Russia Says It Downed Over 1,000 Ukrainian Drones Two Nights Running",
-   "url": "http://www.zerohedge.com/geopolitical/zelensky-offers-his-very-big-compromise-russia-says-it-downed-over-1000-ukrainian",
-   "kilde": "GDELT",
-   "domene": "zerohedge.com",
-   "publisert": "2026-11-29T18:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "zelensky",
-    "russia"
-   ]
-  },
-  {
    "tittel": "JMIC: 17 Tankers Hit in Strait of Hormuz in November",
    "url": "https://english.aawsat.com/world/5347031-jmic-17-tankers-hit-strait-hormuz-november",
    "kilde": "GDELT",
@@ -911,21 +1146,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Kremlin to use AI for Putin's annual direct line",
-   "url": "https://www.azernews.az/region/268348.html",
-   "kilde": "GDELT",
-   "domene": "azernews.az",
-   "publisert": "2026-11-29T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "kremlin",
-    "putin"
    ]
   },
   {
@@ -1032,204 +1252,6 @@
    ]
   },
   {
-   "tittel": "Thailand to ban chemical exports used in Myanmar rare earth mining",
-   "url": "https://article.wn.com/view/2026/11/29/Thailand_to_ban_chemical_exports_used_in_Myanmar_rare_earth_/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-11-29T09:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Spain votes in snap election dominated by housing and immigration issues  - Dominican Republic Post – Caribbean News, Business, Travel & Culture",
-   "url": "https://dominicanrepublicpost.com/spain-votes-in-snap-election-dominated-by-housing-and-immigration-issues/",
-   "kilde": "GDELT",
-   "domene": "dominicanrepublicpost.com",
-   "publisert": "2026-11-29T09:30:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "snap election",
-    "election"
-   ]
-  },
-  {
-   "tittel": "Dubai gold prices rebound after two weeks of declines",
-   "url": "https://www.emirates247.com/business/dubai-gold-prices-rebound-after-two-weeks-of-declines/8257",
-   "kilde": "GDELT",
-   "domene": "emirates247.com",
-   "publisert": "2026-11-29T09:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Gold Rate Today November 29: Check latest Gold prices in Coimbatore, Nagpur, Visakhapatnam, Surat, Jaipur, Lucknow, Chandigarh & Other Cities",
-   "url": "https://www.thehindubusinessline.com/gold-rate-today/gold-price-today-in-coimbatore-nagpur-visakhapatnam-surat-jaipur-lucknow-chandigarh-gold-rates-other-cities-november-29-2026/article71757203.ece",
-   "kilde": "GDELT",
-   "domene": "thehindubusinessline.com",
-   "publisert": "2026-11-29T09:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Gold Rate Today November 29: Check latest Gold prices in Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune & Other Cities",
-   "url": "https://www.thehindubusinessline.com/gold-rate-today/gold-price-today-in-delhi-mumbai-kolkata-chennai-bengaluru-hyderabad-pune-gold-rates-metro-cities-november-29-2026/article71757202.ece",
-   "kilde": "GDELT",
-   "domene": "thehindubusinessline.com",
-   "publisert": "2026-11-29T09:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Gold price crash puts  ₹23 trillion loan market under RBI scanner: What's worrying the regulator",
-   "url": "https://www.livemint.com/economy/gold-price-crash-puts-23-trillion-loan-market-under-rbi-scanner-what-s-worrying-the-regulator-11795930723418.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2026-11-29T09:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Why falling gold prices can shrink India's forex reserves even without RBI selling: 5 key things to know",
-   "url": "https://www.livemint.com/economy/why-falling-gold-prices-can-shrink-india-s-forex-reserves-even-without-rbi-selling-5-key-things-to-know-11795934271379.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2026-11-29T09:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Gold price prediction: Another crash ahead? What investors should expect ahead of US Fed meeting | Experts' views",
-   "url": "https://www.livemint.com/market/commodities/gold-price-prediction-another-crash-ahead-what-investors-should-expect-ahead-of-us-fed-meeting-experts-views-11795934849924.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2026-11-29T09:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Is gain in gold prices short-term? Here's what experts feel about move towards $4,500 levels",
-   "url": "https://www.livemint.com/money/gold-prices-gain-short-term-what-experts-feel-about-move-towards-4500-levels-silver-rates-fed-rate-hike-oil-cost-markets-11795934019483.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2026-11-29T09:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Spain Votes in Snap Election That Could End Sánchez's 8 Years in Power",
-   "url": "https://www.theepochtimes.com/world/spain-votes-in-snap-election-that-could-end-sanchezs-8-years-in-power-6130511",
-   "kilde": "GDELT",
-   "domene": "theepochtimes.com",
-   "publisert": "2026-11-29T08:45:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "snap election",
-    "election"
-   ]
-  },
-  {
-   "tittel": "Mainland: People across Taiwan Strait share aspiration for exchanges",
-   "url": "http://www.taiwansun.com/news/279472081/mainland-people-across-taiwan-strait-share-aspiration-for-exchanges",
-   "kilde": "GDELT",
-   "domene": "taiwansun.com",
-   "publisert": "2026-11-29T08:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "taiwan strait"
-   ]
-  },
-  {
-   "tittel": "Gold prices today: Nov 29, 2026",
-   "url": "https://www.samaa.tv/2087361231-gold-prices-today-nov-29-2026",
-   "kilde": "GDELT",
-   "domene": "samaa.tv",
-   "publisert": "2026-11-29T07:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Swimming the Strait of Hormuz: Lewis Pugh on war's overlooked environmental toll — Global Issues",
-   "url": "https://www.globalissues.org/news/2026/11/28/44713",
-   "kilde": "GDELT",
-   "domene": "globalissues.org",
-   "publisert": "2026-11-29T00:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "NJ Gov. Sherrill lifts state of emergency following Thanksgiving storm",
-   "url": "https://www.wfmz.com/news/area/newjersey/nj-gov-sherrill-lifts-state-of-emergency-following-thanksgiving-storm/article_eb7193a1-d1df-4a1d-b9f0-580a6a47c176.html",
-   "kilde": "GDELT",
-   "domene": "wfmz.com",
-   "publisert": "2026-11-29T00:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
    "tittel": "Boris Vujčić: Interview with Kurier",
    "url": "https://www.ecb.europa.eu//press/inter/date/2026/html/ecb.in261128~10e11f78f1.en.html",
    "kilde": "ECB",
@@ -1244,16 +1266,6 @@
    "url": "https://www.ecb.europa.eu//press/govcdec/otherdec/2026/html/ecb.gc261127~13ecadc0f2.en.html",
    "kilde": "ECB",
    "publisert": "2026-11-27T14:00:00Z",
-   "tema": "sentralbanker",
-   "temaer": [
-    "sentralbanker"
-   ]
-  },
-  {
-   "tittel": "ECB Consumer Expectations Survey results – October 2026",
-   "url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261127~2e53af695e.en.html",
-   "kilde": "ECB",
-   "publisert": "2026-11-27T09:00:00Z",
    "tema": "sentralbanker",
    "temaer": [
     "sentralbanker"
