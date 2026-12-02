@@ -11,7 +11,9 @@ av site-byggingen. Ingen kategoriregel, signaltype eller tall-tekst endres. Ters
 Univers: signaltool/oslo_universe.txt (samme som oslo_flags) uten OSEBX.OL (referanse), uten fond (Yahoo quoteType ETF/ETN/MUTUALFUND
 for *alle* tickere i lista, cachet i data/cache/quote_type_ol.json; snapshot brukes bare som én kilde), uten
 site_config/tvangsinnlosning.csv. Ukjent quoteType diktes ikke opp og beholdes i universet. Kun Oslo; US-tickere får ingen merker.
-Delistede (verdikjede-rettelse listed=false) beholdes med delistet=1.
+Delistede beholdes med delistet=1: verdikjede-rettelse listed=false, eller bekreftet strøket i site_config/strykning.csv
+(Newsweb-melding + siste handelsdag; CADLR.OL står i fila uten delistet=1 til vedtak 10.12). Yahoo-barer etter siste_handelsdag
+brukes ikke. Når delistet=1 eller close er tom, står likv, emisjon, short og penny tomme (raden telles verken som merket eller umerket).
 
 Manglende kilde = TOM verdi (aldri 0): kolonnen og merket som avhenger av den står tom. Bare lukkede bars (børsens stengetid + 30 min,
 closedbars.ok). Siste lukkede bar mer enn 5 handelsdager eldre enn forventet Oslo-sesjon (freshness.expected_session): close,
@@ -161,13 +163,23 @@ def universe(snap: dict | None = None, excluded=None, tickers=None, types: dict 
 
 
 # ------------------------------------------------------------------------------------------------ kurs
-def closed_series(df: pd.DataFrame | None, sym: str, now: datetime) -> pd.DataFrame | None:
-    """Close/Volume uten bars der børsens stengetid + 30 min ikke er passert (dagens bar før det er intradag)."""
+def closed_series(df: pd.DataFrame | None, sym: str, now: datetime, last: date | None = None) -> pd.DataFrame | None:
+    """Close/Volume uten bars der børsens stengetid + 30 min ikke er passert, og uten bars etter siste_handelsdag
+    (site_config/strykning.csv) når den er kjent."""
     from . import closedbars
     if df is None or df.empty:
         return None
-    df = df.tail(60)
-    keep = [closedbars.ok(sym, d, now) for d in df.index]
+    if last is None:
+        from .strykning import last_trading_day
+        last = last_trading_day(sym)
+    df = df.tail(90) if last is not None else df.tail(60)
+    keep = []
+    for d in df.index:
+        dd = d.date() if hasattr(d, "date") else date.fromisoformat(str(d)[:10])
+        if last is not None and dd > last:
+            keep.append(False)
+            continue
+        keep.append(closedbars.ok(sym, d, now))
     out = df.loc[keep, [c for c in ("Close", "Volume") if c in df.columns]].dropna(subset=["Close"])
     return out if len(out) else None
 
@@ -276,12 +288,17 @@ def build_rows(snap: dict, prices: dict, nw: pd.DataFrame | None, sh: pd.DataFra
     day = _d(snap.get("date")) or date.today()
     tick = universe(snap, tickers=tickers, types=types, fetch=fetch)
     if delisted is None:
+        delisted = set()
         try:
             from .ov_changes import _delisted
-            delisted = _delisted(day.isoformat())
+            delisted |= set(_delisted(day.isoformat()))
         except Exception as ex:   # noqa: BLE001
-            log.warning("merker: delisted-kilde feilet: %s", ex)
-            delisted = set()
+            log.warning("merker: verdikjede-delistet feilet: %s", ex)
+        try:
+            from .strykning import delisted_set
+            delisted |= set(delisted_set())
+        except Exception as ex:   # noqa: BLE001
+            log.warning("merker: strykning.csv feilet: %s", ex)
     ser = {t: s for t in tick if (s := closed_series((prices or {}).get(t), t, now)) is not None}
     cal = common_calendar(ser)
     emis, emis_status = emisjon_events(nw, day)
@@ -292,24 +309,27 @@ def build_rows(snap: dict, prices: dict, nw: pd.DataFrame | None, sh: pd.DataFra
         close = None if s is None else float(s["Close"].iloc[-1])
         pdate = "" if s is None else s.index[-1].date().isoformat()
         usable = close is not None and bar_usable(pdate, now)
+        is_del = t in delisted
         adv = adv20(s, cal) if usable else None
         r = dict.fromkeys(COLUMNS, "")
         r.update(date=day.isoformat(), ticker=t, price_date=pdate)
         if usable:
             r["close"] = _fmt(close)
             r["adv20_nok"] = _fmt(adv, 2)
+        # Når delistet=1 eller close er tom: de fire merkene står tomme (verken merket eller umerket).
+        if usable and not is_del:
             if adv is not None:
                 r["likv"] = int(adv < ADV_MAX)
             r["penny"] = int(close < PENNY_MAX)
-        if emis is not None:
-            r["emisjon"] = int(t in emis)
-        if shorts is not None:
-            if t in shorts:
-                r["short_pct"] = _fmt(shorts[t], 2)
-                r["short"] = int(shorts[t] >= SHORT_MIN)
-            elif not unresolved:      # ingen registrert posisjon ≥ 0,5 % og ingen uløst utsteder over 2,0 %: under grensen
-                r["short"] = 0
-        if t in delisted:
+            if emis is not None:
+                r["emisjon"] = int(t in emis)
+            if shorts is not None:
+                if t in shorts:
+                    r["short_pct"] = _fmt(shorts[t], 2)
+                    r["short"] = int(shorts[t] >= SHORT_MIN)
+                elif not unresolved:      # ingen registrert posisjon ≥ 0,5 % og ingen uløst utsteder over 2,0 %: under grensen
+                    r["short"] = 0
+        if is_del:
             r["delistet"] = 1
         elif usable:
             r["delistet"] = 0

@@ -50,8 +50,9 @@ def sh_frame(rows):
                           "top_holders": "", "ticker": t} for i, t, p in rows])
 
 
-def build(prices, tickers, nw=None, sh=None, delisted=frozenset(), types=None):
-    return MK.build_rows(SNAP, prices, nw, sh, now=NOW, tickers=tickers, delisted=set(delisted),
+def build(prices, tickers, nw=None, sh=None, delisted=None, types=None):
+    return MK.build_rows(SNAP, prices, nw, sh, now=NOW, tickers=tickers,
+                         delisted=None if delisted is None else set(delisted),
                          types=types, fetch=False)
 
 
@@ -142,6 +143,12 @@ def test_delisted_is_kept_with_flag():
     prices = {"DEL.OL": df()}
     rows, _ = build(prices, ["DEL.OL"], nw_frame([]), None, delisted={"DEL.OL"})
     assert rows[0]["delistet"] == 1 and rows[0]["close"] == "10.0"
+    # delistet=1: de fire merkene tomme selv med kurs, Newsweb og short-register
+    rows, _ = build(prices, ["DEL.OL"], nw_frame([msg("DEL", "DEL ASA: Private placement", "2026-11-25T09:00:00Z")]),
+                    sh_frame([("DEL ASA", "DEL.OL", 4.0)]), delisted={"DEL.OL"})
+    r = rows[0]
+    assert r["delistet"] == 1 and r["close"] == "10.0"
+    assert (r["likv"], r["emisjon"], r["short"], r["penny"], r["short_pct"]) == ("", "", "", "", "")
 
 
 def _ending(last: str, close=10.0, vol=300_000.0):
@@ -170,6 +177,62 @@ def test_no_bar_leaves_close_adv_likv_penny_empty():
     r = rows[0]
     assert r["ticker"] == "NODATA.OL" and r["price_date"] == ""
     assert (r["close"], r["adv20_nok"], r["likv"], r["penny"]) == ("", "", "", "")
+
+
+def test_four_marks_empty_when_close_missing_even_with_newsweb_and_short():
+    """Tom close: likv, emisjon, short og penny tomme (ikke 0), også når kildene ellers ville gitt merke."""
+    rows, info = build({}, ["NODATA.OL"], nw_frame([msg("NODATA", "NODATA ASA: Private placement", "2026-11-25T09:00:00Z")]),
+                       sh_frame([("NODATA ASA", "NODATA.OL", 4.0)]))
+    r = rows[0]
+    assert r["close"] == "" and (r["likv"], r["emisjon"], r["short"], r["penny"], r["short_pct"]) == ("", "", "", "", "")
+    assert info["mangler_emisjon"] == 1 and info["mangler_short"] == 1 and r["delistet"] == ""
+
+
+def test_strykning_file_sets_delistet_for_seven_and_not_cadlr():
+    from signaltool import strykning as SY
+    seven = {"AKBM.OL", "EXTX.OL", "ASA.OL", "NEXT.OL", "HYN.OL", "ELMRA.OL", "ZAL.OL"}
+    assert set(SY.delisted_set()) == seven
+    assert SY.last_trading_day("ZAL.OL").isoformat() == "2026-11-10"
+    assert SY.last_trading_day("CADLR.OL").isoformat() == "2026-11-05"
+    assert SY.delisted("CADLR.OL") is False and SY.delisted("CDLR.OL") is False
+    for t, msg_id in (("AKBM.OL", "683377"), ("ASA.OL", "684592"), ("EXTX.OL", "677370"), ("HYN.OL", "684784"),
+                      ("NEXT.OL", "684594"), ("ELMRA.OL", "685720"), ("ZAL.OL", "682158")):
+        assert f"newsweb.oslobors.no/message/{msg_id}" in SY.load()[t]["kilde_url"]
+    tick = sorted(seven | {"CADLR.OL", "CDLR.OL", "AAA.OL"})
+    prices = {t: df() for t in tick}
+    rows, _ = build(prices, tick, nw_frame([]), None)   # delisted=None: leser strykning.csv
+    by = {r["ticker"]: r for r in rows}
+    for t in seven:
+        assert by[t]["delistet"] == 1
+        assert (by[t]["likv"], by[t]["emisjon"], by[t]["short"], by[t]["penny"]) == ("", "", "", "")
+    assert by["CADLR.OL"]["delistet"] != 1 and by["CADLR.OL"]["delistet"] == ""
+    assert by["CDLR.OL"]["delistet"] == 0 and by["AAA.OL"]["delistet"] == 0
+
+
+def test_cadlr_not_delisted_even_when_price_is_fresh():
+    """Formell strykning av Cadeler A/S er foreslått, EF 10.12: CADLR får ikke delistet=1 før vedtak."""
+    now = datetime(2026, 11, 6, 11, 0, tzinfo=timezone.utc)   # 12:00 Oslo 06.11: 05.11 er lukket og fersk
+    prices = {"CADLR.OL": _ending("2026-11-05")}
+    rows, _ = MK.build_rows(SNAP, prices, nw_frame([]), None, now=now, tickers=["CADLR.OL"], fetch=False)
+    r = rows[0]
+    assert r["price_date"] == "2026-11-05" and r["close"] == "10.0"
+    assert r["delistet"] != 1 and r["delistet"] == 0
+    assert r["likv"] in (0, 1) and r["penny"] == 0   # ikke strøket: merker settes
+
+
+def test_yahoo_bars_after_last_trading_day_are_dropped():
+    """ZAL siste handelsdag 10.11 (msg 682158): bar 12.11 brukes ikke."""
+    now = datetime(2026, 11, 13, 11, 0, tzinfo=timezone.utc)  # 12:00 Oslo 13.11, forventet sesjon 12.11; 10.11 er 2 handelsdager gammel
+    days = pd.bdate_range("2026-10-01", "2026-11-12")
+    close = [100.0] * len(days)
+    close[-1] = 200.0   # 12.11
+    assert str(days[-1].date()) == "2026-11-12" and str(days[-3].date()) == "2026-11-10"
+    prices = {"ZAL.OL": pd.DataFrame({"Close": close, "Volume": 300_000.0, "High": close}, index=days)}
+    rows, _ = MK.build_rows(SNAP, prices, nw_frame([]), None, now=now, tickers=["ZAL.OL"], fetch=False)
+    r = rows[0]
+    assert r["price_date"] == "2026-11-10" and r["close"] == "100.0"
+    assert r["delistet"] == 1
+    assert (r["likv"], r["emisjon"], r["short"], r["penny"]) == ("", "", "", "")
 
 
 def test_log_rows_never_include_etf_quote_type():
