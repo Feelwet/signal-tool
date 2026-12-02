@@ -113,7 +113,7 @@ def test_names_from_cache_and_fallback(monkeypatch):
     nn = NM.cell("ZZZ")
     assert "ZZZ" in nn and 'class="nm">ZZZ' in nn  # ingen navn → bare tickeren
     h = NM.header("LMT")
-    assert 'class="nm1">Lockheed Martin Corporation</h1>' in h and "LMT · NYSE" in h and "Chart ↗" in h
+    assert 'class="nm1" title="Lockheed Martin Corporation">Lockheed Martin Corporation</h1>' in h and "LMT · NYSE" in h and "Chart ↗" in h
     assert "· " not in NM.header("ZZZ")  # ingen gjettet børs
     assert "Nettside" not in h
     monkeypatch.setattr(NM, "_C", {"LMT": {"name": "L", "website": "https://www.lockheedmartin.com"}})
