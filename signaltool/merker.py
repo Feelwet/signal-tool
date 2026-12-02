@@ -8,12 +8,15 @@ av site-byggingen. Ingen kategoriregel, signaltype eller tall-tekst endres. Ters
   Short             aggregert netto short % (siste registrerte) ≥ 2,0                    Finanstilsynet SSR
   Penny             sluttkurs < 5,00 NOK                                                  Yahoo dagshistorikk
 
-Univers: signaltool/oslo_universe.txt (samme som oslo_flags) uten OSEBX.OL (referanse), uten fond (Yahoo quoteType ETF i
-snapshotet), uten site_config/tvangsinnlosning.csv. Kun Oslo; US-tickere får ingen merker. Delistede (verdikjede-rettelse
-listed=false) beholdes med delistet=1.
+Univers: signaltool/oslo_universe.txt (samme som oslo_flags) uten OSEBX.OL (referanse), uten fond (Yahoo quoteType ETF/ETN/MUTUALFUND
+for *alle* tickere i lista, cachet i data/cache/quote_type_ol.json; snapshot brukes bare som én kilde), uten
+site_config/tvangsinnlosning.csv. Ukjent quoteType diktes ikke opp og beholdes i universet. Kun Oslo; US-tickere får ingen merker.
+Delistede (verdikjede-rettelse listed=false) beholdes med delistet=1.
 
 Manglende kilde = TOM verdi (aldri 0): kolonnen og merket som avhenger av den står tom. Bare lukkede bars (børsens stengetid + 30 min,
-closedbars.ok). Aldri omskriv eksisterende rader; samme (date, ticker) to ganger gir ingen duplikat (første rad vinner).
+closedbars.ok). Siste lukkede bar mer enn 5 handelsdager eldre enn forventet Oslo-sesjon (freshness.expected_session): close,
+adv20_nok, likv og penny står tomme (samme når bar mangler). Aldri omskriv eksisterende rader; samme (date, ticker) to ganger gir
+ingen duplikat (første rad vinner).
 """
 from __future__ import annotations
 
@@ -36,25 +39,122 @@ ADV_MAX = 2_000_000.0     # likv = 1 når median omsetning < 2 000 000 NOK (stre
 SHORT_MIN = 2.0           # short = 1 når aggregert netto short ≥ 2,0 % (like over eller lik)
 PENNY_MAX = 5.0           # penny = 1 når sluttkurs < 5,00 NOK (strengt under)
 ADV_DAYS = 20
-STALE_DAYS = 7            # siste lukkede bar eldre enn 7 kalenderdager før felles siste handelsdag = foreldet: penny og delistet=0 settes ikke
+STALE_TDAYS = 5           # close/adv20/likv/penny tomme når siste lukkede bar er > 5 handelsdager eldre enn forventet Oslo-sesjon
 EMISJON_TDAYS = 60
 BENCH = "OSEBX.OL"
+FUND_TYPES = frozenset({"ETF", "ETN", "MUTUALFUND"})
+QUOTE_CACHE = "quote_type_ol.json"
 
 
 def log_path() -> Path:
     return Path(config.LOGS) / "merker_logg.csv"
 
 
-# ------------------------------------------------------------------------------------------------ univers
-def universe(snap: dict | None = None, excluded=None, tickers=None) -> list[str]:
-    """Oslo-universet uten referanseindeks, fond (quoteType ETF i snapshotet) og tvangsinnløsning. Sortert, unikt."""
+# ------------------------------------------------------------------------------------------------ univers / quoteType
+def quote_cache_path() -> Path:
+    return Path(config.CACHE) / QUOTE_CACHE
+
+
+def _norm_qt(v) -> str | None:
+    s = str(v or "").strip().upper()
+    return s or None
+
+
+def _types_from_snap(snap: dict | None) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for e in (snap or {}).get("tickers") or []:
+        t, q = e.get("ticker"), _norm_qt((e.get("decision") or {}).get("quoteType"))
+        if t and q:
+            out[t] = q
+    return out
+
+
+def _load_quote_cache(path: Path | None = None) -> dict[str, str | None]:
+    import json
+    p = Path(path or quote_cache_path())
+    if not p.exists():
+        return {}
+    try:
+        j = json.loads(p.read_text())
+        raw = j.get("types", j) if isinstance(j, dict) else {}
+        return {str(k): _norm_qt(v) for k, v in raw.items()}
+    except Exception as ex:  # noqa: BLE001
+        log.warning("quoteType-cache uleselig: %s", ex)
+        return {}
+
+
+def _save_quote_cache(types: dict, path: Path | None = None) -> None:
+    import json
+    p = Path(path or quote_cache_path())
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"fetched": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                             "types": {k: types[k] for k in sorted(types)}}, ensure_ascii=False, indent=1))
+
+
+def _fetch_quote_types(tickers: list[str]) -> dict[str, str | None]:
+    """Yahoo v7/finance/quote (feltet quoteType) i bunter, via yfinance-sesjonen (crumb/cookie, samme som pipelinen).
+    Mangler/feil = ikke med (ukjent, diktes ikke opp)."""
+    import yfinance as yf
+    out: dict[str, str | None] = {}
+    data = yf.Ticker(tickers[0] if tickers else "OSEBX.OL")._data
+    url = "https://query1.finance.yahoo.com/v7/finance/quote?"
+    for i in range(0, len(tickers), 40):
+        batch = tickers[i:i + 40]
+        try:
+            j = data.get_raw_json(url, params={"symbols": ",".join(batch), "fields": "symbol,quoteType", "formatted": "false"})
+        except Exception as ex:  # noqa: BLE001
+            log.warning("quoteType-henting feilet for %s…: %s", batch[0], ex)
+            continue
+        for q in ((j or {}).get("quoteResponse") or {}).get("result") or []:
+            sym = q.get("symbol")
+            if sym:
+                out[str(sym)] = _norm_qt(q.get("quoteType"))
+    return out
+
+
+def quote_types(tickers: list[str] | None = None, snap: dict | None = None, fetch: bool = True,
+                cache: Path | None = None, types: dict | None = None) -> tuple[dict[str, str | None], dict]:
+    """Yahoo quoteType for alle gitte tickere. Rekkefølge: eksplisitt types, deretter cache, deretter snapshot, deretter henting.
+    Ukjent = None (diktes ikke opp som EQUITY). info: funds, unknown, other, fetched."""
     from .oslo_flags import universe_tickers
-    from .overview import is_fund
+    tick = list(dict.fromkeys(tickers if tickers is not None else universe_tickers()))
+    out: dict[str, str | None] = {t: None for t in tick}
+    if cache is not False:
+        out.update({k: v for k, v in _load_quote_cache(None if cache is None else cache).items() if k in out or not tick})
+        if not tick:
+            out = _load_quote_cache(None if cache is None else cache)
+    out.update(_types_from_snap(snap))
+    if types is not None:
+        out.update({k: _norm_qt(v) for k, v in types.items()})
+    missing = [t for t in tick if t not in out or out[t] is None]
+    fetched = 0
+    if fetch and missing:
+        got = _fetch_quote_types(missing)
+        fetched = len(got)
+        out.update(got)
+        if cache is not False:
+            saved = _load_quote_cache(None if cache is None else cache)
+            saved.update({t: out[t] for t in tick if out.get(t) is not None})
+            _save_quote_cache(saved, None if cache is None else cache)
+    funds = sorted(t for t, q in out.items() if q in FUND_TYPES)
+    other = {t: q for t, q in out.items() if q and q not in FUND_TYPES and q != "EQUITY"}
+    unknown = sorted(t for t in tick if not out.get(t))
+    info = {"n": len(tick), "funds": funds, "fund_types": {t: out[t] for t in funds},
+            "mutualfund": [t for t in funds if out.get(t) == "MUTUALFUND"],
+            "other": other, "unknown": unknown, "fetched": fetched}
+    return out, info
+
+
+def universe(snap: dict | None = None, excluded=None, tickers=None, types: dict | None = None,
+             fetch: bool = True) -> list[str]:
+    """Oslo-universet uten referanseindeks, fond (Yahoo quoteType ETF/ETN/MUTUALFUND for hele lista) og tvangsinnløsning."""
+    from .oslo_flags import universe_tickers
     if excluded is None:
         from .ikke_rangert import excluded as _ex
         excluded = _ex()
     tick = set(universe_tickers() if tickers is None else tickers)
-    funds = {e["ticker"] for e in (snap or {}).get("tickers") or [] if e.get("ticker") and is_fund(e)}
+    qt, _ = quote_types(sorted(tick), snap=snap, fetch=fetch, types=types)
+    funds = {t for t, q in qt.items() if q in FUND_TYPES}
     return sorted(t for t in tick if t != BENCH and t.endswith(".OL") and t not in funds and t not in excluded)
 
 
@@ -68,6 +168,14 @@ def closed_series(df: pd.DataFrame | None, sym: str, now: datetime) -> pd.DataFr
     keep = [closedbars.ok(sym, d, now) for d in df.index]
     out = df.loc[keep, [c for c in ("Close", "Volume") if c in df.columns]].dropna(subset=["Close"])
     return out if len(out) else None
+
+
+def bar_usable(pdate, now: datetime) -> bool:
+    """True når siste lukkede bar er høyst 5 handelsdager eldre enn forventet Oslo-sesjon. Ingen bar / ukjent sesjon = False."""
+    from .freshness import expected_session, tdays_old
+    exp = expected_session("OSEBX.OL", now)
+    n = tdays_old(pdate, exp)
+    return n is not None and n <= STALE_TDAYS
 
 
 def common_calendar(series: dict[str, pd.DataFrame]) -> list:
@@ -158,12 +266,13 @@ def _fmt(x, nd: int | None = None) -> str:
 
 
 def build_rows(snap: dict, prices: dict, nw: pd.DataFrame | None, sh: pd.DataFrame | None, now: datetime | None = None,
-               tickers: list[str] | None = None, delisted: set | None = None) -> tuple[list[dict], dict]:
+               tickers: list[str] | None = None, delisted: set | None = None, types: dict | None = None,
+               fetch: bool = True) -> tuple[list[dict], dict]:
     """Rader for alle tickere i universet (en per ticker) + dekning/manglende-tall per kilde."""
     from .categories import _d
     now = now or datetime.now(timezone.utc)
     day = _d(snap.get("date")) or date.today()
-    tick = universe(snap) if tickers is None else tickers
+    tick = universe(snap, tickers=tickers, types=types, fetch=fetch)
     if delisted is None:
         try:
             from .ov_changes import _delisted
@@ -180,11 +289,16 @@ def build_rows(snap: dict, prices: dict, nw: pd.DataFrame | None, sh: pd.DataFra
         s = ser.get(t)
         close = None if s is None else float(s["Close"].iloc[-1])
         pdate = "" if s is None else s.index[-1].date().isoformat()
-        adv = adv20(s, cal)
+        usable = close is not None and bar_usable(pdate, now)
+        adv = adv20(s, cal) if usable else None
         r = dict.fromkeys(COLUMNS, "")
-        r.update(date=day.isoformat(), ticker=t, price_date=pdate, close=_fmt(close), adv20_nok=_fmt(adv, 2))
-        if adv is not None:
-            r["likv"] = int(adv < ADV_MAX)
+        r.update(date=day.isoformat(), ticker=t, price_date=pdate)
+        if usable:
+            r["close"] = _fmt(close)
+            r["adv20_nok"] = _fmt(adv, 2)
+            if adv is not None:
+                r["likv"] = int(adv < ADV_MAX)
+            r["penny"] = int(close < PENNY_MAX)
         if emis is not None:
             r["emisjon"] = int(t in emis)
         if shorts is not None:
@@ -193,12 +307,9 @@ def build_rows(snap: dict, prices: dict, nw: pd.DataFrame | None, sh: pd.DataFra
                 r["short"] = int(shorts[t] >= SHORT_MIN)
             elif not unresolved:      # ingen registrert posisjon ≥ 0,5 % og ingen uløst utsteder over 2,0 %: under grensen
                 r["short"] = 0
-        fresh = close is not None and bool(cal) and s.index[-1] >= cal[-1] - pd.Timedelta(days=STALE_DAYS)
-        if fresh:
-            r["penny"] = int(close < PENNY_MAX)
         if t in delisted:
             r["delistet"] = 1
-        elif fresh:
+        elif usable:
             r["delistet"] = 0
         rows.append(r)
     miss = lambda k: sum(1 for r in rows if r[k] == "")
@@ -208,6 +319,8 @@ def build_rows(snap: dict, prices: dict, nw: pd.DataFrame | None, sh: pd.DataFra
             "delistet_1": sum(1 for r in rows if r["delistet"] == 1),
             "mangler_kurs": miss("close"), "mangler_penny": miss("penny"), "mangler_adv20": miss("adv20_nok"), "mangler_emisjon": miss("emisjon"),
             "mangler_short": miss("short"), "emisjon_status": emis_status, "short_info": sinfo, "short_register": shorts is not None}
+    qt, qinfo = quote_types(tick, snap=snap, fetch=False, types=types)
+    info["quote_types"] = qinfo
     return rows, info
 
 

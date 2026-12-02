@@ -50,8 +50,9 @@ def sh_frame(rows):
                           "top_holders": "", "ticker": t} for i, t, p in rows])
 
 
-def build(prices, tickers, nw=None, sh=None, delisted=frozenset()):
-    return MK.build_rows(SNAP, prices, nw, sh, now=NOW, tickers=tickers, delisted=set(delisted))
+def build(prices, tickers, nw=None, sh=None, delisted=frozenset(), types=None):
+    return MK.build_rows(SNAP, prices, nw, sh, now=NOW, tickers=tickers, delisted=set(delisted),
+                         types=types, fetch=False)
 
 
 # ------------------------------------------------------------------------------------------------ fila
@@ -91,16 +92,29 @@ def test_thresholds_equal_prereg_file():
 
 # ------------------------------------------------------------------------------------------------ univers
 def test_universe_drops_benchmark_funds_tvangsinnlosning_and_non_oslo():
+    types = {"AAA.OL": "EQUITY", "FND.OL": "ETF", "ETN.OL": "ETN", "MF.OL": "MUTUALFUND", "UNK.OL": None, "BBB.OL": "EQUITY", "TVG.OL": "EQUITY"}
     snap = {"tickers": [{"ticker": "FND.OL", "decision": {"quoteType": "ETF"}}, {"ticker": "AAA.OL", "decision": {"quoteType": "EQUITY"}}]}
-    u = MK.universe(snap, excluded=frozenset({"TVG.OL"}), tickers=["AAA.OL", "FND.OL", "TVG.OL", "OSEBX.OL", "SPY", "BBB.OL", "AAA.OL"])
-    assert u == ["AAA.OL", "BBB.OL"]
+    tick = ["AAA.OL", "FND.OL", "ETN.OL", "MF.OL", "UNK.OL", "TVG.OL", "OSEBX.OL", "SPY", "BBB.OL", "AAA.OL"]
+    u = MK.universe(snap, excluded=frozenset({"TVG.OL"}), tickers=tick, types=types, fetch=False)
+    assert u == ["AAA.OL", "BBB.OL", "UNK.OL"]   # ukjent beholdes, diktes ikke ut som fond
+
+
+def test_universe_uses_quote_type_for_all_tickers_not_just_snapshot():
+    """Fond utenfor snapshot-kandidatene skal også ut når Yahoo quoteType er kjent for hele universet."""
+    types = {"AAA.OL": "EQUITY", "WIDE.OL": "ETF"}
+    snap = {"tickers": [{"ticker": "AAA.OL", "decision": {"quoteType": "EQUITY"}}]}  # WIDE.OL står ikke i snapshotet
+    u = MK.universe(snap, excluded=frozenset(), tickers=["AAA.OL", "WIDE.OL"], types=types, fetch=False)
+    assert u == ["AAA.OL"] and "WIDE.OL" not in u
 
 
 def test_live_universe_has_no_etf_benchmark_or_tvangsinnlosning():
     from signaltool.ikke_rangert import excluded
-    u = MK.universe({"tickers": []})
+    u = MK.universe({"tickers": []}, fetch=False)   # CI uten Yahoo; fond filtreres når cachen/snapshotet har quoteType
     assert len(u) == len(set(u)) > 200
     assert "OSEBX.OL" not in u and not (set(u) & set(excluded())) and all(t.endswith(".OL") for t in u)
+    qt, info = MK.quote_types(u, snap={"tickers": []}, fetch=False)
+    assert not any((qt.get(t) or "") in MK.FUND_TYPES for t in u)
+    assert info["mutualfund"] == []
 
 
 # ------------------------------------------------------------------------------------------------ én rad per ticker
@@ -112,9 +126,9 @@ def test_one_row_per_ticker_per_run_including_tickers_without_data():
     assert all(r["date"] == DAY for r in rows) and info["n"] == 4
     nd = rows[2]
     assert (nd["close"], nd["price_date"], nd["adv20_nok"], nd["likv"], nd["penny"], nd["delistet"]) == ("", "", "", "", "", "")
-    st = rows[3]       # foreldet bar: kurs og dato logges, men verken penny, likv eller delistet=0 påstås
-    assert st["price_date"] == "2026-11-05" and st["close"] == "10.0" and st["likv"] == "" and st["penny"] == "" and st["delistet"] == ""
-    assert info["mangler_kurs"] == 1 and info["mangler_adv20"] == 2 and info["mangler_penny"] == 2
+    st = rows[3]       # bar mer enn 5 handelsdager gammel: close, adv20, likv og penny tomme; price_date beholdes
+    assert st["price_date"] == "2026-11-05" and st["close"] == "" and st["adv20_nok"] == "" and st["likv"] == "" and st["penny"] == "" and st["delistet"] == ""
+    assert info["mangler_kurs"] == 2 and info["mangler_adv20"] == 2 and info["mangler_penny"] == 2
 
 
 def test_only_closed_bars_are_used():
@@ -128,6 +142,44 @@ def test_delisted_is_kept_with_flag():
     prices = {"DEL.OL": df()}
     rows, _ = build(prices, ["DEL.OL"], nw_frame([]), None, delisted={"DEL.OL"})
     assert rows[0]["delistet"] == 1 and rows[0]["close"] == "10.0"
+
+
+def _ending(last: str, close=10.0, vol=300_000.0):
+    """Serie som slutter på last (siste lukkede bar), med nok historikk til adv20."""
+    days = pd.bdate_range(end=last, periods=25)
+    return pd.DataFrame({"Close": close, "Volume": vol, "High": close}, index=days)
+
+
+def test_stale_bar_empty_at_six_trading_days_filled_at_five():
+    """Grense mot forventet Oslo-sesjon 01.12 (now 02.12 12:00 Oslo, før stengetid): 5 handelsdager ok, 6 tom."""
+    d5, d6 = "2026-11-24", "2026-11-23"
+    from signaltool.freshness import expected_session, tdays_old
+    exp = expected_session("OSEBX.OL", NOW)
+    assert str(exp) == "2026-12-01"
+    assert tdays_old(d5, exp) == 5 and tdays_old(d6, exp) == 6
+    prices = {"OK.OL": _ending(d5), "OLD.OL": _ending(d6)}
+    rows, info = build(prices, ["OK.OL", "OLD.OL"], nw_frame([]), None)
+    ok, old = rows[0], rows[1]
+    assert ok["price_date"] == d5 and ok["close"] == "10.0" and ok["adv20_nok"] != "" and ok["likv"] == 0 and ok["penny"] == 0
+    assert old["price_date"] == d6 and old["close"] == "" and old["adv20_nok"] == "" and old["likv"] == "" and old["penny"] == ""
+    assert info["mangler_kurs"] == 1 and info["mangler_adv20"] == 1 and info["mangler_penny"] == 1
+
+
+def test_no_bar_leaves_close_adv_likv_penny_empty():
+    rows, _ = build({}, ["NODATA.OL"], nw_frame([]), None)
+    r = rows[0]
+    assert r["ticker"] == "NODATA.OL" and r["price_date"] == ""
+    assert (r["close"], r["adv20_nok"], r["likv"], r["penny"]) == ("", "", "", "")
+
+
+def test_log_rows_never_include_etf_quote_type():
+    types = {"AAA.OL": "EQUITY", "FND.OL": "ETF", "ETN.OL": "ETN", "MF.OL": "MUTUALFUND", "UNK.OL": None}
+    prices = {t: df() for t in types}
+    rows, info = build(prices, list(types), nw_frame([]), None, types=types)
+    logged = [r["ticker"] for r in rows]
+    assert logged == ["AAA.OL", "UNK.OL"]
+    assert not any(types[r["ticker"]] in MK.FUND_TYPES for r in rows)
+    assert "FND.OL" not in logged and "ETN.OL" not in logged and "MF.OL" not in logged
 
 
 # ------------------------------------------------------------------------------------------------ terskelgrenser
