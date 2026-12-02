@@ -13,13 +13,12 @@ from signaltool import tickerlist as TL
 # .xbadge: 17.28 px på Metode/Temaer (arv 1.5 × 11.52). 22 px på Oslo (arv fra
 # details.fold>summary h2, som har line-height:22px).
 # .cat small / .cat.kjop small: 17.28 px (arv 1.5 × 11.52). Bare .cat.kjop har <small> i dag.
-# .tk .fchip på Metode: used line-height 11 px (line-height:normal ved 9.6 px).
-# .tk .fchip på Tickere (#tf-table) er allerede 12 px / 16 px via min12 og røres ikke.
+# .tk .fchip: 16 px (UxBot 12:26, samme som Tickere / min12). Før r8 var used line-height 11 px på Metode.
 LOCKED_LH = {
     ".xbadge": {"17.28px"},
     "summary .xbadge": {"22px"},
     ".cat small": {"17.28px"},
-    ".tk .fchip": {"11px"},
+    ".tk .fchip": {"16px"},
 }
 
 SELECTOR_KEYS = {
@@ -115,7 +114,7 @@ def test_source_strings_font_size_only_line_height_locked():
     assert ".cat small{font-weight:400;font-size:12px;line-height:17.28px;margin-left:3px;opacity:.9}" in S.CSS
     assert "font-size:.72rem" not in S.CSS.split(".cat small{", 1)[1].split("}", 1)[0]
 
-    assert ".tk .fchip{font-size:12px;line-height:11px}" in TL.CSS
+    assert ".tk .fchip{font-size:12px;line-height:16px}" in TL.CSS
     # grunnregelen .fchip (Mine m.fl., ikke i .tk) er uendret
     assert (
         ".fchip{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;"
