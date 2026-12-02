@@ -291,7 +291,7 @@ def test_pipeline_hook_is_isolated_and_does_not_write_status():
 
 
 # ------------------------------------------------------------------------------------------------ ikke på siden
-FIELD_TOKENS = ("merker_logg", "adv20", "price_date", "short_pct", "delistet", "emisjon,short", "likv,emisjon")
+FIELD_TOKENS = ("merker_logg", "adv20", "delistet", "emisjon,short", "likv,emisjon", "price_date,close,adv20")   # «price_date» alene står i kategorier.csv (historikk)
 
 
 def test_only_pipeline_and_merker_module_know_the_log():
