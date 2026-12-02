@@ -90,7 +90,7 @@ DEFAULT = "oppm"
 RED_FLAGS = ["weak_px", "neg_ebit", "placement", "high_vol"]
 
 CSS = """
-.evb{display:inline-block;border:1px solid #8b949e;color:#9ea9b5;background:transparent;border-radius:0;padding:0 5px;font-size:.72rem;font-weight:600;white-space:nowrap;vertical-align:middle;margin-right:6px}
+.evb{display:inline-block;border:1px solid #8b949e;color:#9ea9b5;background:transparent;border-radius:0;padding:0 5px;font-size:12px;line-height:17.28px;font-weight:600;white-space:nowrap;vertical-align:middle;margin-right:6px}
 .evb.ev-testet{border-color:#f0883e;color:#f0883e;white-space:normal}
 .evb.ev-lit{border-color:#f0883e;border-style:dashed}
 .evb.ev-oppm{border-style:dashed}

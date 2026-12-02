@@ -30,7 +30,7 @@ def test_label_row_above_plot_never_on_axis_numbers():
     css = PC.CSS
     assert ".pcp{position:relative;padding-top:16px;overflow-x:clip}.pcl{position:absolute;left:0;right:0;top:16px;bottom:0}" in css   # 16 px-rad over grafen
     assert ".pcl .hi{top:2px}" in css                                  # UxBot 11.11: 2 px luft under etikettraden (aksetall y ≥ 18 px)
-    assert ".pcmk{position:absolute;top:-16px;bottom:0;" in css and ".pcml{position:absolute;top:0;left:9px;height:16px;font-size:11px;line-height:16px" in css
+    assert ".pcmk{position:absolute;top:-16px;bottom:0;" in css and ".pcml{position:absolute;top:0;left:9px;height:16px;font-size:12px;line-height:16px" in css
     assert 'border-left:1px solid #8b949e' in css and "top:16px;bottom:0;border-left" in css   # streken starter under etikettraden
     assert PC.LABEL_ROW == 16
 

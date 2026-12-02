@@ -62,4 +62,4 @@ def fb_dot(e: dict) -> str:
 
 CSS = ".fb-line{margin:2px 0 4px;font-size:11px;line-height:14px;color:#92400E;white-space:normal;overflow:visible;text-overflow:clip}"\
       ".fb-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#92400E;margin-left:4px;vertical-align:middle;cursor:help}\n"
-CSS += ".src-line:has(+.fb-line){margin-bottom:0}.src-line{margin:0 0 4px;font-size:11px;line-height:14px;color:#8b949e}.src-line.src-bad{color:#92400E}\n"
+CSS += ".src-line:has(+.fb-line){margin-bottom:0}.src-line{margin:0 0 4px;font-size:12px;line-height:14px;color:#8b949e}.src-line.src-bad{color:#92400E}\n"

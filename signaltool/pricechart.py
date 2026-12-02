@@ -223,15 +223,15 @@ def _periods_html(periods) -> str:
 
 CSS = """.pc{padding-top:8px;padding-bottom:8px}.pcbs{display:flex;gap:6px;margin-bottom:6px}.pcb{height:32px;min-width:44px;padding:0 10px;border:1px solid #30363d;border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer}
 .pcb[aria-pressed=true]{border-color:#58a6ff;color:#58a6ff}.pcp{position:relative;padding-top:16px;overflow-x:clip}.pcl{position:absolute;left:0;right:0;top:16px;bottom:0}.pcp svg{display:block;width:100%;height:240px}.pcdot{position:absolute;z-index:3;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 1.5px #0d1117;pointer-events:none}
-.pcl .hi,.pcl .lo{position:absolute;right:4px;font-size:11px;color:#8b949e;font-variant-numeric:tabular-nums}.pcl .hi{top:2px}.pcl .lo{bottom:0}
-.pcs{font-size:11px;margin:4px 0 0;text-align:right}.pct{display:none}
+.pcl .hi,.pcl .lo{position:absolute;right:4px;font-size:12px;line-height:16.5px;color:#8b949e;font-variant-numeric:tabular-nums}.pcl .hi{top:2px}.pcl .lo{bottom:0}
+.pcs{font-size:12px;margin:4px 0 0;line-height:16.5px;text-align:right}.pct{display:none}
 .pcbd{position:absolute;top:0;bottom:0;z-index:1;outline-offset:-2px}.pcmk{position:absolute;top:-16px;bottom:0;z-index:4;width:12px;margin-left:-6px;outline-offset:-2px;pointer-events:auto;cursor:default}
-.pcmk::before{content:"";position:absolute;left:6px;top:16px;bottom:0;border-left:1px solid #8b949e;pointer-events:none}.pcml{position:absolute;top:0;left:9px;height:16px;font-size:11px;line-height:16px;color:#94a3b8;white-space:nowrap}.pcmk.r .pcml{left:auto;right:9px;text-align:right}.pcml[hidden]{display:none}
+.pcmk::before{content:"";position:absolute;left:6px;top:16px;bottom:0;border-left:1px solid #8b949e;pointer-events:none}.pcml{position:absolute;top:0;left:9px;height:16px;font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap}.pcmk.r .pcml{left:auto;right:9px;text-align:right}.pcml[hidden]{display:none}
 .pcbd .tip,.pcmk .tip{display:none;position:absolute;top:32px;left:0;z-index:6;width:max-content;max-width:240px;white-space:pre-line;overflow-wrap:anywhere;box-sizing:border-box;font-size:13px;line-height:18px;color:#cbd5e1;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:6px 8px}.pcmk.r .tip{left:auto;right:0}
 .pcbd:hover .tip,.pcbd:focus .tip,.pcmk:hover .tip,.pcmk:focus .tip{display:block}
 @media(max-width:599px){.card.pc{padding:3px 10px;margin:0 0 12px}
 .pch{display:flex;align-items:center;justify-content:space-between;height:28px;margin-bottom:2px}.pct{display:block;font-size:14px;margin:0}
-.pcbs{margin:0;gap:4px}.pcb{height:28px;min-width:40px;padding:0 8px;font-size:13px}.pcp svg{height:150px}.pcs{font-size:11px;margin:4px 0 0;line-height:1.2}}"""
+.pcbs{margin:0;gap:4px}.pcb{height:28px;min-width:40px;padding:0 8px;font-size:13px}.pcp svg{height:150px}.pcs{font-size:12px;margin:4px 0 0;line-height:13.2px}}"""
 
 
 def write_json(ticker, series, path, upd=None):
