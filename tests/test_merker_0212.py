@@ -21,7 +21,7 @@ from signaltool import merker as MK
 from signaltool import site
 from signaltool.config import ROOT
 
-PREREG = ROOT / "prereg" / "forhandsregistrering_merker_2026-12-02.md"
+PREREG = ROOT / "reports" / "forhandsregistrering_merker_2026-12-02.md"
 NOW = datetime(2026, 12, 2, 11, 0, tzinfo=timezone.utc)      # 12:00 Oslo: dagens bar (02.12) er ikke lukket, siste lukkede = 01.12
 DAY = "2026-12-02"
 DAYS = pd.bdate_range("2026-10-01", "2026-12-02")             # inkl. dagens (ikke lukkede) bar
@@ -56,8 +56,23 @@ def build(prices, tickers, nw=None, sh=None, delisted=frozenset()):
 
 # ------------------------------------------------------------------------------------------------ fila
 def test_prereg_file_is_committed_byte_identical():
-    h = hashlib.sha256(PREREG.read_bytes()).hexdigest()
-    assert h.startswith("52d0fb29") and h.endswith("974f")
+    assert PREREG == ROOT / "reports" / "forhandsregistrering_merker_2026-12-02.md"
+    assert hashlib.sha256(PREREG.read_bytes()).hexdigest() == "52d0fb29785b8e0560ed6e0fc35033ceee0e93b0f1509f7b69140f9452ed974f"
+    assert not (ROOT / "prereg").exists()
+
+
+def test_nightly_and_report_write_do_not_touch_prereg_file():
+    """Nattjobben skriver bare reports/report_{dato}.md og reports/latest.md; forhåndsregistreringen stages ikke og slettes ikke."""
+    src = (ROOT / "signaltool" / "report.py").read_text()
+    assert "report_{snap[" in src and "latest.md" in src
+    assert "forhandsregistrering" not in src
+    assert src.count("write_text") == 2
+    wf = (ROOT / ".github" / "workflows" / "nightly.yml").read_text()
+    assert "git add reports" not in wf
+    files = re.search(r'FILES="([^"]+)"', wf).group(1)
+    assert "reports/" not in files and "forhandsregistrering" not in files
+    # sletting av reports/ inngår ikke i nattjobben
+    assert "rm " not in wf or "reports/forhands" not in wf
 
 
 def test_columns_equal_prereg_file():

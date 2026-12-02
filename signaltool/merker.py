@@ -1,4 +1,4 @@
-"""Merkelogg (AnalBot 02.12, forhåndsregistrering v1: prereg/forhandsregistrering_merker_2026-12-02.md).
+"""Merkelogg (AnalBot 02.12, forhåndsregistrering v1: reports/forhandsregistrering_merker_2026-12-02.md).
 
 Hver natt én rad per ticker i Oslo-universet i logs/merker_logg.csv (bare tillegg). Merkene VISES IKKE på siden og leses ikke
 av site-byggingen. Ingen kategoriregel, signaltype eller tall-tekst endres. Terskler (låst i fila, endres ikke her):
