@@ -1,0 +1,353 @@
+"""AnalBot 02.12: merkelogg (Likviditet, Emisjon, Short, Penny) etter forhåndsregistrering v1.
+Én rad per ticker per kjøring, bare tillegg, kolonner = fila, terskelgrenser, manglende kilde = tom (aldri 0),
+og merkene finnes ikke på siden (site-output byte-identisk med og uten loggen)."""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from signaltool import logmerge
+from signaltool import merker as MK
+from signaltool import site
+from signaltool.config import ROOT
+
+PREREG = ROOT / "prereg" / "forhandsregistrering_merker_2026-12-02.md"
+NOW = datetime(2026, 12, 2, 11, 0, tzinfo=timezone.utc)      # 12:00 Oslo: dagens bar (02.12) er ikke lukket, siste lukkede = 01.12
+DAY = "2026-12-02"
+DAYS = pd.bdate_range("2026-10-01", "2026-12-02")             # inkl. dagens (ikke lukkede) bar
+SNAP = {"date": DAY, "tickers": []}
+
+
+def df(close=10.0, vol=300_000.0, last_close=None, n=None, days=DAYS):
+    idx = days if n is None else days[-n:]
+    c = np.full(len(idx), float(close))
+    if last_close is not None:
+        c[-2] = last_close                                    # siste LUKKEDE bar (01.12); [-1] er 02.12
+    return pd.DataFrame({"Close": c, "Volume": np.full(len(idx), float(vol)), "High": c}, index=idx)
+
+
+def nw_frame(rows, old=True):
+    base = [{"published": "2026-08-03T08:00:00Z", "issuer": "OLD", "issuer_name": "Old ASA", "title": "Annual report", "category": "X", "url": "u"}] if old else []
+    return pd.DataFrame(base + rows)
+
+
+def msg(issuer, title, pub, name=None):
+    return {"published": pub, "issuer": issuer, "issuer_name": name or f"{issuer} ASA", "title": title, "category": "X", "url": "u"}
+
+
+def sh_frame(rows):
+    return pd.DataFrame([{"isin": "x", "issuer": i, "norm": "", "short_pct": p, "chg_7d": 0, "chg_30d": 0, "last_change": "2026-11-20",
+                          "top_holders": "", "ticker": t} for i, t, p in rows])
+
+
+def build(prices, tickers, nw=None, sh=None, delisted=frozenset()):
+    return MK.build_rows(SNAP, prices, nw, sh, now=NOW, tickers=tickers, delisted=set(delisted))
+
+
+# ------------------------------------------------------------------------------------------------ fila
+def test_prereg_file_is_committed_byte_identical():
+    h = hashlib.sha256(PREREG.read_bytes()).hexdigest()
+    assert h.startswith("52d0fb29") and h.endswith("974f")
+
+
+def test_columns_equal_prereg_file():
+    txt = PREREG.read_text(encoding="utf-8")
+    m = re.search(r"én rad per ticker i universet: ([a-z0-9_, ]+)\.", txt)
+    cols = [c.strip() for c in m.group(1).split(",")]
+    assert cols == MK.COLUMNS == ["date", "ticker", "price_date", "close", "adv20_nok", "likv", "emisjon", "short_pct", "short", "penny", "delistet"]
+    assert "logs/merker_logg.csv" in txt and "append-only" in txt
+
+
+def test_thresholds_equal_prereg_file():
+    txt = PREREG.read_text(encoding="utf-8")
+    assert "< 2 000 000" in txt and "≥ 2,0 %" in txt and "< 5,00 NOK" in txt and "siste 60 handelsdager" in txt
+    assert (MK.ADV_MAX, MK.SHORT_MIN, MK.PENNY_MAX, MK.ADV_DAYS, MK.EMISJON_TDAYS) == (2_000_000, 2.0, 5.0, 20, 60)
+
+
+# ------------------------------------------------------------------------------------------------ univers
+def test_universe_drops_benchmark_funds_tvangsinnlosning_and_non_oslo():
+    snap = {"tickers": [{"ticker": "FND.OL", "decision": {"quoteType": "ETF"}}, {"ticker": "AAA.OL", "decision": {"quoteType": "EQUITY"}}]}
+    u = MK.universe(snap, excluded=frozenset({"TVG.OL"}), tickers=["AAA.OL", "FND.OL", "TVG.OL", "OSEBX.OL", "SPY", "BBB.OL", "AAA.OL"])
+    assert u == ["AAA.OL", "BBB.OL"]
+
+
+def test_live_universe_has_no_etf_benchmark_or_tvangsinnlosning():
+    from signaltool.ikke_rangert import excluded
+    u = MK.universe({"tickers": []})
+    assert len(u) == len(set(u)) > 200
+    assert "OSEBX.OL" not in u and not (set(u) & set(excluded())) and all(t.endswith(".OL") for t in u)
+
+
+# ------------------------------------------------------------------------------------------------ én rad per ticker
+def test_one_row_per_ticker_per_run_including_tickers_without_data():
+    tick = ["AAA.OL", "BBB.OL", "NODATA.OL", "STALE.OL"]
+    prices = {"AAA.OL": df(), "BBB.OL": df(), "STALE.OL": df(days=pd.bdate_range("2026-09-01", "2026-11-05"))}
+    rows, info = build(prices, tick, nw_frame([]), sh_frame([("AAA ASA", "AAA.OL", 0.0)]))
+    assert [r["ticker"] for r in rows] == tick and len({r["ticker"] for r in rows}) == len(tick)
+    assert all(r["date"] == DAY for r in rows) and info["n"] == 4
+    nd = rows[2]
+    assert (nd["close"], nd["price_date"], nd["adv20_nok"], nd["likv"], nd["penny"], nd["delistet"]) == ("", "", "", "", "", "")
+    st = rows[3]       # foreldet bar: kurs og dato logges, men verken penny, likv eller delistet=0 påstås
+    assert st["price_date"] == "2026-11-05" and st["close"] == "10.0" and st["likv"] == "" and st["penny"] == "" and st["delistet"] == ""
+    assert info["mangler_kurs"] == 1 and info["mangler_adv20"] == 2 and info["mangler_penny"] == 2
+
+
+def test_only_closed_bars_are_used():
+    prices = {"AAA.OL": df(last_close=12.0)}
+    prices["AAA.OL"].iloc[-1, 0] = 1.0       # intradagsbar 02.12 (ikke lukket) skal ikke brukes
+    rows, _ = build(prices, ["AAA.OL"], nw_frame([]), None)
+    assert rows[0]["price_date"] == "2026-12-01" and rows[0]["close"] == "12.0" and rows[0]["penny"] == 0
+
+
+def test_delisted_is_kept_with_flag():
+    prices = {"DEL.OL": df()}
+    rows, _ = build(prices, ["DEL.OL"], nw_frame([]), None, delisted={"DEL.OL"})
+    assert rows[0]["delistet"] == 1 and rows[0]["close"] == "10.0"
+
+
+# ------------------------------------------------------------------------------------------------ terskelgrenser
+@pytest.mark.parametrize("vol,likv", [(199_999.0, 1), (200_000.0, 0), (200_001.0, 0)])
+def test_likviditet_threshold_strictly_below_2_mnok(vol, likv):
+    rows, _ = build({"AAA.OL": df(close=10.0, vol=vol)}, ["AAA.OL"], nw_frame([]), None)
+    assert rows[0]["likv"] == likv and float(rows[0]["adv20_nok"]) == pytest.approx(10.0 * vol)
+
+
+def test_likviditet_uses_median_of_last_20_closed_days():
+    d = df(close=10.0, vol=300_000.0)
+    d.iloc[-21:-1, d.columns.get_loc("Volume")] = [100_000.0] * 9 + [300_000.0] * 11    # 20 lukkede dager: median 300 000 -> 3 MNOK
+    rows, _ = build({"AAA.OL": d}, ["AAA.OL"], nw_frame([]), None)
+    assert float(rows[0]["adv20_nok"]) == 3_000_000.0 and rows[0]["likv"] == 0
+    d.iloc[-21:-1, d.columns.get_loc("Volume")] = [100_000.0] * 11 + [300_000.0] * 9    # median 100 000 -> 1 MNOK
+    rows, _ = build({"AAA.OL": d}, ["AAA.OL"], nw_frame([]), None)
+    assert float(rows[0]["adv20_nok"]) == 1_000_000.0 and rows[0]["likv"] == 1
+
+
+def test_likviditet_empty_when_less_than_20_days_or_missing_volume():
+    d = df(n=19, days=DAYS)
+    rows, _ = build({"AAA.OL": d, "BBB.OL": df()}, ["AAA.OL", "BBB.OL"], nw_frame([]), None)
+    assert rows[0]["adv20_nok"] == "" and rows[0]["likv"] == "" and rows[1]["likv"] == 0
+    v = df(); v.iloc[-5, v.columns.get_loc("Volume")] = np.nan
+    rows, _ = build({"AAA.OL": v, "BBB.OL": df()}, ["AAA.OL", "BBB.OL"], nw_frame([]), None)
+    assert rows[0]["adv20_nok"] == "" and rows[0]["likv"] == ""
+
+
+@pytest.mark.parametrize("c,penny", [(4.99, 1), (5.0, 0), (5.01, 0), (0.5, 1)])
+def test_penny_threshold_strictly_below_5_nok(c, penny):
+    rows, _ = build({"AAA.OL": df(last_close=c)}, ["AAA.OL"], nw_frame([]), None)
+    assert rows[0]["penny"] == penny and rows[0]["close"] == repr(c)
+
+
+@pytest.mark.parametrize("p,short", [(1.99, 0), (2.0, 1), (2.01, 1), (0.0, 0)])
+def test_short_threshold_at_least_2_0(p, short):
+    rows, _ = build({"AAA.OL": df()}, ["AAA.OL"], nw_frame([]), sh_frame([("AAA ASA", "AAA.OL", p)]))
+    assert rows[0]["short"] == short and rows[0]["short_pct"] == f"{p:.2f}"
+
+
+def test_emisjon_window_60_trading_days_and_excluded_titles():
+    today = date(2026, 12, 2)
+    d60 = str(np.busday_offset(today, -60, roll="backward"))      # nøyaktig 60 handelsdager: med
+    d61 = str(np.busday_offset(today, -61, roll="backward"))      # 61: ute
+    nw = nw_frame([msg("IN", "IN ASA: Private placement successfully placed", d60 + "T09:00:00Z"),
+                   msg("OUT", "OUT ASA: Private placement successfully placed", d61 + "T09:00:00Z"),
+                   msg("RK", "RK ASA: Rettet emisjon gjennomført", "2026-11-25T09:00:00Z"),
+                   msg("INS", "INS ASA: Mandatory notification of trade, primary insider - private placement", "2026-11-25T09:00:00Z"),
+                   msg("ANN", "ANN ASA: Annual report", "2026-11-25T09:00:00Z")])
+    tick = ["IN.OL", "OUT.OL", "RK.OL", "INS.OL", "ANN.OL", "NOMSG.OL"]
+    rows, info = build({t: df() for t in tick}, tick, nw, None)
+    assert {r["ticker"]: r["emisjon"] for r in rows} == {"IN.OL": 1, "OUT.OL": 0, "RK.OL": 1, "INS.OL": 0, "ANN.OL": 0, "NOMSG.OL": 0}
+    assert info["emisjon_status"] == "ok"
+
+
+# ------------------------------------------------------------------------------------------------ manglende kilde = tom
+def test_missing_newsweb_gives_empty_emisjon_not_zero():
+    for nw in (None, pd.DataFrame(), nw_frame([msg("A", "A ASA: Private placement", "2026-11-25T09:00:00Z")], old=False)):
+        rows, info = build({"AAA.OL": df()}, ["AAA.OL"], nw, None)
+        assert rows[0]["emisjon"] == "" and info["mangler_emisjon"] == 1 and info["emisjon_status"] != "ok"
+
+
+def test_missing_short_register_gives_empty_short_not_zero():
+    for sh in (None, pd.DataFrame()):
+        rows, info = build({"AAA.OL": df()}, ["AAA.OL"], nw_frame([]), sh)
+        assert rows[0]["short"] == "" and rows[0]["short_pct"] == "" and info["mangler_short"] == 1 and info["short_register"] is False
+
+
+def test_absent_from_register_is_below_threshold_only_when_all_issuers_over_2_are_mapped():
+    sh = sh_frame([("AAA ASA", "AAA.OL", 3.0)])
+    rows, _ = build({"AAA.OL": df(), "BBB.OL": df()}, ["AAA.OL", "BBB.OL"], nw_frame([]), sh)
+    assert (rows[0]["short"], rows[1]["short"], rows[1]["short_pct"]) == (1, 0, "")
+    sh = sh_frame([("AAA ASA", "AAA.OL", 3.0), ("MYSTERY ASA", None, 2.5)])        # uløst utsteder ≥ 2,0 %: fravær kan ikke tolkes
+    rows, info = build({"AAA.OL": df(), "BBB.OL": df()}, ["AAA.OL", "BBB.OL"], nw_frame([]), sh)
+    assert (rows[0]["short"], rows[1]["short"]) == (1, "") and info["short_info"]["unresolved_ge2"] == 1
+    sh = sh_frame([("AAA ASA", "AAA.OL", 3.0), ("CLOSED ASA", None, 0.0)])          # uløst, men 0 %: påvirker ikke noen ticker
+    rows, _ = build({"AAA.OL": df(), "BBB.OL": df()}, ["AAA.OL", "BBB.OL"], nw_frame([]), sh)
+    assert rows[1]["short"] == 0
+
+
+def test_short_second_pass_maps_exact_normalised_names_only():
+    nw = nw_frame([msg("BAKKA", "x", "2026-11-25T09:00:00Z", name="Bakkafrost P/f"), msg("OET", "x", "2026-11-25T09:00:00Z", name="Okeanis Eco Tankers Corp."),
+                   msg("HAUTO", "x", "2026-11-25T09:00:00Z", name="Höegh Autoliners ASA")])
+    sh = sh_frame([("BAKKAFROST", None, 3.18), ("OKEANIS ECO TANKERS", None, 0.67), ("HOEGH AUTOLINERS ASA", None, 0.0), ("BAKKA SOMETHING", None, 9.0)])
+    m, unres, info = MK.short_lookup(sh, nw)
+    assert m == {"BAKKA.OL": 3.18, "OET.OL": 0.67, "HAUTO.OL": 0.0} and unres is True and info["unmapped"] == 1
+
+
+# ------------------------------------------------------------------------------------------------ bare tillegg
+def _rows(day, tick, **kw):
+    snap = {"date": day, "tickers": []}
+    prices = {t: df() for t in tick}
+    return MK.build_rows(snap, prices, nw_frame([]), None, now=NOW, tickers=tick, delisted=set())[0]
+
+
+def test_append_only_and_idempotent(tmp_path):
+    p = tmp_path / "merker_logg.csv"
+    tick = ["AAA.OL", "BBB.OL", "CCC.OL"]
+    assert MK.append_rows(_rows("2026-12-01", tick), p) == 3
+    b1 = p.read_bytes()
+    assert b1.startswith(",".join(MK.COLUMNS).encode() + b"\n") and b1.count(b"\n") == 4
+    # samme dato igjen (også med andre verdier): ingen duplikater, ingen omskriving
+    again = _rows("2026-12-01", tick)
+    for r in again:
+        r["close"] = "999"
+    assert MK.append_rows(again, p) == 0 and p.read_bytes() == b1
+    # ny dato: eksisterende bytes er prefiks
+    assert MK.append_rows(_rows("2026-12-02", tick), p) == 3
+    b2 = p.read_bytes()
+    assert b2.startswith(b1) and b2.count(b"\n") == 7
+    # delvis dato: bare manglende tickere legges til
+    assert MK.append_rows(_rows("2026-12-02", tick + ["DDD.OL"]), p) == 1
+    b3 = p.read_bytes()
+    assert b3.startswith(b2) and b3.count(b"\n") == 8
+    rd = list(csv.DictReader(p.open(encoding="utf-8")))
+    assert len({(r["date"], r["ticker"]) for r in rd}) == len(rd) == 7
+
+
+def test_append_refuses_wrong_header_and_never_touches_file(tmp_path):
+    p = tmp_path / "merker_logg.csv"
+    p.write_text("date,ticker,x\n2026-12-01,AAA.OL,1\n")
+    b = p.read_bytes()
+    with pytest.raises(ValueError):
+        MK.append_rows(_rows("2026-12-02", ["AAA.OL"]), p)
+    assert p.read_bytes() == b
+
+
+def test_append_adds_missing_final_newline_without_touching_rows(tmp_path):
+    p = tmp_path / "merker_logg.csv"
+    MK.append_rows(_rows("2026-12-01", ["AAA.OL"]), p)
+    b = p.read_bytes().rstrip(b"\n")
+    p.write_bytes(b)
+    MK.append_rows(_rows("2026-12-02", ["AAA.OL"]), p)
+    assert p.read_bytes().startswith(b + b"\n") and p.read_bytes().count(b"\n") == 3
+
+
+def test_empty_values_are_written_as_empty_fields_not_zero(tmp_path):
+    p = tmp_path / "m.csv"
+    rows, _ = build({"AAA.OL": df()}, ["AAA.OL", "NODATA.OL"], None, None)
+    MK.append_rows(rows, p)
+    line = p.read_text().splitlines()[2]
+    assert line == f"{DAY},NODATA.OL,,,,,,,,,"
+
+
+def test_log_run_uses_given_prices_and_writes_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(MK, "universe", lambda snap=None, **k: ["AAA.OL", "BBB.OL"])
+    p = tmp_path / "m.csv"
+    i1 = MK.log_run(SNAP, nw=nw_frame([]), sh=None, now=NOW, path=p, prices={"AAA.OL": df(), "BBB.OL": df()})
+    i2 = MK.log_run(SNAP, nw=nw_frame([]), sh=None, now=NOW, path=p, prices={"AAA.OL": df(), "BBB.OL": df()})
+    assert (i1["nye_rader"], i2["nye_rader"]) == (2, 0) and p.read_text().count("\n") == 3
+
+
+# ------------------------------------------------------------------------------------------------ logmerge / workflow
+def test_logmerge_keeps_origin_rows_even_for_same_key():
+    head = ",".join(MK.COLUMNS)
+    origin = f"{head}\n2026-12-01,AAA.OL,2026-11-30,10.0,1,0,0,,0,0,0\n2026-12-01,BBB.OL,2026-11-30,10.0,1,0,0,,0,0,0\n"
+    ours = f"{head}\n2026-12-01,AAA.OL,2026-11-30,99.0,1,0,0,,0,0,0\n2026-12-01,BBB.OL,2026-11-30,10.0,1,0,0,,0,0,0\n2026-12-02,AAA.OL,2026-12-01,11.0,1,0,0,,0,0,0\n"
+    out = logmerge.merge(ours, origin, "logs/merker_logg.csv")
+    assert out.startswith(origin) and out == origin + "2026-12-02,AAA.OL,2026-12-01,11.0,1,0,0,,0,0,0\n"
+    assert logmerge.merge(ours, origin, "logs/merker_logg.csv") == out                       # idempotent
+    assert logmerge.merge(origin, origin, "logs/merker_logg.csv") == origin
+
+
+def test_nightly_workflow_commits_merker_logg_like_other_logs():
+    wf = (ROOT / ".github" / "workflows" / "nightly.yml").read_text()
+    files = re.search(r'FILES="([^"]+)"', wf).group(1).split()
+    assert "logs/merker_logg.csv" in files and "logs/risk_levels.csv" in files
+    assert "git add logs/analyst_recs.csv" not in wf and "logs/analyst_recs.csv" not in files and "reports/" not in files
+
+
+def test_pipeline_hook_is_isolated_and_does_not_write_status():
+    src = (ROOT / "signaltool" / "pipeline.py").read_text()
+    i = src.index("merkelogg")
+    blk = src[src.rindex("    try:", 0, i):src.index("    try:   # AnalBot 11.11: når hver kurs ble logget", i)]
+    assert "MK.log_run(snap, nw=nw, sh=sh)" in blk and "status[" not in blk and "snap[" not in blk and "except Exception" in blk
+
+
+# ------------------------------------------------------------------------------------------------ ikke på siden
+FIELD_TOKENS = ("merker_logg", "adv20", "price_date", "short_pct", "delistet", "emisjon,short", "likv,emisjon")
+
+
+def test_only_pipeline_and_merker_module_know_the_log():
+    hits = {p.name for p in (ROOT / "signaltool").rglob("*.py") if "merker_logg" in p.read_text(encoding="utf-8") or re.search(r"import merker|from \.merker|from signaltool\.merker|from \. import merker", p.read_text(encoding="utf-8"))}
+    assert hits <= {"merker.py", "pipeline.py", "logmerge.py"}, hits
+
+
+def _tree(root: Path) -> dict:
+    return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+SNAP_FIX = Path(__file__).resolve().parent / "fixtures" / "snap_2809.json"
+BUILD = """
+import json, sys
+from pathlib import Path
+import yfinance as yf
+from signaltool import http, site
+def _off(*a, **k): raise ConnectionError("offline (test)")
+http.yf_download = _off; http.get = _off; http.get_json = _off
+yf.download = _off; yf.Ticker = _off; yf.Tickers = _off
+site.SITE = Path(sys.argv[1]); site.build(json.loads(Path(sys.argv[2]).read_text()))
+"""
+
+
+def _build_site(out: Path, data: Path) -> dict:
+    """Bygger siden i en fersk, offline prosess med fast hash-frø (to bygg av samme data er da byte-like; modultilstand som
+    tooltip-id-er teller opp i samme prosess, og settrekkefølge og nettdata ville ellers gi støy)."""
+    import os
+    env = {**os.environ, "SIGNAL_DATA": str(data), "TZ": "Europe/Oslo", "PYTHONHASHSEED": "0"}
+    r = subprocess.run([sys.executable, "-c", BUILD, str(out), str(SNAP_FIX)], cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
+    assert r.returncode == 0, r.stderr[-2000:]
+    return _tree(out)
+
+
+@pytest.mark.skipif(not SNAP_FIX.exists(), reason="no snapshot fixture")
+def test_site_output_is_byte_identical_with_and_without_merker_log_and_has_no_field_names(tmp_path):
+    log = ROOT / "logs" / "merker_logg.csv"
+    orig = log.read_bytes() if log.exists() else None
+    data = tmp_path / "data"
+    data.mkdir()
+    try:
+        log.unlink(missing_ok=True)
+        uten = _build_site(tmp_path / "uten", data)
+        rows, _ = build({"AAA.OL": df(last_close=3.0, vol=1000.0)}, ["AAA.OL"], nw_frame([msg("AAA", "AAA ASA: Private placement", "2026-11-25T09:00:00Z")]),
+                        sh_frame([("AAA ASA", "AAA.OL", 4.0)]))
+        MK.append_rows(rows, log)
+        assert b"AAA.OL" in log.read_bytes()
+        med = _build_site(tmp_path / "med", data)
+    finally:
+        if orig is None:
+            log.unlink(missing_ok=True)
+        else:
+            log.write_bytes(orig)
+    assert uten == med and len(med) > 10
+    for f in (tmp_path / "med").rglob("*"):
+        if f.is_file() and f.suffix in (".html", ".js", ".json", ".css", ".csv", ".xml", ".txt", ".md", ".webmanifest"):
+            txt = f.read_text(encoding="utf-8", errors="ignore")
+            for tok in FIELD_TOKENS:
+                assert tok not in txt, (f.name, tok)

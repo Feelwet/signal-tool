@@ -9,6 +9,10 @@ def merge(ours: str, theirs: str, path_hint: str) -> str:
     if path_hint.endswith("tema_match_sjekk.csv"):   # AnalBot 04.11: append-only, origin-radene endres aldri; bare nye linjer legges til
         have = set(b)
         return "\n".join(b + [l for l in a[1 if b else 0:] if l and l not in have and not have.add(l)]) + "\n"
+    if path_hint.endswith("merker_logg.csv"):   # AnalBot 02.12: append-only, origin-radene endres aldri (heller ikke ved lik date,ticker); bare nye (date,ticker) legges til
+        key = lambda l: tuple(l.split(",")[:2])
+        have = {key(l) for l in b[1:] if l}
+        return "\n".join(b + [l for l in a[1 if b else 0:] if l and key(l) not in have and not have.add(key(l))]) + "\n"
     if path_hint.endswith(".csv") and a and b and a[0] != b[0] and "run_id" in a[0].split(","):
         return ours if ours.endswith("\n") else ours + "\n"   # første gang med nye kolonner: vår migrerte fil er et overmengde
     if path_hint.endswith(".csv") and a and b and a[0] != b[0] and a[0].startswith(b[0] + ","):

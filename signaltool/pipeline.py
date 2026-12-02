@@ -686,6 +686,13 @@ def run(fast: bool = False) -> dict:
     except Exception as ex:
         log.exception("list members/exits failed")
         status["Kandidatlista inn/ut"] = f"FAILED: {ex}"
+    try:   # AnalBot 02.12 (forhåndsregistrering v1): merkelogg Likviditet/Emisjon/Short/Penny -> logs/merker_logg.csv, bare tillegg.
+        # Vises ikke på siden og skrives IKKE til status/snapshot (Kildestatus på siden viser alle statusnøkler); bare lesing av det som er hentet.
+        from . import merker as MK
+        print("::notice::" + MK.run_summary(MK.log_run(snap, nw=nw, sh=sh)))
+    except Exception as ex:   # noqa: BLE001
+        log.exception("merkelogg failed")
+        print(f"::warning::merkelogg feilet: {ex}")
     try:   # AnalBot 11.11: når hver kurs ble logget (kjøringens start, Oslo) -> logs/price_log_times.csv. Bare revisjon: styrer IKKE innkursen
         from . import close_valid as PLT
         status["Kurs-loggtid"] = f"ok ({PLT.append_run(snap)} nye rader)"
