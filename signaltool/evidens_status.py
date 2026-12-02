@@ -121,5 +121,5 @@ CSS = (".evs{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-
        ".evs-untested .evd,.evd.evd-untested{background:#94a3b8}"
        ".evs-lown .evd,.evd.evd-lown{border:1.5px solid #f59e0b;background:transparent}"
        ".evs-dnb .evd{width:auto;height:auto;border-radius:0;color:#94a3b8;font-size:12px;line-height:1}"
-       ".evleg{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:4px 0 8px}.evleg .evs{margin:0}"
+       ".evleg{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:4px 0 8px}.evleg .evs{margin:0}.evs-unit{display:inline-flex;align-items:center;flex:none;white-space:nowrap}"
        ".pill .evd{margin-right:4px;vertical-align:middle;position:relative;top:-1px}\n")

@@ -26,5 +26,5 @@ def chip(e: dict, pre: str = "../") -> str:
 SRC = '<p class="sec-src">Sektor: Yahoo Finance</p>'
 CSS = (".sec-chip{display:inline-flex;align-items:center;box-sizing:border-box;height:28px;padding:0 10px;margin-right:6px;border-radius:6px;font-size:13px;"
        "font-weight:600;white-space:nowrap;background:#21262d;color:#c9d1d9;border:1px solid #30363d;text-decoration:none;flex:none}"
-       "a.sec-chip:hover{border-color:#8b949e}.sec-src{margin:0;font-size:11px;line-height:14px;color:#8b949e}"
+       "a.sec-chip:hover{border-color:#8b949e}.sec-src{margin:0;font-size:12px;line-height:16px;color:#8b949e}"
        "p.since.rk-line.has-sec{flex-wrap:wrap;row-gap:4px}\n")

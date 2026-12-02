@@ -1140,10 +1140,14 @@ def ticker_page(e, tmap):
     ev = "".join(f'<li>{("<a href=" + chr(34) + E(x["url"]) + chr(34) + ">" + E(x["text"]) + "</a>") if x.get("url") else E(x["text"])}</li>' for x in e["evidence"])
     flags = "".join(f'<li>⚠️ {E(f)}</li>' for f in e.get("flags", []))
     th = "".join(f'<a class="pill" href="../tema/{k}.html">{E(tmap[k]["name"])}</a>' for k in e["themes"] if k in tmap)
+    # AnalBot 02.12 10:16: evs-pillen og evidens-ⓘ bare når shown_level vises.
+    _rk = e.get("_risk") if isinstance(e.get("_risk"), dict) else None
+    evs_risk = (f'<span class="evs-unit">{ES.for_key("risk", short=True)}</span>'
+                if RK.shown_level(_rk, e["ticker"]) is not None else "")
     return f"""{TKP_CSS}{NM.header(e['ticker'], e.get('name'), star=MINE.star(e['ticker']), after=DC.low_chip(e) if e.get("unranked") else score_badge(e['score'], 4, 2, muted=True) + score_info())}
 {FY.jump(e['ticker'], pre='../')}
 {KJ.jump_html(e['ticker'])}
-{SN.line_rk(e.get("_since"), SC.chip(e) + RK.chip(e.get("_risk"), ticker=e["ticker"]) + RK.info_btn() + ES.for_key("risk", short=True), e.get("_ret")).replace('class="since mut rk-line"', 'class="since mut rk-line has-sec"', 1)}{RK.tip()}{SN.tip_html(e.get("_since"), e.get("_ret")) if e.get("_ret") and e["_ret"].get("r") is not None and not e["_ret"].get("new") else ""}{RK.src(e.get("_risk"), ticker=e["ticker"])}{SC.SRC}{e.get("_srcline") or ""}{SS.fb_line(e)}{RF.line(e)}{RK.status()}
+{SN.line_rk(e.get("_since"), SC.chip(e) + RK.chip(e.get("_risk"), ticker=e["ticker"]) + RK.info_btn() + evs_risk, e.get("_ret")).replace('class="since mut rk-line"', 'class="since mut rk-line has-sec"', 1)}{RK.tip()}{SN.tip_html(e.get("_since"), e.get("_ret")) if e.get("_ret") and e["_ret"].get("r") is not None and not e["_ret"].get("new") else ""}{RK.src(e.get("_risk"), ticker=e["ticker"])}{SC.SRC}{e.get("_srcline") or ""}{SS.fb_line(e)}{RF.line(e)}{RK.status()}
 {X.pead_exp_html(e)}
 {PC.html(e["ticker"], e.get("_px"), SN.dot_date(e.get("_since"), e.get("_ret")), e.get("_px_date"), CHG.ticker_periods(e["ticker"]))}
 {KJ.section_html(e['ticker'])}
