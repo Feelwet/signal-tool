@@ -25,7 +25,8 @@ NAV = [
 CSS = """
 .navgrp{display:flex;flex-direction:column;gap:2px}.navgrp>span{color:#9ea9b5;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px 2px}
 .navgrp a{padding-left:20px!important}
-.xbadge{display:inline-block;border:1px solid #8b949e;color:#c9d1d9;background:transparent;border-radius:2px;padding:0 6px;font-size:.72rem;font-weight:600;vertical-align:middle;margin-left:6px;white-space:nowrap}
+.xbadge{display:inline-block;border:1px solid #8b949e;color:#c9d1d9;background:transparent;border-radius:2px;padding:0 6px;font-size:12px;line-height:17.28px;font-weight:600;vertical-align:middle;margin-left:6px;white-space:nowrap}
+summary .xbadge{line-height:22px}
 .pintro{color:var(--mut);margin:-4px 0 12px}
 .kpis.small{margin-bottom:14px}
 .kpis.k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}

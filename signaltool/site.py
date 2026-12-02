@@ -111,7 +111,7 @@ a.pill{color:var(--acc)}
 .rel.mid{color:var(--warn);background:rgba(227,179,65,.12);border-color:rgba(227,179,65,.4)}
 .rel.lo{color:var(--down);background:rgba(255,128,120,.12);border-color:rgba(255,128,120,.4)}
 .cat{display:inline-block;font-size:.8rem;font-weight:700;padding:1px 9px;border-radius:6px;border:1px solid;white-space:nowrap}
-.cat small{font-weight:400;font-size:.72rem;margin-left:3px;opacity:.9}
+.cat small{font-weight:400;font-size:12px;line-height:17.28px;margin-left:3px;opacity:.9}
 /* AnalBot 09.11: Kjøp-merket er nøytralt (samme pille som kandidatene på Oversikt); grønt bare på positive historiske kursendringer */
 .cat.kjop{color:var(--ink);background:var(--pill);border-color:var(--line)}
 .cat.hold{color:var(--acc);background:var(--acc-bg);border-color:rgba(108,182,255,.5)}

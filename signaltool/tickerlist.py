@@ -433,7 +433,7 @@ CSS = """
 .tf-sec h3{margin:0;padding:8px 16px 4px;font:600 13px/16px inherit;color:var(--mut,#9ea9b5);text-transform:uppercase;letter-spacing:.03em}
 .tf-sheet-foot{position:sticky;bottom:0;display:flex;flex-direction:column;gap:8px;padding:8px 16px 0;background:#1c2430}
 .tf-apply{height:48px;min-height:48px;width:100%;border:0;border-radius:8px;background:var(--acc,#6cb6ff);color:#06101c;font:700 15px/20px inherit;cursor:pointer}
-.fchip{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#3a1418;color:#ff7b72;border:1px solid #f8514966;font-size:.8em;white-space:nowrap}
+.fchip{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#3a1418;color:#ff7b72;border:1px solid #f8514966;font-size:.8em;white-space:nowrap}.tk .fchip{font-size:12px;line-height:11px}
 .tf-flag .grp{margin:10px 0 4px}.tf-flag .rfr{padding:5px 0;border-bottom:1px solid #21262d}.tf-flag .fb{margin-top:3px}
 .nokurs{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;font-size:11px;line-height:16px;color:#64748b;background:#1e293b;white-space:nowrap}
 .tf-only{font-size:.85em;color:var(--mut);margin:0 0 6px}
