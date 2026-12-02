@@ -21,7 +21,17 @@ def test_dot_equals_entry_price_date_for_all_tickers_on_list():
     today = max(r["date"] for r in rows)
     cur = [t for t in per if SN.current_inn(per, t)]
     assert len(cur) == len(C.by_date()[max(C.by_date())])
-    ser = _bdays()
+    pds = []
+    for t in cur:
+        inn = SN.current_inn(per, t)
+        row = next(r for r in rows if r["ticker"] == t and r["date"] == inn)
+        pd = (row.get("price_date") or "")[:10] or None
+        if pd:
+            pds.append(pd)
+    last_pd = max(pds)
+    ser = _bdays(b=last_pd)
+    nxt = dt.date.fromisoformat(last_pd) + dt.timedelta(days=1)
+    now = dt.datetime(nxt.year, nxt.month, nxt.day, 12, 0, tzinfo=dt.timezone.utc)
     n = 0
     for t in cur:
         inn = SN.current_inn(per, t)
@@ -30,8 +40,14 @@ def test_dot_equals_entry_price_date_for_all_tickers_on_list():
         # «start» for innkursen = Inn-kjøringens price_date (siste sluttkurs før/på Inn-datoen): aldri eldre. Kursen fra Yahoo.
         pd = (row.get("price_date") or "")[:10] or None   # tom price_date i loggen (ALPE.OL 16.11, ingen sluttkurs) = None
         assert s["since"] == inn and s["price_date"] == pd and s["price"] is None and s["src"] == "yahoo"
-        SN.yahoo_entry(s, t, ser, dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc))
-        assert s["price"] == 100.0 or s["entry_state"] == SN.MISSING
+        if pd:
+            assert pd <= inn
+        SN.yahoo_entry(s, t, ser, now)
+        assert s["entry_state"] != SN.WAIT
+        if pd is None:
+            assert s["entry_state"] == SN.MISSING and s["price"] is None
+        else:
+            assert s["price"] == 100.0
         if s["price"]:
             assert PC.entry_point(ser, C.ticker_periods(t), SN.dot_date(s)) == s["price_date"]
         n += 1
