@@ -123,9 +123,11 @@ def quote_types(tickers: list[str] | None = None, snap: dict | None = None, fetc
         out.update({k: v for k, v in _load_quote_cache(None if cache is None else cache).items() if k in out or not tick})
         if not tick:
             out = _load_quote_cache(None if cache is None else cache)
-    out.update(_types_from_snap(snap))
+    for k, v in _types_from_snap(snap).items():
+        if k in out:
+            out[k] = v
     if types is not None:
-        out.update({k: _norm_qt(v) for k, v in types.items()})
+        out.update({k: _norm_qt(v) for k, v in types.items() if k in out or not tick})
     missing = [t for t in tick if t not in out or out[t] is None]
     fetched = 0
     if fetch and missing:
@@ -136,8 +138,8 @@ def quote_types(tickers: list[str] | None = None, snap: dict | None = None, fetc
             saved = _load_quote_cache(None if cache is None else cache)
             saved.update({t: out[t] for t in tick if out.get(t) is not None})
             _save_quote_cache(saved, None if cache is None else cache)
-    funds = sorted(t for t, q in out.items() if q in FUND_TYPES)
-    other = {t: q for t, q in out.items() if q and q not in FUND_TYPES and q != "EQUITY"}
+    funds = sorted(t for t in tick if out.get(t) in FUND_TYPES)
+    other = {t: out[t] for t in tick if out.get(t) and out[t] not in FUND_TYPES and out[t] != "EQUITY"}
     unknown = sorted(t for t in tick if not out.get(t))
     info = {"n": len(tick), "funds": funds, "fund_types": {t: out[t] for t in funds},
             "mutualfund": [t for t in funds if out.get(t) == "MUTUALFUND"],
