@@ -262,13 +262,64 @@ def test_likviditet_uses_median_of_last_20_closed_days():
     assert float(rows[0]["adv20_nok"]) == 1_000_000.0 and rows[0]["likv"] == 1
 
 
-def test_likviditet_empty_when_less_than_20_days_or_missing_volume():
-    d = df(n=19, days=DAYS)
-    rows, _ = build({"AAA.OL": d, "BBB.OL": df()}, ["AAA.OL", "BBB.OL"], nw_frame([]), None)
-    assert rows[0]["adv20_nok"] == "" and rows[0]["likv"] == "" and rows[1]["likv"] == 0
+def test_likviditet_missing_volume_on_existing_bar_is_empty():
+    """Manglende Volume på en eksisterende bar (Close til stede) gir fortsatt tom adv20/likv."""
     v = df(); v.iloc[-5, v.columns.get_loc("Volume")] = np.nan
     rows, _ = build({"AAA.OL": v, "BBB.OL": df()}, ["AAA.OL", "BBB.OL"], nw_frame([]), None)
-    assert rows[0]["adv20_nok"] == "" and rows[0]["likv"] == ""
+    assert rows[0]["adv20_nok"] == "" and rows[0]["likv"] == "" and rows[1]["likv"] == 0
+
+
+def test_likviditet_filled_when_three_of_twenty_calendar_days_lack_a_bar():
+    """Ticker med manglende bar (ingen rad) i 3 av 20 felles kalenderdager får likv fylt, ikke tom."""
+    full = df(close=10.0, vol=100_000.0)          # omsetning 1 MNOK
+    thin = full.copy()
+    # 3 lukkede dager i den felles 20-dagerskalenderen (slutter 01.12; [-1] er 02.12, ikke lukket)
+    drop = thin.index[-5:-2]   # 26.11, 27.11, 30.11
+    assert list(drop.strftime("%Y-%m-%d")) == ["2026-11-26", "2026-11-27", "2026-11-30"]
+    thin = thin.drop(drop)
+    rows, _ = build({"THIN.OL": thin, "FULL.OL": full}, ["THIN.OL", "FULL.OL"], nw_frame([]), None)
+    by = {r["ticker"]: r for r in rows}
+    assert by["THIN.OL"]["close"] != "" and by["THIN.OL"]["likv"] != "" and by["THIN.OL"]["adv20_nok"] != ""
+    # 17 dager à 1 MNOK + 3 dager à 0 → median 1 MNOK, likv=1
+    assert float(by["THIN.OL"]["adv20_nok"]) == 1_000_000.0 and by["THIN.OL"]["likv"] == 1
+    assert float(by["FULL.OL"]["adv20_nok"]) == 1_000_000.0 and by["FULL.OL"]["likv"] == 1
+
+
+def test_empty_likv_equals_empty_close_on_synthetic_universe():
+    """Antall tomme likv-rader == antall tomme close-rader: manglende bar i vinduet gir ikke lenger tom likv."""
+    full = df(close=10.0, vol=100_000.0)
+    prices = {
+        "OK1.OL": full,
+        "OK2.OL": full.copy(),
+        "GAP.OL": full.drop(full.index[-5:-2]),          # 3 manglende lukkede dager, men fersk close
+        "STALE.OL": _ending("2026-11-23"),               # > 5 handelsdager: tom close
+        "NONE.OL": pd.DataFrame(columns=["Close", "Volume", "High"]),
+    }
+    tick = list(prices)
+    rows, info = build(prices, tick, nw_frame([]), None)
+    n_close = sum(1 for r in rows if r["close"] == "")
+    n_likv = sum(1 for r in rows if r["likv"] == "")
+    assert n_close == n_likv == 2
+    by = {r["ticker"]: r for r in rows}
+    assert by["GAP.OL"]["likv"] == 1 and by["GAP.OL"]["close"] != ""
+    assert by["STALE.OL"]["close"] == "" and by["STALE.OL"]["likv"] == ""
+    assert by["NONE.OL"]["close"] == "" and by["NONE.OL"]["likv"] == ""
+    assert info["mangler_kurs"] == 2 and info["mangler_adv20"] == 2
+
+
+def test_empty_likv_equals_empty_close_in_committed_log():
+    """Verifiser på den faktiske loggen: per dato er tom likv == tom close (3.12: 8, ikke 22)."""
+    p = ROOT / "logs" / "merker_logg.csv"
+    rows = list(csv.DictReader(p.open()))
+    dates = sorted({r["date"] for r in rows})
+    assert "2026-12-02" in dates and "2026-12-03" in dates
+    for d in dates:
+        day = [r for r in rows if r["date"] == d]
+        n_close = sum(1 for r in day if r["close"] == "")
+        n_likv = sum(1 for r in day if r["likv"] == "")
+        assert n_likv == n_close, f"{d}: tom likv={n_likv} tom close={n_close}"
+        if d == "2026-12-03":
+            assert n_close == 8 and n_likv == 8
 
 
 @pytest.mark.parametrize("c,penny", [(4.99, 1), (5.0, 0), (5.01, 0), (0.5, 1)])

@@ -17,8 +17,11 @@ brukes ikke. Når delistet=1 eller close er tom, står likv, emisjon, short og p
 
 Manglende kilde = TOM verdi (aldri 0): kolonnen og merket som avhenger av den står tom. Bare lukkede bars (børsens stengetid + 30 min,
 closedbars.ok). Siste lukkede bar mer enn 5 handelsdager eldre enn forventet Oslo-sesjon (freshness.expected_session): close,
-adv20_nok, likv og penny står tomme (samme når bar mangler). Aldri omskriv eksisterende rader; samme (date, ticker) to ganger gir
-ingen duplikat (første rad vinner).
+adv20_nok, likv og penny står tomme (samme når bar mangler). I adv20 telles en dag i den felles 20-dagerskalenderen der tickeren
+mangler bar (typisk Yahoo volum 0 og tom Close, fjernet av closed_series.dropna) som omsetning 0 — forutsatt at tickeren har en
+lukket bar innenfor 5 handelsdager (bar_usable) og ikke er strøket (delistet) eller suspendert. Det finnes ingen egen
+suspendert-kilde i repoet (ingen liste, ingen felt); suspendert dekkes i praksis av stale-regelen (CADLR.OL, siste bar 5.11, forblir
+tom). Aldri omskriv eksisterende rader; samme (date, ticker) to ganger gir ingen duplikat (første rad vinner).
 """
 from __future__ import annotations
 
@@ -206,14 +209,23 @@ def common_calendar(series: dict[str, pd.DataFrame]) -> list:
 
 
 def adv20(df: pd.DataFrame | None, cal: list) -> float | None:
-    """Median(Close × Volume) over de 20 felles handelsdagene. None når tickeren mangler bar eller volum på én av dem."""
+    """Median(Close × Volume) over de 20 felles handelsdagene.
+
+    En dag i kalenderen der tickeren mangler bar (ingen rad, eller tom Close etter
+    closed_series.dropna — typisk Yahoo volum 0 og tom Close) telles som omsetning 0.
+    Kalleren setter adv til None når siste bar ikke er bar_usable eller tickeren er
+    strøket: >5 handelsdager = tom, delistet = tom. Suspendert dekkes i praksis av
+    stale-regelen; det finnes ingen egen suspendert-kilde. Manglende Volume på en
+    eksisterende bar (Close til stede) gir fortsatt None.
+    """
     if df is None or len(cal) < ADV_DAYS or "Volume" not in df.columns:
         return None
     w = df.reindex(cal)
-    t = (w["Close"] * w["Volume"])
-    if t.isna().any():
+    present = w["Close"].notna()
+    if present.any() and w.loc[present, "Volume"].isna().any():
         return None
-    return float(t.median())
+    turn = (w["Close"] * w["Volume"]).where(present, 0.0)
+    return float(turn.median())
 
 
 # ------------------------------------------------------------------------------------------------ Emisjon (Newsweb)
