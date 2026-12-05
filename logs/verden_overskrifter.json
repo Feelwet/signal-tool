@@ -1,31 +1,30 @@
 {
- "hentet": "2026-12-05T01:13:43+0100",
+ "hentet": "2026-12-05T02:18:17+0100",
  "dato": "2026-12-05",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (8438) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (4080) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "ok (6895 i 95d-uttrekket)",
-  "Norges Bank": "ok (5)"
+  "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 69
+   "antall": 74
   },
   {
    "tema": "conflict_defense",
-   "antall": 57
-  },
-  {
-   "tema": "risk_off_haven",
-   "antall": 29
+   "antall": 64
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 23
+   "antall": 56
+  },
+  {
+   "tema": "risk_off_haven",
+   "antall": 33
   },
   {
    "tema": "sanctions_energy",
@@ -33,19 +32,19 @@
   },
   {
    "tema": "rare_earths_semis",
+   "antall": 9
+  },
+  {
+   "tema": "tariffs_trade",
+   "antall": 9
+  },
+  {
+   "tema": "food_agri",
    "antall": 8
   },
   {
    "tema": "sentralbanker",
    "antall": 8
-  },
-  {
-   "tema": "tariffs_trade",
-   "antall": 8
-  },
-  {
-   "tema": "food_agri",
-   "antall": 7
   },
   {
    "tema": "elections_political",
@@ -58,11 +57,210 @@
  ],
  "saker": [
   {
+   "tittel": "How export controls on Nvidia chips are supposed to work to protect US national security",
+   "url": "https://el-observador.com/2026/12/04/how-export-controls-on-nvidia-chips-are-supposed-to-work-to-protect-us-national-security/",
+   "kilde": "GDELT",
+   "domene": "el-observador.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "US fighter jet crashes near Strait of Hormuz, Trump says, adding that the pilot is safe",
+   "url": "https://fox4beaumont.com/news/nation-world/us-f-16-fighter-jet-goes-down-near-strait-of-hormuz-pilot-rescued-iran-war-conflict-crude-oil-gas-gasoline-fuel-nuclear-weapon-president-donald-trump-pete-hegseth-department-of-war-politics",
+   "kilde": "GDELT",
+   "domene": "fox4beaumont.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "President Trump: F-16 goes down over Strait of Hormuz",
+   "url": "https://greatbendpost.com/posts/f0fdfeff-9415-4157-a680-5d1a757a2e88",
+   "kilde": "GDELT",
+   "domene": "greatbendpost.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Fighter Jet Crashes Near Strait Of Hormuz; Pilot Rescued",
+   "url": "https://jetradio1400.iheart.com/content/2026-12-04-fighter-jet-crashes-near-strait-of-hormuz-pilot-rescued/",
+   "kilde": "GDELT",
+   "domene": "iheart.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "US F-16 Fighter Crashed on Friday Near Strait of Hormuz, Pilot Rescued",
+   "url": "https://sputnikglobe.com/20261205/us-f-16-fighter-crashed-near-strait-of-hormuz-pilot-rescued---reports-1125191183.html",
+   "kilde": "GDELT",
+   "domene": "sputnikglobe.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "US F-16 Goes Down Near Strait of Hormuz; Pilot Rescued by Drone Boat",
+   "url": "https://townhall.com/news/scott-mcclallen/2026/12/04/us-f-16-goes-down-near-strait-of-hormuz-pilot-rescued-by-drone-boat-n2687545",
+   "kilde": "GDELT",
+   "domene": "townhall.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "WATCH: US Forces Destroy Second Iranian Mine-Laying Drone in Strait of Hormuz",
+   "url": "https://www.arabtimesonline.com/news/us-forces-destroy-second-iranian-mine-laying-drone-in-strait-of-hormuz/",
+   "kilde": "GDELT",
+   "domene": "arabtimesonline.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "hormuz"
+   ]
+  },
+  {
+   "tittel": "F-16 goes down over Strait of Hormuz and drone boat helps rescue the pilot",
+   "url": "https://www.firstcoastnews.com/article/news/nation-world/f-16-fighter-jet-went-down-strait-of-hormuz/507-12908cda-9387-4752-a08a-bc20396c6b7c",
+   "kilde": "GDELT",
+   "domene": "firstcoastnews.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "F-16 fighter jet goes down over Strait of Hormuz, pilot rescued, US official says",
+   "url": "https://www.fox29.com/news/f-16-fighter-jet-goes-down-over-strait-hormuz-pilot-rescued-us-official-says",
+   "kilde": "GDELT",
+   "domene": "fox29.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "F-16 goes down over Strait of Hormuz, drone boat helps rescue the pilot",
+   "url": "https://www.kcra.com/article/f-16-strait-of-hormuz-rescue-pilot/74617593",
+   "kilde": "GDELT",
+   "domene": "kcra.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Streeting says Poland is right amid call to shoot down missiles over Ukraine",
+   "url": "https://www.newburytoday.co.uk/national/streeting-says-poland-is-right-amid-call-to-shoot-down-missiles-over-ukraine-175168/",
+   "kilde": "GDELT",
+   "domene": "newburytoday.co.uk",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "US F-16 Goes Down Near Strait of Hormuz; Pilot Rescued",
+   "url": "https://www.theepochtimes.com/world/us-f-16-goes-down-near-strait-of-hormuz-pilot-rescued-6133199",
+   "kilde": "GDELT",
+   "domene": "theepochtimes.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "F-16 goes down over Strait of Hormuz, drone boat helps rescue pilot",
+   "url": "https://www.whio.com/news/politics/f-16-goes-down-over/R5ZBQPOKII5MJNNWVX74GIJ55I/",
+   "kilde": "GDELT",
+   "domene": "whio.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "F-16 goes down over Strait of Hormuz, drone boat helps rescue the pilot – Winnipeg Free Press",
+   "url": "https://www.winnipegfreepress.com/breakingnews/2026/12/04/f-16-goes-down-over-strait-of-hormuz-and-drone-boat-helps-rescue-the-pilot-us-official-says",
+   "kilde": "GDELT",
+   "domene": "winnipegfreepress.com",
+   "publisert": "2026-12-05T01:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
    "tittel": "F-16 went down in Strait of Hormuz, pilot rescued by drone boat: Sources",
-   "url": "https://abc11.com/story/16-went-down-strait-hormuz-pilot-rescued-drone-boat-sources/20119396/",
+   "url": "https://abc7ny.com/story/16-went-down-strait-hormuz-pilot-rescued-drone-boat-sources/20119396/",
    "kilde": "GDELT",
-   "domene": "abc11.com",
-   "publisert": "2026-12-05T00:00:00Z",
+   "domene": "abc7ny.com",
+   "publisert": "2026-12-05T01:00:00Z",
    "tema": "shipping_chokepoints",
    "temaer": [
     "shipping_chokepoints"
@@ -72,11 +270,11 @@
    ]
   },
   {
-   "tittel": "U.S. Pilot Rescued After F-16 Goes Down Near Strait Of Hormuz",
-   "url": "https://www.aol.com/articles/u-pilot-rescued-f-16-232038000.html",
+   "tittel": "U.S. F-16 crashes near Strait of Hormuz, pilot rescued by drone boat-Xinhua",
+   "url": "https://english.news.cn/20261205/0889da09f8bf41658f9172d5bff54a8b/c.html",
    "kilde": "GDELT",
-   "domene": "aol.com",
-   "publisert": "2026-12-05T00:00:00Z",
+   "domene": "english.news.cn",
+   "publisert": "2026-12-05T01:00:00Z",
    "tema": "shipping_chokepoints",
    "temaer": [
     "shipping_chokepoints"
@@ -86,11 +284,11 @@
    ]
   },
   {
-   "tittel": "Pilot rescued after F-16 fighter jet goes down near Strait of Hormuz",
-   "url": "https://www.cbsnews.com/news/f-16-downed-strait-of-hormuz-pilot-rescued-iran/",
+   "tittel": "Urgent: U.S. F-16 jet goes down near Strait of Hormuz, pilot rescued: media-Xinhua",
+   "url": "https://english.news.cn/20261205/ef3b0a1b834646c199be03ca485c53af/c.html",
    "kilde": "GDELT",
-   "domene": "cbsnews.com",
-   "publisert": "2026-12-05T00:00:00Z",
+   "domene": "english.news.cn",
+   "publisert": "2026-12-05T01:00:00Z",
    "tema": "shipping_chokepoints",
    "temaer": [
     "shipping_chokepoints"
@@ -100,17 +298,354 @@
    ]
   },
   {
-   "tittel": "US F-16 goes down near Strait of Hormuz, drone boat rescues pilot",
-   "url": "https://www.jpost.com/middle-east/iran-news/article-917149",
+   "tittel": "At least 1 killed in ballistic missile strikes on Ukrainian capital: mayor-Xinhua",
+   "url": "https://english.news.cn/europe/20261205/ff4df89606bf40568924dde725e177c2/c.html",
    "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-12-05T00:00:00Z",
+   "domene": "english.news.cn",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "Rare-earth mining in Chile targets an area larger than Mexico City",
+   "url": "https://news.mongabay.com/2026/12/chile-rare-earth-mining-area-larger-than-mexico-city/",
+   "kilde": "GDELT",
+   "domene": "mongabay.com",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "US F-16 jet crashes near Strait of Hormuz, pilot rescued by drone boat",
+   "url": "https://timesofindia.indiatimes.com/world/middle-east/us-f-16-jet-crashes-near-strait-of-hormuz-pilot-rescued-by-drone-boat/articleshow/136468329.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-05T01:00:00Z",
    "tema": "shipping_chokepoints",
    "temaer": [
     "shipping_chokepoints"
    ],
    "matchede_ord": [
     "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia says it destroyed ballistic missile launched by Yemen's Houthis towards Riyadh region",
+   "url": "https://whbl.com/2026/12/04/saudi-arabia-says-it-destroyed-ballistic-missile-launched-by-yemens-houthis-towards-riyadh-region/",
+   "kilde": "GDELT",
+   "domene": "whbl.com",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Fighter Jet Crashes Near Strait Of Hormuz; Pilot Rescued | NewsRadio 1370 AM & 92.9 FM WSPD",
+   "url": "https://wspd.iheart.com/content/2026-12-04-fighter-jet-crashes-near-strait-of-hormuz-pilot-rescued/",
+   "kilde": "GDELT",
+   "domene": "iheart.com",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Arab News | F-16 goes down over Strait of Hormuz, drone boat helps rescue the pilot",
+   "url": "https://www.arabnews.com/middle-east/f-16-goes-down-over-strait-of-hormuz-drone-boat-helps-rescue-the-pilot-3015288",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Gold price crash: Three scenarios for the yellow metal if inflation rises, markets crash or rates fall",
+   "url": "https://www.businesstoday.in/personal-finance/story/gold-price-crash-three-scenarios-for-the-yellow-metal-if-inflation-rises-markets-crash-or-rates-fall-571406-2026-12-04",
+   "kilde": "GDELT",
+   "domene": "businesstoday.in",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "US F-16 crashes near Strait of Hormuz, pilot 'safe'",
+   "url": "https://www.dw.com/en/us-f-16-fighter-jet-goes-down-near-strait-of-hormuz/a-80147208",
+   "kilde": "GDELT",
+   "domene": "dw.com",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "World News: Blast at Russian nuclear weapons facility kills five",
+   "url": "https://www.gdnonline.com:443/Details/1414923",
+   "kilde": "GDELT",
+   "domene": "gdnonline.com",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "nuclear weapon"
+   ]
+  },
+  {
+   "tittel": "F-16 goes down over Strait of Hormuz, pilot rescued by U.S. drone boat",
+   "url": "https://www.nbclosangeles.com/news/national-international/f-16-strait-of-hormuz-pilot/3978869/",
+   "kilde": "GDELT",
+   "domene": "nbclosangeles.com",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Five killed after explosion sparks inferno at Putin's top secret nuclear weapons complex as Kremlin plays down emergency",
+   "url": "https://www.the-sun.com/news/17397908/",
+   "kilde": "GDELT",
+   "domene": "the-sun.com",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense",
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "kremlin",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Fears of Putin cover-up with Chernobyl-style blackout after nuclear weapons blast - and why 'accident' won't be the last",
+   "url": "https://www.the-sun.com/news/17400726/",
+   "kilde": "GDELT",
+   "domene": "the-sun.com",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "nuclear weapon"
+   ]
+  },
+  {
+   "tittel": "US F-16 fighter jet crashes near strait of Hormuz, US official says",
+   "url": "https://www.theguardian.com/us-news/2026/dec/04/us-f-16-fighter-jet-crash-strait-of-hormuz",
+   "kilde": "GDELT",
+   "domene": "theguardian.com",
+   "publisert": "2026-12-05T01:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "U.S. forces destroy 2nd Iranian sea drone suspected of laying mines in Hormuz Strait",
+   "url": "http://www.iranherald.com/news/279484397/us-forces-destroy-2nd-iranian-sea-drone-suspected-of-laying-mines-in-hormuz-strait",
+   "kilde": "GDELT",
+   "domene": "iranherald.com",
+   "publisert": "2026-12-05T00:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "hormuz"
+   ]
+  },
+  {
+   "tittel": "Ukraine suffers three days of deadly Russian attacks",
+   "url": "http://www.thailandnews.net/news/279482088/ukraine-suffers-three-days-of-deadly-russian-attacks",
+   "kilde": "GDELT",
+   "domene": "thailandnews.net",
+   "publisert": "2026-12-05T00:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Australia's largest rare earth deposit tied to ancient continental breakup",
+   "url": "https://www.mining.com/australias-largest-rare-earth-deposit-tied-to-ancient-continental-breakup/",
+   "kilde": "GDELT",
+   "domene": "mining.com",
+   "publisert": "2026-12-05T00:45:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Ukraine Refinery Attacks Leave Russia Facing Record Fuel Bill",
+   "url": "https://www.rigzone.com/news/wire/ukraine_refinery_attacks_leave_russia_facing_record_fuel_bill-04-dec-2026-185246-article/",
+   "kilde": "GDELT",
+   "domene": "rigzone.com",
+   "publisert": "2026-12-05T00:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "EU, UK, NATO call on Russia to engage in Ukraine talks",
+   "url": "https://www.rte.ie/news/world/2026/1204/1601776-ukraine-russia-talks/",
+   "kilde": "GDELT",
+   "domene": "rte.ie",
+   "publisert": "2026-12-05T00:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Pete Hegseth delaying delivery of critical missile interceptors to Ukraine despite NATO payment: Report",
+   "url": "http://www.middleeaststar.com/news/279484453/pete-hegseth-delaying-delivery-of-critical-missile-interceptors-to-ukraine-despite-nato-payment-report",
+   "kilde": "GDELT",
+   "domene": "middleeaststar.com",
+   "publisert": "2026-12-05T00:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "missile",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Russia strikes Kyiv with ballistic missiles and drones, leaving casualties",
+   "url": "https://en.apa.az/europe/russia-strikes-kyiv-with-ballistic-missiles-and-drones-leaving-casualties-updated-540375",
+   "kilde": "GDELT",
+   "domene": "en.apa.az",
+   "publisert": "2026-12-05T00:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Arab News | Russia steps up pressure on Europe as Ukraine strikes, missile incursion raise alarm",
+   "url": "https://www.arabnews.com/world/russia-steps-up-pressure-on-europe-as-ukraine-strikes-missile-incursion-raise-alarm-3015289",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-12-05T00:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Shara 'Bullet' Magomedov's coach shares cryptic message after bizarre UFC Saudi Arabia pullout",
+   "url": "https://www.bjpenn.com/mma-news/sharabutdin-magomedov/shara-bullet-magomedov-coach-cryptic-message-ufc-saudi-arabia-pullout/",
+   "kilde": "GDELT",
+   "domene": "bjpenn.com",
+   "publisert": "2026-12-05T00:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Black Sea Drone Attacks Cost Varna Shipyards €15 Million in Canceled Contracts - Novinite.com",
+   "url": "https://www.novinite.com/view_news.php?id=241922",
+   "kilde": "GDELT",
+   "domene": "novinite.com",
+   "publisert": "2026-12-05T00:30:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Joe Rogan attacks Israel over Gaza and Iran war: 'History is not going to look kindly",
+   "url": "https://www.ynetnews.com/article/s1ajtalxxx",
+   "kilde": "GDELT",
+   "domene": "ynetnews.com",
+   "publisert": "2026-12-05T00:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran",
+    "gaza"
    ]
   },
   {
@@ -126,36 +661,6 @@
    "matchede_ord": [
     "israel",
     "gaza"
-   ]
-  },
-  {
-   "tittel": "Pete Hegseth delaying delivery of critical missile interceptors to Ukraine despite NATO payment: Report",
-   "url": "http://www.heraldglobe.com/news/279484453/pete-hegseth-delaying-delivery-of-critical-missile-interceptors-to-ukraine-despite-nato-payment-report",
-   "kilde": "GDELT",
-   "domene": "heraldglobe.com",
-   "publisert": "2026-12-04T23:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "missile",
-    "nato"
-   ]
-  },
-  {
-   "tittel": "F-16 goes down near Strait of Hormuz, pilot rescued by US drone boat: report",
-   "url": "https://nypost.com/2026/12/04/us-news/f-16-goes-down-near-strait-of-hormuz-pilot-rescued-by-us-drone-boat-report/",
-   "kilde": "GDELT",
-   "domene": "nypost.com",
-   "publisert": "2026-12-04T23:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
    ]
   },
   {
@@ -338,21 +843,6 @@
    ]
   },
   {
-   "tittel": "Ukraine suffers three days of deadly Russian attacks",
-   "url": "http://www.bruneinews.net/news/279482088/ukraine-suffers-three-days-of-deadly-russian-attacks",
-   "kilde": "GDELT",
-   "domene": "bruneinews.net",
-   "publisert": "2026-12-04T23:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
    "tittel": "Iran's Revolutionary Guard says oil tanker explodes east of Strait of Hormuz",
    "url": "https://aa.com.tr/en/us-israel-iran-war/iran-s-revolutionary-guard-says-oil-tanker-explodes-east-of-strait-of-hormuz/4148437",
    "kilde": "GDELT",
@@ -491,20 +981,6 @@
    ]
   },
   {
-   "tittel": "Australia's Largest Rare Earth Deposit Tied to Ancient Continental Breakup",
-   "url": "https://www.azomining.com/News.aspx?newsID=18797",
-   "kilde": "GDELT",
-   "domene": "azomining.com",
-   "publisert": "2026-12-04T22:45:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
    "tittel": "WW3 fears soar as satellite images reveal Russian military buildup near NATO border | World | News",
    "url": "https://www.express.co.uk/news/world/2271783/ww3-fears-soar-satellite-images-russian-military-nato-estonia",
    "kilde": "GDELT",
@@ -520,20 +996,6 @@
    ]
   },
   {
-   "tittel": "Panama Canal to lower draft limits on 27 December after dryest November on record",
-   "url": "https://www.hellenicshippingnews.com/panama-canal-to-lower-draft-limits-on-27-december-after-dryest-november-on-record/",
-   "kilde": "GDELT",
-   "domene": "hellenicshippingnews.com",
-   "publisert": "2026-12-04T22:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "panama canal"
-   ]
-  },
-  {
    "tittel": "Russia's shadow fleet: France and Britain rally the EU and allies to step up pressure on Moscow",
    "url": "https://www.hellenicshippingnews.com/russias-shadow-fleet-france-and-britain-rally-the-eu-and-allies-to-step-up-pressure-on-moscow/",
    "kilde": "GDELT",
@@ -545,20 +1007,6 @@
    ],
    "matchede_ord": [
     "shadow fleet"
-   ]
-  },
-  {
-   "tittel": "VHBS New ConTex Container Ship Time Charter Assessment Index Week 49 | Hellenic Shipping News Worldwide",
-   "url": "https://www.hellenicshippingnews.com/vhbs-new-contex-container-ship-time-charter-assessment-index-week-49-3/",
-   "kilde": "GDELT",
-   "domene": "hellenicshippingnews.com",
-   "publisert": "2026-12-04T22:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "container ship"
    ]
   },
   {
@@ -589,20 +1037,6 @@
    "matchede_ord": [
     "ukraine",
     "nato"
-   ]
-  },
-  {
-   "tittel": "US forces destroy mine-laying drone boat in Strait of Hormuz",
-   "url": "https://www.stripes.com/theaters/middle_east/2026-12-04/us-forces-destroy-mine-laying-drone-23662328.html",
-   "kilde": "GDELT",
-   "domene": "stripes.com",
-   "publisert": "2026-12-04T22:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
    ]
   },
   {
@@ -702,21 +1136,6 @@
    ]
   },
   {
-   "tittel": "Kremlin questions EU+ role in Ukraine peace talks",
-   "url": "http://www.europesun.com/news/279483436/kremlin-questions-eu-role-in-ukraine-peace-talks",
-   "kilde": "GDELT",
-   "domene": "europesun.com",
-   "publisert": "2026-12-04T18:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "kremlin"
-   ]
-  },
-  {
    "tittel": "Iran Ready to Talk to Trump as PM Shehbaz makes fresh bid to bring US, Tehran to Islamabad",
    "url": "https://en.dailypakistan.com.pk/04-Dec-2026/iran-ready-to-talk-to-trump-as-pm-shehbaz-makes-fresh-bid-to-bring-us-tehran-to-islamabad",
    "kilde": "GDELT",
@@ -761,22 +1180,6 @@
    ]
   },
   {
-   "tittel": "Deadly Blast Inside Putin's Top-Secret Nuclear Weapons Complex Kills 5 as Kremlin Insists 'Nothing To Add'",
-   "url": "https://www.ibtimes.co.uk/five-killed-explosion-sarov-nuclear-research-centre-1836782",
-   "kilde": "GDELT",
-   "domene": "ibtimes.co.uk",
-   "publisert": "2026-12-04T18:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense",
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "kremlin",
-    "putin"
-   ]
-  },
-  {
    "tittel": "Iran, Iraq Presidents Declare Joint Effort to Counter Foreign Interference",
    "url": "https://www.islamicinvitationturkey.com/iran-iraq-presidents-declare-joint-effort-to-counter-foreign-interference/",
    "kilde": "GDELT",
@@ -789,67 +1192,6 @@
    "matchede_ord": [
     "iran",
     "iraq"
-   ]
-  },
-  {
-   "tittel": "Iran security chief: Trump lacks courage to admit defeat as Strait of Hormuz closure persists",
-   "url": "https://www.islamicinvitationturkey.com/iran-security-chief-trump-lacks-courage-to-admit-defeat-as-strait-of-hormuz-closure-persists/",
-   "kilde": "GDELT",
-   "domene": "islamicinvitationturkey.com",
-   "publisert": "2026-12-04T18:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "IRGC spokesman: ECO summit shows Iran is not blockaded as Strait of Hormuz remains closed",
-   "url": "https://www.islamicinvitationturkey.com/irgc-spokesman-eco-summit-shows-iran-is-not-blockaded-as-strait-of-hormuz-remains-closed/",
-   "kilde": "GDELT",
-   "domene": "islamicinvitationturkey.com",
-   "publisert": "2026-12-04T18:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "IRGC: Three Tankers Violating Sanctions Explode After Hitting Naval Mines in Strait of Hormuz",
-   "url": "https://www.islamicinvitationturkey.com/irgc-three-tankers-violating-sanctions-explode-after-hitting-naval-mines-in-strait-of-hormuz/",
-   "kilde": "GDELT",
-   "domene": "islamicinvitationturkey.com",
-   "publisert": "2026-12-04T18:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "UK public back sanctions on Israel for blocking aid to Gaza",
-   "url": "https://www.thenational.scot/news/26790036.uk-public-back-sanctions-israel-blocking-aid-gaza/",
-   "kilde": "GDELT",
-   "domene": "thenational.scot",
-   "publisert": "2026-12-04T18:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
    ]
   },
   {
@@ -881,52 +1223,6 @@
    ]
   },
   {
-   "tittel": "'Stopped the Russians': Ukraine delivers a two-fingered salute to Putin's victory claims - London Business News",
-   "url": "https://londonlovesbusiness.com/stopped-the-russians-ukraine-delivers-a-two-fingered-salute-to-putins-victory-claims/",
-   "kilde": "GDELT",
-   "domene": "londonlovesbusiness.com",
-   "publisert": "2026-12-04T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Ukraine claims strikes on Russian military sites as fire kills five at Sarov Nuclear centre",
-   "url": "https://news.webindia123.com/news/Articles/World/20261204/4528474.html",
-   "kilde": "GDELT",
-   "domene": "webindia123.com",
-   "publisert": "2026-12-04T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "The Russian armed forces have launched a massive strike on Ukraine's energy sector.",
-   "url": "https://nt.am/en/news/364424/",
-   "kilde": "GDELT",
-   "domene": "nt.am",
-   "publisert": "2026-12-04T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
    "tittel": "India's Modi to visit Canada Dec. 11-12 as countries look to ink free trade deal",
    "url": "https://www.cbc.ca/news/politics/india-s-modi-to-visit-canada-dec-11-12-as-countries-look-to-ink-free-trade-deal-9.7448191",
    "kilde": "GDELT",
@@ -938,20 +1234,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "Bodies of Syrian officers killed in Saudi Arabia return to Damascus — One News Page",
-   "url": "https://www.onenewspage.com/story/syrian-military-officers-killed-in-incident-in-saudi-arabia-ca8d552c/",
-   "kilde": "GDELT",
-   "domene": "onenewspage.com",
-   "publisert": "2026-12-04T18:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -983,21 +1265,6 @@
    ]
   },
   {
-   "tittel": "Iranian president says Tehran is open to talks with Washington",
-   "url": "https://news.az/news/iranian-president-says-tehran-is-open-to-talks-with-washington",
-   "kilde": "GDELT",
-   "domene": "news.az",
-   "publisert": "2026-12-04T17:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "tehran"
-   ]
-  },
-  {
    "tittel": "Blast at Russia's main nuclear weapons research centre kills five | Chester and District Standard",
    "url": "https://www.chesterstandard.co.uk/news/national/26788376.blast-russias-main-nuclear-weapons-research-centre-kills-five/",
    "kilde": "GDELT",
@@ -1023,21 +1290,6 @@
    ],
    "matchede_ord": [
     "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "Trump says he doesn't expect Putin to attend Florida G20 summit but Russia will send a top official",
-   "url": "https://www.ksat.com/news/politics/2026/12/04/trump-says-he-doesnt-expect-putin-to-attend-florida-g20-summit-but-russia-will-send-a-top-official/",
-   "kilde": "GDELT",
-   "domene": "ksat.com",
-   "publisert": "2026-12-04T17:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "putin"
    ]
   },
   {
@@ -1069,21 +1321,6 @@
    ]
   },
   {
-   "tittel": "Russia suffers record military losses as Ukraine regains ground",
-   "url": "https://www.moneycontrol.com/world/russia-suffers-record-military-losses-as-ukraine-regains-ground-article-14096487.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-04T17:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Blast at Russia's main nuclear weapons research centre kills five | Bradford Telegraph and Argus",
    "url": "https://www.thetelegraphandargus.co.uk/news/national/26788376.blast-russias-main-nuclear-weapons-research-centre-kills-five/",
    "kilde": "GDELT",
@@ -1095,20 +1332,6 @@
    ],
    "matchede_ord": [
     "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "India condemns attacks on commercial shipping in Strait of Hormuz, MEA says safety of Indian seafarers of prime importance",
-   "url": "http://www.northkoreatimes.com/news/279483550/india-condemns-attacks-on-commercial-shipping-in-strait-of-hormuz-mea-says-safety-of-indian-seafarers-of-prime-importance",
-   "kilde": "GDELT",
-   "domene": "northkoreatimes.com",
-   "publisert": "2026-12-04T17:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
    ]
   },
   {
@@ -1282,34 +1505,6 @@
    ]
   },
   {
-   "tittel": "Blast at Russia's main nuclear weapons research centre kills five | Bridport and Lyme Regis News",
-   "url": "https://www.bridportnews.co.uk/news/national/26788376.blast-russias-main-nuclear-weapons-research-centre-kills-five/",
-   "kilde": "GDELT",
-   "domene": "bridportnews.co.uk",
-   "publisert": "2026-12-04T16:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "Five killed at Russian nuclear weapons research center",
-   "url": "https://www.washingtonexaminer.com/news/world/4822930/five-killed-russian-nuclear-weapons-research-center/",
-   "kilde": "GDELT",
-   "domene": "washingtonexaminer.com",
-   "publisert": "2026-12-04T16:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear weapon"
-   ]
-  },
-  {
    "tittel": "Philip R. Lane: The next decade of the EU’s economic governance framework: the role of independent fiscal institutions (IFIs)",
    "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261204_1~02a5cfc894.en.pdf",
    "kilde": "ECB",
@@ -1348,20 +1543,6 @@
    ]
   },
   {
-   "tittel": "Gold Rates Today in Pakistan: Latest 24K, 22K, 21K and 18K Gold Prices",
-   "url": "https://en.dailypakistan.com.pk/04-Dec-2026/gold-rates-today-in-pakistan-latest-24k-22k-21k-and-18k-gold-prices-4-december-2026",
-   "kilde": "GDELT",
-   "domene": "dailypakistan.com.pk",
-   "publisert": "2026-12-04T08:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
    "tittel": "India says 20 sailors killed in Middle East, Black Sea conflicts",
    "url": "https://www.siasat.com/india-says-20-sailors-killed-in-middle-east-black-sea-conflicts-3593103/",
    "kilde": "GDELT",
@@ -1387,34 +1568,6 @@
    ],
    "matchede_ord": [
     "black sea"
-   ]
-  },
-  {
-   "tittel": "Mapping 150 ship attacks in Strait of Hormuz and beyond amid Iran-US war  - Dominican Republic Post – Caribbean News, Business, Travel & Culture",
-   "url": "https://dominicanrepublicpost.com/mapping-150-ship-attacks-in-strait-of-hormuz-and-beyond-amid-iran-us-war/",
-   "kilde": "GDELT",
-   "domene": "dominicanrepublicpost.com",
-   "publisert": "2026-12-04T08:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Mapping 150 ship attacks in Strait of Hormuz and beyond amid Iran-US war | Infographic News",
-   "url": "https://www.aljazeera.com/news/2026/12/4/mapping-150-ship-attacks-in-strait-of-hormuz-and-beyond-amid-iran-us-war",
-   "kilde": "GDELT",
-   "domene": "aljazeera.com",
-   "publisert": "2026-12-04T08:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
    ]
   },
   {
@@ -1567,20 +1720,6 @@
    ],
    "matchede_ord": [
     "trade war"
-   ]
-  },
-  {
-   "tittel": "Abdul El-Sayed, Strait of Hormuz and more among the most mispronounced words of a difficult 2026",
-   "url": "https://www.hindustantimes.com/world-news/abdul-el-sayed-strait-of-hormuz-and-more-among-the-most-mispronounced-words-of-a-difficult-2026-babbel-dictionary-101796348335877.html",
-   "kilde": "GDELT",
-   "domene": "hindustantimes.com",
-   "publisert": "2026-12-04T05:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
    ]
   },
   {
