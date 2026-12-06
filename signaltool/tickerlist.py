@@ -310,7 +310,7 @@ def _counts(snap: dict) -> dict[str, dict[str, int]]:
     return out
 
 
-def filter_row(snap: dict) -> str:
+def filter_row(snap: dict, colhead: str = "") -> str:
     c = _counts(snap)
     n_flag_all = len(EV.red_rows(snap))
     # Annet «Røde flagg»: vis antall i lista; flag_block har fortsatt hele Oslo-settet
@@ -351,9 +351,11 @@ def filter_row(snap: dict) -> str:
         f'<button type="button" class="tf-mine" id="tf-mine" aria-pressed="false">★ Mine</button>'
         f'{annet_dd}'
         f'</div>'
+        f'{colhead}'
+        f'</div>'
+        # UxBot 06.12: brikker og tellelinje under den låste headeren (søk + filter + kolonneheader maks 88/56 px)
         f'<div class="tf-chips" id="tf-chips" hidden></div>'
         f'{count_line(total, total, per=per)}'
-        f'</div>'
         f'<div class="tf-sheet-bg" id="tf-sheet-bg" hidden></div>'
         f'<div class="tf-sheet" id="tf-sheet" role="dialog" aria-label="Filter" hidden>'
         f'<div class="tf-sheet-head"><h2>Filter</h2>'

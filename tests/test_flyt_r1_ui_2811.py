@@ -143,7 +143,7 @@ def test_c1_c2_official_390_1280(official_preview):
         page.on("response", lambda r: failed.append((r.status, r.url)) if r.status >= 400 else None)
 
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.wait_for_timeout(300)
         labs = _labs(page)
@@ -176,7 +176,7 @@ def test_c1_c2_official_390_1280(official_preview):
 
         # 390: ingen selskaper-kolonne
         page.set_viewport_size({"width": 390, "height": 844})
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.wait_for_timeout(300)
         labs390 = _labs(page)
@@ -200,7 +200,7 @@ def test_c3_liste_gics_mangler_data(official_preview):
         browser = _launch(p)
         page = browser.new_page()
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.locator("#flyt-liste").click()
         page.wait_for_timeout(250)
@@ -274,7 +274,7 @@ def test_c7_testdata_3_og_60(td3, td60):
             failed = []
             page.on("response", lambda r: failed.append((r.status, r.url)) if r.status >= 400 else None)
             page.set_viewport_size({"width": w, "height": h})
-            page.goto(f"{url}/flyt.html", wait_until="networkidle")
+            page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
             page.wait_for_selector(".flyt-lab")
             page.wait_for_timeout(300)
             labs = _labs(page)
@@ -300,7 +300,7 @@ def test_c7_testdata_3_og_60(td3, td60):
         # Liste 60: upubliserte nederst, ikke i scenen
         _, url60 = td60
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.goto(f"{url60}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url60}/flyt.html?oversikt=1", wait_until="networkidle")
         page.locator("#flyt-liste").click()
         page.wait_for_timeout(300)
         page.screenshot(path=str(SHOTS / "r1_td60_1280_liste.png"), full_page=False)

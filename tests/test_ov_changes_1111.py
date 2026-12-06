@@ -72,8 +72,9 @@ def test_ut_chips_subtext_and_no_price_group(tmp_path):
     h = C.strip_html({"tickers": [{"ticker": "N"}, {"ticker": "B"}]}, path=p, exits_path=ex)
     assert "Siden 09.11: 1 inn · 4 ut · 0 står fortsatt" in h
     assert '<span class="chg-why">Ut 10.11: grunn ikke logget</span>' in h                       # A: ingen kode
-    assert '<span class="chg-why">Ut 10.11: Score under grensen (3,1 → −0,2)</span>' in h
-    assert '<span class="chg-why">Ut 10.11: Ikke lenger blant de 60 høyeste (score 2,4)</span>' in h
+    # UxBot 06.12 (D): below_threshold → «signal borte»; out_of_top60 med ny score ≥ gammel → «skjøvet ut av andre»
+    assert '<span class="chg-why">Ut 10.11: signal borte</span>' in h
+    assert '<span class="chg-why">Ut 10.11: skjøvet ut av andre</span>' in h
     assert "<h3>Ut (3)</h3>" in h and "<h3>Ute pga. manglende kurs (1)</h3>" in h
     assert h.index("<h3>Ut (3)") < h.index("Ute pga. manglende kurs") < h.index('<span class="chg-why">Ut 10.11: Mangler kurs</span>')
     assert '<a class="chg-c" href="ticker/N.html">' in h and '<span class="chg-c chg-np"><span class="chg-g" aria-hidden="true">−</span><span class="chg-t">A</span>' in h
@@ -209,8 +210,9 @@ def test_every_exit_one_chip_and_chip_count_equals_strip(tmp_path):
     n_ut = int(re.search(r"(\d+) ut ·", h).group(1))
     why = re.findall(r'<span class="chg-why">Ut 10\.11: ([^<]+)</span>', h)
     assert len(why) == n_ut == 5
-    allowed = {"grunn ikke logget", "Ikke børsnotert", "Flyttet til temakartet", "Mangler kurs"}
-    assert all(w in allowed or w.startswith(("Score under grensen (", "Ikke lenger blant de 60 høyeste (score ")) for w in why)
+    # UxBot 06.12 (D): out_of_top60/below_threshold har nye brikketekster; øvrige koder beholder de godkjente tekstene
+    allowed = {"grunn ikke logget", "Ikke børsnotert", "Flyttet til temakartet", "Mangler kurs", "skjøvet ut av andre", "lavere poeng", "signal borte"}
+    assert all(w in allowed or w.startswith("Ikke lenger blant de 60 høyeste (score ") for w in why)
 
 
 def test_built_overview_strip_matches_candidate_table(tmp_path, monkeypatch):

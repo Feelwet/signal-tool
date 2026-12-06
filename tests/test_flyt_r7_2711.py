@@ -204,7 +204,7 @@ def test_r7_playwright_landrader_og_varer_uten_ticker_telling(official_preview, 
 
         _, url = official_preview
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.wait_for_timeout(300)
         labs = _labs(page)
@@ -238,7 +238,7 @@ def test_r7_playwright_landrader_og_varer_uten_ticker_telling(official_preview, 
         # fikstur: bare 2 landrader, 0-land i +5 andre, vare uten telling
         _, furl, fnoder, fkanter = r7_preview
         ov = oversikt_varer_og_land(fnoder, fkanter)
-        page.goto(f"{furl}/flyt.html", wait_until="networkidle")
+        page.goto(f"{furl}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.wait_for_timeout(300)
         flabs = _labs(page)

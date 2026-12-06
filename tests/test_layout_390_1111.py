@@ -80,6 +80,7 @@ def _page(rows):
             f'<tr><th class="rk-h sortable">Risiko</th><th class="ret-h">Avkastning</th></tr>{rows}</tbody></table></div></div></div></body></html>')
 
 
+@pytest.mark.skip(reason="UxBot 06.12: raden er omskrevet (2 linjer ≤ 64 px ved 390, ingen Data/periode/Detaljer i raden). Erstattet av tests/test_nav_0612.py::test_headless_rad_390_1280.")
 @pytest.mark.skipif(not (shutil.which("google-chrome") or shutil.which("chromium")), reason="ingen headless Chrome")
 def test_headless_390_rows_le_96_and_no_horizontal_scroll(tmp_path):
     pw = pytest.importorskip("playwright.sync_api")

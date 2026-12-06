@@ -404,7 +404,8 @@ def strip_html(snap: dict | None = None, path: Path | None = None, exits_path: P
     line = f'Siden {_dm(dd["prev"])}: {len(dd["inn"])} inn · {len(dd["ut"])} ut · {len(dd["stay"])} står fortsatt'
     np_ = [t for t in dd["ut"] if (ex.get((dd["last"], t)) or {}).get("code") == "no_price"]
     ut = [t for t in dd["ut"] if t not in np_]
-    sub = lambda t: f'Ut {_dm(dd["last"])}: {ut_text(dd["last"], t, ex, nr)}'
+    from .graf0612 import chip_text, EXITS_LINK
+    sub = lambda t: f'Ut {_dm(dd["last"])}: {chip_text(ex.get((dd["last"], t))) or nr}'   # UxBot 06.12 (D): andre linje 12 px, tekst etter kode
 
     def grp(name, chips, n):   # UxBot 11.11: tom gruppe skjules helt (ingen overskrift, ingen plassholder); tallet i stripen står
         if not chips:
@@ -415,7 +416,7 @@ def strip_html(snap: dict | None = None, path: Path | None = None, exits_path: P
     if np_:
         g += grp(NO_PRICE_HEAD, [_chip(t, "−", pages, sub(t)) for t in np_], len(np_))
     return (f'<details class="ov-chg" data-last="{E(dd["last"])}" data-prev="{E(dd["prev"])}"><summary><span class="chg-l">{E(line)}</span></summary>'
-            f'<div class="chg-p">{g}</div></details>')
+            f'<div class="chg-p">{g}</div></details>' + EXITS_LINK)
 
 
 STRIP_RE = re.compile(r'<details class="ov-chg" data-last="(\d{4}-\d\d-\d\d)" data-prev="(\d{4}-\d\d-\d\d)"><summary><span class="chg-l">'

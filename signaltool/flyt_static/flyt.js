@@ -384,7 +384,9 @@ function parseFokus() {
   const u = new URL(location.href);
   return u.searchParams.get('fokus');
 }
-function setFokusUrl(id, push = true) {
+function setFokusUrl(id, push = false) {
+  // UxBot 06.12: fokusbytter erstatter historikksteget (replaceState), så tilbake går ut av Flyt.
+  push = false;
   const u = new URL(location.href);
   if (id) u.searchParams.set('fokus', id);
   else u.searchParams.delete('fokus');
@@ -855,11 +857,12 @@ function layout(visu) {
         pos.set(node.id, { x, y, z: 0, hop: x > W / 2 ? 1 : 0, labH });
       });
     };
+    // UxBot 06.12: zoom-kolonnen står nederst til høyre; venstre marg 16, høyre marg = zoom-kolonnen + 8.
     const zoomEl = document.querySelector('.flyt-zoom');
     const sceneBox = el.scene.getBoundingClientRect();
-    const zoomRight = zoomEl && sceneBox.width
-      ? Math.max(0, zoomEl.getBoundingClientRect().right - sceneBox.left)
-      : 16 + zoomW;
+    const zr = zoomEl && sceneBox.width && getComputedStyle(zoomEl).display !== 'none' ? zoomEl.getBoundingClientRect() : null;
+    const leftM = 16;
+    const rightM = zr && zr.width ? Math.max(16, sceneBox.right - zr.left + 8) : 16;
     const three = !!(visu.showSelskaper && isWide());
     const headY = 16 + 9;
     const colStart = 16 + 18 + 8;
@@ -867,15 +870,15 @@ function layout(visu) {
     const landH = W < 500 ? 68 : 50;
     const selH = 44;
     let xL, xM, xR;
+    const inner = Math.max(80, W - leftM - rightM);
     if (three) {
-      const span = Math.max(80, W - zoomRight - 24);
-      xL = zoomRight + 24 + span * 0.12;
-      xM = zoomRight + 24 + span * 0.50;
-      xR = zoomRight + 24 + span * 0.82;
+      xL = leftM + inner * 0.14;
+      xM = leftM + inner * 0.50;
+      xR = leftM + inner * 0.84;
     } else {
       const narrow = W < 500;
-      xL = narrow ? zoomRight + (W - zoomRight) * 0.28 : Math.max(W * 0.32, zoomRight + 70);
-      xR = narrow ? zoomRight + (W - zoomRight) * 0.78 : W * 0.72;
+      xL = narrow ? leftM + inner * 0.25 : leftM + inner * 0.30;
+      xR = narrow ? leftM + inner * 0.75 : leftM + inner * 0.72;
     }
     pos.set('__varer_h', { x: xL, y: headY, z: 0, hop: 0, heading: visu.heading || ('Varer (' + visu.varerN + ')') });
     if (three) pos.set('__selskaper_h', { x: xM, y: headY, z: 0, hop: 0, heading: visu.selskaperHeading || ('Selskaper (' + (visu.selskaperN || sels.filter(isSelskap).length) + ')') });
@@ -2088,6 +2091,7 @@ function want3D() {
 function redraw() {
   sizeScene();
   vis = visibleSet(fokus);
+  syncKartAvail();
   // UxBot 18:16 (V1) og 20:12 (AVVIK 3): vare-fokus, og selskapsfokus ved 1280, er 2D uten +, − og Tilbakestill.
   // Selskapsfokus ved 390 beholder knappene og det gamle oppsettet.
   const zoomStack = document.querySelector('.flyt-zoom');
@@ -2108,6 +2112,53 @@ function redraw() {
     }
   }
   if (vis.missingChain && vis.focus) renderPanel(vis.focus);
+  placeZoom();
+}
+
+// UxBot 06.12: zoomsøylen står nederst til høyre i kartet, 16 px fra synlig kartkant. Synlig kant = kartbunn,
+// skjermbunn, toppen av bunnmenyen eller toppen av panelet (arket ved 390) — det som er høyest. Ellers havner
+// «Tilbakestill» bak menyen eller panelet.
+function placeZoom() {
+  const z = document.querySelector('.flyt-zoom');
+  const w = document.getElementById('flyt-stage-wrap');
+  if (!z || !w || z.style.display === 'none') return;
+  const r = w.getBoundingClientRect();
+  if (!r.height) return;
+  let lim = Math.min(r.bottom, window.innerHeight);
+  const tb = document.querySelector('nav.tabbar');
+  if (tb && getComputedStyle(tb).display !== 'none') { const t = tb.getBoundingClientRect(); if (t.height && t.top < lim) lim = t.top; }
+  const p = document.getElementById('flyt-panel');
+  if (p && !p.hidden) {
+    const q = p.getBoundingClientRect();
+    const zx = r.right - 16 - z.offsetWidth / 2;
+    if (q.height && q.left < zx && q.right > zx && q.top < lim && q.bottom > r.top) lim = q.top;
+  }
+  const maxOff = Math.max(16, r.height - z.offsetHeight - 16);
+  const off = Math.min(maxOff, Math.max(16, r.bottom - lim + 16));
+  z.style.setProperty('bottom', Math.round(off) + 'px', 'important');
+}
+let zoomRaf = 0;
+function placeZoomSoon() { if (!zoomRaf) zoomRaf = requestAnimationFrame(() => { zoomRaf = 0; placeZoom(); }); }
+
+function kantTall(v) { return (v && Array.isArray(v.edges)) ? v.edges.length : 0; }
+// UxBot 06.12: så lenge kartet ikke tegner linjer (0 kanter), skjules «Kart» helt og siden viser bare «Liste».
+let autoListe = false;
+function syncKartAvail() {
+  const ingen = !vis.overview && kantTall(vis) === 0;   // «0 kanter for fokus»; oversikten (?oversikt=1) har egne kolonner
+  if (!ingen && autoListe && mode === 'liste') {
+    autoListe = false; mode = 'kart';
+    el.kart.classList.add('on'); el.liste.classList.remove('on'); el.kart.setAttribute('aria-pressed', 'true'); el.liste.setAttribute('aria-pressed', 'false');
+    el.listView.hidden = true; el.wrap.style.display = '';
+  }
+  el.kart.hidden = ingen;
+  el.kart.style.display = ingen ? 'none' : '';
+  document.body.classList.toggle('flyt-uten-kart', ingen);
+  if (ingen && mode === 'kart') { autoListe = true; mode = 'liste'; el.kart.classList.remove('on'); el.liste.classList.add('on'); el.kart.setAttribute('aria-pressed', 'false'); el.liste.setAttribute('aria-pressed', 'true');
+    // showList() lukker og tømmer panelet; panelets innhold (f.eks. «Mangler data») og åpen/lukket-tilstand beholdes uendret.
+    const kids = Array.from(el.pbody.childNodes), wasHidden = el.panel.hidden, cls = el.panel.className;
+    showList();
+    el.pbody.replaceChildren(...kids); el.panel.hidden = wasHidden; el.panel.className = cls;
+  }
 }
 
 function showList(force) {
@@ -2389,7 +2440,7 @@ function applyScenario(id) {
 
 function bind() {
   el.kart.addEventListener('click', () => { if (!webgl && !hasWebGL()) { mode = 'liste'; } else mode = 'kart'; syncToggle(); });
-  el.liste.addEventListener('click', () => { listFilter = null; mode = 'liste'; syncToggle(); });
+  el.liste.addEventListener('click', () => { listFilter = null; autoListe = false; mode = 'liste'; syncToggle(); });
   el.hvis.addEventListener('click', () => {
     const on = el.hvisBox.hidden;
     el.hvisBox.hidden = !on;
@@ -2532,13 +2583,18 @@ async function init() {
   fillSearch();
   fillChips();
   bind();
-  const qf = parseFokus();
+  const visOversikt = new URL(location.href).searchParams.get('oversikt') === '1';
+  const qf = parseFokus() || ((!visOversikt && meta.default_fokus && universe.includes(meta.default_fokus)) ? meta.default_fokus : null);
   start = { zoom: 1, yaw: 0, pitch: is3d ? Math.PI / 18 : 0, fokus: qf ? resolveFokus(qf) : null };
   pitch = start.pitch;
   syncToggle();
   sizeScene();
   if (qf) go(qf, false, true);
   else redraw();
+  window.addEventListener('resize', placeZoomSoon);
+  document.addEventListener('scroll', placeZoomSoon, true);
+  if (el.panel && window.ResizeObserver) new ResizeObserver(placeZoomSoon).observe(el.panel);
+  if (el.panel && window.MutationObserver) new MutationObserver(placeZoomSoon).observe(el.panel, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
 }
 
 window.__flyt = { onNode, applyScenario, resetView, fillChips, selskaperOn, tickersOn, selskapCountLabel, tickerCountLabel,

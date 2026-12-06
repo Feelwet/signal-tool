@@ -261,7 +261,7 @@ def test_selskaper_overskrift_alltid_synlig_1280_og_liste_uten_status(official_s
     with sync_playwright() as p:
         b = _launch(p)
         page = b.new_page(viewport={"width": 1280, "height": 800})
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.wait_for_timeout(300)
         h = page.evaluate("""() => [...document.querySelectorAll('.flyt-col-h')].map(e => {
@@ -321,7 +321,7 @@ def test_selskaper_overskrift_synlig_ogsaa_med_1_rad(tmp_path):
         with sync_playwright() as p:
             b = _launch(p)
             page = b.new_page(viewport={"width": 1280, "height": 800})
-            page.goto(f"{url}/flyt.html", wait_until="networkidle")
+            page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
             page.wait_for_selector(".flyt-lab")
             page.wait_for_timeout(300)
             h = page.evaluate("""() => [...document.querySelectorAll('.flyt-col-h')].map(e => {

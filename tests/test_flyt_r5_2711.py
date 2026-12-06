@@ -200,7 +200,7 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
 
         # A: official k=0 → status hidden; fixture k≥1 → visible
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.wait_for_timeout(300)
         st = page.evaluate(
@@ -222,7 +222,7 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
         else:
             assert st["hidden"] is True or st["shown"] is False, st
 
-        page.goto(f"{furl}/flyt.html", wait_until="networkidle")
+        page.goto(f"{furl}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_timeout(300)
         st1 = page.evaluate(
             """() => {
@@ -238,7 +238,7 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
 
         # R4 + R5 1280 oversikt: Varer (n) og Land (n), samme y, til høyre for zoom,
         # EU-27 samme x som andre land, korrekt bøyning.
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.wait_for_timeout(400)
         noder, kanter, _ = _load_official()
@@ -272,8 +272,9 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
         assert abs(hv["y"] - hl["y"]) <= 1, (hv, hl)
         # øverst i scenen og til høyre for zoomknappene
         assert hv["y"] <= hv["sceneTop"] + 40, hv
-        assert hv["left"] >= hv["zoomRight"] - 2, hv
-        assert hl["left"] >= hl["zoomRight"] - 2, hl
+        # UxBot 06.12: zoom-kolonnen er flyttet nederst til høyre; overskriftene står over den
+        assert hv["y"] < hv["zoomTop"], hv
+        assert hl["y"] < hl["zoomTop"], hl
         land_xs = [L["x"] for L in meas["lands"] if L["id"] != "andre:oversikt" or True]
         # EU-27 samme x som andre land (andre-noden er også i landkolonnen)
         xs = [L["x"] for L in meas["lands"]]
@@ -351,7 +352,7 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
 
         # R2 + R3 + R7 ved 390
         page.set_viewport_size({"width": 390, "height": 844})
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.wait_for_timeout(400)
         r2 = page.evaluate(

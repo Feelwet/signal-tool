@@ -110,7 +110,7 @@ def test_andre_har_vanlig_nodefarge(srv):
     with pw.sync_playwright() as p:
         b = _launch(p)
         try:
-            for w, path in [(390, ""), (1280, ""), (390, "?fokus=NHY.OL"), (390, "?fokus=vare:raaolje"), (1280, "?fokus=NHY.OL")]:
+            for w, path in [(390, "?oversikt=1"), (1280, "?oversikt=1"), (390, "?fokus=NHY.OL"), (390, "?fokus=vare:raaolje"), (1280, "?fokus=NHY.OL")]:
                 pg = _visit(b, srv, w, path)
                 labs = pg.evaluate(LABS_JS)
                 andre = [x for x in labs if (x["id"] or "").startswith("andre:")]

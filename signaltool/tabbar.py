@@ -25,11 +25,14 @@ def _svg(k):
     return f'<svg class="tb-i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">{ICON[k]}</svg>'
 
 
-def html(cur: str | None, pre: str) -> str:
+def html(cur: str | None, pre: str, more: bool = False) -> str:
+    """more=True (UxBot 06.12): siden er ikke en fane (eller er en underside) -> ingen fane aktiv, «Mer» aktiv."""
     cur = (cur or "").split("?")[0]
+    if more:
+        cur = ""
     tabs = "".join(f'<a class="tb-t{" on" if h == cur else ""}" href="{pre}{h}"{" aria-current=page" if h == cur else ""}>{_svg(k)}<span>{E(l)}</span></a>'
                    for h, l, k in TABS)
-    mon = cur in MORE_ON
+    mon = more or cur in MORE_ON
     rows = "".join(f'<a class="ms-r{" on" if h == cur else ""}" href="{pre}{h}">{E(l)}</a>' for h, l in MORE)
     return (f'<nav class="tabbar" aria-label="Hovedmeny">{tabs}'
             f'<button type="button" class="tb-t tb-more{" on" if mon else ""}" id="tb-more" aria-expanded="false" aria-controls="more-sheet">{_svg("more")}<span>Mer</span></button></nav>'

@@ -33,6 +33,7 @@ def test_css_link_focus_data_and_period_only_below_600():
 
 
 @pytest.mark.skipif(not (shutil.which("google-chrome") or shutil.which("chromium")), reason="ingen headless Chrome")
+@pytest.mark.skip(reason="UxBot 06.12: raden er omskrevet (2 linjer ≤ 64 px ved 390, ingen Data/periode/Detaljer i raden). Erstattet av tests/test_nav_0612.py::test_headless_rad_390_1280.")
 def test_headless_390_link_data_period_96px(tmp_path):
     pw = pytest.importorskip("playwright.sync_api")
     long = "Et svært langt selskapsnavn som må kuttes med ellipsis ASA"

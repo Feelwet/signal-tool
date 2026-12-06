@@ -119,7 +119,7 @@ def test_layout_390_and_1280(preview):
         _check(page, 1280, 800, url, "flyt_1280.png")
         # oversikt uten fokus
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_timeout(300)
         page.screenshot(path=str(SHOTS / "flyt_1280_oversikt.png"), full_page=False)
         status = page.inner_text("#flyt-status")

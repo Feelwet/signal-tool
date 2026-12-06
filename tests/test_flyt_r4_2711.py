@@ -273,7 +273,7 @@ def test_r4_playwright_official_u_and_a(official_preview):
 
         # U1 1280 oversikt: Varer (4), 6 land + andre, 0 overlapp, scrollWidth
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.wait_for_timeout(400)
         ov = _overlap(page)
@@ -287,12 +287,20 @@ def test_r4_playwright_official_u_and_a(official_preview):
         # vare nodes don't say tickere? they might. Varer have ticker counts too.
         scroll = page.evaluate("() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, sh: document.documentElement.scrollHeight, ch: document.documentElement.clientHeight})")
         assert scroll["sw"] <= scroll["cw"] + 1, scroll
-        # U4 zoom øverst til venstre 16/16, ingenting under folden
+        # UxBot 06.12 (erstatter U4): zoom nederst til høyre, 16/16 fra kartkanten
         zoom = page.locator(".flyt-zoom").bounding_box()
-        scene = page.locator("#flyt-scene").bounding_box()
+        scene = page.locator("#flyt-stage-wrap").bounding_box()
         assert zoom and scene
-        assert abs(zoom["x"] - (scene["x"] + 16)) <= 2, zoom
-        assert abs(zoom["y"] - (scene["y"] + 16)) <= 2, zoom
+        assert abs((zoom["x"] + zoom["width"]) - (scene["x"] + scene["width"] - 16)) <= 2, (zoom, scene)
+        # bunn = 16 px over synlig kartbunn (kartbunn, skjermbunn eller toppen av bunnmenyen)
+        vis_bunn = page.evaluate("""() => {
+          const r = document.getElementById('flyt-stage-wrap').getBoundingClientRect();
+          let lim = Math.min(r.bottom, innerHeight);
+          const tb = document.querySelector('nav.tabbar');
+          if (tb && getComputedStyle(tb).display !== 'none') lim = Math.min(lim, tb.getBoundingClientRect().top);
+          return lim;
+        }""")
+        assert abs((zoom["y"] + zoom["height"]) - (vis_bunn - 16)) <= 2, (zoom, scene, vis_bunn)
         assert scroll["sh"] <= scroll["ch"] + 2, scroll
         # U5 typografi
         fonts = page.evaluate(
@@ -308,7 +316,7 @@ def test_r4_playwright_official_u_and_a(official_preview):
 
         # U1 390 oversikt
         page.set_viewport_size({"width": 390, "height": 844})
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_timeout(400)
         ov390 = _overlap(page)
         assert ov390["overlap"] == 0, ov390["pairs"]

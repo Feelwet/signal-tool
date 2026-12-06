@@ -1,0 +1,417 @@
+"""UxBot/AnalBot 06.12 (B–D): temagrafer på Trender, papirporteføljer (portefolje.html) og «Gått ut siste 30 d».
+
+Ingen nye avhengigheter: inline SVG + litt vanilla JS. Bare faktiske tall fra logs/ og dagshistorikken (yfinance, auto_adjust).
+"""
+from __future__ import annotations
+
+import csv
+import html
+import json
+import math
+from datetime import date, timedelta
+from pathlib import Path
+
+E = lambda x: html.escape("" if x is None else str(x))
+ROOT = Path(__file__).resolve().parent.parent
+LOGS = ROOT / "logs"
+GREY = "#8b98a5"
+EXITS = LOGS / "list_exits.csv"
+
+# ---------------------------------------------------------------- felles
+
+
+def _dm(d) -> str:
+    s = str(d or "")[:10]
+    return f"{s[8:10]}.{s[5:7]}" if len(s) == 10 else s
+
+
+def _f(x):
+    try:
+        v = float(x)
+        return v if math.isfinite(v) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _read(path: Path) -> list[dict]:
+    try:
+        with open(path, newline="") as fh:
+            return list(csv.DictReader(fh))
+    except FileNotFoundError:
+        return []
+
+
+def _nb(v: float, d: int = 1) -> str:
+    return f"{v:.{d}f}".replace(".", ",").replace("-", "−")
+
+
+def _kr(v: float) -> str:
+    return f"{v:,.0f}".replace(",", "\u00a0") + " kr"
+
+
+# Børsfri dager som kan treffe 20-dagershorisonten (utganger fra 11.11.2026). Sjekket 06.12.2026:
+#   Oslo: Euronext 2026 Holiday Calendar (connect2.euronext.com, IF251107CADE) – stengt 24., 25. og 31.12.2026; 1.1.2027 nyttårsdag.
+#   USA: nyse.com/trade/hours-calendars – 26.11.2026 (Thanksgiving), 25.12.2026, 1.1.2027, 18.1.2027 (MLK), 15.2.2027.
+#   Øvrige europeiske børser (.DE/.ST/.CO/.L): 24., 25., 31.12 og 1.1 brukes som tilnærming.
+HOLIDAYS = {
+    "OL": {"2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"},
+    "US": {"2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15"},
+    "EU": {"2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"},
+}
+
+
+def _cal(ticker: str) -> set:
+    if ticker.endswith(".OL"):
+        return HOLIDAYS["OL"]
+    return HOLIDAYS["US"] if "." not in ticker else HOLIDAYS["EU"]
+
+
+def add_bdays(d: date, n: int, ticker: str = "") -> date:
+    """n handelsdager etter d (man–fre minus børsfri dager for tickerens børs)."""
+    hol = _cal(ticker) if ticker else set()
+    while n > 0:
+        d += timedelta(days=1)
+        if d.weekday() < 5 and d.isoformat() not in hol:
+            n -= 1
+    return d
+
+
+def bdays_between(a: date, b: date) -> int:
+    """Handelsdager (man–fre) i (a, b]."""
+    n, d = 0, a
+    while d < b:
+        d += timedelta(days=1)
+        n += d.weekday() < 5 and d.isoformat() not in HOLIDAYS["OL"]
+    return n
+
+
+# ---------------------------------------------------------------- B: temagrafer
+TEMA_N = 60          # punkter (dag 0 … dag 59)
+TEMA_MIN_N = 5
+TEMA_FLAG = 0.40     # |dagsutslag| ≥ 40 % uten bekreftelse fra annen kilde → FLAG
+TEMA_NOTE = "Likevektet sluttkurs, 60 d, n={n} · per {per} · ikke et signal"
+
+
+def tema_members() -> list[tuple[str, str, list[str]]]:
+    """Faste medlemslister (themes.THEMES, fast rekkefølge): (key, navn, tickere). Ikke nyhetsmatchingen."""
+    from .themes import THEMES
+    return [(t.key, t.name, list(t.all_tickers)) for t in THEMES]
+
+
+def fetch_tema_closes(members) -> dict:
+    """Justert sluttkurs fra dagshistorikken (samme nedlasting som categories: _download_close, auto_adjust=True)."""
+    from .categories import _download_close
+    return _download_close(sorted({t for _, _, ts in members for t in ts}), period="6mo")
+
+
+def tema_series(closes: dict, members, n: int = TEMA_N, confirmed: set | None = None) -> list[dict]:
+    """Én post per tema i fast rekkefølge.
+
+    Datoaksen: de siste n datoene der mer enn halvparten av medlemmene har sluttkurs (helligdager på én børs
+    fjerner ikke hele temaet). Lista fryses på dag 0 (første dato). En aksje som mangler kurs én av dagene tas
+    ut av hele grafen. n < 5: ingen graf. |dagsutslag| ≥ 40 % uten bekreftelse (confirmed) → FLAG, ingen graf.
+    """
+    confirmed = confirmed or set()
+    out = []
+    for key, name, tickers in members:
+        ser = {}
+        for t in tickers:
+            s = closes.get(t)
+            if s is None or not len(s):
+                continue
+            ser[t] = {str(i)[:10]: _f(v) for i, v in s.items() if _f(v) is not None and _f(v) > 0}
+        cnt: dict[str, int] = {}
+        for m in ser.values():
+            for d in m:
+                cnt[d] = cnt.get(d, 0) + 1
+        axis = sorted(d for d, c in cnt.items() if c * 2 > len(tickers))[-n:]
+        rec = {"key": key, "navn": name, "medlemmer": tickers, "datoer": axis, "dag0": axis[0] if axis else None,
+               "per": axis[-1] if axis else None, "brukt": [], "uten_kurs": [], "flagg": [], "status": "ok", "indeks": []}
+        if len(axis) < n:
+            rec["status"] = "for_kort"
+        for t in tickers:
+            m = ser.get(t) or {}
+            (rec["brukt"] if axis and all(d in m for d in axis) else rec["uten_kurs"]).append(t)
+        rec["n"] = len(rec["brukt"])
+        for t in rec["brukt"]:
+            v = [ser[t][d] for d in axis]
+            for i in range(1, len(v)):
+                r = v[i] / v[i - 1] - 1
+                if abs(r) >= TEMA_FLAG and (t, axis[i]) not in confirmed:
+                    rec["flagg"].append({"ticker": t, "dato": axis[i], "utslag_pct": round(100 * r, 1)})
+        if rec["status"] == "ok" and rec["n"] < TEMA_MIN_N:
+            rec["status"] = "n_under_5"
+        if rec["status"] == "ok" and rec["flagg"]:
+            rec["status"] = "FLAG"
+        if rec["status"] == "ok":
+            base = {t: ser[t][axis[0]] for t in rec["brukt"]}
+            rec["indeks"] = [round(100 * sum(ser[t][d] / base[t] for t in rec["brukt"]) / rec["n"], 3) for d in axis]
+        out.append(rec)
+    return out
+
+
+def _poly(vals, w=1000.0, h=100.0, pad=4.0, lo=None, hi=None):
+    lo = min(vals) if lo is None else lo
+    hi = max(vals) if hi is None else hi
+    if hi <= lo:
+        lo, hi = lo - 1, hi + 1
+    k = len(vals)
+    return " ".join(f"{(w * i / (k - 1) if k > 1 else w / 2):.1f},{(h - pad - (h - 2 * pad) * (v - lo) / (hi - lo)):.1f}"
+                    for i, v in enumerate(vals))
+
+
+def tema_html(recs: list[dict]) -> str:
+    cards = []
+    for r in recs:
+        head = f'<h3 class="tgt-h">{E(r["navn"])}</h3>'
+        if r["status"] == "ok":
+            v = r["indeks"]
+            lo, hi = min(v + [100.0]), max(v + [100.0])
+            y100 = 96 - 92 * (100 - lo) / (hi - lo) if hi > lo else 50
+            svg = (f'<svg class="tgt-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="{GREY}">'
+                   f'<line x1="0" x2="1000" y1="{y100:.1f}" y2="{y100:.1f}" stroke-dasharray="2 4" stroke-width="1" vector-effect="non-scaling-stroke"/>'
+                   f'<polyline points="{_poly(v, lo=lo, hi=hi)}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>')
+            last = v[-1]
+            body = (f'<div class="tgt-plot" role="img" aria-label="{E(r["navn"])}: {_nb(last)} (start 100)">{svg}'
+                    f'<span class="tgt-v">{_nb(last)}</span></div>'
+                    f'<p class="tgt-note">{E(TEMA_NOTE.format(n=r["n"], per=_dm(r["per"])))}</p>')
+        elif r["status"] == "FLAG":
+            fl = ", ".join(f'{f["ticker"]} {_dm(f["dato"])} ({_nb(f["utslag_pct"], 0)} %)' for f in r["flagg"])
+            body = f'<p class="tgt-miss">FLAG: dagsutslag ≥ 40 % uten bekreftelse ({E(fl)}). Ingen graf.</p>'
+        elif r["status"] == "n_under_5":
+            body = f'<p class="tgt-miss">n={r["n"]} med kurs alle {TEMA_N} dager (under 5). Ingen graf.</p>'
+        else:
+            body = f'<p class="tgt-miss">Under {TEMA_N} dager med kurs. Ingen graf.</p>'
+        cards.append(f'<figure class="tgt tgt-{E(r["status"])}" data-tema="{E(r["key"])}">{head}{body}</figure>')
+    return ('<section class="tgt-wrap" aria-label="Temagrafer"><h2 class="tgt-t">Temaer (faste lister)</h2>'
+            f'<div class="tgt-grid">{"".join(cards)}</div></section>')
+
+
+# ---------------------------------------------------------------- C: papirporteføljer
+PF_START = "2026-10-29"
+PF_BOOKS = (("hoy_risiko_v1", "hoy_risiko_v1", "solid"), ("kontroll_tilfeldig_v1", "kontroll_tilfeldig_v1", "dot"))
+PF_DASH = {"solid": "", "dot": ' stroke-dasharray="1.5 4" stroke-linecap="round"', "dash": ' stroke-dasharray="7 5"'}
+PF_INK = {"solid": "#cbd5e1", "dot": "#cbd5e1", "dash": GREY}
+PF_NOTE = ("Papirporteføljer, ikke ekte penger. {nd} handelsdager, ingen test av om reglene treffer. Kontroll = tilfeldige kjøp. "
+           "Etter kurtasje/spread 0,2 % per vei (0,5 % illikvide). Sluttkurs per {per} · kjørt {kj}")
+
+
+def _nav(book: str, logs: Path) -> list[dict]:
+    p = logs / ("portfolio_nav.csv" if book == "rules_v1" else f"portfolio_{book}_nav.csv")
+    return [r for r in _read(p) if (r.get("rules_version") or book) == book and r.get("date")]
+
+
+def _fills(book: str, logs: Path) -> int:
+    p = logs / ("portfolio_trades.csv" if book == "rules_v1" else f"portfolio_{book}_trades.csv")
+    return sum(1 for r in _read(p) if r.get("event") == "fill")
+
+
+def _norm(rows: list[dict], col: str, start: str) -> list[tuple[str, float, float]]:
+    rows = [r for r in rows if r["date"] >= start and _f(r.get(col)) is not None]
+    if not rows or rows[0]["date"] != start:
+        return []
+    b = _f(rows[0][col])
+    return [(r["date"], round(100 * _f(r[col]) / b, 4), _f(r[col])) for r in rows]
+
+
+def max_fall(vals: list[float]) -> float:
+    """Største fall fra topp (prosent, ≤ 0) på den normaliserte serien."""
+    top, worst = -math.inf, 0.0
+    for v in vals:
+        top = max(top, v)
+        worst = min(worst, v / top - 1)
+    return round(100 * worst, 2)
+
+
+def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
+    books = {}
+    for key, _, style in PF_BOOKS:
+        rows = _nav(key, logs)
+        s = _norm(rows, "nav", start)
+        last = rows[-1] if rows else {}
+        books[key] = {"stil": style, "serie": [{"dato": d, "norm": v, "nav_kr": kr} for d, v, kr in s],
+                      "slutt_norm": s[-1][1] if s else None, "siden_start_pct": round(s[-1][1] - 100, 2) if s else None,
+                      "storste_fall_pct": max_fall([v for _, v, _ in s]) if s else None,
+                      "verdi_kr": _f(last.get("nav")), "apne": int(_f(last.get("n_open")) or 0) if last else None,
+                      "handler": _fills(key, logs), "kilde": f"logs/portfolio_{key}_nav.csv (nav), _trades.csv (event=fill)"}
+    hb = _nav("hoy_risiko_v1", logs)
+    bi = _norm(hb, "bench_index", start)
+    kb = _norm(_nav("kontroll_tilfeldig_v1", logs), "bench_index", start)
+    idx = {"stil": "dash", "serie": [{"dato": d, "norm": v} for d, v, _ in bi], "slutt_norm": bi[-1][1] if bi else None,
+           "siden_start_pct": round(bi[-1][1] - 100, 2) if bi else None,
+           "storste_fall_pct": max_fall([v for _, v, _ in bi]) if bi else None,
+           "kilde": "bench_index i logs/portfolio_hoy_risiko_v1_nav.csv, renormalisert til 100 på 29.10",
+           "kontroll_bench_index": [{"dato": d, "norm": v} for d, v, _ in kb]}
+    rr = _nav("rules_v1", logs)
+    rs = _norm(rr, "nav", start)
+    rules = {"handler": _fills("rules_v1", logs), "verdi_kr": _f(rr[-1]["nav"]) if rr else None,
+             "apne": int(_f(rr[-1].get("n_open")) or 0) if rr else None,
+             "siden_start_pct": round(rs[-1][1] - 100, 2) if rs else None,
+             "storste_fall_pct": max_fall([v for _, v, _ in rs]) if rs else None, "kilde": "logs/portfolio_nav.csv (rules_v1)"}
+    per = max((r.get("price_date") or "" for r in _read(logs / "portfolio_closes.csv")), default="") or None
+    nd = bdays_between(date.fromisoformat(start), date.fromisoformat(per)) if per else None
+    return {"start": start, "sluttkurs_per": per, "handelsdager": nd, "bøker": books, "indeks": idx, "rules_v1": rules}
+
+
+def _ticks(dates: list[str], k: int) -> list[str]:
+    if len(dates) <= k:
+        return dates
+    return [dates[round(i * (len(dates) - 1) / (k - 1))] for i in range(k)]
+
+
+def portfolio_svg(pd_: dict) -> str:
+    lines = [(k, b) for k, b in pd_["bøker"].items() if b["serie"]] + ([("indeks", pd_["indeks"])] if pd_["indeks"]["serie"] else [])
+    if not lines:
+        return '<p class="pf6-miss">Ingen NAV-serie fra 29.10.</p>'
+    dates = sorted({p["dato"] for _, b in lines for p in b["serie"]})
+    d0, d1 = date.fromisoformat(dates[0]), date.fromisoformat(dates[-1])
+    span = max(1, (d1 - d0).days)
+    X = lambda d: 1000 * (date.fromisoformat(d) - d0).days / span
+    vals = [p["norm"] for _, b in lines for p in b["serie"]]
+    lo, hi = min(vals + [100.0]), max(vals + [100.0])
+    pad = max(0.5, (hi - lo) * 0.08)
+    lo, hi = lo - pad, hi + pad
+    Y = lambda v: 100 - 100 * (v - lo) / (hi - lo)
+    grid = [lo + pad, (lo + hi) / 2, hi - pad]
+    inner = "".join(f'<line class="pf6-grid" x1="0" x2="1000" y1="{Y(g):.2f}" y2="{Y(g):.2f}" stroke="#2a3441" stroke-width="1" vector-effect="non-scaling-stroke"/>' for g in grid)
+    ends = []
+    for k, b in lines:
+        pts = " ".join(f'{X(p["dato"]):.1f},{Y(p["norm"]):.2f}' for p in b["serie"])
+        inner += (f'<polyline class="pf6-l" data-k="{E(k)}" points="{pts}" stroke="{PF_INK[b["stil"]]}" stroke-width="2"'
+                  f'{PF_DASH[b["stil"]]} fill="none" vector-effect="non-scaling-stroke"/>')
+        ends.append([Y(b["serie"][-1]["norm"]), k, b["serie"][-1]["norm"]])
+    ends.sort()
+    for i in range(1, len(ends)):   # navn ved linjeslutt: minst 14 % av høyden mellom etikettene
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 14)
+    labs = "".join(f'<span class="pf6-end" style="top:{y:.1f}%">{E(k)} {_nb(v)}</span>' for y, k, v in ends)
+    labs += "".join(f'<span class="pf6-y" style="top:{Y(g):.2f}%">{_nb(g)}</span>' for g in grid)
+    labs += "".join(f'<span class="pf6-x pf6-x4" style="left:{X(d) / 10:.2f}%">{_dm(d)}</span>' for d in _ticks(dates, 4))
+    labs += "".join(f'<span class="pf6-x pf6-x6" style="left:{X(d) / 10:.2f}%">{_dm(d)}</span>' for d in _ticks(dates, 6))
+    data = {"x": [X(d) / 10 for d in dates], "d": [_dm(d) for d in dates],
+            "l": [{"k": k, "v": [next((p["norm"] for p in b["serie"] if p["dato"] == d), None) for d in dates],
+                   "kr": [next((p.get("nav_kr") for p in b["serie"] if p["dato"] == d), None) for d in dates]} for k, b in lines]}
+    svg = (f'<svg class="pf6-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">{inner}</svg>')
+    return (f'<div class="pf6-plot" role="img" aria-label="Normalisert verdi fra 29.10 (100)" data-pf=\'{E(json.dumps(data, separators=(",", ":")))}\'>'
+            f'{svg}{labs}<div class="pf6-vl" hidden></div><div class="pf6-box" hidden></div></div>')
+
+
+def portfolio_html(pd_: dict, kjort: str) -> str:
+    def pc(v):
+        return "–" if v is None else f"{_nb(v)} %"
+    rows = []
+    for k, b in pd_["bøker"].items():
+        rows.append(f'<tr><td>{E(k)}</td><td title="{_kr(b["verdi_kr"]) if b["verdi_kr"] is not None else ""}">{_kr(b["verdi_kr"]) if b["verdi_kr"] is not None else "–"}</td><td>{pc(b["siden_start_pct"])}</td>'
+                    f'<td>{pc(b["storste_fall_pct"])}</td><td>{b["apne"] if b["apne"] is not None else "–"}</td><td>{b["handler"]}</td></tr>')
+    ix = pd_["indeks"]
+    rows.append(f'<tr class="pf6-ix"><td title="bench_index">indeks</td><td>–</td><td>{pc(ix["siden_start_pct"])}</td><td>{pc(ix["storste_fall_pct"])}</td><td>–</td><td>–</td></tr>')
+    r = pd_["rules_v1"]
+    rows.append(f'<tr><td>rules_v1</td><td>{_kr(r["verdi_kr"]) if r["verdi_kr"] is not None else "–"}</td><td>{pc(r["siden_start_pct"])}</td>'
+                f'<td>{pc(r["storste_fall_pct"])}</td><td>{r["apne"] if r["apne"] is not None else "–"}</td>'
+                f'<td>{"0 handler ennå" if not r["handler"] else r["handler"]}</td></tr>')
+    note = PF_NOTE.format(nd=pd_["handelsdager"] if pd_["handelsdager"] is not None else "~30",
+                          per=_dm(pd_["sluttkurs_per"]), kj=E(kjort))
+    rules_note = f'rules_v1: {r["handler"]} handler siden {_dm(pd_["start"])}'
+    return (f'<section class="pf6" aria-label="Papirporteføljer"><h1>Papirporteføljer</h1>'
+            f'<figure class="pf6-fig">{portfolio_svg(pd_)}</figure>'
+            f'<p class="pf6-note">{E(note)}</p><p class="pf6-note pf6-rn">{E(rules_note)}</p>'
+            '<div class="pf6-tw"><table class="pf6-t"><thead><tr><th>Portefølje</th><th>Verdi</th><th>Siden start</th>'
+            f'<th>Største fall</th><th>Åpne</th><th>Handler</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
+
+
+PF_JS = r"""<script>(()=>{const p=document.querySelector('.pf6-plot');if(!p)return;let D;try{D=JSON.parse(p.dataset.pf)}catch(e){return}
+const vl=p.querySelector('.pf6-vl'),bx=p.querySelector('.pf6-box');const f=v=>v==null?'–':v.toFixed(1).replace('.',',');
+const kr=v=>v==null?'':Math.round(v).toLocaleString('nb-NO')+' kr';
+function show(cx){const r=p.getBoundingClientRect();const x=100*(cx-r.left)/r.width;let i=0,b=1e9;D.x.forEach((v,j)=>{const d=Math.abs(v-x);if(d<b){b=d;i=j}});
+vl.hidden=false;vl.style.left=D.x[i]+'%';bx.hidden=false;bx.innerHTML='<b>'+D.d[i]+'</b>'+D.l.map(l=>'<span>'+l.k+': '+f(l.v[i])+'</span>').join('');
+bx.title=D.l.filter(l=>l.kr[i]!=null).map(l=>l.k+': '+kr(l.kr[i])).join('\n');bx.style.left=(D.x[i]>55?'auto':'calc('+D.x[i]+'% + 8px)');bx.style.right=(D.x[i]>55?'calc('+(100-D.x[i])+'% + 8px)':'auto')}
+p.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')show(e.clientX)});p.addEventListener('click',e=>show(e.clientX));
+p.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){vl.hidden=true;bx.hidden=true}})})();</script>"""
+
+
+# ---------------------------------------------------------------- D: ut-brikker og «Gått ut siste 30 d»
+def chip_text(row: dict | None) -> str:
+    """UxBot 06.12: andre linje på ut-brikken. Andre koder: dagens godkjente tekst (ov_changes.reason_text)."""
+    from .ov_changes import reason_text
+    if not row:
+        return ""
+    c = (row.get("code") or "").strip()
+    o, n = _f(row.get("old_score")), _f(row.get("new_score"))
+    if c == "out_of_top60" and o is not None and n is not None:
+        return "skjøvet ut av andre" if n >= o else "lavere poeng"
+    if c == "below_threshold":
+        return "signal borte"
+    return reason_text(row)
+
+
+HORIZON = 20
+
+
+def exits_30d(today: str, path: Path | None = None) -> list[dict]:
+    t = date.fromisoformat(today)
+    out = []
+    for r in _read(path or EXITS):
+        try:
+            d = date.fromisoformat(r["date"])
+        except (KeyError, ValueError):
+            continue
+        if t - timedelta(days=30) < d <= t:
+            close = add_bdays(d, HORIZON, r.get("ticker") or "")
+            out.append({"dato": r["date"], "ticker": r["ticker"], "kode": r.get("code") or "", "arsak": chip_text(r) or "grunn ikke logget",
+                        "horisont_lukket": close.isoformat(), "venter": close > t})
+    out.sort(key=lambda x: (x["dato"], x["ticker"]), reverse=True)
+    return out
+
+
+def exits_html(rows: list[dict], today: str, pages: set | None = None) -> str:
+    import re as _re
+
+    def tk(t):
+        if pages is None or t in pages:
+            return f'<a href="ticker/{E(_re.sub(r"[^A-Za-z0-9_-]", "_", t))}.html">{E(t)}</a>'
+        return E(t)
+    body = "".join(f'<tr><td>{tk(r["ticker"])}</td><td>{E(r["arsak"])}</td><td>{_dm(r["dato"])}</td>'
+                   f'<td class="go-k">{("venter til " + _dm(r["horisont_lukket"])) if r["venter"] else "–"}</td></tr>' for r in rows)
+    return (f'<section class="go6"><h1>Gått ut siste 30 d</h1><p class="go6-n">Fra logs/list_exits.csv, {len(rows)} utganger til og med {_dm(today)}. '
+            f'Kurs vises først når 20-dagershorisonten er lukket (20 handelsdager etter utgang).</p>'
+            '<div class="go6-tw"><table class="go6-t"><thead><tr><th>Ticker</th><th>Årsak</th><th>Dato</th><th>Kurs</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></div></section>')
+
+
+EXITS_LINK = '<a class="chg-out" href="gatt-ut.html">Gått ut siste 30 d ›</a>'
+PF_LINK = '<a class="pf6-link" href="portefolje.html">Papirporteføljer ›</a>'
+
+CSS = f"""
+/* UxBot 06.12 (B): temagrafer */
+.tgt-wrap{{margin:0 0 16px}}.tgt-t{{font-size:15px;line-height:20px;margin:0 0 8px}}
+.tgt-grid{{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}}
+.tgt{{margin:0;border:1px solid #3b4757;border-radius:8px;padding:6px 8px;background:#111821;min-width:0}}
+.tgt-h{{margin:0 0 4px;font-size:13px;line-height:18px;font-weight:600;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.tgt-plot{{position:relative;height:64px;margin-right:44px}}.tgt-svg{{position:absolute;inset:0;width:100%;height:100%;overflow:visible}}
+.tgt-v{{position:absolute;right:-44px;top:50%;transform:translateY(-50%);font-size:12px;line-height:16px;color:{GREY}}}
+.tgt-note,.tgt-miss{{margin:4px 0 0;font-size:12px;line-height:16px;color:{GREY}}}
+@media(min-width:769px){{.tgt-grid{{grid-template-columns:repeat(3,minmax(0,1fr))}}.tgt-plot{{height:96px}}}}
+/* UxBot 06.12 (C): papirporteføljer */
+a.pf6-link,a.chg-out{{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 12px;font-size:14px;line-height:20px;color:#cbd5e1;text-decoration:none;border:1px solid #3b4757;border-radius:6px;background:#111821;margin:8px 0}}
+a.chg-out{{margin:-4px 0 8px}}
+.pf6{{max-width:840px}}.pf6-fig{{margin:8px 0 0;max-width:840px}}
+.pf6-plot{{position:relative;height:200px;margin:0 44px 18px 0;touch-action:pan-y;cursor:crosshair}}
+.pf6-svg{{position:absolute;inset:0;width:100%;height:100%;overflow:visible}}
+.pf6-y{{position:absolute;right:-44px;transform:translateY(-50%);font-size:12px;line-height:14px;color:{GREY}}}
+.pf6-x{{position:absolute;top:calc(100% + 3px);transform:translateX(-50%);font-size:12px;line-height:14px;color:{GREY};white-space:nowrap}}
+.pf6-x6{{display:none}}
+.pf6-end{{position:absolute;right:4px;transform:translateY(-100%);font-size:12px;line-height:14px;color:#cbd5e1;white-space:nowrap;background:rgba(17,24,33,.7);padding:0 2px}}
+.pf6-vl{{position:absolute;top:0;bottom:0;width:0;border-left:1px solid {GREY};pointer-events:none}}
+.pf6-box{{position:absolute;top:4px;z-index:2;display:flex;flex-direction:column;gap:2px;padding:6px 8px;border:1px solid #3b4757;border-radius:6px;background:#1c2430;font-size:12px;line-height:16px;color:#e6edf3;white-space:nowrap}}
+.pf6-note{{margin:4px 0 0;font-size:13px;line-height:18px;color:#94a3b8;max-width:840px}}
+.pf6-tw{{overflow-x:auto;max-width:840px;margin-top:8px}}.pf6-t{{width:100%;border-collapse:collapse;font-size:13px}}
+.pf6-t th,.pf6-t td{{height:44px;box-sizing:border-box;padding:0 6px;text-align:right;white-space:nowrap;border-bottom:1px solid #2a3441}}
+.pf6-t th:first-child,.pf6-t td:first-child{{text-align:left}}
+@media(max-width:768px){{.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:0 3px;white-space:normal;line-height:16px}}.pf6-t td:first-child{{overflow-wrap:anywhere;max-width:96px}}.pf6-t td:nth-child(2){{white-space:nowrap}}}}
+@media(min-width:769px){{.pf6-plot{{height:320px}}.pf6-x4{{display:none}}.pf6-x6{{display:block}}}}
+.tb-k .s{{font-size:12px!important;line-height:16px!important}}   /* portefolje.html: ingen tekst under 12 px */
+/* UxBot 06.12 (D): ut-brikker og Gått ut-lista */
+.ov-chg .chg-why{{font-size:12px!important;line-height:16px!important}}
+.go6-n{{font-size:13px;line-height:18px;color:#94a3b8}}.go6-t{{width:100%;border-collapse:collapse;font-size:14px}}
+.go6-t th,.go6-t td{{height:44px;box-sizing:border-box;padding:0 6px;text-align:left;vertical-align:middle;border-bottom:1px solid #2a3441}}
+.go6-t td a{{display:inline-flex;align-items:center;min-height:44px}}.go6-t .go-k{{color:#94a3b8;white-space:nowrap}}
+"""

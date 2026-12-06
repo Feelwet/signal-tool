@@ -201,3 +201,9 @@ body.pg-flyt .flyt-lab.foc.vcol.vw.vright{text-align:left;align-items:flex-start
 .flyt-2d line.miss{stroke:#3a4350;stroke-width:1px;stroke-dasharray:none}
 /* UxBot 18:16 (V4): Norge → land som egne buer mot venstre, 1 px #3a4350. (V5): «+n andre» uten prikk (etiketten er ≥44×44 px via .flyt-lab). */
 .flyt-2d path.flyt-bue{fill:none;stroke:#3a4350;stroke-width:1px;stroke-dasharray:none}
+
+/* UxBot 06.12: zoom-knappene nederst til høyre i kartet, kolonne med knapper på 44×44 */
+.flyt-zoom,body.pg-flyt .flyt-zoom{top:auto!important;left:auto!important;right:16px!important;bottom:16px!important;flex-direction:column!important}
+#flyt-zoom-in,#flyt-zoom-out,#flyt-reset{width:44px!important;min-width:44px!important;height:44px!important}
+#flyt-reset{font-size:18px!important}
+body.flyt-uten-kart #flyt-stage-wrap{display:none!important}

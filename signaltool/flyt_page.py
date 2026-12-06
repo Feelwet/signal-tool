@@ -114,7 +114,7 @@ def body_html(*, meta: dict | None = None) -> str:
       <div class="flyt-zoom">
         <button type="button" id="flyt-zoom-in" aria-label="Zoom inn">+</button>
         <button type="button" id="flyt-zoom-out" aria-label="Zoom ut">−</button>
-        <button type="button" id="flyt-reset" aria-label="Tilbakestill">Tilbakestill</button>
+        <button type="button" id="flyt-reset" aria-label="Tilbakestill" title="Tilbakestill">⟲</button>
       </div>
     </div>
     <aside id="flyt-panel" class="flyt-panel" hidden>
@@ -141,6 +141,30 @@ def _attach_assets(page: str, pre: str = "") -> str:
     return page
 
 
+def default_fokus(noder, kanter, universe) -> str | None:
+    """UxBot 06.12: standardfokus er en ticker i universet. Første universet-ticker (i universets rekkefølge) som har en
+    node og minst én publisert kant; ellers den med flest publiserte kanter. Ingen slik ticker: None (oversikt)."""
+    from .flyt_schema import ticker_of, published_only
+    if not noder or not universe:
+        return None
+    uni = [str(t) for t in universe]
+    ids = {}
+    for n in noder:
+        if isinstance(n, dict) and n.get("id"):
+            t = ticker_of(n)
+            if t and t in uni:
+                ids.setdefault(t, n["id"])
+    deg = {t: 0 for t in ids}
+    for e in published_only(kanter or []):
+        for t, nid in ids.items():
+            if nid in (e.get("fra"), e.get("til")):
+                deg[t] += 1
+    for t in uni:
+        if deg.get(t, 0) > 0:
+            return t
+    return max(deg, key=deg.get) if deg else None
+
+
 def meta_from(*, universe: list[str] | None = None, noder=None, kanter=None,
               scenarioer=None, data_base: str = "flyt", kurs_url: str = "data.json") -> dict:
     # N og k bare når univers og flyt-data kommer fra samme bygg.
@@ -163,7 +187,7 @@ def meta_from(*, universe: list[str] | None = None, noder=None, kanter=None,
         "coverage": cov,
         "data_base": data_base,
         "kurs_url": kurs_url,
-        "default_fokus": "NHY.OL",
+        "default_fokus": default_fokus(noder, kanter, uni),
         "scenarioer": scenarioer or [],
     }
 
@@ -257,6 +281,16 @@ def write(site: Path | None = None, snap=None, **kw) -> Path:
     return out
 
 
+def _icons(dest: Path) -> None:
+    """PWA-ikonene som sidehodet lenker til (icons/icon-192.png osv.), slik at forhåndsvisningen ikke gir 404 (nyere Chrome henter <link rel=icon>)."""
+    import shutil
+    from .pwa import ICON_DIR, ICONS
+    (dest / "icons").mkdir(exist_ok=True)
+    for fn, _, _ in ICONS:
+        if (ICON_DIR / fn).exists():
+            shutil.copyfile(ICON_DIR / fn, dest / "icons" / fn)
+
+
 def prepare_preview(dest: Path, *, fixture: bool = False, snap=None) -> Path:
     """Bygg en lokal visning av flyt.html. fixture=True kopierer fiktive testdata til dest (aldri til site/)."""
     import shutil
@@ -265,6 +299,7 @@ def prepare_preview(dest: Path, *, fixture: bool = False, snap=None) -> Path:
     from . import site as S
     from . import tabbar as TB
     (dest / "style.css").write_text(S.CSS + TB.CSS + LINK_CSS, encoding="utf-8")
+    _icons(dest)
     uni = noder = kanter = None
     data_base, kurs_url = "flyt", "data.json"
     if fixture:
@@ -312,6 +347,7 @@ def prepare_testdata_preview(dest: Path, *, n_tickers: int = 60, snap=None) -> P
         tickers = [n for n in noder if str(n.get("id","")).startswith("testdata:ticker:")]
     uni = [n.get("ticker") for n in tickers]
     (dest / "style.css").write_text(S.CSS + TB.CSS + LINK_CSS, encoding="utf-8")
+    _icons(dest)
     (dest / "data.json").write_text(json.dumps({"tickers": []}), encoding="utf-8")
     (dest / "flyt").mkdir(exist_ok=True)
     (dest / "flyt" / "scenarios.json").write_text(json.dumps({"scenarioer": []}), encoding="utf-8")

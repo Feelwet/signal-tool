@@ -89,8 +89,9 @@ def test_ticker_row_and_page_have_flyt_link():
     t0 = linked[0]
     e2 = {**e, "ticker": t0, "name": t0}
     row2 = S.ticker_row(e2)
-    assert f'href="flyt.html?fokus={t0}"' in row2
-    assert 'class="flyt-l"' in row2
+    # UxBot 06.12: «Flyt»-lenken er flyttet fra raden til tickersiden
+    assert f'href="flyt.html?fokus={t0}"' not in row2
+    assert 'class="flyt-l"' not in row2
     assert f"../flyt.html?fokus={t0}" in FY.jump(t0, "../")
 
 

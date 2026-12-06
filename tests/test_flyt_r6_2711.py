@@ -235,7 +235,7 @@ def test_js_and_python_same_counts_official_and_fixture(official_preview, r6_pre
         noder, kanter = _load_official()
         ov = oversikt_varer_og_land(noder, kanter)
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.goto(f"{url}/flyt.html", wait_until="networkidle")
+        page.goto(f"{url}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.wait_for_function("() => window.__flyt && typeof window.__flyt.selskaperOn === 'function'")
         land_ids = [n["id"] for n in noder if n.get("type") == "land"]
@@ -270,7 +270,7 @@ def test_js_and_python_same_counts_official_and_fixture(official_preview, r6_pre
         # fiktiv fixture der råvare-vei skiller gammel og ny regel
         _, furl, fnoder, fkanter = r6_preview
         fov = oversikt_varer_og_land(fnoder, fkanter)
-        page.goto(f"{furl}/flyt.html", wait_until="networkidle")
+        page.goto(f"{furl}/flyt.html?oversikt=1", wait_until="networkidle")
         page.wait_for_selector(".flyt-lab")
         page.wait_for_function("() => window.__flyt && typeof window.__flyt.selskaperOn === 'function'")
         fids = [n["id"] for n in fnoder if n.get("type") == "land"]

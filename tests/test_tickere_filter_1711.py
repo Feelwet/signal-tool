@@ -130,7 +130,7 @@ def test_ticker_row_has_data_sektor_bors_and_unknown():
     assert 'data-bors="tyskland"' in h3
     assert 'data-sektor="industri"' in h3
     assert 'data-cat=""' in h3 and 'data-risk="0"' in h3
-    assert "Ingen risikonivå" in h3
+    assert '<td class="rk-c" data-v=""></td>' in h3 and "Ingen risikonivå" not in h3   # UxBot 06.12: risiko bare når shown_level er satt
 
 
 def test_css_contrast_tokens():
@@ -415,7 +415,7 @@ def test_shown_level_in_universe_and_market_matches_suffix():
             assert risk.market(tkr) in ("US", "Oslo")
         else:
             assert 'data-risk="0"' in h and 'data-cat=""' in h
-            assert "Ingen risikonivå" in h
+            assert '<td class="rk-c" data-v=""></td>' in h and "Ingen risikonivå" not in h   # UxBot 06.12
 
 
 def test_page_levels_from_csv_have_in_universe_and_matching_market():
@@ -453,7 +453,7 @@ def test_page_levels_from_csv_have_in_universe_and_matching_market():
             assert (mk == "Oslo" and b == "Oslo") or (mk == "US" and b == "USA"), (tkr, mk, b)
             assert f'data-cat="{lv}"' in h and 'data-risk="1"' in h
         else:
-            assert 'data-risk="0"' in h and "Ingen risikonivå" in h
+            assert 'data-risk="0"' in h and '<td class="rk-c" data-v=""></td>' in h and "Ingen risikonivå" not in h   # UxBot 06.12
     assert shown > 0
 
 

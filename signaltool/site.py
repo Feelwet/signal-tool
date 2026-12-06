@@ -21,6 +21,7 @@ from . import ux390 as U390
 from . import tema_trend as TT
 from . import tabbar as TB
 from . import min12 as MIN12
+from . import graf0612 as G6
 from . import nyheter_page as NP
 from . import sectors as SEC
 from . import calendar_view as CV
@@ -46,6 +47,7 @@ from . import rowfresh as RF
 from . import kjede as KJ
 from . import flyt_page as FY
 from . import flyt_build as FB
+from . import nav0612 as NAV6
 
 SITE = ROOT / "site"
 CSS_V = ["0"]  # innholds-hash av style.css, settes i build(); ?v= tvinger ny CSS etter hver endring
@@ -570,6 +572,8 @@ def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = 
         elif any(x in low for x in (".ol", ".us", "ticker")) or re.match(r"^[A-Z0-9.-]{1,12}$", title):
             cur = "tickere.html"
     nav = L.nav_html(cur, pre)
+    # UxBot 06.12 (1): sider som ikke er faner i bunnmenyen, og alle undersider (ticker/, tema/), får «‹ Tilbake» og «Mer» aktiv
+    _back = depth > 0 or (cur or "").split("?")[0] not in {h for h, _, _ in TB.TABS}
     search = SEARCH.get("html", "").replace("{PRE}", pre)
     script = """<script>
 (function(){
@@ -635,12 +639,45 @@ def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = 
 </div>
 </aside>
 <div class="content">
-<header class="top"><button type="button" class="side-toggle" id="nav-toggle" aria-label="Meny">☰</button>
+<header class="top">{NAV6.back_html(pre) if _back else ""}<button type="button" class="side-toggle" id="nav-toggle" aria-label="Meny">☰</button>
 <a class="brand" href="{pre}index.html">🛰️ Geo-signal</a></header>{stale}{f'<p class="gen gen-line"{gattr}{" data-ov" if title == "Oversikt" else ""}>{gen}</p>' if gen else ""}
 <main>{body}{PWA.install_html() if title == "Oversikt" else ""}</main>
 <footer>{DISCLAIMER}<br>Data: GDELT, SEC EDGAR, Polymarket, Oslo Børs Newsweb, Finanstilsynet, SSB, Eurostat, FRED, ONS, SCB, DST, OECD, IMF m.fl. Se «Kilder og metode». · <a href="{pre}metode.html#treffrate">Treffrate</a></footer>
 </div></div>
-{script}{SEARCH.get("mine", "")}{L.TIP_JS}{SCORE_I_JS}{PWA.js(pre)}{TB.html(cur, pre)}{TB.JS}</body></html>"""
+{script}{SEARCH.get("mine", "")}{L.TIP_JS}{SCORE_I_JS}{PWA.js(pre)}{TB.html(cur, pre, more=_back)}{TB.JS}{NAV6.BACK_JS if _back else ""}</body></html>"""
+
+
+_REG: dict = {}
+
+
+def _regime_graf(snap: dict | None) -> dict:
+    """Regime-grafens data: snap["_regime_closes"] (tester) ellers samme nedlasting som regime.apply. Feiler: tomt (grafen sier «data mangler»)."""
+    if snap and snap.get("_regime_closes") is not None:
+        return NAV6.regime_series(snap["_regime_closes"])
+    if "v" not in _REG:
+        try:
+            _REG["v"] = NAV6.regime_series(NAV6.fetch_regime_closes())
+        except Exception as ex:
+            print(f"regime-graf: {ex}")
+            _REG["v"] = {}
+    return _REG["v"]
+
+
+_TEMA: dict = {}
+
+
+def _tema_graf(snap: dict | None) -> list:
+    """Temagrafenes data: snap["_tema_closes"] (tester) ellers dagshistorikken (justert sluttkurs). Feiler: tom liste."""
+    m = G6.tema_members()
+    if snap and snap.get("_tema_closes") is not None:
+        return G6.tema_series(snap["_tema_closes"], m)
+    if "v" not in _TEMA:
+        try:
+            _TEMA["v"] = G6.tema_series(G6.fetch_tema_closes(m), m)
+        except Exception as ex:
+            print(f"tema-graf: {ex}")
+            _TEMA["v"] = []
+    return _TEMA["v"]
 
 
 def theme_card(t, pre=""):
@@ -711,8 +748,28 @@ def ticker_row(e, pre=""):
     lab = E(e.get("name") or e["ticker"])
     _rk = e.get("_risk") if isinstance(e.get("_risk"), dict) else None
     _lv = RK.shown_level(_rk, e["ticker"])
-    return (f'<tr class="rowlink" data-href="{E(href)}" data-cat="{E(_lv or "")}" data-t="{E(e["ticker"])}" data-sektor="{E(TL.sektor_slug(e))}" data-bors="{E(TL.bors_slug(e.get("ticker") or ""))}" data-risk="{"1" if _lv else "0"}" data-flag="{"1" if e.get("_flag") else "0"}" data-ny="{"1" if (e.get("_ret") or {}).get("new") else "0"}"{' data-unr="1"' if e.get("unranked") else ""}><td><a class="row-a" href="{E(href)}">{lab}</a>{NM.cell(e["ticker"], None, e.get("name"), TL.chip(e.get("_flag")) + DC.chip(e) + SS.fb_dot(e) + TL.nokurs(e) + RF.chips(e))}{FY.link(e["ticker"], pre)}{SN.mobile(e.get("_since"), e.get("_ret"), _cur(e))}{row_details(e)}</td>'
-            f'{RK.cell(e.get("_risk"), ptc, ticker=e["ticker"])}<td class="pt-c">{ptc}</td><td class="sg-c"{_dm(pts)}>{pts}</td>{"<td>–</td><td>–</td>" if unr else tint(st.get("ret_5d")) + tint(st.get("ret_20d"))}{SN.cell(e.get("_since"), _cur(e))}{"<td class=\"ret-c\">–</td>" if unr else SN.ret_cell(e.get("_ret"), e.get("_since"))}<td class="mcol">{MINE.star(e["ticker"])}</td></tr>')
+    # UxBot 06.12 (3): hele raden er lenke; ingen Detaljer/Flyt/Data i raden (står på tickersiden). Cellerekkefølgen 0–8 er
+    # uendret (sortering bruker indeks), nye celler etter stjernen: ticker, flagg, +n og linje 2 (390).
+    _pl_list = [c for c in ([_pl(k, v) for k, v in sorted(e["points"].items(), key=lambda kv: -kv[1]) if v > 0] + ([] if unr else [an])) if c and c.strip()]
+    _main = _pl_list[0] if _pl_list else '<span class="mut">–</span>'
+    _rest = len(_pl_list) - 1
+    _rk_td = (f'<td class="rk-c" data-v="{RK.ORDER.get(_lv, "")}">{RK.chip(_rk, small=True, bare=True, ticker=e["ticker"])}</td>' if _lv in RK.ORDER
+              else '<td class="rk-c" data-v=""></td>')
+    _fl = TL.chip(e.get("_flag")) + TL.nokurs(e) + RF.chips(e)
+    return (f'<tr class="rowlink" data-href="{E(href)}" data-cat="{E(_lv or "")}" data-t="{E(e["ticker"])}" data-sektor="{E(TL.sektor_slug(e))}" data-bors="{E(TL.bors_slug(e.get("ticker") or ""))}" data-risk="{"1" if _lv else "0"}" data-flag="{"1" if e.get("_flag") else "0"}" data-ny="{"1" if (e.get("_ret") or {}).get("new") else "0"}"{' data-unr="1"' if e.get("unranked") else ""}>'
+            f'<td class="n6-nm"><a class="row-a" href="{E(href)}">{lab}</a><span class="tn"><span class="nm" title="{lab}">{lab}</span></span></td>'
+            f'{_rk_td}<td class="pt-c">{ptc}</td><td class="sg-c"{_dm(pts)}>{_main}</td>'
+            f'{"<td class=\"n6-5\">–</td><td class=\"n6-20\">–</td>" if unr else _tint6(st.get("ret_5d"), "n6-5") + _tint6(st.get("ret_20d"), "n6-20")}'
+            f'{SN.cell(e.get("_since"), _cur(e))}{"<td class=\"ret-c\">–</td>" if unr else SN.ret_cell(e.get("_ret"), e.get("_since"))}<td class="mcol">{MINE.star(e["ticker"])}</td>'
+            f'<td class="n6-tk">{E(e["ticker"])}</td><td class="n6-fl">{_fl}</td>'
+            f'<td class="n6-pn"{(" title=" + chr(34) + str(_rest) + " signal" + ("er" if _rest > 1 else "") + " til" + chr(34)) if _rest > 0 else ""}>{("+" + str(_rest)) if _rest > 0 else ""}</td>'
+            f'{NAV6.line2({} if unr else st, None if unr else e.get("_since"), SN.pct)}</tr>')
+
+
+def _tint6(x, cls: str) -> str:
+    """5d/20d-celle (samme tall som tint) med kolonneklasse for 06.12-rutenettet."""
+    h = tint(x)
+    return h.replace('<td class="tint', f'<td class="{cls} tint', 1) if 'class="tint' in h else h.replace("<td>", f'<td class="{cls}">', 1)
 
 
 def _dm(pts: str) -> str:
@@ -929,7 +986,7 @@ def overview_html(snap: dict, bad=()) -> str:
          + '<div class="ov-hmeta">' + UX2.meta("GDELT", snap.get("gdelt_latest")) + '<a class="ov-about" href="om.html">Hva er dette? →</a></div></header>',
          f'<style>{OV.CSS}{MS.CSS}{CHG.CSS}</style>',
          '<section class="ov-entry" aria-label="Snarveier">' + OV.go_html(snap) + '</section>',
-         '<section aria-label="Aksjekandidater">' + sec("Kandidater", OV.candidates_table_html, snap) + MINE.tile() + '</section>',
+         '<section aria-label="Aksjekandidater">' + sec("Kandidater", OV.candidates_table_html, snap) + G6.PF_LINK + MINE.tile() + '</section>',
          '<section class="ov-market" aria-labelledby="marked-risiko"><h2 id="marked-risiko">Marked og risiko</h2>',
          MS.html(snap),
          (f'<p class="warnline">⚠ Kilde feilet i siste kjøring: {E(", ".join(bad))}. <a href="metode.html#kilder">Kildestatus</a></p>' if bad else ""),
@@ -946,7 +1003,7 @@ def full_css() -> str:
                                    ".fold-sum{font-weight:400;font-size:.8em;color:var(--mut)}\n"
                                    ".xscroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.vis-alle{margin:6px 0 10px}.vis-alle summary{cursor:pointer;color:var(--acc);min-height:32px}\n"
                                    "@media(max-width:699px){main,.card{min-width:0;max-width:100%}.card{overflow-wrap:anywhere}pre{white-space:pre-wrap}svg{max-width:100%}}\n")
-    css += PWA.CSS + UX2.CSS + TB.CSS + FY.LINK_CSS + TR.CSS + US.CSS + CHG.CSS + U390.CSS + TT.CSS + NP.PAGE_CSS + TL.CSS + MIN12.CSS   # U390 sist av mobilradene (≤ 599 px); TT etter; Nyheter; Tickere-filter sist så spesifikasjonen vinner over ux2
+    css += PWA.CSS + UX2.CSS + TB.CSS + FY.LINK_CSS + TR.CSS + US.CSS + CHG.CSS + U390.CSS + TT.CSS + NP.PAGE_CSS + TL.CSS + MIN12.CSS + NAV6.CSS + G6.CSS   # U390 sist av mobilradene (≤ 599 px); TT etter; Nyheter; Tickere-filter sist så spesifikasjonen vinner over ux2
     return css
 
 
@@ -998,7 +1055,12 @@ def build(snap: dict) -> Path:
         (SITE / "data").mkdir(exist_ok=True)
         (SITE / "data" / "verden_overskrifter.json").write_text(json.dumps(snap["verden"], ensure_ascii=False, indent=1))
 
-    (SITE / "trender.html").write_text(page("Trender", TR.html(available_tickers={e["ticker"] for e in tickers}, snap=snap, disp=DP.load()), 0, snap))
+    _kj = gen_short(snap.get("generated")) if snap.get("generated") else ""
+    _tg = NAV6.trender_html(_regime_graf(snap), NAV6.kandidat_series(), _kj)   # UxBot/AnalBot 06.12: Regime + Kandidater øverst
+    _tg += G6.tema_html(_tema_graf(snap))   # AnalBot 06.12 (B): temagrafer under Regime og Kandidater, faste lister
+    _trh = TR.html(available_tickers={e["ticker"] for e in tickers}, snap=snap, disp=DP.load())
+    _trh = _trh.replace("</h1>", "</h1>" + _tg, 1) if "</h1>" in _trh else _tg + _trh
+    (SITE / "trender.html").write_text(page("Trender", _trh, 0, snap))
 
     # ---------- themes list + pages ----------
     (SITE / "temaer.html").write_text(page("Temaer", MOD_CSS + L.head("Temaer", "Alle geopolitiske temaer rangert etter hvor uvanlig mye oppmerksomhet de får nå mot egen historikk.", [(str(len(themes)), "Temaer", "totalt", "#"), (str(sum(1 for t in themes if (t.get("score") or 0) >= 2)), "Score ≥ 2", "uvanlig høy", "#"), (str(len(TM.MAPS)), "Temakart", "", "#temakart")], meta=UX2.meta("GDELT", snap.get("gdelt_latest"))) + L.EXP() + TT.block(themes, snap, score_badge=score_badge, source_html=UX2.csrc("GDELT", snap.get("gdelt_latest")), score_info_html=score_info("Om temascore")) + sec("Temakart", TM.cards_html), 0, snap))
@@ -1013,15 +1075,15 @@ def build(snap: dict) -> Path:
     ins = "".join(f'<tr><td>{E(r["ticker"])}</td><td><a href="{E(r["url"])}">{E(r["issuer"])}</a></td><td>{r["n_insiders"]}</td><td>${r["total_value"]:,.0f}</td><td class="mut">{E(r["roles"])}</td></tr>' for r in snap.get("insider_clusters", [])[:20])
     listed = TL.listed_tickers(snap)   # AnalBot 20:53: samme sett som Oversikt (ranked_candidates)
     _tk_page = (page("Tickere", fold_tables(f'<h1>Tickere</h1>{TL.tickere_intro(snap)}' + (f'<p class="frz-line">{E(frz_text(snap["frozen_from"]))}</p>' if snap.get("frozen_from") else "")
-                                            + TL.filter_row(snap) + TL.flag_block(snap) + '<div id="tf-table">' + RK.status() + TL.empties() + '<div class="card">' + ES.legend(dnb=True).replace('class="evleg"', 'class="evleg evleg-pc"', 1) + '<div class="tw"><table>' + TICKER_HEAD + ''
+                                            + TL.filter_row(snap, colhead=NAV6.colhead(ES.legend(dnb=True), ES.RISK_TIP, "Rangering, ikke testet")) + TL.flag_block(snap) + '<div id="tf-table">' + RK.status() + TL.empties() + '<div class="card">' + ES.legend(dnb=True).replace('class="evleg"', 'class="evleg evleg-pc"', 1) + '<div class="tw"><table class="n6t">' + TICKER_HEAD.replace('<tr>', '<tr class="n6-th">', 1) + ''
                                             + "".join(ticker_row(e) for e in listed if not e.get("unranked")) + "</table></div>"
                                             # UxBot 25.10: overskrift + (i)-tekst utenfor scrollboksen, full bredde, bryter linjer
                                             + ('<div class="ur-head"><b>Ikke rangert</b> <span class="mut">· for lite data (under 4/7 grunnfelt)</span>' + UR_I + "</div>"
-                                               + '<div class="tw"><table class="ur-tab">' + "".join(ticker_row(e) for e in listed if e.get("unranked")) + "</table></div>" + UR_SYNC if any(e.get("unranked") for e in listed) else "")
+                                               + '<div class="tw"><table class="ur-tab n6t">' + "".join(ticker_row(e) for e in listed if e.get("unranked")) + "</table></div>" + UR_SYNC if any(e.get("unranked") for e in listed) else "")
                                             + RET_NOTE + "</div></div>"
                                             + '<div id="treffsikkerhet"></div>'
                                             + (f'<div class="card tw"><h2 style="margin-top:0">Innsidekjøp i USA (SEC Form 4, 7 dager)</h2><table><tr><th>Ticker</th><th>Selskap</th><th>Innsidere</th><th>Verdi</th><th>Roller</th></tr>{ins}</table></div>' if ins else "")
-                                            + (f'<div class="card"><h2 style="margin-top:0">🚩 Forsinkede regnskap (NT 10-K/10-Q, 7 dager)</h2><p class="mut">Klassisk varselsignal (regnskapsproblemer). Ikke automatisk negativt, men verdt å sjekke før kjøp.</p><ul class="ev">{lf}</ul></div>' if lf else ""), 1000, "Vis flere") + TL.JS + SN.JS + RK.JS, 0, snap))
+                                            + (f'<div class="card"><h2 style="margin-top:0">🚩 Forsinkede regnskap (NT 10-K/10-Q, 7 dager)</h2><p class="mut">Klassisk varselsignal (regnskapsproblemer). Ikke automatisk negativt, men verdt å sjekke før kjøp.</p><ul class="ev">{lf}</ul></div>' if lf else ""), 1000, "Vis flere") + TL.JS + SN.JS + RK.JS + NAV6.STICKY_JS, 0, snap))
     (SITE / "tickere.html").write_text(drop_empty_ret(_tk_page, tickers))
     tmap = {t["key"]: t for t in themes}
     from .theme_maps import log_rows as _tema_rows
@@ -1045,6 +1107,8 @@ def build(snap: dict) -> Path:
         NK.write_json(e["_nk"], SITE / "data" / "nokkeltall" / f"{slug(t)}.json")
         (SITE / "ticker" / f"{slug(t)}.html").write_text(page(t, sec(t, tema_ticker_page, e), 1, snap))
 
+    _pages = {e["ticker"] for e in tickers} | {r["ticker"] for r in tema}
+    (SITE / "gatt-ut.html").write_text(page("Gått ut siste 30 d", G6.exits_html(G6.exits_30d(str(snap["date"])), str(snap["date"]), _pages), 0, snap))   # UxBot 06.12 (D)
     (SITE / "makro.html").write_text(page("Makro", MOD_CSS + fold_tables(sec("Makro", makro_page, snap)), 0, snap))
     (SITE / "kalender.html").write_text(page("Kalender", sec("Kalender", kalender_page, snap), 0, snap))
     FB.maybe_convert()
@@ -1069,7 +1133,8 @@ def build(snap: dict) -> Path:
         from . import portfolio
         portfolio.write_json(SITE / "portfolio.json")
         from . import portfolio_page
-        (SITE / "portefolje.html").write_text(page("Signal-boka", sec("Signal-boka", portfolio_page.html, snap), 0, snap))   # for siden UxBot skisserer; ingen avkastning før 30 lukkede handler
+        _pf6 = G6.portfolio_html(G6.portfolio_data(), gen_short(snap.get("generated")) if snap.get("generated") else "") + G6.PF_JS   # UxBot/AnalBot 06.12 (C)
+        (SITE / "portefolje.html").write_text(page("Papirporteføljer", _pf6 + sec("Signal-boka", portfolio_page.html, snap), 0, snap))   # Signal-boka (rules_v1) står under
     except Exception as ex:
         print(f"portfolio.json: {ex}")
     if C.LOG_PATH.exists():  # public forward log of every day's categories (also restores CI state if the cache is lost)
@@ -1146,6 +1211,7 @@ def ticker_page(e, tmap):
                 if RK.shown_level(_rk, e["ticker"]) is not None else "")
     return f"""{TKP_CSS}{NM.header(e['ticker'], e.get('name'), star=MINE.star(e['ticker']), after=DC.low_chip(e) if e.get("unranked") else score_badge(e['score'], 4, 2, muted=True) + score_info())}
 {FY.jump(e['ticker'], pre='../')}
+<p class="n6-tkdata">{DC.chip(e)}</p>
 {KJ.jump_html(e['ticker'])}
 {SN.line_rk(e.get("_since"), SC.chip(e) + RK.chip(e.get("_risk"), ticker=e["ticker"]) + RK.info_btn() + evs_risk, e.get("_ret")).replace('class="since mut rk-line"', 'class="since mut rk-line has-sec"', 1)}{RK.tip()}{SN.tip_html(e.get("_since"), e.get("_ret")) if e.get("_ret") and e["_ret"].get("r") is not None and not e["_ret"].get("new") else ""}{RK.src(e.get("_risk"), ticker=e["ticker"])}{SC.SRC}{e.get("_srcline") or ""}{SS.fb_line(e)}{RF.line(e)}{RK.status()}
 {X.pead_exp_html(e)}
