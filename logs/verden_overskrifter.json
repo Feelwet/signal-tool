@@ -1,39 +1,34 @@
 {
- "hentet": "2026-12-06T00:34:02+0100",
+ "hentet": "2026-12-06T02:10:39+0100",
  "dato": "2026-12-06",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (4174) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (1900) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "ok (6805 i 95d-uttrekket)",
-  "Norges Bank": "ok (5)"
+  "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
-   "tema": "shipping_chokepoints",
-   "antall": 78
-  },
-  {
-   "tema": "conflict_defense",
+   "tema": "mideast_energy",
    "antall": 67
   },
   {
-   "tema": "mideast_energy",
-   "antall": 66
+   "tema": "conflict_defense",
+   "antall": 62
+  },
+  {
+   "tema": "shipping_chokepoints",
+   "antall": 54
   },
   {
    "tema": "risk_off_haven",
-   "antall": 13
+   "antall": 9
   },
   {
    "tema": "rare_earths_semis",
-   "antall": 8
-  },
-  {
-   "tema": "food_agri",
-   "antall": 3
+   "antall": 6
   },
   {
    "tema": "sentralbanker",
@@ -50,9 +45,173 @@
   {
    "tema": "tariffs_trade",
    "antall": 2
+  },
+  {
+   "tema": "food_agri",
+   "antall": 1
   }
  ],
  "saker": [
+  {
+   "tittel": "Iraq, UK discuss fallout of U.S.–Iran war on regional economy",
+   "url": "https://sana.sy/en/politics/2365034/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2026-12-06T00:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iran",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Bonus Coverage | UFC Saudi Arabia",
+   "url": "https://www.ufc.com/news/bonus-coverage-ufc-saudi-arabia",
+   "kilde": "GDELT",
+   "domene": "ufc.com",
+   "publisert": "2026-12-06T00:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "UFC Saudi Arabia Prelim Results | Adesanya vs Kopylov",
+   "url": "https://www.ufc.com/news/ufc-saudi-arabia-prelim-results-adesanya-vs-kopylov",
+   "kilde": "GDELT",
+   "domene": "ufc.com",
+   "publisert": "2026-12-06T00:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Over 600,000 Russian troops killed in Ukraine since Moscow invaded",
+   "url": "https://www.wlwt.com/article/over-600000-russian-troops-killed-in-ukraine-since-moscow-invaded-uk-spy-agency-chief-says/74620837",
+   "kilde": "GDELT",
+   "domene": "wlwt.com",
+   "publisert": "2026-12-06T00:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Israel Adesanya Suffers Fifth Consecutive UFC Loss as Roman Kopylov Scores Stunning Upset in Saudi Arabia",
+   "url": "https://mymmanews.com/israel-adesanya-suffers-fifth-consecutive-ufc-loss-as-roman-kopylov-scores-stunning-upset-in-saudi-arabia/",
+   "kilde": "GDELT",
+   "domene": "mymmanews.com",
+   "publisert": "2026-12-06T00:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "As for Chinese Influence Over the Panama Canal, Trump insists he Eliminated it.",
+   "url": "https://newsroompanama.com/2026/12/05/as-for-chinese-influence-over-the-panama-canal-trump-insists-he-eliminated-it/",
+   "kilde": "GDELT",
+   "domene": "newsroompanama.com",
+   "publisert": "2026-12-06T00:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "panama canal"
+   ]
+  },
+  {
+   "tittel": "US probing downed F-16 near Strait of Hormuz as potential friendly fire incident: Reports",
+   "url": "https://www.hindustantimes.com/world-news/us-news/us-probing-downed-f-16-near-strait-of-hormuz-as-potential-friendly-fire-incident-report-101796510753726.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2026-12-06T00:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "President Trump: Take Gaza Out of Israel's Hands",
+   "url": "https://www.haaretz.com/opinion/2026-12-06/ty-article-opinion/.premium/take-gaza-out-of-israels-hands/000001a2-47b9-d919-afbb-d7bb9d220000",
+   "kilde": "GDELT",
+   "domene": "haaretz.com",
+   "publisert": "2026-12-06T00:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "NATO members: 'Ignore Putin and he'll go away'",
+   "url": "https://www.newsbiscuit.com/post/nato-members-ignore-putin-and-he-ll-go-away",
+   "kilde": "GDELT",
+   "domene": "newsbiscuit.com",
+   "publisert": "2026-12-06T00:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "putin",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Russia restricts flights at three Moscow airports amid Ukrainian drone attack",
+   "url": "https://en.apa.az/cis-countries/russia-restricts-flights-at-three-moscow-airports-amid-ukrainian-drone-attack-540490",
+   "kilde": "GDELT",
+   "domene": "en.apa.az",
+   "publisert": "2026-12-05T23:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Could Saudi Arabia and Indonesia Become the World's Next $3 Trillion Economic Powerhouse?",
+   "url": "https://themedialine.org/top-stories/could-saudi-arabia-and-indonesia-become-the-worlds-next-3-trillion-economic-powerhouse/",
+   "kilde": "GDELT",
+   "domene": "themedialine.org",
+   "publisert": "2026-12-05T23:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
   {
    "tittel": "Five More Oil Tankers Explode In Eastern Strait Of Hormuz On Saturday: IRGC",
    "url": "http://www.zerohedge.com/geopolitical/five-more-oil-tankers-explode-eastern-strait-hormuz-saturday-irgc",
@@ -351,53 +510,6 @@
    ]
   },
   {
-   "tittel": "US and Iran in war of words over who shot down F-16 fighter jet over the Strait of Hormuz",
-   "url": "https://www.dailymail.com/news/article-16347925/US-Iran-fighter-jet-Strait-Hormuz.html",
-   "kilde": "GDELT",
-   "domene": "dailymail.com",
-   "publisert": "2026-12-05T22:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Iran says 5 tankers catch fire in Strait of Hormuz",
-   "url": "https://www.freemalaysiatoday.com/category/highlight/2026/12/06/iran-says-5-tankers-catch-fire-in-strait-of-hormuz",
-   "kilde": "GDELT",
-   "domene": "freemalaysiatoday.com",
-   "publisert": "2026-12-05T22:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Lebanon's sovereignty is at stake in its confrontation with Iran's proxy Hezbollah – Ya Libnan",
-   "url": "https://yalibnan.com/2026/12/05/lebanons-sovereignty-is-at-stake-in-its-confrontation-with-irans-proxy-hezbollah/",
-   "kilde": "GDELT",
-   "domene": "yalibnan.com",
-   "publisert": "2026-12-05T22:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Over 600,000 Russian troops killed in Ukraine since Moscow invaded, U.K. spy chief says",
    "url": "https://www.inquirer.com/wires/ap/russia-ukraine-troops-killed-zelensky-metreweli-20261205.html",
    "kilde": "GDELT",
@@ -410,22 +522,6 @@
    "matchede_ord": [
     "ukraine",
     "russian"
-   ]
-  },
-  {
-   "tittel": "Iran claims US military mistakenly shot down its own F-16 near Strait of Hormuz",
-   "url": "https://www.newstalkzb.co.nz/news/world/iran-claims-us-military-mistakenly-shot-down-its-own-f-16-near-strait-of-hormuz/",
-   "kilde": "GDELT",
-   "domene": "newstalkzb.co.nz",
-   "publisert": "2026-12-05T22:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
    ]
   },
   {
@@ -442,35 +538,6 @@
     "ukraine",
     "russia",
     "nato"
-   ]
-  },
-  {
-   "tittel": "EA on Pakistan TV: The Houthi Attacks on Saudi Arabia",
-   "url": "https://eaworldview.com/2026/12/houthi-attacks-on-saudi-arabia/",
-   "kilde": "GDELT",
-   "domene": "eaworldview.com",
-   "publisert": "2026-12-05T22:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Advocates demand aid transparency as Israel restricts critical shipments to Gaza",
-   "url": "https://lethbridgeherald.com/news/national-news/2026/12/05/advocates-demand-aid-transparency-as-israel-restricts-critical-shipments-to-gaza/",
-   "kilde": "GDELT",
-   "domene": "lethbridgeherald.com",
-   "publisert": "2026-12-05T21:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
    ]
   },
   {
@@ -739,53 +806,6 @@
    ],
    "matchede_ord": [
     "no-confidence"
-   ]
-  },
-  {
-   "tittel": "Korybko: Kremlin Warns Of \"Symmetrical Actions\" If Poland Shoots Down Russian Missiles Over Ukraine",
-   "url": "https://www.zerohedge.com/geopolitical/korybko-kremlin-warns-symmetrical-actions-if-poland-shoots-down-russian-missiles-over",
-   "kilde": "GDELT",
-   "domene": "zerohedge.com",
-   "publisert": "2026-12-05T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian",
-    "kremlin",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Multilateral Ukraine talks with Europeans may prove futile: Kremlin",
-   "url": "https://www.morungexpress.com/multilateral-ukraine-talks-with-europeans-may-prove-futile-kremlin",
-   "kilde": "GDELT",
-   "domene": "morungexpress.com",
-   "publisert": "2026-12-05T17:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "kremlin"
-   ]
-  },
-  {
-   "tittel": "'Over 600,000 Russian Troops Killed In Ukraine Since Moscow Invaded,' UK Spy Agency Chief Says",
-   "url": "https://www.freepressjournal.in/world/over-600000-russian-troops-killed-in-ukraine-since-moscow-invaded-uk-spy-agency-chief-says",
-   "kilde": "GDELT",
-   "domene": "freepressjournal.in",
-   "publisert": "2026-12-05T17:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
    ]
   },
   {
@@ -1113,34 +1133,6 @@
    ]
   },
   {
-   "tittel": "IRGC claims capture of US unmanned surface vessel in Strait of Hormuz",
-   "url": "https://www.trend.az/iran/4254352.html",
-   "kilde": "GDELT",
-   "domene": "trend.az",
-   "publisert": "2026-12-05T09:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Fighter jet pilot rescued after US F-16 crashes near Strait of Hormuz",
-   "url": "https://www.breakingnews.ie/world/fighter-jet-pilot-rescued-after-us-f-16-crashes-near-strait-of-hormuz-1961452.html",
-   "kilde": "GDELT",
-   "domene": "breakingnews.ie",
-   "publisert": "2026-12-05T09:00:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
    "tittel": "Gold Rates Today in Pakistan: Latest 24K, 22K, 21K and 18K Gold Prices",
    "url": "https://en.dailypakistan.com.pk/05-Dec-2026/gold-rates-today-in-pakistan-latest-24k-22k-21k-and-18k-gold-prices-5-december-2026",
    "kilde": "GDELT",
@@ -1251,104 +1243,6 @@
    ],
    "matchede_ord": [
     "export control"
-   ]
-  },
-  {
-   "tittel": "Rare-earth mining in Chile targets an area larger than Mexico City",
-   "url": "https://news.mongabay.com/2026/12/chile-rare-earth-mining-area-larger-than-mexico-city/",
-   "kilde": "GDELT",
-   "domene": "mongabay.com",
-   "publisert": "2026-12-05T01:00:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Gold price crash: Three scenarios for the yellow metal if inflation rises, markets crash or rates fall",
-   "url": "https://www.businesstoday.in/personal-finance/story/gold-price-crash-three-scenarios-for-the-yellow-metal-if-inflation-rises-markets-crash-or-rates-fall-571406-2026-12-04",
-   "kilde": "GDELT",
-   "domene": "businesstoday.in",
-   "publisert": "2026-12-05T01:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "World News: Blast at Russian nuclear weapons facility kills five",
-   "url": "https://www.gdnonline.com:443/Details/1414923",
-   "kilde": "GDELT",
-   "domene": "gdnonline.com",
-   "publisert": "2026-12-05T01:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "Fears of Putin cover-up with Chernobyl-style blackout after nuclear weapons blast - and why 'accident' won't be the last",
-   "url": "https://www.the-sun.com/news/17400726/",
-   "kilde": "GDELT",
-   "domene": "the-sun.com",
-   "publisert": "2026-12-05T01:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "Australia's largest rare earth deposit tied to ancient continental breakup",
-   "url": "https://www.mining.com/australias-largest-rare-earth-deposit-tied-to-ancient-continental-breakup/",
-   "kilde": "GDELT",
-   "domene": "mining.com",
-   "publisert": "2026-12-05T00:45:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Black Sea Drone Attacks Cost Varna Shipyards €15 Million in Canceled Contracts - Novinite.com",
-   "url": "https://www.novinite.com/view_news.php?id=241922",
-   "kilde": "GDELT",
-   "domene": "novinite.com",
-   "publisert": "2026-12-05T00:30:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "No cashew export ban, only 90-day delay – Mahama clarifies – Ghanamma.com",
-   "url": "https://www.ghanamma.com/2026/12/04/no-cashew-export-ban-only-90-day-delay-mahama-clarifies/",
-   "kilde": "GDELT",
-   "domene": "ghanamma.com",
-   "publisert": "2026-12-04T23:45:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "export ban"
    ]
   },
   {
