@@ -98,9 +98,19 @@ def _f(x):
         return None
 
 
+def complete_row(r: dict) -> bool:
+    """Komplett rad = nav utfylt. I filer med fx_kilde-kolonnen (fra 07.12) kreves også sluttkurs for begge indeksene, bench_index og
+    Norges Bank-kurs: en rad der noe av dette mangler (ventende sluttkurs/kurs) er ikke komplett og vises aldri."""
+    if _f(r.get("nav")) is None:
+        return False
+    if "fx_kilde" in r:
+        return all(_f(r.get(k)) is not None for k in ("usdnok", "osebx", "spx", "bench_index"))
+    return True
+
+
 def last_complete(navs: list[dict]) -> dict | None:
-    """Siste rad med utfylt nav (tom nav = ufullstendig merking)."""
-    return next((r for r in reversed(navs) if _f(r.get("nav")) is not None), None)
+    """Siste komplette rad (tom nav, eller i nytt format manglende sluttkurs/Norges Bank-kurs = ufullstendig merking)."""
+    return next((r for r in reversed(navs) if complete_row(r)), None)
 
 
 def state(trades: list[dict], corr: dict | None = None) -> dict:
@@ -347,7 +357,8 @@ def run_rows(path: Path) -> list[dict]:
 
 
 def _write_nav_row(path: Path, row: dict) -> str:
-    """Legg til rad for ny dato, eller fyll inn tom nav på eksisterende dato. Rører aldri en rad som allerede har nav."""
+    """Legg til rad for ny dato, eller fyll inn en ufullstendig rad (tom nav, eller manglende kurs/bench) på eksisterende dato.
+    Rører aldri en komplett rad (og skriver ikke om en ufullstendig rad når den nye raden heller ikke er komplett)."""
     rows = _read(path)
     by_d = {r["date"]: i for i, r in enumerate(rows)}
     D = row["date"]
@@ -357,7 +368,8 @@ def _write_nav_row(path: Path, row: dict) -> str:
             oc, nc = _f(old.get("cash")), _f(row.get("cash"))
             same_cash = oc is not None and nc is not None and abs(oc - nc) < 0.015
             same_n = int(_f(old.get("n_open")) or 0) == int(_f(row.get("n_open")) or 0)
-            if same_cash and same_n:
+            new_ok = complete_row({k: ("" if row.get(k) is None else row.get(k)) for k in N_COLS})
+            if same_cash and same_n and (complete_row(old) or not new_ok):
                 return "exists"
         # bevar nav_v0, usdnok_v0 og kilde
         keep = {k: old[k] for k in ("nav_v0", "usdnok_v0", "kilde") if old.get(k) not in (None, "") and not row.get(k)}
@@ -576,7 +588,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
     existing = {r["date"]: r for r in _read(nav_path)}
     # I dag, datoer med fylling (tilbakelegg når kurs finnes), og rader med tom nav. Aldri helg.
     fill_dates = {r.get("price_date") for r in all_trades if r.get("event") == "fill" and r.get("price_date") and r["price_date"] <= today}
-    empty_dates = {d for d, r in existing.items() if d <= today and _f(r.get("nav")) is None}
+    empty_dates = {d for d, r in existing.items() if d <= today and not complete_row(r)}   # tom nav, eller (nytt format) manglende kurs/bench
     candidates = sorted(d for d in (fill_dates | empty_dates | {today}) if not HK.is_weekend(d))
 
     def _has_bench(r):
@@ -589,7 +601,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
     for D in candidates:
         old = existing.get(D)
         st = state(fills_to(all_trades, D), corr)
-        if old and _f(old.get("nav")) is not None:
+        if old and complete_row(old):
             same_cash = _f(old.get("cash")) is not None and abs((_f(old.get("cash")) or 0) - round(st["cash"], 2)) < 0.015
             same_n = int(_f(old.get("n_open")) or 0) == len(st["open"])
             if same_cash and same_n:
@@ -756,6 +768,15 @@ def held_off_list(snap: dict, paths: list[Path]) -> list[str]:
     return sorted(out - on)
 
 
+def _continues(new: bytes, old: bytes) -> bool:
+    """Origin er en lovlig fortsettelse av lokal fil: tillegg, eller tomme (ventende) NAV-rader fylt inn (logmerge.continues)."""
+    from .logmerge import continues
+    try:
+        return continues(new.decode("utf-8"), old.decode("utf-8"))
+    except UnicodeDecodeError:
+        return False
+
+
 def sync_logs_from_origin(logs: Path = LOGS, show=None) -> dict:
     """AnalBot 02.11: rett før papirbøkene kjøres hentes portfolio_*-loggene fra origin på nytt (en annen kjøring kan ha pushet
     samme dato i mellomtiden; 02.11 ble kontroll-boka overskrevet slik). Loggene er bare-tillegg: er lokal fil et prefiks av
@@ -786,7 +807,7 @@ def sync_logs_from_origin(logs: Path = LOGS, show=None) -> dict:
         loc = p.read_bytes() if p.exists() else b""
         if o == loc:
             out["same"].append(name)
-        elif o.startswith(loc):
+        elif o.startswith(loc) or _continues(o, loc):
             p.write_bytes(o)
             out["updated"].append(name)
         else:

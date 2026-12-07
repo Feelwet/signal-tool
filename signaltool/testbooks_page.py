@@ -82,10 +82,10 @@ def cash_line(book: str = "rules_v1", logs: Path = LOGS) -> str:
     """AnalBot/UxBot 28.11 (5c): statuslinje «100 % kontanter» + grunnen fra regelloggen (siste handelsrad med «reason»).
     Står boka ikke i kontanter, eller loggen har ingen grunn: ingen linje (tom streng)."""
     tp, npth = (logs / "portfolio_trades.csv", logs / "portfolio_nav.csv") if book == "rules_v1" else B.paths(book, logs)
-    navs = P._read(npth)
+    last = P.last_complete(P._read(npth))     # siste komplette rad (en ventende rad uten sluttkurs/kurs skal ikke tømme linjen)
     try:
-        nav, cash = float(navs[-1]["nav"]), float(navs[-1]["cash"])
-    except (IndexError, KeyError, TypeError, ValueError):
+        nav, cash = float(last["nav"]), float(last["cash"])
+    except (TypeError, KeyError, ValueError):
         return ""
     if not nav or cash / nav < 0.995:
         return ""

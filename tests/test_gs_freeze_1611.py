@@ -52,7 +52,10 @@ def test_build_default_is_append_only():
 
 def test_nightly_commit_keeps_origin_gs_index_unless_pure_append():
     y = (ROOT / ".github/workflows/nightly.yml").read_text()
-    assert '"$f" = logs/gs_index.csv ] && ! python3 -c' in y
+    assert '"$f" = logs/gs_index.csv ] && ! python -m signaltool.logmerge --continues' in y      # 07.12: samme prefiksregel for filer uten nav-kolonne
+    from signaltool.logmerge import continues
+    g = "date,level,benchmark\n2026-11-11,97.4686,100.7903\n"
+    assert continues(g + "2026-11-12,98.4,101.1\n", g) and not continues("date,level,benchmark\n2026-11-11,98.7188,100.7903\n", g)   # ren tillegg, aldri endring
 
 
 def test_chain_point_logged_once_in_dq(tmp_path):

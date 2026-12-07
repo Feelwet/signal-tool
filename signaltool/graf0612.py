@@ -430,7 +430,8 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
              "siden_start_pct": round(rs[-1][1] - 100, 2) if rs else None,
              "storste_fall_pct": max_fall([v for _, v, _ in rs]) if rs else None, "kilde": "logs/portfolio_nav.csv (rules_v1)"}
     nd = bdays_between(date.fromisoformat(start), date.fromisoformat(end)) if end else None
-    return {"start": start, "sluttkurs_per": end, "handelsdager": nd, "bøker": books, "indeks": idx, "rules_v1": rules,
+    n_close = len({d for d in common if start <= d <= (end or "")}) if end else 0
+    return {"start": start, "sluttkurs_per": end, "handelsdager": nd, "sluttkurser": n_close, "bøker": books, "indeks": idx, "rules_v1": rules,
             "nav_rader": nav_rader, "siste_merker": siste, "handelsdager_liste": tdays}
 
 
@@ -571,10 +572,13 @@ def portfolio_html(pd_: dict, kjort: str) -> str:
     rows.append(row("rules_v1", r["verdi_kr"], r["siden_start_pct"], r["storste_fall_pct"], r["apne"], r["handler"]))
     note = PF_NOTE.format(nd=pd_["handelsdager"] if pd_["handelsdager"] is not None else "~30",
                           per=_dm(pd_["sluttkurs_per"]), kj=E(kjort))
+    nd_txt = f'{pd_["handelsdager"] if pd_["handelsdager"] is not None else "~30"} handelsdager'
+    nd_tip = f'{_dm(pd_["start"])}–{_dm(pd_["sluttkurs_per"])}, {pd_.get("sluttkurser", "")} sluttkurser inkl. startdag'
+    note_html = E(note).replace(nd_txt, f'<span class="pf6-nd" title="{E(nd_tip)}">{nd_txt}</span>', 1)   # datoene og antallet fra dataene
     rules_note = f'rules_v1: {r["handler"]} handler siden {_dm(pd_["start"])}'
     return (f'<section class="pf6" aria-label="Papirporteføljer"><h1>Papirporteføljer</h1>'
             f'<figure class="pf6-fig">{pf_legend()}{portfolio_svg(pd_)}</figure>'
-            f'<p class="pf6-note">{E(note)}</p><p class="pf6-note pf6-rn">{E(rules_note)}</p>'
+            f'<p class="pf6-note">{note_html}</p><p class="pf6-note pf6-rn">{E(rules_note)}</p>'
             '<div class="pf6-tw"><table class="pf6-t"><thead><tr><th>Portefølje</th><th>Verdi</th><th>Siden start</th>'
             f'<th>Største fall</th><th class="pf6-ap">Åpne</th><th>Handler</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
 

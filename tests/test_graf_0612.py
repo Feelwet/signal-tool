@@ -112,7 +112,7 @@ def test_portefolje_html_graf_tekst_og_tabell(tmp_path):
     assert len(re.findall(r'class="pf6-x pf6-x4', h)) == 3 and len(re.findall(r'class="pf6-y"', h)) == 3
     assert "30.10" not in re.findall(r'class="pf6-x[^>]*>(\d\d\.\d\d)<', h)
     assert ("Papirporteføljer, ikke ekte penger. 3 handelsdager, ingen test av om reglene treffer. Kontroll = tilfeldige kjøp. "
-            "Etter kurtasje/spread 0,2 % per vei (0,5 % illikvide). Sluttkurs per 03.11 · kjørt 03.11 21:00") in h
+            "Etter kurtasje/spread 0,2 % per vei (0,5 % illikvide). Sluttkurs per 03.11 · kjørt 03.11 21:00") in re.sub(r"<[^>]+>", "", h)
     assert "rules_v1: 0 handler siden 29.10" in h and "0 handler ennå" in h
     assert h.index("pf6-fig") < h.index("pf6-note") < h.index("pf6-t")                     # rett under grafen, ikke bak ⓘ
     assert "<th>Portefølje</th><th>Verdi</th><th>Siden start</th><th>Største fall</th><th class=\"pf6-ap\">Åpne</th><th>Handler</th>" in h
@@ -124,7 +124,7 @@ def test_portefolje_html_graf_tekst_og_tabell(tmp_path):
 
 
 def test_ekte_logger_ingen_oppdiktede_tall():
-    d = G.portfolio_data()
+    d = G.portfolio_data(__import__('pathlib').Path(__file__).resolve().parent / "data" / "logs_0712")      # frosset loggstand 07.12 (nattkjøringen endrer de ekte loggene)
     for k in ("hoy_risiko_v1", "kontroll_tilfeldig_v1"):
         b = d["bøker"][k]
         assert b["serie"] and b["serie"][0]["dato"] == "2026-10-29" and b["serie"][0]["norm"] == 100.0
