@@ -745,7 +745,9 @@ def ticker_row(e, pre=""):
     pts = chips_html([_pl(k, v) for k, v in sorted(e["points"].items(), key=lambda kv: -kv[1]) if v > 0] + ([] if unr else [an]))
     href = f"{pre}ticker/{slug(e['ticker'])}.html"
     ptc = DC.low_chip(e) if unr else score_badge(e["score"], 4, 2, muted=True)   # UxBot 29.10: 390 px viser poeng under risikobrikken (kolonne «Risiko · Poeng»)
-    lab = E(e.get("name") or e["ticker"])
+    _nm = (e.get("name") or "").strip()
+    lab = E(_nm or e["ticker"])
+    _tk = "" if (not _nm or _nm == e["ticker"]) else E(e["ticker"])   # UxBot 07.12: ticker vises bare én gang når navn mangler
     _rk = e.get("_risk") if isinstance(e.get("_risk"), dict) else None
     _lv = RK.shown_level(_rk, e["ticker"])
     # UxBot 06.12 (3): hele raden er lenke; ingen Detaljer/Flyt/Data i raden (står på tickersiden). Cellerekkefølgen 0–8 er
@@ -761,15 +763,17 @@ def ticker_row(e, pre=""):
             f'{_rk_td}<td class="pt-c">{ptc}</td><td class="sg-c"{_dm(pts)}>{_main}</td>'
             f'{"<td class=\"n6-5\">–</td><td class=\"n6-20\">–</td>" if unr else _tint6(st.get("ret_5d"), "n6-5") + _tint6(st.get("ret_20d"), "n6-20")}'
             f'{SN.cell(e.get("_since"), _cur(e))}{"<td class=\"ret-c\">–</td>" if unr else SN.ret_cell(e.get("_ret"), e.get("_since"))}<td class="mcol">{MINE.star(e["ticker"])}</td>'
-            f'<td class="n6-tk">{E(e["ticker"])}</td><td class="n6-fl">{_fl}</td>'
+            f'<td class="n6-tk">{_tk}</td><td class="n6-fl">{_fl}</td>'
             f'<td class="n6-pn"{(" title=" + chr(34) + str(_rest) + " signal" + ("er" if _rest > 1 else "") + " til" + chr(34)) if _rest > 0 else ""}>{("+" + str(_rest)) if _rest > 0 else ""}</td>'
             f'{NAV6.line2({} if unr else st, None if unr else e.get("_since"), SN.pct)}</tr>')
 
 
 def _tint6(x, cls: str) -> str:
-    """5d/20d-celle (samme tall som tint) med kolonneklasse for 06.12-rutenettet."""
-    h = tint(x)
-    return h.replace('<td class="tint', f'<td class="{cls} tint', 1) if 'class="tint' in h else h.replace("<td>", f'<td class="{cls}">', 1)
+    """5d/20d-celle: samme avrunding som tint(), norsk format «+9,2 %» (komma og hardt mellomrom) ved 390 og 1280."""
+    if x is None:
+        return f'<td class="{cls}">–</td>'
+    cls2 = "tup" if x > 0 else "tdn" if x < 0 else ""
+    return f'<td class="{cls} tint {cls2}">{f"{x*100:+.1f}".replace(".", ",").replace("-", "−")}\u00a0%</td>'
 
 
 def _dm(pts: str) -> str:

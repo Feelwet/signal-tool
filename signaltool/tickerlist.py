@@ -186,10 +186,14 @@ def flag_map(snap: dict) -> dict:
 
 
 def chip(r: dict | None) -> str:
-    """Rød ⚑-chip med antall testede flagg (+EBIT). Ingen chip for ikke-sjekkede (f.eks. US)."""
+    """Rød ⚑-chip med antall testede flagg (+EBIT). Ingen chip for ikke-sjekkede (f.eks. US).
+    UxBot 07.12: ved 390 vises bare «⚑ n»; full tekst (nlabel) ligger i title og vises ved 1280."""
     if not r:
         return ""
-    return f'<span class="fchip">⚑ {E(EV.nlabel(r))}</span>'
+    full = EV.nlabel(r)
+    n = EV.ntest(r)
+    return (f'<span class="fchip" title="{E(full)}"><span class="fchip-n">⚑ {n}</span>'
+            f'<span class="fchip-full">⚑ {E(full)}</span></span>')
 
 
 def nokurs(e: dict) -> str:

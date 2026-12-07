@@ -276,19 +276,24 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
  .n6-ch .n6-cols,{_R}{{grid-template-columns:minmax(0,1.6fr) 84px 84px 120px minmax(0,2fr) 64px 64px 36px 56px 44px!important;column-gap:10px!important}}
  .n6-ch{{position:relative}}.n6-ch .n6-cols{{padding:0 0 0 12px;margin:0 17px}}   /* 17 px = kortets kant + padding, så kolonnene står over cellene */
  .n6-ch .n6-i{{position:absolute!important;left:66px;top:0;margin:0!important}}
- {_R}{{grid-template-rows:47px!important;grid-template-areas:"nm tk rk fl sg r5 r20 pn pt st"!important;height:48px!important;padding:0 0 0 12px!important;row-gap:0!important}}
+ {_R}{{grid-template-rows:minmax(47px,auto)!important;grid-template-areas:"nm tk rk fl sg r5 r20 pn pt st"!important;height:auto!important;min-height:48px!important;max-height:64px!important;padding:0 0 0 12px!important;row-gap:0!important;align-items:center}}
  {_R}>td.n6-l2{{display:none!important}}
  {_R}>td.n6-5,{_R}>td.n6-20{{text-align:right;font-size:13px}}
- {_R} .pill{{font-size:12px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;display:inline-block!important;vertical-align:middle;height:auto!important;line-height:20px!important;box-sizing:border-box}}
+ {_R} .pill{{font-size:12px!important;max-width:100%!important;overflow:hidden!important;text-overflow:clip!important;white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:20px!important;max-height:40px!important;height:auto!important;box-sizing:border-box;hyphens:none;-webkit-hyphens:none}}
 }}
-/* UxBot 06.12 (4): grafer på Trender */
+.fchip .fchip-n{{display:none}}
+@media(max-width:768px){{
+ .n6-ch .n6-i,.n6-ch button.n6-i{{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}}
+ .fchip .fchip-full{{display:none!important}}.fchip .fchip-n{{display:inline!important}}
+}}
+/* UxBot 06.12/07.12 (3): plottet og SVG er 120 px (390) / 200 px (1280); figuren er høyere pga. bildetekst */
 .tg-wrap{{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 16px}}
-.tg{{margin:0;height:120px;box-sizing:border-box;display:flex;flex-direction:column;border:1px solid #3b4757;border-radius:8px;padding:6px 8px;background:#111821}}
+.tg{{margin:0;height:auto;box-sizing:border-box;display:flex;flex-direction:column;border:1px solid #3b4757;border-radius:8px;padding:6px 8px;background:#111821}}
 .tg-cap{{font-size:12px;line-height:16px;color:{GREY};flex:0 0 auto}}.tg-cap b{{color:#cbd5e1}}
-.tg-plot{{position:relative;flex:1 1 auto;min-height:0;margin:4px 28px 14px 28px}}
+.tg-plot{{position:relative;flex:0 0 120px;height:120px;min-height:120px;margin:4px 28px 14px 28px}}
 .tg-svg{{position:absolute;inset:0;width:100%;height:100%;overflow:visible}}
 .tg-y,.tg-x{{position:absolute;font-size:12px;line-height:12px;color:{GREY};white-space:nowrap}}
 .tg-yt{{top:0;left:-28px}}.tg-yb,.tg-ym{{bottom:0;left:-28px}}.tg-ym{{bottom:auto;top:calc(52% - 6px)}}.tg-yr{{top:60%;right:-28px}}
 .tg-xl{{bottom:-14px;left:0}}.tg-xr{{bottom:-14px;right:0}}
-@media(min-width:769px){{.tg{{height:200px}}.tg-wrap{{grid-template-columns:1fr 1fr}}}}
+@media(min-width:769px){{.tg-plot{{flex-basis:200px;height:200px;min-height:200px}}.tg-wrap{{grid-template-columns:1fr 1fr}}}}
 """

@@ -148,10 +148,13 @@ def test_nhy_fokus_390_hoyre_kolonne_og_screenshot(srv):
         try:
             pg = _visit(b, srv, 390, "?fokus=NHY.OL")
             labs = pg.evaluate(LABS_JS)
-            hoyre = [L for L in labs if L["l"] > 200 and L["id"] not in (None,)]
+            # L["l"] er relativt til #flyt-scene. UxBot 16:44: høyre kolonne midt W-78, 124 px bred.
+            # UxBot 07.12: 16 px yttermargin gjør scenen smalere, så venstre kant er W-140 (ikke fast 249).
+            hoyre = [L for L in labs if L["l"] > L["sceneW"] / 2 and L["id"] not in (None,)]
             assert hoyre
             for L in hoyre:
-                assert 249 <= L["l"] <= 252 and L["r"] <= 376, L
+                exp_l = L["sceneW"] - 140
+                assert abs(L["l"] - exp_l) <= 2 and L["r"] <= L["sceneW"] - 16 + 0.5, (L, exp_l)
             assert len(pg.evaluate(LINES_JS)) >= 3
             pg.screenshot(path=str(SHOTS / "pub2_lokal_390_fokus.png"))
             pg.close()

@@ -133,7 +133,7 @@ def test_sticky_css():
     assert re.search(r"\.tf-wrap\{position:sticky!important;top:0!important;[^}]*background:#111821", NAV6.CSS)
     assert "n6-stuck{box-shadow:0 1px 0 #3b4757}" in NAV6.CSS
     assert 'grid-template-areas:"nm tk rk fl st" "l2 l2 l2 pt st"' in NAV6.CSS and "max-height:64px" in NAV6.CSS
-    assert 'grid-template-areas:"nm tk rk fl sg r5 r20 pn pt st"' in NAV6.CSS and "height:48px!important" in NAV6.CSS
+    assert 'grid-template-areas:"nm tk rk fl sg r5 r20 pn pt st"' in NAV6.CSS and "min-height:48px!important" in NAV6.CSS and "max-height:64px!important" in NAV6.CSS
 
 
 def test_filter_row_teller_utenfor_last_header():
@@ -176,8 +176,8 @@ def test_graf_svg_graa_per_kjort():
     assert cols == {"#8b98a5"}
     assert h.count("kjørt 06.12 05:00") == 2 and "per 04.12" in h and "per 06.12" in h
     assert "tema" not in h.lower()
-    assert ".tg{{margin:0;height:120px" in NAV6.CSS.replace("{", "{{").replace("}", "}}") or ".tg{margin:0;height:120px" in NAV6.CSS
-    assert "@media(min-width:769px){.tg{height:200px}" in NAV6.CSS
+    assert ".tg-plot{position:relative;flex:0 0 120px;height:120px;min-height:120px" in NAV6.CSS
+    assert ".tg-plot{flex-basis:200px;height:200px;min-height:200px}" in NAV6.CSS
 
 
 def test_graf_uten_data_sier_mangler():
@@ -227,5 +227,5 @@ def test_headless_rad_390_1280(tmp_path):
     assert all(s[0] == 44 and s[1] == 44 and s[2] for s in m["star"]), m["star"]
     assert not any(m["sg"]) and all(m["l2"])            # hovedsignal ikke i raden ved 390, linje 2 vises
     d = res[1280]
-    assert all(47.5 <= h <= 48.5 for h in d["h"]) and all(n == 1 for n in d["lines"]), d
+    assert all(47.5 <= h <= 64.5 for h in d["h"]) and all(n in (1, 2) for n in d["lines"]), d   # UxBot 07.12: hovedsignal kan gå over 2 linjer, rad opptil 64 px
     assert all(d["sg"]) and not any(d["l2"]) and d["sw"] == d["cw"] and d["minF"] >= 12 and all(d["hit"]), d

@@ -2095,7 +2095,8 @@ function redraw() {
   // UxBot 18:16 (V1) og 20:12 (AVVIK 3): vare-fokus, og selskapsfokus ved 1280, er 2D uten +, − og Tilbakestill.
   // Selskapsfokus ved 390 beholder knappene og det gamle oppsettet.
   const zoomStack = document.querySelector('.flyt-zoom');
-  if (zoomStack) zoomStack.style.display = (!vis.overview && kolonneLayout(vis.focus)) ? 'none' : '';
+  // UxBot 07.12: zoom vises også ved 1280 i selskapsfokus; skjules bare i vare-fokus (2D-kolonner).
+  if (zoomStack) zoomStack.style.display = (!vis.overview && vis.focus && isVare(vis.focus)) ? 'none' : '';
   const pos = layout(vis);
   if (mode === 'liste') {
     el.wrap.hidden = false;

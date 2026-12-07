@@ -189,9 +189,11 @@ def tema_html(recs: list[dict]) -> str:
 
 # ---------------------------------------------------------------- C: papirporteføljer
 PF_START = "2026-10-29"
-PF_BOOKS = (("hoy_risiko_v1", "hoy_risiko_v1", "solid"), ("kontroll_tilfeldig_v1", "kontroll_tilfeldig_v1", "dot"))
-PF_DASH = {"solid": "", "dot": ' stroke-dasharray="1.5 4" stroke-linecap="round"', "dash": ' stroke-dasharray="7 5"'}
-PF_INK = {"solid": "#cbd5e1", "dot": "#cbd5e1", "dash": GREY}
+PF_BOOKS = (("hoy_risiko_v1", "Høy risiko", "solid"), ("kontroll_tilfeldig_v1", "Kontroll (tilfeldig)", "dash"))
+PF_LABEL = {"hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll (tilfeldig)", "indeks": "Indeks", "rules_v1": "rules_v1"}
+PF_TECH = {"hoy_risiko_v1": "hoy_risiko_v1", "kontroll_tilfeldig_v1": "kontroll_tilfeldig_v1", "indeks": "bench_index", "rules_v1": "rules_v1"}
+PF_DASH = {"solid": "", "dash": ' stroke-dasharray="7 5"', "dot": ' stroke-dasharray="1.5 4"'}
+PF_INK = {"solid": "#cbd5e1", "dash": "#cbd5e1", "dot": GREY}
 PF_NOTE = ("Papirporteføljer, ikke ekte penger. {nd} handelsdager, ingen test av om reglene treffer. Kontroll = tilfeldige kjøp. "
            "Etter kurtasje/spread 0,2 % per vei (0,5 % illikvide). Sluttkurs per {per} · kjørt {kj}")
 
@@ -201,9 +203,11 @@ def _nav(book: str, logs: Path) -> list[dict]:
     return [r for r in _read(p) if (r.get("rules_version") or book) == book and r.get("date")]
 
 
-def _fills(book: str, logs: Path) -> int:
+def _fills(book: str, logs: Path, start: str = PF_START) -> int:
+    """Utførte kjøp og salg (event=fill) fra og med start (samme periode som grafen)."""
     p = logs / ("portfolio_trades.csv" if book == "rules_v1" else f"portfolio_{book}_trades.csv")
-    return sum(1 for r in _read(p) if r.get("event") == "fill")
+    return sum(1 for r in _read(p) if r.get("event") == "fill"
+               and (r.get("price_date") or r.get("run_date") or "") >= start)
 
 
 def _norm(rows: list[dict], col: str, start: str) -> list[tuple[str, float, float]]:
@@ -233,18 +237,18 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
                       "slutt_norm": s[-1][1] if s else None, "siden_start_pct": round(s[-1][1] - 100, 2) if s else None,
                       "storste_fall_pct": max_fall([v for _, v, _ in s]) if s else None,
                       "verdi_kr": _f(last.get("nav")), "apne": int(_f(last.get("n_open")) or 0) if last else None,
-                      "handler": _fills(key, logs), "kilde": f"logs/portfolio_{key}_nav.csv (nav), _trades.csv (event=fill)"}
+                      "handler": _fills(key, logs, start), "kilde": f"logs/portfolio_{key}_nav.csv (nav), _trades.csv (event=fill)"}
     hb = _nav("hoy_risiko_v1", logs)
     bi = _norm(hb, "bench_index", start)
     kb = _norm(_nav("kontroll_tilfeldig_v1", logs), "bench_index", start)
-    idx = {"stil": "dash", "serie": [{"dato": d, "norm": v} for d, v, _ in bi], "slutt_norm": bi[-1][1] if bi else None,
+    idx = {"stil": "dot", "serie": [{"dato": d, "norm": v} for d, v, _ in bi], "slutt_norm": bi[-1][1] if bi else None,
            "siden_start_pct": round(bi[-1][1] - 100, 2) if bi else None,
            "storste_fall_pct": max_fall([v for _, v, _ in bi]) if bi else None,
            "kilde": "bench_index i logs/portfolio_hoy_risiko_v1_nav.csv, renormalisert til 100 på 29.10",
            "kontroll_bench_index": [{"dato": d, "norm": v} for d, v, _ in kb]}
     rr = _nav("rules_v1", logs)
     rs = _norm(rr, "nav", start)
-    rules = {"handler": _fills("rules_v1", logs), "verdi_kr": _f(rr[-1]["nav"]) if rr else None,
+    rules = {"handler": _fills("rules_v1", logs, start), "verdi_kr": _f(rr[-1]["nav"]) if rr else None,
              "apne": int(_f(rr[-1].get("n_open")) or 0) if rr else None,
              "siden_start_pct": round(rs[-1][1] - 100, 2) if rs else None,
              "storste_fall_pct": max_fall([v for _, v, _ in rs]) if rs else None, "kilde": "logs/portfolio_nav.csv (rules_v1)"}
@@ -281,49 +285,77 @@ def portfolio_svg(pd_: dict) -> str:
                   f'{PF_DASH[b["stil"]]} fill="none" vector-effect="non-scaling-stroke"/>')
         ends.append([Y(b["serie"][-1]["norm"]), k, b["serie"][-1]["norm"]])
     ends.sort()
-    for i in range(1, len(ends)):   # navn ved linjeslutt: minst 14 % av høyden mellom etikettene
+    for i in range(1, len(ends)):
         ends[i][0] = max(ends[i][0], ends[i - 1][0] + 14)
-    labs = "".join(f'<span class="pf6-end" style="top:{y:.1f}%">{E(k)} {_nb(v)}</span>' for y, k, v in ends)
-    labs += "".join(f'<span class="pf6-y" style="top:{Y(g):.2f}%">{_nb(g)}</span>' for g in grid)
-    labs += "".join(f'<span class="pf6-x pf6-x4" style="left:{X(d) / 10:.2f}%">{_dm(d)}</span>' for d in _ticks(dates, 4))
-    labs += "".join(f'<span class="pf6-x pf6-x6" style="left:{X(d) / 10:.2f}%">{_dm(d)}</span>' for d in _ticks(dates, 6))
+    labs = "".join(f'<span class="pf6-y" style="top:{Y(g):.2f}%">{_nb(g)}</span>' for g in grid)
+    def xtick(n, d, i, tot):
+        first = " pf6-x-first" if i == 0 else ""
+        return f'<span class="pf6-x pf6-x{n}{first}" style="left:{X(d) / 10:.2f}%">{_dm(d)}</span>'
+    t4, t6 = _ticks(dates, 4), _ticks(dates, 6)
+    labs += "".join(xtick(4, d, i, 4) for i, d in enumerate(t4))
+    labs += "".join(xtick(6, d, i, 6) for i, d in enumerate(t6))
+    ends_html = "".join(f'<span class="pf6-end" style="top:{y:.1f}%">{E(PF_LABEL.get(k, k))} {_nb(v)}</span>' for y, k, v in ends)
     data = {"x": [X(d) / 10 for d in dates], "d": [_dm(d) for d in dates],
-            "l": [{"k": k, "v": [next((p["norm"] for p in b["serie"] if p["dato"] == d), None) for d in dates],
+            "l": [{"k": k, "n": PF_LABEL.get(k, k),
+                   "v": [next((p["norm"] for p in b["serie"] if p["dato"] == d), None) for d in dates],
                    "kr": [next((p.get("nav_kr") for p in b["serie"] if p["dato"] == d), None) for d in dates]} for k, b in lines]}
     svg = (f'<svg class="pf6-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">{inner}</svg>')
-    return (f'<div class="pf6-plot" role="img" aria-label="Normalisert verdi fra 29.10 (100)" data-pf=\'{E(json.dumps(data, separators=(",", ":")))}\'>'
-            f'{svg}{labs}<div class="pf6-vl" hidden></div><div class="pf6-box" hidden></div></div>')
+    return (f'<div class="pf6-chart"><div class="pf6-plot" role="img" aria-label="Normalisert verdi fra 29.10 (100)" data-pf=\'{E(json.dumps(data, separators=(",", ":")))}\'>'
+            f'{svg}{labs}<div class="pf6-vl" hidden></div><div class="pf6-box" hidden></div></div>'
+            f'<div class="pf6-ends">{ends_html}</div></div>')
+
+
+def _leg_sw(kind: str) -> str:
+    dash = {"solid": "", "dash": ' stroke-dasharray="7 5"', "dot": ' stroke-dasharray="1.5 4"'}[kind]
+    ink = PF_INK[kind]
+    return (f'<svg class="pf6-sw pf6-sw-{kind}" width="24" height="8" aria-hidden="true">'
+            f'<line x1="0" y1="4" x2="24" y2="4" stroke="{ink}" stroke-width="2"{dash}/></svg>')
+
+
+def pf_legend() -> str:
+    """Forklaringsrad over grafen: Høy risiko (hel), Kontroll (tilfeldig) (stiplet), Indeks (prikket)."""
+    items = (("Høy risiko", "solid"), ("Kontroll (tilfeldig)", "dash"), ("Indeks", "dot"))
+    li = "".join(f'<li>{_leg_sw(k)}<span>{E(n)}</span></li>' for n, k in items)
+    return f'<ul class="pf6-leg" aria-label="Forklaring">{li}</ul>'
 
 
 def portfolio_html(pd_: dict, kjort: str) -> str:
     def pc(v):
         return "–" if v is None else f"{_nb(v)} %"
+
+    def row(key, verdi, siden, fall, apne, handler, extra_cls=""):
+        lab, tech = PF_LABEL[key], PF_TECH[key]
+        ap = "–" if apne is None else apne
+        title = E(tech) + ("" if apne is None else f" · Åpne: {apne}")
+        h = "0 handler ennå" if key == "rules_v1" and not handler else (handler if handler is not None else "–")
+        v = "–" if verdi is None else _kr(verdi)
+        vt = f' title="{_kr(verdi)}"' if verdi is not None else ""
+        return (f'<tr class="{extra_cls}" title="{title}"><td title="{E(tech)}">{E(lab)}</td><td{vt}>{v}</td>'
+                f'<td>{pc(siden)}</td><td>{pc(fall)}</td><td class="pf6-ap">{ap}</td><td>{h}</td></tr>')
+
     rows = []
     for k, b in pd_["bøker"].items():
-        rows.append(f'<tr><td>{E(k)}</td><td title="{_kr(b["verdi_kr"]) if b["verdi_kr"] is not None else ""}">{_kr(b["verdi_kr"]) if b["verdi_kr"] is not None else "–"}</td><td>{pc(b["siden_start_pct"])}</td>'
-                    f'<td>{pc(b["storste_fall_pct"])}</td><td>{b["apne"] if b["apne"] is not None else "–"}</td><td>{b["handler"]}</td></tr>')
+        rows.append(row(k, b["verdi_kr"], b["siden_start_pct"], b["storste_fall_pct"], b["apne"], b["handler"]))
     ix = pd_["indeks"]
-    rows.append(f'<tr class="pf6-ix"><td title="bench_index">indeks</td><td>–</td><td>{pc(ix["siden_start_pct"])}</td><td>{pc(ix["storste_fall_pct"])}</td><td>–</td><td>–</td></tr>')
+    rows.append(row("indeks", None, ix["siden_start_pct"], ix["storste_fall_pct"], None, None, "pf6-ix"))
     r = pd_["rules_v1"]
-    rows.append(f'<tr><td>rules_v1</td><td>{_kr(r["verdi_kr"]) if r["verdi_kr"] is not None else "–"}</td><td>{pc(r["siden_start_pct"])}</td>'
-                f'<td>{pc(r["storste_fall_pct"])}</td><td>{r["apne"] if r["apne"] is not None else "–"}</td>'
-                f'<td>{"0 handler ennå" if not r["handler"] else r["handler"]}</td></tr>')
+    rows.append(row("rules_v1", r["verdi_kr"], r["siden_start_pct"], r["storste_fall_pct"], r["apne"], r["handler"]))
     note = PF_NOTE.format(nd=pd_["handelsdager"] if pd_["handelsdager"] is not None else "~30",
                           per=_dm(pd_["sluttkurs_per"]), kj=E(kjort))
     rules_note = f'rules_v1: {r["handler"]} handler siden {_dm(pd_["start"])}'
     return (f'<section class="pf6" aria-label="Papirporteføljer"><h1>Papirporteføljer</h1>'
-            f'<figure class="pf6-fig">{portfolio_svg(pd_)}</figure>'
+            f'<figure class="pf6-fig">{pf_legend()}{portfolio_svg(pd_)}</figure>'
             f'<p class="pf6-note">{E(note)}</p><p class="pf6-note pf6-rn">{E(rules_note)}</p>'
             '<div class="pf6-tw"><table class="pf6-t"><thead><tr><th>Portefølje</th><th>Verdi</th><th>Siden start</th>'
-            f'<th>Største fall</th><th>Åpne</th><th>Handler</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
+            f'<th>Største fall</th><th class="pf6-ap">Åpne</th><th>Handler</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
 
 
 PF_JS = r"""<script>(()=>{const p=document.querySelector('.pf6-plot');if(!p)return;let D;try{D=JSON.parse(p.dataset.pf)}catch(e){return}
 const vl=p.querySelector('.pf6-vl'),bx=p.querySelector('.pf6-box');const f=v=>v==null?'–':v.toFixed(1).replace('.',',');
 const kr=v=>v==null?'':Math.round(v).toLocaleString('nb-NO')+' kr';
 function show(cx){const r=p.getBoundingClientRect();const x=100*(cx-r.left)/r.width;let i=0,b=1e9;D.x.forEach((v,j)=>{const d=Math.abs(v-x);if(d<b){b=d;i=j}});
-vl.hidden=false;vl.style.left=D.x[i]+'%';bx.hidden=false;bx.innerHTML='<b>'+D.d[i]+'</b>'+D.l.map(l=>'<span>'+l.k+': '+f(l.v[i])+'</span>').join('');
-bx.title=D.l.filter(l=>l.kr[i]!=null).map(l=>l.k+': '+kr(l.kr[i])).join('\n');bx.style.left=(D.x[i]>55?'auto':'calc('+D.x[i]+'% + 8px)');bx.style.right=(D.x[i]>55?'calc('+(100-D.x[i])+'% + 8px)':'auto')}
+vl.hidden=false;vl.style.left=D.x[i]+'%';bx.hidden=false;bx.innerHTML='<b>'+D.d[i]+'</b>'+D.l.map(l=>'<span>'+(l.n||l.k)+': '+f(l.v[i])+'</span>').join('');
+bx.title=D.l.filter(l=>l.kr[i]!=null).map(l=>(l.n||l.k)+': '+kr(l.kr[i])).join('\n');bx.style.left=(D.x[i]>55?'auto':'calc('+D.x[i]+'% + 8px)');bx.style.right=(D.x[i]>55?'calc('+(100-D.x[i])+'% + 8px)':'auto')}
 p.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')show(e.clientX)});p.addEventListener('click',e=>show(e.clientX));
 p.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){vl.hidden=true;bx.hidden=true}})})();</script>"""
 
@@ -385,7 +417,7 @@ CSS = f"""
 .tgt-wrap{{margin:0 0 16px}}.tgt-t{{font-size:15px;line-height:20px;margin:0 0 8px}}
 .tgt-grid{{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}}
 .tgt{{margin:0;border:1px solid #3b4757;border-radius:8px;padding:6px 8px;background:#111821;min-width:0}}
-.tgt-h{{margin:0 0 4px;font-size:13px;line-height:18px;font-weight:600;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+h3.tgt-h,.tgt-h{{margin:0 0 4px;font-size:16px!important;line-height:20px!important;font-weight:600;color:#cbd5e1;white-space:normal;overflow:hidden;text-overflow:clip;max-height:40px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}
 .tgt-plot{{position:relative;height:64px;margin-right:44px}}.tgt-svg{{position:absolute;inset:0;width:100%;height:100%;overflow:visible}}
 .tgt-v{{position:absolute;right:-44px;top:50%;transform:translateY(-50%);font-size:12px;line-height:16px;color:{GREY}}}
 .tgt-note,.tgt-miss{{margin:4px 0 0;font-size:12px;line-height:16px;color:{GREY}}}
@@ -394,20 +426,31 @@ CSS = f"""
 a.pf6-link,a.chg-out{{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 12px;font-size:14px;line-height:20px;color:#cbd5e1;text-decoration:none;border:1px solid #3b4757;border-radius:6px;background:#111821;margin:8px 0}}
 a.chg-out{{margin:-4px 0 8px}}
 .pf6{{max-width:840px}}.pf6-fig{{margin:8px 0 0;max-width:840px}}
-.pf6-plot{{position:relative;height:200px;margin:0 44px 18px 0;touch-action:pan-y;cursor:crosshair}}
+.pf6-leg{{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;padding:0;list-style:none;font-size:13px;line-height:18px;color:#cbd5e1}}
+.pf6-leg li{{display:flex;align-items:center;gap:8px;min-height:32px;white-space:nowrap}}
+.pf6-sw{{display:block;flex:0 0 24px}}
+.pf6-chart{{display:flex;align-items:stretch;min-width:0}}
+.pf6-plot{{position:relative;height:200px;margin:0 44px 18px 0;flex:1 1 auto;min-width:0;touch-action:pan-y;cursor:crosshair}}
 .pf6-svg{{position:absolute;inset:0;width:100%;height:100%;overflow:visible}}
 .pf6-y{{position:absolute;right:-44px;transform:translateY(-50%);font-size:12px;line-height:14px;color:{GREY}}}
 .pf6-x{{position:absolute;top:calc(100% + 3px);transform:translateX(-50%);font-size:12px;line-height:14px;color:{GREY};white-space:nowrap}}
+.pf6-x-first{{transform:none;left:16px!important}}   /* første merke minst 16 px fra kanten */
 .pf6-x6{{display:none}}
-.pf6-end{{position:absolute;right:4px;transform:translateY(-100%);font-size:12px;line-height:14px;color:#cbd5e1;white-space:nowrap;background:rgba(17,24,33,.7);padding:0 2px}}
+.pf6-ends{{display:none}}
+.pf6-end{{position:absolute;left:0;transform:translateY(-50%);font-size:12px;line-height:14px;color:#cbd5e1;white-space:nowrap}}
 .pf6-vl{{position:absolute;top:0;bottom:0;width:0;border-left:1px solid {GREY};pointer-events:none}}
 .pf6-box{{position:absolute;top:4px;z-index:2;display:flex;flex-direction:column;gap:2px;padding:6px 8px;border:1px solid #3b4757;border-radius:6px;background:#1c2430;font-size:12px;line-height:16px;color:#e6edf3;white-space:nowrap}}
 .pf6-note{{margin:4px 0 0;font-size:13px;line-height:18px;color:#94a3b8;max-width:840px}}
 .pf6-tw{{overflow-x:auto;max-width:840px;margin-top:8px}}.pf6-t{{width:100%;border-collapse:collapse;font-size:13px}}
 .pf6-t th,.pf6-t td{{height:44px;box-sizing:border-box;padding:0 6px;text-align:right;white-space:nowrap;border-bottom:1px solid #2a3441}}
 .pf6-t th:first-child,.pf6-t td:first-child{{text-align:left}}
-@media(max-width:768px){{.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:0 3px;white-space:normal;line-height:16px}}.pf6-t td:first-child{{overflow-wrap:anywhere;max-width:96px}}.pf6-t td:nth-child(2){{white-space:nowrap}}}}
-@media(min-width:769px){{.pf6-plot{{height:320px}}.pf6-x4{{display:none}}.pf6-x6{{display:block}}}}
+@media(max-width:768px){{.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:0 3px;white-space:normal;line-height:16px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}.pf6-t td:first-child{{max-width:110px}}.pf6-t td:nth-child(2){{white-space:nowrap}}
+.pf6-t th.pf6-ap,.pf6-t th:nth-child(5),.pf6-t td.pf6-ap{{display:none}}
+body.pg-other .tb-h a,body.pg-other .pf-h1 a[href="#regler"],body.pg-other footer a[href*="treffrate"]{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
+}}
+@media(min-width:769px){{.pf6-plot{{height:320px}}.pf6-x4{{display:none}}.pf6-x6{{display:block}}
+.pf6-ends{{display:block;position:relative;flex:0 0 118px;margin-left:14px;margin-bottom:18px}}  /* navn utenfor plottet, ≥ 14 px */
+}}
 .tb-k .s{{font-size:12px!important;line-height:16px!important}}   /* portefolje.html: ingen tekst under 12 px */
 /* UxBot 06.12 (D): ut-brikker og Gått ut-lista */
 .ov-chg .chg-why{{font-size:12px!important;line-height:16px!important}}

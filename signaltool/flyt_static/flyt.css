@@ -106,9 +106,9 @@ a.flyt-l{position:relative;z-index:2;color:var(--acc,#6cb6ff);background:transpa
 @media (max-width:900px){
   body.pg-flyt main{padding:0;max-width:none}
   body.pg-flyt .gen-line{padding-left:12px;padding-right:12px}
-  body.pg-flyt .flyt{padding:0}
+  body.pg-flyt .flyt{padding:0 16px;box-sizing:border-box}   /* UxBot 07.12: søk og kart 16 px fra kanten ved 390 */
   body.pg-flyt .flyt-top,body.pg-flyt .flyt-disc,body.pg-flyt .flyt-status,body.pg-flyt .flyt-crumb,body.pg-flyt .flyt-list,body.pg-flyt .flyt-hvis,body.pg-flyt .flyt-hvis-chips{padding-left:0;padding-right:0;margin-left:0;margin-right:0}
-  body.pg-flyt .flyt-top{padding:0 4px}
+  body.pg-flyt .flyt-top{padding:0}
   body.pg-flyt .flyt-disc,body.pg-flyt .flyt-status,body.pg-flyt .flyt-hvis-chips{padding:0 8px}
   body.pg-flyt .flyt-desk{display:block;margin:0;gap:0}
   body.pg-flyt .flyt-zoom{top:16px;left:16px;bottom:auto}

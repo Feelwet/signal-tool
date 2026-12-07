@@ -1,0 +1,124 @@
+"""UxBot 07.12: sju avvik (porteføljegraf, tabell, Trender-høyde, temaoverskrifter, Tickere, 5d/20d-format, trykkflater)."""
+import re
+
+from signaltool import graf0612 as G
+from signaltool import nav0612 as NAV6
+from signaltool import site as S
+from signaltool import tickerlist as TL
+from signaltool import evidens as EV
+
+
+# ---------------------------------------------------------------- 1. Porteføljegraf
+def test_p1_forklaring_stiler_og_forste_xmerke():
+    h = G.portfolio_html(G.portfolio_data(), "28.11 15:19")
+    # forklaringsrad over grafen, tre elementer med linjeprøve
+    assert h.index("pf6-leg") < h.index("pf6-plot")
+    items = re.findall(r'class="pf6-sw pf6-sw-(\w+)"[^>]*>.*?</svg><span>([^<]+)</span>', h, re.S)
+    assert items == [("solid", "Høy risiko"), ("dash", "Kontroll (tilfeldig)"), ("dot", "Indeks")]
+    # stiler også på selve linjene (Høy risiko hel, Kontroll stiplet, Indeks prikket)
+    def dash(k):
+        tag = re.search(rf'<polyline class="pf6-l" data-k="{k}"[^>]*>', h).group(0)
+        m = re.search(r'stroke-dasharray="([^"]+)"', tag)
+        return m.group(1) if m else "hel"
+    assert dash("hoy_risiko_v1") == "hel"
+    assert dash("kontroll_tilfeldig_v1") == "7 5"
+    assert dash("indeks") == "1.5 4"
+    assert "stroke-linecap" not in h          # ingen løs rund brikke
+    assert "pf6-ends" in h and ".pf6-ends{display:none}" in G.CSS
+    assert "margin-left:14px" in G.CSS        # navn i høyremarg utenfor plottet, ≥ 14 px, bare 1280
+    assert ".pf6-x-first{transform:none;left:16px!important}" in G.CSS
+    assert re.search(r'class="pf6-x pf6-x4 pf6-x-first"', h)
+
+
+# ---------------------------------------------------------------- 2. Tabell
+def test_p2_visningsnavn_apne_og_handler_fra_2910():
+    d = G.portfolio_data()
+    h = G.portfolio_html(d, "28.11 15:19")
+    assert re.search(r'<td title="hoy_risiko_v1">Høy risiko</td>', h)
+    assert re.search(r'<td title="kontroll_tilfeldig_v1">Kontroll \(tilfeldig\)</td>', h)
+    assert re.search(r'<td title="bench_index">Indeks</td>', h)
+    assert re.search(r'<td title="rules_v1">rules_v1</td>', h)
+    assert "overflow-wrap:anywhere" not in G.CSS.split(".pf6-t th,.pf6-t td{", 1)[1]
+    assert "hyphens:none" in G.CSS
+    # Åpne skjules ved 390, tallet ligger i title på raden
+    assert '<th class="pf6-ap">Åpne</th>' in h
+    assert ".pf6-t td.pf6-ap{display:none}" in G.CSS.replace(" ", "") or "td.pf6-ap{display:none}" in G.CSS
+    ap = d["bøker"]["hoy_risiko_v1"]["apne"]
+    assert f'title="hoy_risiko_v1 · Åpne: {ap}"' in h
+    # Handler = utførte kjøp og salg (fill) fra og med 29.10 — 73 / 74 på ekte logger
+    assert d["bøker"]["hoy_risiko_v1"]["handler"] == 73
+    assert d["bøker"]["kontroll_tilfeldig_v1"]["handler"] == 74
+    assert G._fills("hoy_risiko_v1", G.LOGS, "2026-10-29") == 73
+    assert G._fills("kontroll_tilfeldig_v1", G.LOGS, "2026-10-29") == 74
+
+
+# ---------------------------------------------------------------- 3. Trender-høyde (plott + SVG)
+def test_p3_trender_plot_svg_hoyde_i_css():
+    assert ".tg-plot{position:relative;flex:0 0 120px;height:120px;min-height:120px" in NAV6.CSS
+    assert ".tg-svg{position:absolute;inset:0;width:100%;height:100%" in NAV6.CSS
+    assert ".tg-plot{flex-basis:200px;height:200px;min-height:200px}" in NAV6.CSS
+    # figuren selv er ikke lenger låst til 120/200 (bildeteksten kommer i tillegg)
+    assert ".tg{margin:0;height:auto" in NAV6.CSS
+
+
+# ---------------------------------------------------------------- 4. Temaoverskrifter
+def test_p4_temaoverskrift_to_linjer_uten_ellipse():
+    css = G.CSS
+    assert "h3.tgt-h,.tgt-h{" in css or ".tgt-h{" in css
+    block = css.split(".tgt-h{", 1)[1].split("}", 1)[0]
+    assert "font-size:16px" in block and "line-height:20px" in block
+    assert "text-overflow:ellipsis" not in block and "white-space:nowrap" not in block
+    assert "hyphens:none" in block and "overflow-wrap:normal" in block
+    assert "max-height:40px" in block   # 2 × 20 px
+
+
+# ---------------------------------------------------------------- 5. Tickere
+def test_p5_ticker_en_gang_flagg_info_hovedsignal():
+    # navn mangler: ticker bare i navnekolonnen
+    e = {"ticker": "GILD", "name": "", "points": {}, "score": 1.0, "stats": {"close": 1, "ret_5d": 0.092, "ret_20d": 0.01},
+         "unranked": False, "_risk": None, "_flag": None, "_ret": {}, "_since": None}
+    row = S.ticker_row(e)
+    assert '<td class="n6-tk"></td>' in row
+    assert 'class="nm" title="GILD">GILD</span>' in row
+    assert re.search(r'<td class="n6-nm">.*GILD.*</td>', row) and "GILD" not in re.search(r'<td class="n6-tk">.*?</td>', row).group(0)
+    # navn finnes: begge vises
+    e2 = dict(e, name="Gilead")
+    row2 = S.ticker_row(e2)
+    assert ">Gilead<" in row2 and '<td class="n6-tk">GILD</td>' in row2
+    # flaggbrikke: 390 = «⚑ n», 1280 = full nlabel
+    r = {"flags": {"weak_px": "x", "placement": "y"}}
+    # ntest teller bare TESTED-nøkler; vi sjekker strukturen
+    ch = TL.chip({"flags": {"neg_ebit": "e"}})  # n=0, nlabel = bare EBIT
+    assert 'class="fchip-n">⚑ 0</span>' in ch and 'class="fchip-full">⚑ bare EBIT</span>' in ch
+    assert ".fchip .fchip-n{display:none}" in NAV6.CSS
+    assert ".fchip .fchip-full{display:none" in NAV6.CSS and ".fchip .fchip-n{display:inline" in NAV6.CSS
+    # ⓘ 44×44 ved 390
+    assert ".n6-ch .n6-i,.n6-ch button.n6-i{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}" in NAV6.CSS.replace("\n", "").replace(" ", "") or "height:44px!important;min-height:44px!important" in NAV6.CSS
+    # hovedsignal 2 linjer ved 1280, rad opptil 64 px
+    assert "-webkit-line-clamp:2" in NAV6.CSS and "text-overflow:clip!important" in NAV6.CSS
+    assert "max-height:64px!important" in NAV6.CSS and "min-height:48px!important" in NAV6.CSS
+
+
+# ---------------------------------------------------------------- 6. Format 5d/20d
+def test_p6_5d_20d_norsk_format():
+    h = S._tint6(0.092, "n6-5")
+    assert h.endswith(">+9,2\u00a0%</td>") or "+9,2\u00a0%" in h
+    assert "%" in h and "." not in re.sub(r"class=\"[^\"]+\"", "", h)
+    assert S._tint6(-0.051, "n6-20").find("−5,1") >= 0 or "−5,1\u00a0%" in S._tint6(-0.051, "n6-20")
+    # linje 2 (390) bruker allerede SN.pct («+9,2 %»)
+    from signaltool import since as SN
+    l2 = NAV6.line2({"ret_5d": 0.092, "ret_20d": 0.01}, None, SN.pct)
+    assert "5d +9,2 %" in l2 and "20d +1,0 %" in l2
+
+
+# ---------------------------------------------------------------- 7. Trykkflater og marger
+def test_p7_trykkflater_flyt_marg_og_zoom():
+    css = G.CSS
+    assert "min-height:44px" in css.split("footer a[href*=\"treffrate\"]", 1)[0][-200:] + css.split("footer a[href*=\"treffrate\"]", 1)[1][:120]
+    flyt = open("signaltool/flyt_static/flyt.css").read()
+    assert "body.pg-flyt .flyt{padding:0 16px" in flyt
+    assert "body.pg-flyt .flyt-top{padding:0 4px}" not in flyt
+    js = open("signaltool/flyt_static/flyt.js").read()
+    assert "zoom vises også ved 1280 i selskapsfokus" in js
+    assert "kolonneLayout(vis.focus)) ? 'none'" not in js
+    assert "isVare(vis.focus)) ? 'none'" in js

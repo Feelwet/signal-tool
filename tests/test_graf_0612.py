@@ -77,8 +77,9 @@ def _logs(tmp_path):
         f"kontroll_tilfeldig_v1,{d},{n},0,{o},0,0,0,0,0,{b}\n" for d, n, o, b in
         [("2026-10-29", 1000000, 0, 100), ("2026-11-02", 1010000, 3, 100.5), ("2026-11-03", 1020000, 4, 100.7)]))
     (tmp_path / "portfolio_nav.csv").write_text(NAVH + "rules_v1,2026-10-25,1000000,1000000,0,0,0,0,0,0,100\nrules_v1,2026-11-03,1000000,1000000,0,0,0,0,0,0,100\n")
-    (tmp_path / "portfolio_hoy_risiko_v1_trades.csv").write_text("rules_version,event\nhoy_risiko_v1,order\nhoy_risiko_v1,fill\nhoy_risiko_v1,fill\n")
-    (tmp_path / "portfolio_kontroll_tilfeldig_v1_trades.csv").write_text("rules_version,event\nk,fill\nk,cancel\n")
+    (tmp_path / "portfolio_hoy_risiko_v1_trades.csv").write_text(
+        "rules_version,event,price_date\nhoy_risiko_v1,order,2026-10-30\nhoy_risiko_v1,fill,2026-10-20\nhoy_risiko_v1,fill,2026-10-30\nhoy_risiko_v1,fill,2026-11-02\n")  # fill før 29.10 telles ikke
+    (tmp_path / "portfolio_kontroll_tilfeldig_v1_trades.csv").write_text("rules_version,event,price_date\nk,fill,2026-11-02\nk,cancel,2026-11-02\n")
     (tmp_path / "portfolio_closes.csv").write_text("date,ticker,close,price_date,source\n2026-11-03,A,1,2026-11-03,yahoo\n2026-11-04,A,1,2026-11-02,yahoo\n")
     return tmp_path
 
@@ -101,14 +102,16 @@ def test_portefolje_html_graf_tekst_og_tabell(tmp_path):
     h = G.portfolio_html(d, "03.11 21:00")
     assert re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"', h) == ["hoy_risiko_v1", "kontroll_tilfeldig_v1", "indeks"]   # rules_v1 ikke som linje
     assert 'stroke-dasharray="1.5 4"' in h and 'stroke-dasharray="7 5"' in h
-    assert "#22c55e" not in h and "#ef4444" not in h and "legend" not in h.lower()
-    assert re.findall(r'class="pf6-end"[^>]*>([^<]+)<', h)                                 # navn ved linjeslutt
-    assert len(re.findall(r'class="pf6-x pf6-x4"', h)) == 4 and len(re.findall(r'class="pf6-y"', h)) == 3
+    assert "#22c55e" not in h and "#ef4444" not in h and "stroke-linecap" not in h
+    assert "pf6-leg" in h and h.index("pf6-leg") < h.index("pf6-plot")
+    assert re.findall(r'class="pf6-end"[^>]*>([^<]+)<', h)                                 # navn ved linjeslutt (vises bare ved 1280)
+    assert len(re.findall(r'class="pf6-x pf6-x4', h)) == 4 and len(re.findall(r'class="pf6-y"', h)) == 3
     assert ("Papirporteføljer, ikke ekte penger. 3 handelsdager, ingen test av om reglene treffer. Kontroll = tilfeldige kjøp. "
             "Etter kurtasje/spread 0,2 % per vei (0,5 % illikvide). Sluttkurs per 03.11 · kjørt 03.11 21:00") in h
     assert "rules_v1: 0 handler siden 29.10" in h and "0 handler ennå" in h
     assert h.index("pf6-fig") < h.index("pf6-note") < h.index("pf6-t")                     # rett under grafen, ikke bak ⓘ
-    assert "<th>Portefølje</th><th>Verdi</th><th>Siden start</th><th>Største fall</th><th>Åpne</th><th>Handler</th>" in h
+    assert "<th>Portefølje</th><th>Verdi</th><th>Siden start</th><th>Største fall</th><th class=\"pf6-ap\">Åpne</th><th>Handler</th>" in h
+    assert "Høy risiko" in h and "Kontroll (tilfeldig)" in h and 'title="bench_index">Indeks' in h
     assert ".pf6-plot{position:relative;height:200px" in G.CSS and ".pf6-plot{height:320px}" in G.CSS and ".pf6{max-width:840px}" in G.CSS
     assert "height:44px" in G.CSS.split(".pf6-t th,.pf6-t td{", 1)[1].split("}", 1)[0]
     assert ".pf6-note{margin:4px 0 0;font-size:13px" in G.CSS
@@ -121,6 +124,7 @@ def test_ekte_logger_ingen_oppdiktede_tall():
         b = d["bøker"][k]
         assert b["serie"] and b["serie"][0]["dato"] == "2026-10-29" and b["serie"][0]["norm"] == 100.0
         assert abs(b["serie"][-1]["nav_kr"] - b["verdi_kr"]) < 0.01
+    assert d["bøker"]["hoy_risiko_v1"]["handler"] == 73 and d["bøker"]["kontroll_tilfeldig_v1"]["handler"] == 74
 
 
 # ---------------------------------------------------------------- D: ut-brikker og Gått ut-lista

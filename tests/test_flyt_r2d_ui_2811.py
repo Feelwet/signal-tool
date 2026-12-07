@@ -199,13 +199,13 @@ def test_v1_selskapsfokus_beholder_knapper_ved_390(srv):
 
 
 def test_v1_nhy_1280_samme_2d_oppsett_som_vare_fokus(srv):
-    """UxBot 20:12 AVVIK 3: selskapsfokus ved 1280 bruker samme 2D-oppsett som vare-fokus, knapper skjult."""
+    """Selskapsfokus ved 1280: samme 2D-oppsett som vare-fokus. UxBot 07.12: zoom vises også her (erstatter 20:12 «knapper skjult»)."""
     with pw.sync_playwright() as p:
         b = _launch(p)
         try:
             pg = _vindu(b, srv, 1280, "?fokus=NHY.OL")
             for i in ("flyt-zoom-in", "flyt-zoom-out", "flyt-reset"):
-                assert not pg.locator(f"#{i}").is_visible(), i
+                assert pg.locator(f"#{i}").is_visible(), i
             assert pg.evaluate("document.querySelectorAll('#flyt-scene canvas').length") == 0
             assert pg.evaluate("document.querySelectorAll('.flyt-2d svg').length") == 1
             labs = pg.evaluate(LABS_JS)
