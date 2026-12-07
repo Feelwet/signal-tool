@@ -1,5 +1,6 @@
 """UxBot/AnalBot 07.12: navn (Sammenligning), forklaringsrad, NAV-merking og trykkflater."""
 import re
+import pytest
 
 from signaltool import graf0612 as G
 from signaltool import portfolio as P
@@ -334,6 +335,7 @@ def test_p17_logg_nav_identitet_og_siden_lik_logg():
 
 def test_p18_nav_v0_sporbart_fra_862581e_og_helgerader_arkivert():
     """Hver rad i 862581e finnes enten i nav-loggen eller i helgearkivet, med nav_v0 == gammel nav. Ingen helg i loggene."""
+    _require_git_sha("862581e")
     import csv, subprocess
     from pathlib import Path
     from signaltool import handelskalender as HK
@@ -550,11 +552,26 @@ def test_p26_graf_hopper_over_tomme_rader_rette_linjer_aksemerker_pa_komplette_d
         assert len(d["bøker"][key]["serie"]) == len(n)
 
 
+_GIT_SHA_CACHE = {}
+
+
+def _require_git_sha(sha):
+    """Grunn CI-checkout (fetch-depth 1) har ikke eldre commits: hopp over tester som sammenligner mot en fast historisk sha."""
+    import subprocess
+    from pathlib import Path
+    if sha not in _GIT_SHA_CACHE:
+        root = Path(__file__).resolve().parent.parent
+        _GIT_SHA_CACHE[sha] = subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"], cwd=root, capture_output=True).returncode == 0
+    if not _GIT_SHA_CACHE[sha]:
+        pytest.skip(f"historisk commit {sha} finnes ikke i denne klonen (grunn checkout)")
+
+
 # ---------------------------------------------------------------- 5. Utledede dager, Yahoo-sluttkurser, USDNOK, hopp, hull i grafen (07.12 runde 4)
 FILLS_SHA = "5c6a2b8"
 
 
 def _git_show(path):
+    _require_git_sha(FILLS_SHA)
     import subprocess
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
@@ -973,3 +990,20 @@ def test_p40_nightly_yml_bruker_continues_og_arkiverer_fx():
     assert "logs/portfolio_closes_backfill.csv" not in files          # engangsfil (script), ikke skrevet av nattkjøringen
     for n, f in NAV_FILES:                                            # alle nav-filer har nytt format (ellers feiljusterte rader ved append)
         assert list(next(__import__('csv').DictReader((_live_dir() / f).open()))) == P.N_COLS, f
+
+
+def test_p41d_shallow_checkout_hopper_over_historikk_tester(tmp_path):
+    """Uten den historiske shaen (grunn checkout) hoppes p18/p27/p28/p29 over i stedet for å feile."""
+    import subprocess
+    ok = subprocess.run(["git", "cat-file", "-e", "5c6a2b8^{commit}"], capture_output=True).returncode == 0
+    if ok:
+        _require_git_sha("5c6a2b8") and None                                                # finnes: ingen skip
+    with pytest.raises(pytest.skip.Exception):
+        _require_git_sha("0000000")                                                         # finnes aldri
+
+
+def test_p42_popup_i_grafen_lukkes_utenfor_og_med_escape():
+    js = G.PF_JS
+    assert "document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.pf6-plot'))hide()})" in js
+    assert "document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})" in js
+    assert "const hide=()=>{vl.hidden=true;bx.hidden=true};" in js

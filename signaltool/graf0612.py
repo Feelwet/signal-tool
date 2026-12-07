@@ -590,7 +590,10 @@ function show(cx){const r=p.getBoundingClientRect();const x=100*(cx-r.left)/r.wi
 vl.hidden=false;vl.style.left=D.x[i]+'%';bx.hidden=false;bx.innerHTML='<b>'+D.d[i]+'</b>'+D.l.map(l=>'<span>'+(l.n||l.k)+': '+f(l.v[i])+'</span>').join('');
 bx.title=D.l.filter(l=>l.kr[i]!=null).map(l=>(l.n||l.k)+': '+kr(l.kr[i])).join('\n');bx.style.left=(D.x[i]>55?'auto':'calc('+D.x[i]+'% + 8px)');bx.style.right=(D.x[i]>55?'calc('+(100-D.x[i])+'% + 8px)':'auto')}
 p.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')show(e.clientX)});p.addEventListener('click',e=>show(e.clientX));
-p.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){vl.hidden=true;bx.hidden=true}})})();</script>"""
+p.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){vl.hidden=true;bx.hidden=true}});
+const hide=()=>{vl.hidden=true;bx.hidden=true};
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.pf6-plot'))hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})})();</script>"""
 
 
 # ---------------------------------------------------------------- D: ut-brikker og «Gått ut siste 30 d»
