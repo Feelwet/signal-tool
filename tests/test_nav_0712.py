@@ -2,6 +2,7 @@
 import re
 
 from signaltool import graf0612 as G
+from signaltool import portfolio as P
 from signaltool import nav0612 as NAV6
 from signaltool import site as S
 from signaltool import tickerlist as TL
@@ -247,3 +248,75 @@ def test_p14_nav_er_kontanter_pluss_posisjoner():
                 assert abs(calc) < 1e-6
                 continue
             assert abs(calc - r["nav"]) / abs(r["nav"]) < 0.0001, (book, r["dato"], r["nav"], calc)
+
+
+def test_p16_step_merker_med_raddato_ikke_tminus1(tmp_path):
+    """step() skriver komplett nav bare når sluttkursens price_date == raddatoen. T−1 brukes ikke."""
+    from tests.test_portfolio import run, tk
+    import csv
+    run(tmp_path, "2026-10-02", tk("ABC.OL", close=100, d="2026-10-01"))
+    navs = list(csv.DictReader((tmp_path / "n.csv").open()))
+    # første dag: ingen posisjon, komplett kontant-rad for kjøredagen
+    assert navs[-1]["date"] == "2026-10-02" and float(navs[-1]["nav"]) == 1_000_000
+    run(tmp_path, "2026-10-03", tk("ABC.OL", close=110, d="2026-10-02"))
+    navs = list(csv.DictReader((tmp_path / "n.csv").open()))
+    by = {r["date"]: r for r in navs}
+    # 10.03 har kurs med last_date 10.02: tom nav for 10.03, ikke verdsatt til T−1
+    assert by["2026-10-03"].get("nav") in ("", None)
+    # 10.02 fikk fylling med price_date 10.02 og merkes med 110 (ikke stående kontant-NAV)
+    r02 = by["2026-10-02"]
+    trades = list(csv.DictReader((tmp_path / "t.csv").open()))
+    fill = next(x for x in trades if x["event"] == "fill")
+    assert abs(float(r02["nav"]) - (float(r02["cash"]) + float(fill["shares"]) * 110)) < 0.02
+    run(tmp_path, "2026-10-04", tk("ABC.OL", close=120, d="2026-10-04"))
+    navs = list(csv.DictReader((tmp_path / "n.csv").open()))
+    r = next(x for x in navs if x["date"] == "2026-10-04")
+    assert P._f(r["nav"]) is not None
+    # merket med 120 (raddatoens sluttkurs), ikke 110
+    cash = float(r["cash"])
+    trades = list(csv.DictReader((tmp_path / "t.csv").open()))
+    fill = next(x for x in trades if x["event"] == "fill")
+    assert abs(float(r["nav"]) - (cash + float(fill["shares"]) * 120)) < 0.02
+
+
+def test_p17_logg_nav_identitet_og_siden_lik_logg():
+    """For hver komplett loggrad: NAV == kontanter + Σ antall×kurs (<0,01 %). Siden viser samme siste NAV som loggen."""
+    from pathlib import Path
+    import csv
+    from signaltool import portfolio as P
+    logs = Path(__file__).resolve().parent.parent / "logs"
+    closes = P.close_map(logs / "portfolio_closes.csv")
+    fxmap = P.usdnok_on(logs)
+    corr = P.load_corrections(logs / "portfolio_corrections.csv")
+    d = G.portfolio_data()
+    for book, fname in (("hoy_risiko_v1", "portfolio_hoy_risiko_v1_nav.csv"),
+                        ("kontroll_tilfeldig_v1", "portfolio_kontroll_tilfeldig_v1_nav.csv")):
+        rows = list(csv.DictReader((logs / fname).open()))
+        trades = P._read(logs / f"portfolio_{book}_trades.csv")
+        for r in rows:
+            nav = P._f(r.get("nav"))
+            if nav is None:
+                continue
+            st = P.state(P.fills_to(trades, r["date"]), corr)
+            calc, pos, miss = P.mark_on(st, closes, r["date"], P._f(r.get("usdnok")), fxmap=fxmap)
+            assert not miss, (book, r["date"], miss)
+            assert abs(calc - nav) / abs(nav) < 0.0001, (book, r["date"], nav, calc)
+            assert abs((st["cash"] + sum(p["nok"] for p in pos)) - nav) / abs(nav) < 0.0001
+        last = P.last_complete([r for r in rows if r["date"] <= d["sluttkurs_per"]])
+        assert last and last["date"] == d["sluttkurs_per"]
+        assert abs(float(last["nav"]) - d["bøker"][book]["verdi_kr"]) < 0.01
+
+
+def test_p18_nav_v0_uforandret_fra_862581e():
+    """nav_v0 finnes og er lik nav-kolonnen i 862581e. Ingen frosne sluttverdier – sammenlign rad for rad."""
+    import csv, subprocess
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for name in ("portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
+        old = subprocess.run(["git", "show", f"862581e:logs/{name}"], cwd=root, capture_output=True, text=True, check=True).stdout
+        old_rows = list(csv.DictReader(old.splitlines()))
+        new_rows = list(csv.DictReader((root / "logs" / name).open()))
+        assert [r["date"] for r in old_rows] == [r["date"] for r in new_rows], name
+        assert "nav_v0" in new_rows[0]
+        for o, n in zip(old_rows, new_rows):
+            assert n["nav_v0"] == o["nav"], (name, n["date"], n["nav_v0"], o["nav"])

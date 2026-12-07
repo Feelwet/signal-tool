@@ -21,7 +21,7 @@ TRADES = LOGS / "portfolio_trades.csv"
 NAV = LOGS / "portfolio_nav.csv"
 T_COLS = ["rules_version", "event", "order_id", "run_date", "signal_date", "ticker", "side", "reason", "price_date", "price",
           "currency", "fx", "shares", "nok_value", "cost_nok", "fx_effect_nok", "pnl_nok"]
-N_COLS = ["rules_version", "date", "nav", "cash", "n_open", "usdnok", "osebx", "spx", "w_ose", "w_us", "bench_index"]
+N_COLS = ["rules_version", "date", "nav", "nav_v0", "cash", "n_open", "usdnok", "osebx", "spx", "w_ose", "w_us", "bench_index"]
 
 
 def is_us(t: str) -> bool:
@@ -94,6 +94,11 @@ def _f(x):
         return None
 
 
+def last_complete(navs: list[dict]) -> dict | None:
+    """Siste rad med utfylt nav (tom nav = ufullstendig merking)."""
+    return next((r for r in reversed(navs) if _f(r.get("nav")) is not None), None)
+
+
 def state(trades: list[dict], corr: dict | None = None) -> dict:
     """Kontanter, åpne posisjoner, ventende ordre og lukkede handler fra loggen. `corr` = korreksjoner (load_corrections)."""
     cash, opn, pend, closed = RULES["start_nok"], {}, {}, []
@@ -148,6 +153,137 @@ def last_closes(path: Path = CLOSES) -> dict:
         if c:
             out[r["ticker"]] = (c, r["price_date"])
     return out
+
+
+def close_map(path: Path = CLOSES, by: dict | None = None) -> dict:
+    """ticker -> price_date -> sluttkurs. Bare rader med price_date; ingen framskriving av gammel kurs.
+    Valgfri `by` (snapshot) legger til close der stats.last_date er satt."""
+    out = {}
+    for r in _read(path):
+        c, tk, d = _f(r.get("close")), r.get("ticker"), r.get("price_date")
+        if c and tk and d:
+            out.setdefault(tk, {})[d] = c
+    for tk, e in (by or {}).items():
+        px, pdt = _px(e)
+        if px and pdt:
+            out.setdefault(tk, {})[pdt] = px
+    return out
+
+
+def usdnok_on(logs: Path) -> dict:
+    """USDNOK per sluttkursdato: nav-radens usdnok, overskrevet av USD-fyllingens fx på samme price_date."""
+    out = {}
+    for name in ("portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
+        for r in _read(logs / name):
+            u = _f(r.get("usdnok"))
+            if u and r.get("date"):
+                out[r["date"]] = u
+    for name in ("portfolio_hoy_risiko_v1_trades.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv", "portfolio_trades.csv"):
+        for r in _read(logs / name):
+            if r.get("event") == "fill" and (r.get("currency") or "") == "USD":
+                u, d = _f(r.get("fx")), r.get("price_date")
+                if u and d:
+                    out[d] = u
+    return out
+
+
+def fills_to(trades: list[dict], D: str, start: str | None = None) -> list[dict]:
+    """Fyllinger med sluttkursdato på eller før D (og ev. fra start). Uten price_date: utelatt (ikke diktet)."""
+    out = []
+    for r in trades:
+        if r.get("event") != "fill":
+            continue
+        pd_ = r.get("price_date") or ""
+        if not pd_ or pd_ > D:
+            continue
+        if start and pd_ < start:
+            continue
+        out.append(r)
+    return out
+
+
+def mark_on(s: dict, closes: dict, D: str, usdnok: float | None, fx: dict | None = None,
+            fxmap: dict | None = None) -> tuple[float | None, list[dict], list[str]]:
+    """NAV = kontanter + Σ antall×sluttkurs for D. Mangler kurs for en åpen posisjon: (None, [], manglende).
+    Ingen bruk av eldre kurs."""
+    missing = []
+    pos = []
+    nav = s["cash"]
+    for t, p in s["open"].items():
+        c = (closes.get(t) or {}).get(D)
+        if c is None:
+            missing.append(t)
+            continue
+        cur = p.get("currency") or ccy(t)
+        if cur == "NOK":
+            rate = 1.0
+        elif cur == "USD":
+            rate = ((fxmap or {}).get(D) or _f(p.get("fx")) or usdnok) or None
+        else:
+            rate = _f(p.get("fx")) or _rate(cur, usdnok, fx)
+        if not rate:
+            missing.append(t)
+            continue
+        nok = p["shares"] * c * rate
+        nav += nok
+        pos.append({"ticker": t, "shares": p["shares"], "close": c, "price_date": D, "fx": rate, "nok": nok,
+                    "currency": cur})
+    if missing:
+        return None, [], missing
+    return round(nav, 2), pos, []
+
+
+def _weights(pos: list[dict], nav: float) -> tuple[float, float]:
+    if not nav:
+        return 0.0, 0.0
+    w_us = sum(p["nok"] for p in pos if p.get("currency") == "USD") / nav
+    w_ose = sum(p["nok"] for p in pos if p.get("currency") != "USD") / nav
+    return w_ose, w_us
+
+
+def _next_bench(prev: dict | None, bench: dict, w_ose: float, w_us: float) -> float:
+    bi = 100.0
+    if prev:
+        bi = _f(prev.get("bench_index")) or 100.0
+        r = 0.0
+        for k, w in (("osebx", w_ose), ("spx", w_us)):
+            # bruk vekten på *forrige* komplette rad
+            pw = _f(prev.get("w_ose" if k == "osebx" else "w_us"))
+            a, b = _f(prev.get(k)), _f(bench.get(k))
+            if a and b and pw:
+                r += pw * (b / a - 1)
+        bi *= 1 + r
+    return round(bi, 4)
+
+
+def _write_nav_row(path: Path, row: dict) -> str:
+    """Legg til rad for ny dato, eller fyll inn tom nav på eksisterende dato. Rører aldri en rad som allerede har nav."""
+    rows = _read(path)
+    by_d = {r["date"]: i for i, r in enumerate(rows)}
+    D = row["date"]
+    if D in by_d:
+        old = rows[by_d[D]]
+        if _f(old.get("nav")) is not None:
+            oc, nc = _f(old.get("cash")), _f(row.get("cash"))
+            same_cash = oc is not None and nc is not None and abs(oc - nc) < 0.015
+            same_n = int(_f(old.get("n_open")) or 0) == int(_f(row.get("n_open")) or 0)
+            if same_cash and same_n:
+                return "exists"
+        # bevar nav_v0
+        if old.get("nav_v0") not in (None, "") and not row.get("nav_v0"):
+            row = {**row, "nav_v0": old["nav_v0"]}
+        rows[by_d[D]] = {k: ("" if row.get(k) is None else row.get(k)) for k in N_COLS} | {
+            k: v for k, v in old.items() if k not in N_COLS
+        }
+        # rewrite file
+        with path.open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=N_COLS)
+            w.writeheader()
+            for r in rows:
+                w.writerow({k: r.get(k, "") for k in N_COLS})
+        return "filled"
+    _append(path, N_COLS, [row])
+    return "appended"
 
 
 def _mark(t: str, by: dict, last: dict | None):
@@ -293,21 +429,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
             new.append(order(t, "buy", why_buy, e)); slots -= 1
     _append(trades_path, cols, new)
     s = state(trades + new, corr)
-    # 4) NAV + vektet referanse
-    nav = _value(s, by, usdnok or 0, last, fx)
-    prev = (_read(nav_path) or [None])[-1]
-    bi = 100.0
-    if prev:
-        bi = _f(prev["bench_index"]) or 100.0
-        r = 0.0
-        for k, w in (("osebx", "w_ose"), ("spx", "w_us")):
-            a, b = _f(prev.get(k)), _f(bench.get(k))
-            if a and b and _f(prev.get(w)):
-                r += _f(prev[w]) * (b / a - 1)
-        bi *= 1 + r
-    w_ose = sum(p["shares"] * (_mark(t, by, last)[0] or 0.0) * (_rate(p["currency"], usdnok, fx) or 0.0) for t, p in s["open"].items() if p["currency"] != "USD") / nav if nav else 0
-    w_us = sum(p["shares"] * (_mark(t, by, last)[0] or 0.0) * (usdnok or 0) for t, p in s["open"].items() if p["currency"] == "USD") / nav if nav else 0
-    # kurslogg (markedskurser for åpne posisjoner) + price_missing per dag
+    # 4) kurslogg + price_missing (uendret: siste kjente bare i missing-loggen, ikke i NAV)
     seen = {(r["date"], r["ticker"]) for r in _read(cpath)}
     _append(cpath, C_COLS, [{"date": today, "ticker": t, "close": _px(by.get(t))[0], "price_date": _px(by.get(t))[1],
                              "source": "yahoo" if (by.get(t) or {}).get("off_list") else "snapshot"}
@@ -319,9 +441,71 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
             miss.append({"date": today, "book_id": RULES_VERSION, "ticker": t, "status": "åpen" if t in s["open"] else "ventende salg",
                          "valued_at": v if v else "", "valued_from": src or "ingen kurs: teller 0"})
     _append(mpath, M_COLS, miss)
-    _append(nav_path, N_COLS, [{"rules_version": RULES_VERSION, "date": today, "nav": round(nav, 2), "cash": round(s["cash"], 2),
-                                "n_open": len(s["open"]), "usdnok": usdnok, "osebx": bench.get("osebx"), "spx": bench.get("spx"),
-                                "w_ose": round(w_ose, 4), "w_us": round(w_us, 4), "bench_index": round(bi, 4)}])
+    # 5) NAV merket med sluttkurs for raddatoen (ikke T−1 / siste kjente). Mangler kurs: ikke skriv/ikke overskriv komplett rad.
+    # Fills og _value() over (posisjonsstørrelse) er uendret.
+    all_trades = trades + new
+    closes = close_map(cpath, by)
+    fxmap = {}
+    for r in _read(nav_path):
+        u = _f(r.get("usdnok"))
+        if u and r.get("date"):
+            fxmap[r["date"]] = u
+    if usdnok:
+        fxmap[today] = usdnok
+    for r in all_trades:
+        if r.get("event") == "fill" and (r.get("currency") or "") == "USD":
+            u, d = _f(r.get("fx")), r.get("price_date")
+            if u and d:
+                fxmap[d] = u
+    existing = {r["date"]: r for r in _read(nav_path)}
+    # I dag, datoer med fylling (tilbakelegg når kurs finnes), og rader med tom nav.
+    fill_dates = {r.get("price_date") for r in all_trades if r.get("event") == "fill" and r.get("price_date") and r["price_date"] <= today}
+    empty_dates = {d for d, r in existing.items() if d <= today and _f(r.get("nav")) is None}
+    candidates = sorted(fill_dates | empty_dates | {today})
+    prev_complete = None
+    for r in _read(nav_path):
+        if _f(r.get("nav")) is not None and r["date"] < (candidates[0] if candidates else today):
+            prev_complete = r
+    for D in candidates:
+        old = existing.get(D)
+        st = state(fills_to(all_trades, D), corr)
+        if old and _f(old.get("nav")) is not None:
+            same_cash = _f(old.get("cash")) is not None and abs((_f(old.get("cash")) or 0) - round(st["cash"], 2)) < 0.015
+            same_n = int(_f(old.get("n_open")) or 0) == len(st["open"])
+            if same_cash and same_n:
+                prev_complete = old
+                continue
+        nav, pos, missing = mark_on(st, closes, D, usdnok or fxmap.get(D), fx, fxmap)
+        if missing or nav is None:
+            continue
+        w_ose, w_us = _weights(pos, nav)
+        # bench-nivå: bruk loggradens tall om de finnes, ellers dagens henting (bare når D == today)
+        b_ose = _f((old or {}).get("osebx")) if old else None
+        b_spx = _f((old or {}).get("spx")) if old else None
+        if D == today or not old:
+            b_ose = b_ose or _f((bench or {}).get("osebx"))
+            b_spx = b_spx or _f((bench or {}).get("spx"))
+        bi = _next_bench(prev_complete, {"osebx": b_ose, "spx": b_spx}, w_ose, w_us)
+        usd = _f((old or {}).get("usdnok")) or fxmap.get(D) or usdnok
+        row = {"rules_version": RULES_VERSION, "date": D, "nav": nav, "nav_v0": (old or {}).get("nav_v0", ""),
+               "cash": round(st["cash"], 2), "n_open": len(st["open"]), "usdnok": usd,
+               "osebx": b_ose, "spx": b_spx, "w_ose": round(w_ose, 4), "w_us": round(w_us, 4), "bench_index": bi}
+        _write_nav_row(nav_path, row)
+        prev_complete = row
+        existing[D] = row
+    # I dag uten komplett kurs: skriv rad med tom nav (ikke T−1). Markerer at kjøringen er gjort.
+    if _f((existing.get(today) or {}).get("nav")) is None:
+        st_t = state(fills_to(all_trades, today), corr)
+        old = existing.get(today) or {}
+        _write_nav_row(nav_path, {
+            "rules_version": RULES_VERSION, "date": today, "nav": "",
+            "nav_v0": old.get("nav_v0", ""), "cash": round(st_t["cash"], 2),
+            "n_open": len(st_t["open"]), "usdnok": _f(old.get("usdnok")) or fxmap.get(today) or usdnok,
+            "osebx": _f(old.get("osebx")) or _f((bench or {}).get("osebx")),
+            "spx": _f(old.get("spx")) or _f((bench or {}).get("spx")),
+            "w_ose": old.get("w_ose", ""), "w_us": old.get("w_us", ""),
+            "bench_index": old.get("bench_index", ""),
+        })
     return s
 
 
@@ -523,17 +707,18 @@ def summary(trades_path: Path = TRADES, nav_path: Path = NAV, rules: dict = RULE
     s = state(trades)
     n = len(s["closed"])
     show = n >= RULES["min_closed_for_returns"]
+    last = last_complete(navs)
     out = {"name": name, "rules_version": RULES_VERSION, "rules": RULES, "start_nok": RULES["start_nok"],
            "closed_trades": n, "open_positions": [{"ticker": p["ticker"], "since": p["date"], "currency": p["currency"]} for p in s["open"].values()],
            "pending_orders": [{"ticker": o["ticker"], "side": o["side"], "signal_date": o["signal_date"], "reason": o["reason"]} for o in s["pending"].values()],
-           "as_of": navs[-1]["date"] if navs else None, "returns_visible": show,
+           "as_of": last["date"] if last else (navs[-1]["date"] if navs else None), "returns_visible": show,
            "returns_note": None if show else f"Avkastning vises fra {RULES['min_closed_for_returns']} lukkede handler ({n} så langt)."}
-    if show and navs:
-        nav, bi = _f(navs[-1]["nav"]), _f(navs[-1]["bench_index"])
+    if show and last:
+        nav, bi = _f(last["nav"]), _f(last["bench_index"])
         wins = [c for c in s["closed"] if (c["pnl_nok"] or 0) > 0]
-        out["returns"] = {"nav": nav, "total_pct": nav / RULES["start_nok"] - 1, "bench_pct": bi / 100 - 1,
+        out["returns"] = {"nav": nav, "total_pct": nav / RULES["start_nok"] - 1, "bench_pct": (bi or 100) / 100 - 1,
                           "fx_effect_nok": sum(c["fx_effect_nok"] or 0 for c in s["closed"]), "hit_rate": len(wins) / n,
-                          "nav_series": [[r["date"], _f(r["nav"]), _f(r["bench_index"])] for r in navs]}
+                          "nav_series": [[r["date"], _f(r["nav"]), _f(r["bench_index"])] for r in navs if _f(r.get("nav")) is not None]}
     return out
 
 

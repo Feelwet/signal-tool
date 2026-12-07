@@ -68,7 +68,8 @@ def html(snap: dict, trades_path=P.TRADES, nav_path=P.NAV) -> str:
     s = P.state(trades)
     by = {e["ticker"]: e for e in snap.get("tickers", [])}
     n_closed, need = len(s["closed"]), RULES["min_closed_for_returns"]
-    nav = P._f(navs[-1]["nav"]) if navs else RULES["start_nok"]
+    last = P.last_complete(navs)
+    nav = P._f(last["nav"]) if last else RULES["start_nok"]
     cash = s["cash"]
     status = ("0 handler: ingen tickere har oppfylt Kjøp-reglene ennå" if not trades
               else (f"For få handler (n={n_closed})" if n_closed < need else f"{n_closed} lukkede handler"))

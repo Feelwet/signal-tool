@@ -79,11 +79,16 @@ def test_nav_uses_last_closed_bar(tmp_path, monkeypatch):
     _go(tmp_path, "2026-11-10", 1.43, "2026-11-10", at(2026, 11, 10, 13, 0), picks=[tk("SCANA.OL", 1.43, "2026-11-10")])
     _go(tmp_path, "2026-11-11", 1.46, "2026-11-11", at(2026, 11, 11, 13, 0))          # venter
     _go(tmp_path, "2026-11-12", 9.99, "2026-11-12", at(2026, 11, 12, 13, 0))          # fylt 1,47 (11.11); intradag 9,99 ignoreres
-    n0 = rows(tmp_path / "t_n.csv")[-1]
-    _go(tmp_path, "2026-11-13", 7.77, "2026-11-13", at(2026, 11, 13, 13, 0))          # verdsatt til lukket 12.11 = 1,50
+    def last_ok(path):
+        return next(r for r in reversed(rows(path)) if r.get("nav") not in ("", None))
+    n0 = last_ok(tmp_path / "t_n.csv")
+    assert n0["date"] == "2026-11-11"   # 12.11 kl. 13: 12.11 er ikke lukket ennå
+    _go(tmp_path, "2026-11-13", 7.77, "2026-11-13", at(2026, 11, 13, 13, 0))          # 12.11 lukket = 1,50; 13.11 tom nav (ikke T−1/intradag)
     sh = float([r for r in rows(tmp_path / "t.csv") if r["event"] == "fill"][0]["shares"])
-    n1 = rows(tmp_path / "t_n.csv")[-1]
+    n1 = last_ok(tmp_path / "t_n.csv")
+    assert n1["date"] == "2026-11-12"
     assert abs(float(n1["nav"]) - float(n0["nav"]) - sh * (1.50 - 1.47)) < 0.05
+    assert rows(tmp_path / "t_n.csv")[-1]["date"] == "2026-11-13" and rows(tmp_path / "t_n.csv")[-1]["nav"] == ""
     c = [r for r in rows(tmp_path / "portfolio_closes.csv") if r["date"] == "2026-11-13"]
     assert c and c[0]["close"] == "1.5" and c[0]["price_date"] == "2026-11-12"
 

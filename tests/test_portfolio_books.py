@@ -150,7 +150,8 @@ def test_position_out_of_list_does_not_crash_0211(tmp_path):
     go("2026-10-02", [tk("A.OL", d="2026-10-01")], [tk("A.OL", d="2026-10-01")])
     go("2026-10-05", [tk("A.OL", d="2026-10-02")], [])                              # fylt
     go("2026-10-06", [tk("B.OL", d="2026-10-06")], [], {"A.OL": (101.0, "2026-10-06")})   # A.OL ute av lista, kurs hentet
-    assert [r["date"] for r in rows(npth)] == ["2026-10-02", "2026-10-05", "2026-10-06"]
+    assert "2026-10-02" in [r["date"] for r in rows(npth)] and "2026-10-06" in [r["date"] for r in rows(npth)]
+    # 10.05 har fill med price_date 10.02, men ikke sluttkurs for 10.05: ingen NAV-rad med T−1-kurs
     assert not [r for r in rows(tp) if r["side"] == "sell"]
     go("2026-10-31", [tk("B.OL", d="2026-10-30")], [], {"A.OL": (99.0, "2026-10-30")})    # 20 handelsdager
     s = [r for r in rows(tp) if r["side"] == "sell"]
@@ -196,8 +197,11 @@ def test_no_price_marked_sold_first_price_never_cancelled_0211(tmp_path):
     assert [r["date"] for r in m] == days and all(r["ticker"] == "A.OL" for r in m)
     assert all(r["valued_from"] == "siste kjente 2026-10-06" and float(r["valued_at"]) == 110.0 for r in m)
     fill = [r for r in t if r["event"] == "fill"][0]
-    for r in rows(npth)[-len(days):]:                                              # verdsatt til siste markedskurs, ikke innkurs
-        assert abs(float(r["nav"]) - (float(r["cash"]) + float(fill["shares"]) * 110.0)) < 0.02
+    # dager uten sluttkurs for datoen: ingen komplett NAV (ikke siste kjente / ikke 0)
+    by = {r["date"]: r for r in rows(npth)}
+    for d in days:
+        r = by.get(d)
+        assert r is None or r.get("nav") in ("", None)
     go("2026-10-16", [tk("B.OL", d="2026-10-16")], [], {"A.OL": (90.0, "2026-10-16")})    # første dag med kurs: solgt til den
     f = [r for r in rows(tp) if r["event"] == "fill" and r["side"] == "sell"]
     assert len(f) == 1 and float(f[0]["price"]) == 90.0 and f[0]["price_date"] == "2026-10-16"
@@ -209,8 +213,9 @@ def test_no_price_ever_counts_zero_and_logged_0211(tmp_path):
     go("2026-10-05", [tk("A.OL", close=100.0, d="2026-10-02")], [])
     (tmp_path / "portfolio_closes.csv").unlink()                                  # ingen markedskurs etter fill kjent
     go("2026-10-06", [tk("B.OL", d="2026-10-06")], [])
-    n = rows(npth)[-1]
-    assert abs(float(n["nav"]) - float(n["cash"])) < 0.01                          # teller 0, aldri innkurs
+    by = {r["date"]: r for r in rows(npth)}
+    r06 = by.get("2026-10-06")
+    assert r06 is None or r06.get("nav") in ("", None)                            # ikke verdsatt til 0 / innkurs
     m = rows(tmp_path / "portfolio_price_missing.csv")
     assert m[-1]["valued_from"] == "ingen kurs: teller 0" and m[-1]["valued_at"] == ""
 
@@ -361,7 +366,7 @@ def test_dkk_order_logged_and_filled_in_dkk_0211(tmp_path):
     o, f = [r for r in rows(tp) if r["ticker"] == "NKT.CO"]
     assert o["currency"] == "DKK" and f["currency"] == "DKK" and float(f["fx"]) == 1.5
     assert abs(float(f["shares"]) - 50000.0 / (700.0 * 1.5)) < 1e-4
-    n = rows(npth)[-1]
+    n = next(r for r in reversed(rows(npth)) if r.get("nav") not in ("", None))
     assert abs(float(n["nav"]) - (float(n["cash"]) + float(f["shares"]) * 700.0 * 1.5)) < 0.02   # verdsatt i NOK
 
 

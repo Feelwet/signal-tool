@@ -313,17 +313,28 @@ def max_fall(vals: list[float]) -> float:
 
 
 def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
-    """Papirporteføljer til siden. Graf og tabell går ikke lenger enn siste dato der alle åpne posisjoner
-    har sluttkurs for den datoen (ikke dikte opp kurs; ikke bruke en eldre kurs på en nyere rad)."""
+    """Papirporteføljer til siden. Leser `nav` rett fra loggen (ingen egen omregning).
+    Graf og tabell kuttes på siste dato der alle bøker har komplett nav (ikke tom)."""
+    from . import portfolio as P
     closes, fxmap = _closes_px(logs), _usdnok_on(logs)
-    marked: dict[str, list[dict] | None] = {key: marked_rows(key, logs, start, closes, fxmap) for key, *_ in PF_BOOKS}
+    corr = P.load_corrections(logs / "portfolio_corrections.csv")
+
+    def complete(rows):
+        return [r for r in rows if r["date"] >= start and P._f(r.get("nav")) is not None]
+
+    raws = {key: _nav(key, logs) for key, *_ in PF_BOOKS}
+    raws["rules_v1"] = _nav("rules_v1", logs)
     complete_sets = []
-    for key, rows in marked.items():
-        if rows:
-            complete_sets.append({r["dato"] for r in rows})
-    # Siste dato der *alle* bøker som kan merkes, har kurs for alle posisjoner.
+    for key, *_ in PF_BOOKS:
+        c = complete(raws[key])
+        if c:
+            complete_sets.append({r["date"] for r in c})
     common = set.intersection(*complete_sets) if complete_sets else set()
-    end = max(common) if common else (max((r.get("price_date") or "" for r in _read(logs / "portfolio_closes.csv")), default="") or None)
+    end = max(common) if common else None
+    if not end:
+        # stub-logger uten komplett overlapping: siste rad med nav (tester)
+        dates = [r["date"] for rows in raws.values() for r in complete(rows)]
+        end = max(dates) if dates else None
 
     def pack(s, last_nav, last_open, handler, kilde, style):
         if end:
@@ -337,45 +348,64 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
 
     books = {}
     nav_rader = {}
+    siste = {}
     for key, _, style in PF_BOOKS:
-        raw = _nav(key, logs)
-        if marked[key] and end:
-            rows = [r for r in marked[key] if r["dato"] <= end]
-            s = _serie_from_marked(rows, start)
-            last_open = len(rows[-1]["pos"]) if rows else None
-            last_nav = rows[-1]["nav"] if rows else None
-            nav_rader[key] = rows
-        else:
-            s = _norm(raw, "nav", start)
-            last = raw[-1] if raw else {}
-            last_open = int(_f(last.get("n_open")) or 0) if last else None
-            last_nav = _f(last.get("nav"))
-        books[key] = pack(s, last_nav, last_open, _fills(key, logs, start),
-                          f"logs/portfolio_{key}_nav.csv (nav), _trades.csv (event=fill), merket med sluttkurs for raddatoen",
+        raw = raws[key]
+        s = _norm(raw, "nav", start)
+        last_row = next((r for r in reversed(complete(raw)) if not end or r["date"] <= end), None)
+        last_open = int(P._f(last_row.get("n_open")) or 0) if last_row else None
+        last_nav = P._f(last_row["nav"]) if last_row else None
+        # posisjoner på siste komplette dato (til tester, ikke en annen NAV)
+        pos = []
+        trades = _nav_trades(key, logs)
+        if end and _can_mark(trades):
+            st = P.state(P.fills_to(trades, end, start), corr)
+            fx = last_row and P._f(last_row.get("usdnok"))
+            _, pos, missing = P.mark_on(st, closes, end, fx, fxmap=fxmap)
+            if missing:
+                pos = []
+        # nav_rader: komplette loggrader til og med end, med posisjoner for identitetstest
+        rows_out = []
+        for r in complete(raw):
+            if end and r["date"] > end:
+                break
+            if r["date"] < start:
+                continue
+            st = P.state(P.fills_to(trades, r["date"], start), corr) if _can_mark(trades) else {"cash": P._f(r.get("cash")) or 0, "open": {}}
+            usd = P._f(r.get("usdnok"))
+            _n, ppos, miss = P.mark_on(st, closes, r["date"], usd, fxmap=fxmap) if st.get("open") is not None and _can_mark(trades) else (P._f(r["nav"]), [], [])
+            if miss:
+                ppos = []
+            # start-rad uten fyllinger: tom pos, cash/nav fra loggen
+            if r["date"] == start and not ppos:
+                ppos = []
+                st = {"cash": P._f(r.get("cash")) or 0}
+            rows_out.append({"dato": r["date"], "nav": P._f(r["nav"]), "cash": P._f(r.get("cash")), "pos": ppos})
+        nav_rader[key] = rows_out
+        siste[key] = pos
+        books[key] = pack(s, last_nav, last_open if last_open is not None else (len(pos) if pos else None),
+                          _fills(key, logs, start),
+                          f"logs/portfolio_{key}_nav.csv (nav), _trades.csv (event=fill)",
                           style)
-    hb = _nav("hoy_risiko_v1", logs)
-    bi = _cut(_norm(hb, "bench_index", start), end) if end else _norm(hb, "bench_index", start)
-    kb = _cut(_norm(_nav("kontroll_tilfeldig_v1", logs), "bench_index", start), end) if end else _norm(_nav("kontroll_tilfeldig_v1", logs), "bench_index", start)
-    # sammenligningslinjen bare på datoer som er med i den merkede serien
-    if common:
-        allow = common
-        bi = [p for p in bi if p[0] in allow]
-        kb = [p for p in kb if p[0] in allow]
+    hb = raws["hoy_risiko_v1"]
+    # bench bare på rader med komplett nav (tom nav beholder gammel bench og skal ikke inn i serien)
+    hb_ok = complete(hb)
+    kb_ok = complete(raws["kontroll_tilfeldig_v1"])
+    bi = _cut(_norm(hb_ok, "bench_index", start), end) if end else _norm(hb_ok, "bench_index", start)
+    kb = _cut(_norm(kb_ok, "bench_index", start), end) if end else _norm(kb_ok, "bench_index", start)
     idx = {"stil": "dot", "serie": [{"dato": d, "norm": v} for d, v, _ in bi], "slutt_norm": bi[-1][1] if bi else None,
            "siden_start_pct": round(bi[-1][1] - 100, 2) if bi else None,
            "storste_fall_pct": max_fall([v for _, v, _ in bi]) if bi else None,
            "kilde": "bench_index i logs/portfolio_hoy_risiko_v1_nav.csv, renormalisert til 100 på 29.10",
            "kontroll_bench_index": [{"dato": d, "norm": v} for d, v, _ in kb]}
-    rr = _nav("rules_v1", logs)
+    rr = raws["rules_v1"]
     rs = _cut(_norm(rr, "nav", start), end) if end else _norm(rr, "nav", start)
-    # rules_v1: ingen posisjoner; verdi fra siste rad på eller før sluttkursdatoen
-    rlast = next((r for r in reversed(rr) if (r.get("date") or "") <= (end or "9999")), rr[-1] if rr else None)
-    rules = {"handler": _fills("rules_v1", logs, start), "verdi_kr": _f(rlast["nav"]) if rlast else None,
-             "apne": int(_f(rlast.get("n_open")) or 0) if rlast else None,
+    rlast = next((r for r in reversed(rr) if P._f(r.get("nav")) is not None and (r.get("date") or "") <= (end or "9999")), rr[-1] if rr else None)
+    rules = {"handler": _fills("rules_v1", logs, start), "verdi_kr": P._f(rlast["nav"]) if rlast else None,
+             "apne": int(P._f(rlast.get("n_open")) or 0) if rlast else None,
              "siden_start_pct": round(rs[-1][1] - 100, 2) if rs else None,
              "storste_fall_pct": max_fall([v for _, v, _ in rs]) if rs else None, "kilde": "logs/portfolio_nav.csv (rules_v1)"}
     nd = bdays_between(date.fromisoformat(start), date.fromisoformat(end)) if end else None
-    siste = {k: (nav_rader[k][-1]["pos"] if nav_rader.get(k) else []) for k, *_ in PF_BOOKS}
     return {"start": start, "sluttkurs_per": end, "handelsdager": nd, "bøker": books, "indeks": idx, "rules_v1": rules,
             "nav_rader": nav_rader, "siste_merker": siste}
 
