@@ -105,7 +105,9 @@ def test_portefolje_html_graf_tekst_og_tabell(tmp_path):
     assert "#22c55e" not in h and "#ef4444" not in h and "stroke-linecap" not in h
     assert "pf6-leg" in h and h.index("pf6-leg") < h.index("pf6-plot")
     assert re.findall(r'class="pf6-end"[^>]*>([^<]+)<', h)                                 # navn ved linjeslutt (vises bare ved 1280)
-    assert len(re.findall(r'class="pf6-x pf6-x4', h)) == 4 and len(re.findall(r'class="pf6-y"', h)) == 3
+    # aksemerker bare på datoer som er komplette for alle linjer: 30.10 mangler for Kontroll, så 3 merker (ikke 4)
+    assert len(re.findall(r'class="pf6-x pf6-x4', h)) == 3 and len(re.findall(r'class="pf6-y"', h)) == 3
+    assert "30.10" not in re.findall(r'class="pf6-x[^>]*>(\d\d\.\d\d)<', h)
     assert ("Papirporteføljer, ikke ekte penger. 3 handelsdager, ingen test av om reglene treffer. Kontroll = tilfeldige kjøp. "
             "Etter kurtasje/spread 0,2 % per vei (0,5 % illikvide). Sluttkurs per 03.11 · kjørt 03.11 21:00") in h
     assert "rules_v1: 0 handler siden 29.10" in h and "0 handler ennå" in h

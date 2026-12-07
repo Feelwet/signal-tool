@@ -222,13 +222,9 @@ def _norm(rows: list[dict], col: str, start: str) -> list[tuple[str, float, floa
 
 
 def _closes_px(logs: Path) -> dict[str, dict[str, float]]:
-    """ticker -> price_date -> sluttkurs (siste logging av samme dato vinner)."""
-    out: dict[str, dict[str, float]] = {}
-    for r in _read(logs / "portfolio_closes.csv"):
-        c, t, d = _f(r.get("close")), r.get("ticker"), r.get("price_date")
-        if c and t and d:
-            out.setdefault(t, {})[d] = c
-    return out
+    """ticker -> price_date -> sluttkurs (closes-loggen + backfill; eksisterende rader vinner)."""
+    from . import portfolio as P
+    return P.close_map(logs / "portfolio_closes.csv")
 
 
 def _usdnok_on(logs: Path) -> dict[str, float]:
@@ -444,16 +440,18 @@ def portfolio_svg(pd_: dict) -> str:
     def xtick(n, d, i, tot):
         first = " pf6-x-first" if i == 0 else ""
         return f'<span class="pf6-x pf6-x{n}{first}" style="left:{X(d) / 10:.2f}%">{_dm(d)}</span>'
-    t4, t6 = _ticks(dates, 4), _ticks(dates, 6)
+    # aksemerker og pekerdata bare på datoer som er komplette for alle linjer (rader med tom nav hoppes over; linjene er rette mellom komplette punkter)
+    axis = [d for d in dates if all(any(p["dato"] == d for p in b["serie"]) for _, b in lines)] or dates
+    t4, t6 = _ticks(axis, 4), _ticks(axis, 6)
     labs += "".join(xtick(4, d, i, 4) for i, d in enumerate(t4))
     labs += "".join(xtick(6, d, i, 6) for i, d in enumerate(t6))
     ends_html = "".join(
         f'<span class="pf6-end" style="top:{y:.1f}%" title="{E(PF_LABEL.get(k, k))}">{E(PF_SHORT.get(k, PF_LABEL.get(k, k)))} {_nb(v)}</span>'
         for y, k, v in ends)
-    data = {"x": [X(d) / 10 for d in dates], "d": [_dm(d) for d in dates],
+    data = {"x": [X(d) / 10 for d in axis], "d": [_dm(d) for d in axis],
             "l": [{"k": k, "n": PF_LABEL.get(k, k),
-                   "v": [next((p["norm"] for p in b["serie"] if p["dato"] == d), None) for d in dates],
-                   "kr": [next((p.get("nav_kr") for p in b["serie"] if p["dato"] == d), None) for d in dates]} for k, b in lines]}
+                   "v": [next((p["norm"] for p in b["serie"] if p["dato"] == d), None) for d in axis],
+                   "kr": [next((p.get("nav_kr") for p in b["serie"] if p["dato"] == d), None) for d in axis]} for k, b in lines]}
     svg = (f'<svg class="pf6-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">{inner}</svg>')
     return (f'<div class="pf6-chart"><div class="pf6-plot" role="img" aria-label="Normalisert verdi fra 29.10 (100)" data-pf=\'{E(json.dumps(data, separators=(",", ":")))}\'>'
             f'{svg}{labs}<div class="pf6-vl" hidden></div><div class="pf6-box" hidden></div></div>'

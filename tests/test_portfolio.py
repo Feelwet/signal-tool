@@ -103,25 +103,13 @@ def test_append_only_rows_never_change(tmp_path):
 
 
 def test_committed_log_rows_unchanged():
-    """Handelsloggen er append-only. NAV: samme datoer, nav_v0 er den gamle nav-kolonnen."""
+    """Handelsloggen er append-only. (NAV-loggene: nav_v0 og helgearkiv testes i test_nav_0712.py::test_p18.)"""
     p = ROOT / "logs" / "portfolio_trades.csv"
     try:
         old = subprocess.run(["git", "show", "HEAD:logs/portfolio_trades.csv"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     except Exception:
         pytest.skip("ingen committet logg ennå")
     assert p.exists() and p.read_text().startswith(old), "portfolio_trades.csv: eksisterende rader er endret"
-
-    nav = ROOT / "logs" / "portfolio_nav.csv"
-    try:
-        oldn = subprocess.run(["git", "show", "862581e:logs/portfolio_nav.csv"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    except Exception:
-        pytest.skip("mangler 862581e som referanse for nav_v0")
-    old_rows = list(csv.DictReader(oldn.splitlines()))
-    new_rows = list(csv.DictReader(nav.open()))
-    assert [r["date"] for r in old_rows] == [r["date"] for r in new_rows]
-    for o, n in zip(old_rows, new_rows):
-        assert n["rules_version"] == o["rules_version"]
-        assert n.get("nav_v0") == o["nav"]
 
 
 def test_page_empty_and_with_trades(tmp_path):

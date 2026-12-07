@@ -155,9 +155,14 @@ def last_closes(path: Path = CLOSES) -> dict:
     return out
 
 
-def close_map(path: Path = CLOSES, by: dict | None = None) -> dict:
+BACKFILL = "portfolio_closes_backfill.csv"
+BF_COLS = ["date", "ticker", "close", "price_date", "source", "ref_date"]
+
+
+def close_map(path: Path = CLOSES, by: dict | None = None, backfill: bool = True) -> dict:
     """ticker -> price_date -> sluttkurs. Bare rader med price_date; ingen framskriving av gammel kurs.
-    Valgfri `by` (snapshot) legger til close der stats.last_date er satt."""
+    Valgfri `by` (snapshot) legger til close der stats.last_date er satt.
+    Backfill (logs/portfolio_closes_backfill.csv ved siden av closes-filen) fyller bare hull: eksisterende rader vinner."""
     out = {}
     for r in _read(path):
         c, tk, d = _f(r.get("close")), r.get("ticker"), r.get("price_date")
@@ -167,7 +172,35 @@ def close_map(path: Path = CLOSES, by: dict | None = None) -> dict:
         px, pdt = _px(e)
         if px and pdt:
             out.setdefault(tk, {})[pdt] = px
+    bf = Path(path).parent / BACKFILL
+    if backfill and bf.exists():
+        for r in _read(bf):
+            c, tk, d = _f(r.get("close")), r.get("ticker"), r.get("price_date")
+            if c and tk and d:
+                out.setdefault(tk, {}).setdefault(d, c)
     return out
+
+
+def resolve_close(closes: dict, t: str, D: str) -> tuple[float | None, str | None, str | None]:
+    """(kurs, art, kursdato) for ticker t på raddato D. art: «bar» (sluttkurs for D) eller «market_closed» (børsen stengt D:
+    forrige åpne dags sluttkurs, bare når den finnes). Ellers (None, None, None) – ingen eldre kurs, ingen dikting."""
+    from . import handelskalender as HK
+    m = closes.get(t) or {}
+    if D in m:
+        return m[D], "bar", D
+    ex = HK.exchange(t)
+    if HK.closed_reason(ex, D):
+        pdy = HK.prev_open_day(ex, D)
+        if pdy in m:
+            return m[pdy], "market_closed", pdy
+    return None, None, None
+
+
+def bench_on(closes: dict, D: str) -> dict:
+    """OSEBX.OL og ^GSPC for raddato D (sluttkurs for D, eller market_closed). Mangler: None (tomt felt)."""
+    o, _, _ = resolve_close(closes, "OSEBX.OL", D)
+    s, _, _ = resolve_close(closes, "^GSPC", D)
+    return {"osebx": o, "spx": s}
 
 
 def usdnok_on(logs: Path) -> dict:
@@ -210,7 +243,7 @@ def mark_on(s: dict, closes: dict, D: str, usdnok: float | None, fx: dict | None
     pos = []
     nav = s["cash"]
     for t, p in s["open"].items():
-        c = (closes.get(t) or {}).get(D)
+        c, kind, ref = resolve_close(closes, t, D)
         if c is None:
             missing.append(t)
             continue
@@ -227,7 +260,7 @@ def mark_on(s: dict, closes: dict, D: str, usdnok: float | None, fx: dict | None
         nok = p["shares"] * c * rate
         nav += nok
         pos.append({"ticker": t, "shares": p["shares"], "close": c, "price_date": D, "fx": rate, "nok": nok,
-                    "currency": cur})
+                    "currency": cur, "close_kind": kind, "close_ref": ref})
     if missing:
         return None, [], missing
     return round(nav, 2), pos, []
@@ -434,6 +467,11 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
     _append(cpath, C_COLS, [{"date": today, "ticker": t, "close": _px(by.get(t))[0], "price_date": _px(by.get(t))[1],
                              "source": "yahoo" if (by.get(t) or {}).get("off_list") else "snapshot"}
                             for t in s["open"] if _px(by.get(t))[0] and (today, t) not in seen])
+    # Referanseindeksene (OSEBX.OL, ^GSPC): lukkede barer fra Yahoo-hentingen, én rad per ny sluttkursdato (datoen på selve baren).
+    have_bench = close_map(cpath)
+    _append(cpath, C_COLS, [{"date": today, "ticker": sym, "close": v, "price_date": d, "source": "yahoo"}
+                            for sym, ser in ((bench or {}).get("hist") or {}).items()
+                            for d, v in sorted(ser.items()) if d not in (have_bench.get(sym) or {})])
     miss = []
     for t in sorted(set(s["open"]) | {o["ticker"] for o in s["pending"].values() if o["side"] == "sell"}):
         if not _px(by.get(t))[0]:
@@ -442,9 +480,15 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
                          "valued_at": v if v else "", "valued_from": src or "ingen kurs: teller 0"})
     _append(mpath, M_COLS, miss)
     # 5) NAV merket med sluttkurs for raddatoen (ikke T−1 / siste kjente). Mangler kurs: ikke skriv/ikke overskriv komplett rad.
-    # Fills og _value() over (posisjonsstørrelse) er uendret.
+    # Fills og _value() over (posisjonsstørrelse) er uendret. Helgedager får ingen NAV-rad. Referanseindeksen leses på samme
+    # måte per raddato (sluttkurs for D, eller market_closed); mangler den: tomt felt og tom bench_index.
+    from . import handelskalender as HK
     all_trades = trades + new
     closes = close_map(cpath, by)
+    for sym, ser in ((bench or {}).get("hist") or {}).items():
+        for d, v in ser.items():
+            closes.setdefault(sym, {}).setdefault(d, v)
+    legacy_bench = bench if (bench and "hist" not in bench) else None   # udatert bench (eldre kall/tester): gjelder bare dagens rad
     fxmap = {}
     for r in _read(nav_path):
         u = _f(r.get("usdnok"))
@@ -458,13 +502,17 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
             if u and d:
                 fxmap[d] = u
     existing = {r["date"]: r for r in _read(nav_path)}
-    # I dag, datoer med fylling (tilbakelegg når kurs finnes), og rader med tom nav.
+    # I dag, datoer med fylling (tilbakelegg når kurs finnes), og rader med tom nav. Aldri helg.
     fill_dates = {r.get("price_date") for r in all_trades if r.get("event") == "fill" and r.get("price_date") and r["price_date"] <= today}
     empty_dates = {d for d, r in existing.items() if d <= today and _f(r.get("nav")) is None}
-    candidates = sorted(fill_dates | empty_dates | {today})
+    candidates = sorted(d for d in (fill_dates | empty_dates | {today}) if not HK.is_weekend(d))
+
+    def _has_bench(r):
+        return _f(r.get("nav")) is not None and _f(r.get("bench_index")) is not None and _f(r.get("osebx")) and _f(r.get("spx"))
+
     prev_complete = None
     for r in _read(nav_path):
-        if _f(r.get("nav")) is not None and r["date"] < (candidates[0] if candidates else today):
+        if _has_bench(r) and r["date"] < (candidates[0] if candidates else today):
             prev_complete = r
     for D in candidates:
         old = existing.get(D)
@@ -473,50 +521,57 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
             same_cash = _f(old.get("cash")) is not None and abs((_f(old.get("cash")) or 0) - round(st["cash"], 2)) < 0.015
             same_n = int(_f(old.get("n_open")) or 0) == len(st["open"])
             if same_cash and same_n:
-                prev_complete = old
+                if _has_bench(old):
+                    prev_complete = old
                 continue
         nav, pos, missing = mark_on(st, closes, D, usdnok or fxmap.get(D), fx, fxmap)
         if missing or nav is None:
             continue
         w_ose, w_us = _weights(pos, nav)
-        # bench-nivå: bruk loggradens tall om de finnes, ellers dagens henting (bare når D == today)
-        b_ose = _f((old or {}).get("osebx")) if old else None
-        b_spx = _f((old or {}).get("spx")) if old else None
-        if D == today or not old:
-            b_ose = b_ose or _f((bench or {}).get("osebx"))
-            b_spx = b_spx or _f((bench or {}).get("spx"))
-        bi = _next_bench(prev_complete, {"osebx": b_ose, "spx": b_spx}, w_ose, w_us)
+        bm = bench_on(closes, D)
+        if legacy_bench and D == today:
+            bm = {"osebx": bm["osebx"] or _f(legacy_bench.get("osebx")), "spx": bm["spx"] or _f(legacy_bench.get("spx"))}
+        b_ose, b_spx = bm["osebx"], bm["spx"]
+        bi = _next_bench(prev_complete, {"osebx": b_ose, "spx": b_spx}, w_ose, w_us) if (b_ose and b_spx) else None
         usd = _f((old or {}).get("usdnok")) or fxmap.get(D) or usdnok
         row = {"rules_version": RULES_VERSION, "date": D, "nav": nav, "nav_v0": (old or {}).get("nav_v0", ""),
                "cash": round(st["cash"], 2), "n_open": len(st["open"]), "usdnok": usd,
                "osebx": b_ose, "spx": b_spx, "w_ose": round(w_ose, 4), "w_us": round(w_us, 4), "bench_index": bi}
         _write_nav_row(nav_path, row)
-        prev_complete = row
+        if bi is not None:
+            prev_complete = row
         existing[D] = row
-    # I dag uten komplett kurs: skriv rad med tom nav (ikke T−1). Markerer at kjøringen er gjort.
-    if _f((existing.get(today) or {}).get("nav")) is None:
+    # I dag (hverdag) uten komplett kurs: rad med tom nav og tom bench (ikke T−1). Markerer at kjøringen er gjort.
+    if not HK.is_weekend(today) and _f((existing.get(today) or {}).get("nav")) is None:
         st_t = state(fills_to(all_trades, today), corr)
         old = existing.get(today) or {}
         _write_nav_row(nav_path, {
             "rules_version": RULES_VERSION, "date": today, "nav": "",
             "nav_v0": old.get("nav_v0", ""), "cash": round(st_t["cash"], 2),
             "n_open": len(st_t["open"]), "usdnok": _f(old.get("usdnok")) or fxmap.get(today) or usdnok,
-            "osebx": _f(old.get("osebx")) or _f((bench or {}).get("osebx")),
-            "spx": _f(old.get("spx")) or _f((bench or {}).get("spx")),
-            "w_ose": old.get("w_ose", ""), "w_us": old.get("w_us", ""),
-            "bench_index": old.get("bench_index", ""),
+            "osebx": "", "spx": "", "w_ose": old.get("w_ose", ""), "w_us": old.get("w_us", ""),
+            "bench_index": "",
         })
     return s
 
 
 def fetch_market() -> tuple[float | None, dict]:
+    """USDNOK og referanseindekser. `osebx`/`spx` = siste verdi (som før, brukes til bench_entry/bench_signal). `hist` = lukkede
+    daglige barer per indeks {symbol: {dato: sluttkurs}}; NAV-radene bruker bare disse, per raddato (aldri «siste bar»)."""
     import yfinance as yf
     out = {}
     try:
-        d = yf.download(["NOK=X", "OSEBX.OL", "^GSPC"], period="10d", progress=False, auto_adjust=False)["Close"].ffill()
+        raw = yf.download(["NOK=X", "OSEBX.OL", "^GSPC"], period="10d", progress=False, auto_adjust=False)["Close"]
+        d = raw.ffill()
         last = d.iloc[-1]
         usd = _f(last.get("NOK=X"))
         out = {"osebx": _f(last.get("OSEBX.OL")), "spx": _f(last.get("^GSPC"))}
+        from . import closedbars as CB
+        hist = {}
+        for sym, proxy in (("OSEBX.OL", "OSEBX.OL"), ("^GSPC", "SPY")):
+            if sym in raw:
+                hist[sym] = {str(i)[:10]: float(v) for i, v in raw[sym].dropna().items() if CB.ok(proxy, str(i)[:10])}
+        out["hist"] = hist
         return usd, out
     except Exception as ex:
         log.warning("portfolio market data: %s", ex)

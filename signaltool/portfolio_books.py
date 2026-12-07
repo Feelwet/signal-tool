@@ -123,7 +123,8 @@ def run(snap: dict, status: dict, usd, bench, logs: Path = LOGS, px_extra: dict 
         s = P.step(snap, usd, bench, tp, npth, rules=BOOKS[book], picks=picks, why_buy=why,
                    cols=B_COLS, annotate=why_fn, px_extra=px_extra, logs=logs, fx=fx, closed=closed)   # samme lukkede barer som bok 1
         # 16.11: kandidatraden bare når steget faktisk skrev NAV (ellers vises et univers uten kjøring).
-        if not ran and any(r["date"] == day for r in P._read(npth)):
+        from . import handelskalender as HK
+        if not ran and (any(r["date"] == day for r in P._read(npth)) or HK.is_weekend(day)):   # helg: ingen NAV-rad; _log_cands dedupliserer
             # Samme filter som trekket (qualifies / 20d strengt > 0); 0.0 telles ikke.
             logged = [e for e in picks if qualifies(e)]
             _log_cands(logs / CANDS.name, {"date": day, "book_id": book, "seed": sd,
