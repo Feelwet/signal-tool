@@ -308,8 +308,8 @@ def portfolio_svg(pd_: dict) -> str:
 def _leg_sw(kind: str) -> str:
     dash = {"solid": "", "dash": ' stroke-dasharray="7 5"', "dot": ' stroke-dasharray="1.5 4"'}[kind]
     ink = PF_INK[kind]
-    return (f'<svg class="pf6-sw pf6-sw-{kind}" width="24" height="8" aria-hidden="true">'
-            f'<line x1="0" y1="4" x2="24" y2="4" stroke="{ink}" stroke-width="2"{dash}/></svg>')
+    return (f'<svg class="pf6-sw pf6-sw-{kind}" width="24" height="8" aria-hidden="true" overflow="hidden">'
+            f'<line x1="2" y1="4" x2="22" y2="4" stroke="{ink}" stroke-width="2"{dash}/></svg>')
 
 
 def pf_legend() -> str:
@@ -426,12 +426,15 @@ h3.tgt-h,.tgt-h{{margin:0 0 4px;font-size:16px!important;line-height:20px!import
 a.pf6-link,a.chg-out{{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 12px;font-size:14px;line-height:20px;color:#cbd5e1;text-decoration:none;border:1px solid #3b4757;border-radius:6px;background:#111821;margin:8px 0}}
 a.chg-out{{margin:-4px 0 8px}}
 .pf6{{max-width:840px}}.pf6-fig{{margin:8px 0 0;max-width:840px}}
-.pf6-leg{{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;padding:0;list-style:none;font-size:13px;line-height:18px;color:#cbd5e1}}
+.pf6-leg,.pf6-leg li{{list-style:none;list-style-type:none}}
+.pf6-leg li::marker{{content:none;display:none}}
+.pf6-leg{{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;padding:0;font-size:13px;line-height:18px;color:#cbd5e1}}
 .pf6-leg li{{display:flex;align-items:center;gap:8px;min-height:32px;white-space:nowrap}}
-.pf6-sw{{display:block;flex:0 0 24px}}
+.pf6-sw{{display:block;flex:0 0 24px;overflow:hidden}}
+polyline.pf6-l,.pf6-grid,.pf6-sw line{{stroke-linecap:butt;stroke-linejoin:miter}}
 .pf6-chart{{display:flex;align-items:stretch;min-width:0}}
 .pf6-plot{{position:relative;height:200px;margin:0 44px 18px 0;flex:1 1 auto;min-width:0;touch-action:pan-y;cursor:crosshair}}
-.pf6-svg{{position:absolute;inset:0;width:100%;height:100%;overflow:visible}}
+.pf6-svg{{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}}
 .pf6-y{{position:absolute;right:-44px;transform:translateY(-50%);font-size:12px;line-height:14px;color:{GREY}}}
 .pf6-x{{position:absolute;top:calc(100% + 3px);transform:translateX(-50%);font-size:12px;line-height:14px;color:{GREY};white-space:nowrap}}
 .pf6-x-first{{transform:none;left:16px!important}}   /* første merke minst 16 px fra kanten */
@@ -439,17 +442,22 @@ a.chg-out{{margin:-4px 0 8px}}
 .pf6-ends{{display:none}}
 .pf6-end{{position:absolute;left:0;transform:translateY(-50%);font-size:12px;line-height:14px;color:#cbd5e1;white-space:nowrap}}
 .pf6-vl{{position:absolute;top:0;bottom:0;width:0;border-left:1px solid {GREY};pointer-events:none}}
-.pf6-box{{position:absolute;top:4px;z-index:2;display:flex;flex-direction:column;gap:2px;padding:6px 8px;border:1px solid #3b4757;border-radius:6px;background:#1c2430;font-size:12px;line-height:16px;color:#e6edf3;white-space:nowrap}}
+.pf6-box{{position:absolute;top:4px;z-index:2;flex-direction:column;gap:2px;padding:6px 8px;border:1px solid #3b4757;border-radius:6px;background:#1c2430;font-size:12px;line-height:16px;color:#e6edf3;white-space:nowrap}}
+.pf6-box:not([hidden]){{display:flex}}
+.pf6-box[hidden]{{display:none!important}}
 .pf6-note{{margin:4px 0 0;font-size:13px;line-height:18px;color:#94a3b8;max-width:840px}}
 .pf6-tw{{overflow-x:auto;max-width:840px;margin-top:8px}}.pf6-t{{width:100%;border-collapse:collapse;font-size:13px}}
 .pf6-t th,.pf6-t td{{height:44px;box-sizing:border-box;padding:0 6px;text-align:right;white-space:nowrap;border-bottom:1px solid #2a3441}}
 .pf6-t th:first-child,.pf6-t td:first-child{{text-align:left}}
 @media(max-width:768px){{.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:0 3px;white-space:normal;line-height:16px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}.pf6-t td:first-child{{max-width:110px}}.pf6-t td:nth-child(2){{white-space:nowrap}}
 .pf6-t th.pf6-ap,.pf6-t th:nth-child(5),.pf6-t td.pf6-ap{{display:none}}
-body.pg-other .tb-h a,body.pg-other .pf-h1 a[href="#regler"],body.pg-other footer a[href*="treffrate"]{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
+body.pg-other .tb-h a{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
+.pf-h1 a[href="#regler"],footer a[href*="treffrate"]{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
 }}
 @media(min-width:769px){{.pf6-plot{{height:320px}}.pf6-x4{{display:none}}.pf6-x6{{display:block}}
 .pf6-ends{{display:block;position:relative;flex:0 0 118px;margin-left:14px;margin-bottom:18px}}  /* navn utenfor plottet, ≥ 14 px */
+.pf6-leg{{display:none}}  /* 1280: bare navn ved linjeslutt, ikke forklaringsrad */
+.tb-h a[href^="#regler"],footer a[href*="treffrate"]{{display:inline-flex;align-items:center;min-height:24px;box-sizing:border-box;padding:3px 8px;margin-top:-3px;margin-bottom:-3px}}
 }}
 .tb-k .s{{font-size:12px!important;line-height:16px!important}}   /* portefolje.html: ingen tekst under 12 px */
 /* UxBot 06.12 (D): ut-brikker og Gått ut-lista */

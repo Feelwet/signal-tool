@@ -266,16 +266,17 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 @media(min-width:769px){{
  body.pg-tickere .tf-wrap .tf-top{{height:34px;min-height:0!important;align-items:center;overflow:visible}}
  body.pg-tickere .tf-wrap .tf-top :is(input,button){{height:30px!important;min-height:30px!important;box-sizing:border-box}}
- .n6-ch{{height:22px;padding:0;gap:0}}
+ .n6-ch{{height:22px;padding:0;gap:0;overflow:visible}}
  .n6-ch .n6-m{{display:none}}
- .n6-ch .n6-i{{width:22px;min-width:22px;height:22px;font-size:13px}}
+ .n6-ch .n6-i{{width:24px;min-width:24px;height:24px;min-height:24px;font-size:13px;box-sizing:border-box}}
+ .n6-ch .n6-i::before{{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important}}
  .n6-ch .n6-cols{{display:grid;flex:1 1 auto;min-width:0;align-items:center}}
  .n6-ch .n6-c{{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;padding:0;color:#94a3b8;text-align:left;font-weight:600}}
- .n6-ch .n6-sort{{cursor:pointer;text-decoration:underline dotted}}
+ .n6-ch .n6-sort{{cursor:pointer;text-decoration:underline dotted;display:inline-flex;align-items:center;min-height:24px;min-width:24px;padding:4px 0;margin:-4px 0;box-sizing:border-box}}
  .n6-ch .n6-c-5,.n6-ch .n6-c-20,.n6-ch .n6-c-pt{{text-align:right}}
  .n6-ch .n6-cols,{_R}{{grid-template-columns:minmax(0,1.6fr) 84px 84px 120px minmax(0,2fr) 64px 64px 36px 56px 44px!important;column-gap:10px!important}}
  .n6-ch{{position:relative}}.n6-ch .n6-cols{{padding:0 0 0 12px;margin:0 17px}}   /* 17 px = kortets kant + padding, så kolonnene står over cellene */
- .n6-ch .n6-i{{position:absolute!important;left:66px;top:0;margin:0!important}}
+ .n6-ch .n6-i{{position:absolute!important;left:66px;top:-1px;margin:0!important}}
  {_R}{{grid-template-rows:minmax(47px,auto)!important;grid-template-areas:"nm tk rk fl sg r5 r20 pn pt st"!important;height:auto!important;min-height:48px!important;max-height:64px!important;padding:0 0 0 12px!important;row-gap:0!important;align-items:center}}
  {_R}>td.n6-l2{{display:none!important}}
  {_R}>td.n6-5,{_R}>td.n6-20{{text-align:right;font-size:13px}}
@@ -284,6 +285,7 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 .fchip .fchip-n{{display:none}}
 @media(max-width:768px){{
  .n6-ch .n6-i,.n6-ch button.n6-i{{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}}
+ .n6-ch .n6-i::before,.n6-ch button.n6-i::before{{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}}
  .fchip .fchip-full{{display:none!important}}.fchip .fchip-n{{display:inline!important}}
 }}
 /* UxBot 06.12/07.12 (3): plottet og SVG er 120 px (390) / 200 px (1280); figuren er høyere pga. bildetekst */

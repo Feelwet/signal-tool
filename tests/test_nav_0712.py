@@ -1,4 +1,4 @@
-"""UxBot 07.12: sju avvik (porteføljegraf, tabell, Trender-høyde, temaoverskrifter, Tickere, 5d/20d-format, trykkflater)."""
+"""UxBot 07.12: sju avvik + fire rester (løs brikke, forklaring 1280, trykkflater 390/1280)."""
 import re
 
 from signaltool import graf0612 as G
@@ -122,3 +122,64 @@ def test_p7_trykkflater_flyt_marg_og_zoom():
     assert "zoom vises også ved 1280 i selskapsfokus" in js
     assert "kolonneLayout(vis.focus)) ? 'none'" not in js
     assert "isVare(vis.focus)) ? 'none'" in js
+
+
+# ---------------------------------------------------------------- 8. UxBot 07.12 runde 2 (4 rester)
+def test_p8_ingen_los_rund_brikke():
+    h = G.portfolio_html(G.portfolio_data(), "28.11 15:19")
+    assert "stroke-linecap" not in h
+    assert "<circle" not in h
+    assert ".pf6-leg li::marker{content:none" in G.CSS
+    assert ".pf6-leg,.pf6-leg li{list-style:none" in G.CSS.replace("\n", "").replace(" ", "") or "list-style:none;list-style-type:none" in G.CSS
+    assert ".pf6-svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}" in G.CSS
+    assert ".pf6-sw{display:block;flex:0 0 24px;overflow:hidden}" in G.CSS
+    assert "stroke-linecap:butt" in G.CSS
+    # tomt verktøytips sto som løs rund brikke øverst til venstre (display:flex overstyrte hidden)
+    assert ".pf6-box[hidden]{display:none!important}" in G.CSS
+    assert ".pf6-box:not([hidden]){display:flex}" in G.CSS
+
+
+def test_p9_forklaringsrad_skjult_ved_1280():
+    # HTML har raden (vises ved 390); CSS skjuler den bare fra 769 px. Navn ved linjeslutt består.
+    h = G.portfolio_html(G.portfolio_data(), "28.11 15:19")
+    assert "pf6-leg" in h and "pf6-ends" in h
+    assert "@media(min-width:769px)" in G.CSS
+    desk = G.CSS.split("@media(min-width:769px)", 2)[2] if G.CSS.count("@media(min-width:769px)") >= 2 else G.CSS.split("@media(min-width:769px)")[-1]
+    # siste 769-blokk i G.CSS er porteføljegrafen
+    block = G.CSS.split("@media(min-width:769px){.pf6-plot")[1].split("}", 1)[0] + G.CSS.split("@media(min-width:769px){.pf6-plot")[1].split("}", 1)[1][:400]
+    assert ".pf6-leg{display:none}" in block
+    assert ".pf6-ends{display:block" in block
+    # ved 390 skal raden fortsatt vises (ingen display:none utenfor 769-blokken)
+    before = G.CSS.split("@media(min-width:769px){.pf6-plot")[0]
+    assert ".pf6-leg{display:none}" not in before
+    assert ".pf6-leg{" in before and "display:flex" in before.split(".pf6-leg{", 1)[1].split("}", 1)[0]
+
+
+def test_p10_trykkflater_390_info_og_treffrate():
+    css = NAV6.CSS
+    mob = css.split("@media(max-width:768px){")[-1]
+    assert ".n6-ch .n6-i::before" in mob and "width:44px!important" in mob.split(".n6-ch .n6-i::before")[1][:200]
+    assert "height:44px!important" in mob.split(".n6-ch .n6-i::before")[1][:200]
+    # Treffrate 44 px på alle sider (ikke bare body.pg-other / Portefølje)
+    g = G.CSS
+    rule390 = [s for s in g.split("}") if "footer a[href*=\"treffrate\"]" in s and "min-height:44px" in s]
+    assert rule390, "mangler 44 px-regel for footer Treffrate"
+    assert not any("body.pg-other footer a" in s and "min-height:44px" in s and "body.pg-other .pf-h1" in s for s in g.split("}"))
+    assert "footer a[href*=\"treffrate\"]{display:inline-flex;align-items:center;min-height:44px" in g
+
+
+def test_p11_trykkflater_1280_polstring_uten_radhoyde():
+    g = G.CSS
+    desk = g.split("@media(min-width:769px){.pf6-plot")[1]
+    assert "footer a[href*=\"treffrate\"]{display:inline-flex;align-items:center;min-height:24px" in desk
+    assert ".tb-h a[href^=\"#regler\"]" in desk
+    assert "margin-top:-3px" in desk and "margin-bottom:-3px" in desk and "padding:3px 8px" in desk
+    n = NAV6.CSS
+    d = n.split("@media(min-width:769px){")[1]
+    # Risiko-sortering og ⓘ minst 24, radhøyde uendret (header 22, rader 48–64)
+    assert ".n6-ch{height:22px" in d
+    assert "min-height:24px" in d.split(".n6-ch .n6-sort")[1][:200]
+    assert "margin:-4px 0" in d.split(".n6-ch .n6-sort")[1][:200]
+    assert ".n6-ch .n6-i{" in d and "width:24px" in d.split(".n6-ch .n6-i{")[1][:180]
+    assert "height:24px" in d.split(".n6-ch .n6-i{")[1][:180]
+    assert "min-height:48px!important" in d and "max-height:64px!important" in d
