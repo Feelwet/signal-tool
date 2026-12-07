@@ -149,7 +149,7 @@ D_COLS = ["date", "book_id", "kind", "order_id", "ticker", "side", "order_run", 
 def log_late_fills(logs: Path = LOGS) -> list[dict]:
     """Avvik (AnalBot 02.11): fill som kom senere enn neste kjøring fordi boka manglet kjøringer som de andre bøkene hadde.
     Leses fra loggene (idempotent, også i etterkant). Kjøringene fylles aldri inn."""
-    navs = {b: [r["date"] for r in P._read(paths(b, logs)[1])] for b in BOOKS}
+    navs = {b: [r["date"] for r in P.run_rows(paths(b, logs)[1])] for b in BOOKS}
     navs["rules_v1"] = [r["date"] for r in P._read(logs / P.NAV.name)]
     runs = sorted({d for v in navs.values() for d in v})
     path = logs / DEV.name

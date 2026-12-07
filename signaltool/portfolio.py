@@ -21,7 +21,9 @@ TRADES = LOGS / "portfolio_trades.csv"
 NAV = LOGS / "portfolio_nav.csv"
 T_COLS = ["rules_version", "event", "order_id", "run_date", "signal_date", "ticker", "side", "reason", "price_date", "price",
           "currency", "fx", "shares", "nok_value", "cost_nok", "fx_effect_nok", "pnl_nok"]
-N_COLS = ["rules_version", "date", "nav", "nav_v0", "cash", "n_open", "usdnok", "osebx", "spx", "w_ose", "w_us", "bench_index"]
+N_COLS = ["rules_version", "date", "nav", "nav_v0", "cash", "n_open", "usdnok", "osebx", "spx", "w_ose", "w_us", "bench_index",
+          "usdnok_v0", "kilde"]
+# usdnok = Yahoo-sluttkurs NOK=X for raddatoen (usdnok_v0 = kjøretidskursen som sto der før 07.12). kilde = «utledet» for dager uten kjøring.
 
 
 def is_us(t: str) -> bool:
@@ -156,7 +158,12 @@ def last_closes(path: Path = CLOSES) -> dict:
 
 
 BACKFILL = "portfolio_closes_backfill.csv"
-BF_COLS = ["date", "ticker", "close", "price_date", "source", "ref_date"]
+BF_COLS = ["date", "ticker", "close", "price_date", "source", "ref_date", "replaces"]
+REPLACE_SRC = "yahoo_close_0712"   # erstatter en intradag-/øyeblikkskurs i closes-loggen (originalen står uendret + i logs/archive); `replaces` = gammel kurs
+FX_SYM = "NOK=X"
+# Hverdager uten kjøring (nattkjøringen feilet; portfolio_deviations.csv). NAV utledes for dem fra fyllingene (price_date) og sluttkurser:
+# kilde=utledet i NAV-loggene (hoy_risiko_v1 og kontroll_tilfeldig_v1). Ingen signaler, ordre eller fyllinger fylles inn.
+DERIVE_DAYS = ("2026-11-12", "2026-11-13", "2026-11-16", "2026-11-19", "2026-11-20")
 
 
 def close_map(path: Path = CLOSES, by: dict | None = None, backfill: bool = True) -> dict:
@@ -177,7 +184,10 @@ def close_map(path: Path = CLOSES, by: dict | None = None, backfill: bool = True
         for r in _read(bf):
             c, tk, d = _f(r.get("close")), r.get("ticker"), r.get("price_date")
             if c and tk and d:
-                out.setdefault(tk, {}).setdefault(d, c)
+                if r.get("source") == REPLACE_SRC:
+                    out.setdefault(tk, {})[d] = c       # eneste backfill-art som overstyrer en eksisterende rad
+                else:
+                    out.setdefault(tk, {}).setdefault(d, c)
     return out
 
 
@@ -204,7 +214,11 @@ def bench_on(closes: dict, D: str) -> dict:
 
 
 def usdnok_on(logs: Path) -> dict:
-    """USDNOK per sluttkursdato: nav-radens usdnok, overskrevet av USD-fyllingens fx på samme price_date."""
+    """USDNOK per sluttkursdato = Yahoo-sluttkurs NOK=X (closes-logg + backfill). Finnes ingen slik kurs (stub-logger i tester):
+    gammel regel, nav-radens usdnok overskrevet av USD-fyllingens fx på samme price_date."""
+    daily = close_map(logs / "portfolio_closes.csv").get(FX_SYM)
+    if daily:
+        return dict(daily)
     out = {}
     for name in ("portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
         for r in _read(logs / name):
@@ -236,9 +250,10 @@ def fills_to(trades: list[dict], D: str, start: str | None = None) -> list[dict]
 
 
 def mark_on(s: dict, closes: dict, D: str, usdnok: float | None, fx: dict | None = None,
-            fxmap: dict | None = None) -> tuple[float | None, list[dict], list[str]]:
+            fxmap: dict | None = None, strict_fx: bool = False) -> tuple[float | None, list[dict], list[str]]:
     """NAV = kontanter + Σ antall×sluttkurs for D. Mangler kurs for en åpen posisjon: (None, [], manglende).
-    Ingen bruk av eldre kurs."""
+    Ingen bruk av eldre kurs. strict_fx: USD-posisjoner verdsettes med NOK=X-sluttkursen for D (fxmap[D]); mangler den, står
+    posisjonen som manglende («NOK=X») – ingen fill-fx og ingen kjøretidskurs som erstatning. Fills beholder sin fill-fx (kontantene)."""
     missing = []
     pos = []
     nav = s["cash"]
@@ -251,11 +266,11 @@ def mark_on(s: dict, closes: dict, D: str, usdnok: float | None, fx: dict | None
         if cur == "NOK":
             rate = 1.0
         elif cur == "USD":
-            rate = ((fxmap or {}).get(D) or _f(p.get("fx")) or usdnok) or None
+            rate = ((fxmap or {}).get(D) if strict_fx else ((fxmap or {}).get(D) or _f(p.get("fx")) or usdnok)) or None
         else:
             rate = _f(p.get("fx")) or _rate(cur, usdnok, fx)
         if not rate:
-            missing.append(t)
+            missing.append(t if not strict_fx or cur != "USD" else f"{t}(NOK=X)")
             continue
         nok = p["shares"] * c * rate
         nav += nok
@@ -289,6 +304,12 @@ def _next_bench(prev: dict | None, bench: dict, w_ose: float, w_us: float) -> fl
     return round(bi, 4)
 
 
+def run_rows(path: Path) -> list[dict]:
+    """NAV-rader som er en faktisk kjøring. Utledede dager (kilde=utledet, dager uten kjøring) er ikke kjøringer: de teller ikke som
+    «kjøring», gir ikke univers og skjuler ikke «Ingen kjøring»-hull på testsidene."""
+    return [r for r in _read(path) if r.get("kilde") != "utledet"]
+
+
 def _write_nav_row(path: Path, row: dict) -> str:
     """Legg til rad for ny dato, eller fyll inn tom nav på eksisterende dato. Rører aldri en rad som allerede har nav."""
     rows = _read(path)
@@ -302,9 +323,9 @@ def _write_nav_row(path: Path, row: dict) -> str:
             same_n = int(_f(old.get("n_open")) or 0) == int(_f(row.get("n_open")) or 0)
             if same_cash and same_n:
                 return "exists"
-        # bevar nav_v0
-        if old.get("nav_v0") not in (None, "") and not row.get("nav_v0"):
-            row = {**row, "nav_v0": old["nav_v0"]}
+        # bevar nav_v0, usdnok_v0 og kilde
+        keep = {k: old[k] for k in ("nav_v0", "usdnok_v0", "kilde") if old.get(k) not in (None, "") and not row.get(k)}
+        row = {**row, **keep}
         rows[by_d[D]] = {k: ("" if row.get(k) is None else row.get(k)) for k in N_COLS} | {
             k: v for k, v in old.items() if k not in N_COLS
         }
@@ -489,18 +510,24 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
         for d, v in ser.items():
             closes.setdefault(sym, {}).setdefault(d, v)
     legacy_bench = bench if (bench and "hist" not in bench) else None   # udatert bench (eldre kall/tester): gjelder bare dagens rad
-    fxmap = {}
-    for r in _read(nav_path):
-        u = _f(r.get("usdnok"))
-        if u and r.get("date"):
-            fxmap[r["date"]] = u
-    if usdnok:
-        fxmap[today] = usdnok
-    for r in all_trades:
-        if r.get("event") == "fill" and (r.get("currency") or "") == "USD":
-            u, d = _f(r.get("fx")), r.get("price_date")
-            if u and d:
-                fxmap[d] = u
+    # USD/NOK for NAV-radene: Yahoo-sluttkurs NOK=X for raddatoen (closes + hist). Mangler den for en dato: USD-posisjoner uten kurs
+    # (tom nav). Ikke kjøretidskursen og ikke fill-fx. Eldre kall uten `hist` (udatert bench, tester) beholder gammel regel.
+    legacy_fx = "hist" not in (bench or {})
+    if legacy_fx:
+        fxmap = {}
+        for r in _read(nav_path):
+            u = _f(r.get("usdnok"))
+            if u and r.get("date"):
+                fxmap[r["date"]] = u
+        if usdnok:
+            fxmap[today] = usdnok
+        for r in all_trades:
+            if r.get("event") == "fill" and (r.get("currency") or "") == "USD":
+                u, d = _f(r.get("fx")), r.get("price_date")
+                if u and d:
+                    fxmap[d] = u
+    else:
+        fxmap = dict(closes.get(FX_SYM) or {})
     existing = {r["date"]: r for r in _read(nav_path)}
     # I dag, datoer med fylling (tilbakelegg når kurs finnes), og rader med tom nav. Aldri helg.
     fill_dates = {r.get("price_date") for r in all_trades if r.get("event") == "fill" and r.get("price_date") and r["price_date"] <= today}
@@ -524,7 +551,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
                 if _has_bench(old):
                     prev_complete = old
                 continue
-        nav, pos, missing = mark_on(st, closes, D, usdnok or fxmap.get(D), fx, fxmap)
+        nav, pos, missing = mark_on(st, closes, D, (usdnok or fxmap.get(D)) if legacy_fx else None, fx, fxmap, strict_fx=not legacy_fx)
         if missing or nav is None:
             continue
         w_ose, w_us = _weights(pos, nav)
@@ -533,7 +560,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
             bm = {"osebx": bm["osebx"] or _f(legacy_bench.get("osebx")), "spx": bm["spx"] or _f(legacy_bench.get("spx"))}
         b_ose, b_spx = bm["osebx"], bm["spx"]
         bi = _next_bench(prev_complete, {"osebx": b_ose, "spx": b_spx}, w_ose, w_us) if (b_ose and b_spx) else None
-        usd = _f((old or {}).get("usdnok")) or fxmap.get(D) or usdnok
+        usd = (_f((old or {}).get("usdnok")) or fxmap.get(D) or usdnok) if legacy_fx else fxmap.get(D)
         row = {"rules_version": RULES_VERSION, "date": D, "nav": nav, "nav_v0": (old or {}).get("nav_v0", ""),
                "cash": round(st["cash"], 2), "n_open": len(st["open"]), "usdnok": usd,
                "osebx": b_ose, "spx": b_spx, "w_ose": round(w_ose, 4), "w_us": round(w_us, 4), "bench_index": bi}
@@ -548,7 +575,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
         _write_nav_row(nav_path, {
             "rules_version": RULES_VERSION, "date": today, "nav": "",
             "nav_v0": old.get("nav_v0", ""), "cash": round(st_t["cash"], 2),
-            "n_open": len(st_t["open"]), "usdnok": _f(old.get("usdnok")) or fxmap.get(today) or usdnok,
+            "n_open": len(st_t["open"]), "usdnok": (_f(old.get("usdnok")) or fxmap.get(today) or usdnok) if legacy_fx else fxmap.get(today),
             "osebx": "", "spx": "", "w_ose": old.get("w_ose", ""), "w_us": old.get("w_us", ""),
             "bench_index": "",
         })
@@ -571,6 +598,9 @@ def fetch_market() -> tuple[float | None, dict]:
         for sym, proxy in (("OSEBX.OL", "OSEBX.OL"), ("^GSPC", "SPY")):
             if sym in raw:
                 hist[sym] = {str(i)[:10]: float(v) for i, v in raw[sym].dropna().items() if CB.ok(proxy, str(i)[:10])}
+        if "NOK=X" in raw:     # valuta: bare ferdige dager (dagens bar er ikke lukket)
+            from datetime import date as _date
+            hist[FX_SYM] = {str(i)[:10]: float(v) for i, v in raw["NOK=X"].dropna().items() if str(i)[:10] < _date.today().isoformat()}
         out["hist"] = hist
         return usd, out
     except Exception as ex:

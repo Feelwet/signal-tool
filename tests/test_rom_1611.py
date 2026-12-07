@@ -85,8 +85,10 @@ def test_committed_logs_mark_19_to_22_as_no_run_without_backfill():
     assert all(d["missed_runs"] == "2026-11-19|2026-11-20|2026-11-21|2026-11-22" for d in h19)
     gap = {"2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22"}
     for name in ("portfolio_nav.csv", "portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv"):
-        dates = {r["date"] for r in csv.DictReader(open(ROOT / "logs" / name))}
-        assert not (dates & gap), (name, dates & gap)
+        # 07.12 (AnalBot): NAV for 19.11 og 20.11 er utledet fra fyllingene og Yahoo-sluttkurser (kilde=utledet, bare hoy/kontroll);
+        # ingen kjøring er innfylt, ingen signaler/ordre/fills (sjekkes under), og helgedagene 21.–22.11 har aldri rad.
+        rows = [r for r in csv.DictReader(open(ROOT / "logs" / name)) if r["date"] in gap]
+        assert all(r.get("kilde") == "utledet" and r["date"] in ("2026-11-19", "2026-11-20") and name != "portfolio_nav.csv" for r in rows), (name, rows)
     for name in ("portfolio_trades.csv", "portfolio_hoy_risiko_v1_trades.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv"):
         pth = ROOT / "logs" / name
         if not pth.exists():

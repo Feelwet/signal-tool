@@ -228,7 +228,11 @@ def _closes_px(logs: Path) -> dict[str, dict[str, float]]:
 
 
 def _usdnok_on(logs: Path) -> dict[str, float]:
-    """USDNOK per dato: først NAV-radens usdnok, deretter fyllingens fx (sluttkursdatoen)."""
+    """USDNOK per dato = Yahoo-sluttkurs NOK=X (closes + backfill). Uten slike kurser (stub-logger): NAV-radens usdnok, deretter fyllingens fx."""
+    from . import portfolio as P
+    daily = P.close_map(logs / "portfolio_closes.csv").get(P.FX_SYM)
+    if daily:
+        return dict(daily)
     out: dict[str, float] = {}
     for name in ("portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
         for r in _read(logs / name):
@@ -259,6 +263,7 @@ def marked_rows(book: str, logs: Path, start: str = PF_START,
     corr = P.load_corrections(logs / "portfolio_corrections.csv")
     closes = _closes_px(logs) if closes is None else closes
     fxmap = _usdnok_on(logs) if fxmap is None else fxmap
+    daily_fx = bool(P.close_map(logs / "portfolio_closes.csv").get(P.FX_SYM))
     dates = sorted({d for m in closes.values() for d in m if d >= start})
     rows = [{"dato": start, "nav": float(P.RULES["start_nok"]), "cash": float(P.RULES["start_nok"]), "pos": []}]
     fills_all = [t for t in trades if t.get("event") == "fill"]
@@ -272,7 +277,15 @@ def marked_rows(book: str, logs: Path, start: str = PF_START,
             if c is None:
                 missing = True
                 break
-            fx = 1.0 if (p.get("currency") or "NOK") != "USD" else (fxmap.get(D) or _f(p.get("fx")) or 1.0)
+            if (p.get("currency") or "NOK") != "USD":
+                fx = 1.0
+            elif daily_fx:
+                fx = fxmap.get(D)                       # NOK=X-sluttkurs for D, ingen erstatning
+            else:
+                fx = fxmap.get(D) or _f(p.get("fx")) or 1.0
+            if fx is None:
+                missing = True
+                break
             nok = p["shares"] * c * fx
             nav += nok
             pos.append({"ticker": t, "shares": p["shares"], "close": c, "price_date": D, "fx": fx, "nok": nok})
@@ -313,6 +326,7 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
     Graf og tabell kuttes på siste dato der alle bøker har komplett nav (ikke tom)."""
     from . import portfolio as P
     closes, fxmap = _closes_px(logs), _usdnok_on(logs)
+    daily_fx = bool(closes.get(P.FX_SYM))
     corr = P.load_corrections(logs / "portfolio_corrections.csv")
 
     def complete(rows):
@@ -332,13 +346,25 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
         dates = [r["date"] for rows in raws.values() for r in complete(rows)]
         end = max(dates) if dates else None
 
+    tdays = trading_days(start, end) if end else []
+
+    def gaps_of(dates) -> list[str]:
+        """Åpne handelsdager (start…end) uten punkt i serien. Ingen rett linje over slike hull; «Største fall» vises som «–»."""
+        have = set(dates)
+        return [d for d in tdays if d not in have] if have else []
+
+    def fall_of(vals, gaps):
+        return None if gaps else (max_fall(vals) if vals else None)
+
     def pack(s, last_nav, last_open, handler, kilde, style):
         if end:
             s = _cut(s, end)
         last = s[-1] if s else None
+        gaps = gaps_of([d for d, _, _ in s])
         return {"stil": style, "serie": [{"dato": d, "norm": v, "nav_kr": kr} for d, v, kr in s],
                 "slutt_norm": last[1] if last else None, "siden_start_pct": round(last[1] - 100, 2) if last else None,
-                "storste_fall_pct": max_fall([v for _, v, _ in s]) if s else None,
+                "storste_fall_pct": fall_of([v for _, v, _ in s], gaps), "hull": gaps,
+                "fall_mangler": ", ".join(_dm(d) for d in gaps),
                 "verdi_kr": last[2] if last else last_nav, "apne": last_open,
                 "handler": handler, "kilde": kilde}
 
@@ -357,7 +383,7 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
         if end and _can_mark(trades):
             st = P.state(P.fills_to(trades, end, start), corr)
             fx = last_row and P._f(last_row.get("usdnok"))
-            _, pos, missing = P.mark_on(st, closes, end, fx, fxmap=fxmap)
+            _, pos, missing = P.mark_on(st, closes, end, fx, fxmap=fxmap, strict_fx=daily_fx)
             if missing:
                 pos = []
         # nav_rader: komplette loggrader til og med end, med posisjoner for identitetstest
@@ -369,7 +395,7 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
                 continue
             st = P.state(P.fills_to(trades, r["date"], start), corr) if _can_mark(trades) else {"cash": P._f(r.get("cash")) or 0, "open": {}}
             usd = P._f(r.get("usdnok"))
-            _n, ppos, miss = P.mark_on(st, closes, r["date"], usd, fxmap=fxmap) if st.get("open") is not None and _can_mark(trades) else (P._f(r["nav"]), [], [])
+            _n, ppos, miss = P.mark_on(st, closes, r["date"], usd, fxmap=fxmap, strict_fx=daily_fx) if st.get("open") is not None and _can_mark(trades) else (P._f(r["nav"]), [], [])
             if miss:
                 ppos = []
             # start-rad uten fyllinger: tom pos, cash/nav fra loggen
@@ -389,9 +415,11 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
     kb_ok = complete(raws["kontroll_tilfeldig_v1"])
     bi = _cut(_norm(hb_ok, "bench_index", start), end) if end else _norm(hb_ok, "bench_index", start)
     kb = _cut(_norm(kb_ok, "bench_index", start), end) if end else _norm(kb_ok, "bench_index", start)
+    igaps = gaps_of([d for d, _, _ in bi])
     idx = {"stil": "dot", "serie": [{"dato": d, "norm": v} for d, v, _ in bi], "slutt_norm": bi[-1][1] if bi else None,
            "siden_start_pct": round(bi[-1][1] - 100, 2) if bi else None,
-           "storste_fall_pct": max_fall([v for _, v, _ in bi]) if bi else None,
+           "storste_fall_pct": fall_of([v for _, v, _ in bi], igaps), "hull": igaps,
+           "fall_mangler": ", ".join(_dm(d) for d in igaps),
            "kilde": "bench_index i logs/portfolio_hoy_risiko_v1_nav.csv, renormalisert til 100 på 29.10",
            "kontroll_bench_index": [{"dato": d, "norm": v} for d, v, _ in kb]}
     rr = raws["rules_v1"]
@@ -403,7 +431,36 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
              "storste_fall_pct": max_fall([v for _, v, _ in rs]) if rs else None, "kilde": "logs/portfolio_nav.csv (rules_v1)"}
     nd = bdays_between(date.fromisoformat(start), date.fromisoformat(end)) if end else None
     return {"start": start, "sluttkurs_per": end, "handelsdager": nd, "bøker": books, "indeks": idx, "rules_v1": rules,
-            "nav_rader": nav_rader, "siste_merker": siste}
+            "nav_rader": nav_rader, "siste_merker": siste, "handelsdager_liste": tdays}
+
+
+def trading_days(d0: str, d1: str) -> list[str]:
+    """Hverdager d0…d1 der minst én av børsene (NYSE/Nasdaq, Oslo Børs) holdt åpent (hardkodet kalender, handelskalender.py)."""
+    from . import handelskalender as HK
+    x, out = date.fromisoformat(d0), []
+    while x.isoformat() <= d1:
+        if any(HK.open_day(ex, x.isoformat()) for ex in ("US", "OSLO")):
+            out.append(x.isoformat())
+        x += timedelta(days=1)
+    return out
+
+
+def _segments(series: list[dict], tdays: list[str] | None) -> list[list[dict]]:
+    """Del serien i sammenhengende løp av åpne handelsdager. Et hull (åpen handelsdag uten punkt) avbryter linjen."""
+    if not tdays:
+        return [series] if series else []
+    pos = {d: i for i, d in enumerate(tdays)}
+    out, cur, prev = [], [], None
+    for p in series:
+        i = pos.get(p["dato"])
+        if cur and prev is not None and i is not None and i != prev + 1:
+            out.append(cur)
+            cur = []
+        cur.append(p)
+        prev = i
+    if cur:
+        out.append(cur)
+    return out
 
 
 def _ticks(dates: list[str], k: int) -> list[str]:
@@ -429,9 +486,10 @@ def portfolio_svg(pd_: dict) -> str:
     inner = "".join(f'<line class="pf6-grid" x1="0" x2="1000" y1="{Y(g):.2f}" y2="{Y(g):.2f}" stroke="#2a3441" stroke-width="1" vector-effect="non-scaling-stroke"/>' for g in grid)
     ends = []
     for k, b in lines:
-        pts = " ".join(f'{X(p["dato"]):.1f},{Y(p["norm"]):.2f}' for p in b["serie"])
-        inner += (f'<polyline class="pf6-l" data-k="{E(k)}" points="{pts}" stroke="{PF_INK[b["stil"]]}" stroke-width="2"'
-                  f'{PF_DASH[b["stil"]]} fill="none" vector-effect="non-scaling-stroke"/>')
+        for seg in _segments(b["serie"], pd_.get("handelsdager_liste")):   # hull på åpne dager: linjen avbrytes (ingen markør, ingen fylling)
+            pts = " ".join(f'{X(p["dato"]):.1f},{Y(p["norm"]):.2f}' for p in seg)
+            inner += (f'<polyline class="pf6-l" data-k="{E(k)}" points="{pts}" stroke="{PF_INK[b["stil"]]}" stroke-width="2"'
+                      f'{PF_DASH[b["stil"]]} fill="none" vector-effect="non-scaling-stroke"/>')
         ends.append([Y(b["serie"][-1]["norm"]), k, b["serie"][-1]["norm"]])
     ends.sort()
     for i in range(1, len(ends)):
@@ -485,7 +543,12 @@ def portfolio_html(pd_: dict, kjort: str) -> str:
     def pc(v):
         return "–" if v is None else f"{_nb(v)} %"
 
-    def row(key, verdi, siden, fall, apne, handler, extra_cls=""):
+    def fall_td(fall, mangler):
+        if mangler and fall is None:
+            return f'<td title="Mangler sluttkurs {E(mangler)}">–</td>'
+        return f'<td>{pc(fall)}</td>'
+
+    def row(key, verdi, siden, fall, apne, handler, extra_cls="", mangler=""):
         lab, tech = PF_LABEL[key], PF_TECH[key]
         ap = "–" if apne is None else apne
         title = E(tech) + ("" if apne is None else f" · Åpne: {apne}")
@@ -497,13 +560,13 @@ def portfolio_html(pd_: dict, kjort: str) -> str:
         v = "–" if verdi is None else _kr(verdi)
         vt = f' title="{_kr(verdi)}"' if verdi is not None else ""
         return (f'<tr class="{extra_cls}" title="{title}"><td title="{E(tech)}">{_navn_html(key) if key == "indeks" else E(lab)}</td><td{vt}>{v}</td>'
-                f'<td>{pc(siden)}</td><td>{pc(fall)}</td><td class="pf6-ap">{ap}</td><td>{h}</td></tr>')
+                f'<td>{pc(siden)}</td>{fall_td(fall, mangler)}<td class="pf6-ap">{ap}</td><td>{h}</td></tr>')
 
     rows = []
     for k, b in pd_["bøker"].items():
-        rows.append(row(k, b["verdi_kr"], b["siden_start_pct"], b["storste_fall_pct"], b["apne"], b["handler"]))
+        rows.append(row(k, b["verdi_kr"], b["siden_start_pct"], b["storste_fall_pct"], b["apne"], b["handler"], mangler=b.get("fall_mangler", "")))
     ix = pd_["indeks"]
-    rows.append(row("indeks", None, ix["siden_start_pct"], ix["storste_fall_pct"], None, None, "pf6-ix"))
+    rows.append(row("indeks", None, ix["siden_start_pct"], ix["storste_fall_pct"], None, None, "pf6-ix", mangler=ix.get("fall_mangler", "")))
     r = pd_["rules_v1"]
     rows.append(row("rules_v1", r["verdi_kr"], r["siden_start_pct"], r["storste_fall_pct"], r["apne"], r["handler"]))
     note = PF_NOTE.format(nd=pd_["handelsdager"] if pd_["handelsdager"] is not None else "~30",

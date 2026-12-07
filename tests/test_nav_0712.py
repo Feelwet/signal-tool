@@ -323,7 +323,7 @@ def test_p17_logg_nav_identitet_og_siden_lik_logg():
             if nav is None:
                 continue
             st = P.state(P.fills_to(trades, r["date"]), corr)
-            calc, pos, miss = P.mark_on(st, closes, r["date"], P._f(r.get("usdnok")), fxmap=fxmap)
+            calc, pos, miss = P.mark_on(st, closes, r["date"], None, fxmap=fxmap, strict_fx=True)
             assert not miss, (book, r["date"], miss)
             assert abs(calc - nav) / abs(nav) < 0.0001, (book, r["date"], nav, calc)
             assert abs((st["cash"] + sum(p["nok"] for p in pos)) - nav) / abs(nav) < 0.0001
@@ -343,7 +343,8 @@ def test_p18_nav_v0_sporbart_fra_862581e_og_helgerader_arkivert():
                        ("portfolio_nav.csv", "rules_v1")):
         old = subprocess.run(["git", "show", f"862581e:logs/{name}"], cwd=root, capture_output=True, text=True, check=True).stdout
         old_rows = list(csv.DictReader(old.splitlines()))
-        new_by = {r["date"]: r for r in csv.DictReader((root / "logs" / name).open())}
+        all_new = {r["date"]: r for r in csv.DictReader((root / "logs" / name).open())}
+        new_by = {d: r for d, r in all_new.items() if r.get("kilde") != "utledet"}      # utledede dager fantes ikke i 862581e
         arch_by = {r["date"]: r for r in arch if r["book"] == book}
         assert not (set(new_by) & set(arch_by)), name
         assert set(r["date"] for r in old_rows) == set(new_by) | set(arch_by), name
@@ -352,6 +353,8 @@ def test_p18_nav_v0_sporbart_fra_862581e_og_helgerader_arkivert():
         for o in old_rows:
             n = new_by.get(o["date"]) or arch_by[o["date"]]
             assert n["nav_v0"] == o["nav"], (name, o["date"], n["nav_v0"], o["nav"])
+            if o["date"] in new_by:
+                assert n["usdnok_v0"] == o["usdnok"], (name, o["date"], n["usdnok_v0"], o["usdnok"])   # kjøretidskursen er flyttet, ikke endret
 
 
 # ---------------------------------------------------------------- 4. Benchmark per raddato, helg, backfill, FLAG (07.12 runde 3)
@@ -421,7 +424,7 @@ def test_p22_ingen_handelsdag_uten_nav_uten_flagg():
         for f in flags:
             if f["book"] == book:
                 assert f["kind"] in ("pending_close", "missing_close") and any(x["date"] == f["date"] and P._f(x.get("nav")) is None for x in rows)
-        # hverdager 29.10–07.12 uten rad = kun dager uten kjøring
+        # hverdager 29.10–07.12 uten rad: ingen for de to prisede bøkene (utledet), kjente hull bare for rules_v1 (ingen posisjoner, ikke utledet)
         have = {r["date"] for r in rows}
         from datetime import date, timedelta
         x, no_row = date(2026, 10, 29), set()
@@ -429,9 +432,12 @@ def test_p22_ingen_handelsdag_uten_nav_uten_flagg():
             if x.weekday() < 5 and x.isoformat() not in have:
                 no_row.add(x.isoformat())
             x += timedelta(days=1)
-        assert no_row <= NO_RUN, (book, sorted(no_row - NO_RUN))
+        if book == "rules_v1":
+            assert no_row <= NO_RUN, (book, sorted(no_row - NO_RUN))
+        else:
+            assert not no_row, (book, sorted(no_row))
     # etter backfill mangler ingen kurs på en åpen dag til og med 04.12: bare 07.12 venter på sluttkurs
-    assert {f["kind"] for f in flags} <= {"pending_close"} and {f["date"] for f in flags} <= {"2026-12-07"}
+    assert {f["kind"] for f in flags} <= {"pending_close"} and {f["date"] for f in flags} <= {"2026-12-07"}   # ingen hull, ingen jump_ge40
 
 
 def test_p23_market_closed_bare_pa_faktiske_stengte_dager():
@@ -449,7 +455,7 @@ def test_p23_market_closed_bare_pa_faktiske_stengte_dager():
         assert ex == "US" and HK.closed_reason(ex, r["price_date"]), r
         assert r["ref_date"] == HK.prev_open_day(ex, r["price_date"]) and r["date"] == r["price_date"], r
     for r in bf:
-        if r["source"] == "yahoo_backfill_0712":
+        if r["source"] in ("yahoo_backfill_0712", "yahoo_close_0712"):
             assert r["ref_date"] == r["price_date"] and not HK.closed_reason(HK.exchange(r["ticker"]), r["price_date"]), r
         else:
             assert r["source"] == "market_closed"
@@ -486,7 +492,7 @@ def test_p24_nav_identitet_uavhengig_og_market_closed_i_posisjoner():
                 else:
                     assert kind == "bar" and ref == r["date"] and r["date"] in closes[t]
                 cur = p.get("currency") or P.ccy(t)
-                rate = 1.0 if cur == "NOK" else (fxmap.get(r["date"]) or P._f(p.get("fx")))
+                rate = 1.0 if cur == "NOK" else fxmap[r["date"]]            # USD: NOK=X-sluttkurs for raddatoen, ikke fill-fx
                 tot += p["shares"] * c * rate
             assert abs(tot - nav) / abs(nav) < 0.0001, (book, r["date"], nav, tot)
         assert n_closed > 0   # 26.11: amerikanske posisjoner merkes med 25.11-kursen
@@ -513,7 +519,15 @@ def test_p25_step_bench_per_raddato_tomt_felt_og_ingen_helgerad(tmp_path):
     assert {(r["ticker"], r["price_date"]) for r in cl} == {(s, d) for s, m in hist.items() for d in m}
 
 
-def test_p26_graf_hopper_over_tomme_rader_rette_linjer_aksemerker_pa_komplette_datoer():
+def test_p26_graf_hopper_over_tomme_rader_rette_linjer_aksemerker_pa_komplette_datoer(tmp_path):
+    """Uten hull: én rett linje per portefølje og aksemerker bare på komplette datoer. Med hull på en åpen handelsdag: se også p32."""
+    d = G.portfolio_data()
+    assert all(not b["hull"] and b["storste_fall_pct"] is not None for b in d["bøker"].values())     # ekte logger: ingen hull
+    # med hull (Høy risiko mangler 24.11): linjen avbrytes, ingen rett linje over hullet, «–» + title i tabellen
+    g = G.portfolio_data(_gap_logs(tmp_path, ("portfolio_hoy_risiko_v1_nav.csv", "2026-11-24")))
+    assert g["bøker"]["hoy_risiko_v1"]["hull"] == ["2026-11-24"] and g["bøker"]["hoy_risiko_v1"]["storste_fall_pct"] is None
+    hg = G.portfolio_html(g, "07.12 14:00")
+    assert len(re.findall(r'<polyline class="pf6-l" data-k="hoy_risiko_v1"', hg)) == 2 and '<td title="Mangler sluttkurs 24.11">–</td>' in hg
     d = G.portfolio_data()
     h = G.portfolio_html(d, "28.11 15:19")
     for k, b in d["bøker"].items():
@@ -526,3 +540,173 @@ def test_p26_graf_hopper_over_tomme_rader_rette_linjer_aksemerker_pa_komplette_d
     for key, name in (("hoy_risiko_v1", "portfolio_hoy_risiko_v1_nav.csv"), ("kontroll_tilfeldig_v1", "portfolio_kontroll_tilfeldig_v1_nav.csv")):
         n = [r for r in _nav_rows(name) if P._f(r.get("nav")) is not None and "2026-10-29" <= r["date"] <= d["sluttkurs_per"]]
         assert len(d["bøker"][key]["serie"]) == len(n)
+
+
+# ---------------------------------------------------------------- 5. Utledede dager, Yahoo-sluttkurser, USDNOK, hopp, hull i grafen (07.12 runde 4)
+FILLS_SHA = "5c6a2b8"
+
+
+def _git_show(path):
+    import subprocess
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    return subprocess.run(["git", "show", f"{FILLS_SHA}:{path}"], cwd=root, capture_output=True, check=True).stdout.decode()   # beholder CRLF
+
+
+def test_p27_utledede_dager_begge_bøker_kilde_utledet_og_scana_solgt_fra_1211():
+    import csv
+    from signaltool import handelskalender as HK
+    closes = P.close_map(_logs_dir() / "portfolio_closes.csv")
+    for book, name in NAV_FILES[:2]:
+        rows = {r["date"]: r for r in _nav_rows(name)}
+        der = sorted(d for d, r in rows.items() if r.get("kilde") == "utledet")
+        assert der == sorted(P.DERIVE_DAYS) == ["2026-11-12", "2026-11-13", "2026-11-16", "2026-11-19", "2026-11-20"], book
+        assert {r.get("kilde") or "" for d, r in rows.items() if d not in der} == {""}
+        for d in der:
+            r = rows[d]
+            assert P._f(r["nav"]) and P._f(r["osebx"]) and P._f(r["spx"]) and P._f(r["bench_index"]) and P._f(r["usdnok"]) and r["nav_v0"] == "" and r["usdnok_v0"] == ""
+    assert not [r for r in _nav_rows("portfolio_nav.csv") if r.get("kilde")]        # rules_v1: ingen utledede rader
+    k = {r["date"]: r for r in _nav_rows("portfolio_kontroll_tilfeldig_v1_nav.csv")}
+    assert int(k["2026-11-11"]["n_open"]) == 20 and int(k["2026-11-12"]["n_open"]) == 19            # SCANA.OL solgt fra 12.11 (price_date)
+    assert abs((float(k["2026-11-12"]["cash"]) - float(k["2026-11-11"]["cash"])) - (48241.97 - 96.48)) < 0.05
+    h = {r["date"]: r for r in _nav_rows("portfolio_hoy_risiko_v1_nav.csv")}
+    assert h["2026-11-12"]["cash"] == h["2026-11-11"]["cash"] and h["2026-11-20"]["n_open"] == h["2026-11-11"]["n_open"]   # ingen handler i hoy
+    # ingen fills på de utledede dagene utover den dokumenterte SCANA-fillen (price_date 12.11); ingen nye fills ført
+    for stem in ("portfolio_hoy_risiko_v1", "portfolio_kontroll_tilfeldig_v1"):
+        fills = [r for r in P._read(_logs_dir() / f"{stem}_trades.csv") if r["event"] == "fill" and r["price_date"] in P.DERIVE_DAYS]
+        assert [(r["order_id"], r["ticker"]) for r in fills] == ([("2026-11-11-0099", "SCANA.OL")] if "kontroll" in stem else [])
+        assert (_logs_dir() / f"{stem}_trades.csv").read_bytes() == _git_show(f"logs/{stem}_trades.csv").encode()      # fills uendret siden 5c6a2b8
+
+
+def test_p28_intradag_closes_erstattet_sporbart_og_originalene_urort():
+    import csv
+    logs = _logs_dir()
+    bf = [r for r in P._read(logs / "portfolio_closes_backfill.csv") if r["source"] == "yahoo_close_0712"]
+    arch = {(r["ticker"], r["price_date"]): r for r in csv.DictReader((logs / "archive" / "portfolio_closes_intradag_v0_0712.csv").open())}
+    assert len(bf) == len(arch) == 32 and {(r["ticker"], r["price_date"]) for r in bf} == set(arch)
+    orig = P.close_map(logs / "portfolio_closes.csv", backfill=False)          # originalene (uendret fil)
+    eff = P.close_map(logs / "portfolio_closes.csv")                           # det merkingen bruker
+    for r in bf:
+        t, d = r["ticker"], r["price_date"]
+        a = arch[(t, d)]
+        assert "2026-10-29" <= d <= "2026-11-11" and r["ref_date"] == d and r["replaces"] and abs(float(r["replaces"]) - orig[t][d]) < 1e-9
+        assert abs(float(a["close_v0"]) - orig[t][d]) < 1e-9 and abs(float(a["yahoo_close"]) - float(r["close"])) < 1e-9
+        assert abs(eff[t][d] - float(r["close"])) < 1e-9 and abs(float(r["close"]) / orig[t][d] - 1) > 0.001
+    assert (logs / "portfolio_closes.csv").read_bytes() == _git_show("logs/portfolio_closes.csv").encode()   # closes-loggen er uendret
+    # alle andre kurser er uberørt
+    for t, m in orig.items():
+        for d, c in m.items():
+            if (t, d) not in arch:
+                assert eff[t][d] == c
+
+
+def test_p29_usdnok_er_sluttkurs_per_price_date_og_gammel_beholdt():
+    logs = _logs_dir()
+    closes = P.close_map(logs / "portfolio_closes.csv")
+    fx = closes["NOK=X"]
+    import csv
+    old = {r["date"]: r for r in csv.DictReader(_git_show("logs/portfolio_hoy_risiko_v1_nav.csv").splitlines())}
+    for book, name in NAV_FILES:
+        for r in _nav_rows(name):
+            assert P._f(r["usdnok"]) == fx.get(r["date"]) or (r["usdnok"] == "" and r["date"] not in fx), (book, r["date"])
+            if r.get("kilde") != "utledet" and book == "hoy_risiko_v1" and r["date"] in old:
+                assert r["usdnok_v0"] == old[r["date"]]["usdnok"], (r["date"], r["usdnok_v0"])        # gammel kjøretidskurs beholdt
+    # fills beholder fill-fx (ikke omskrevet): USD-fills har fx fra loggen og ulik NOK=X-sluttkurs på minst én dato
+    fills = [r for r in P._read(logs / "portfolio_hoy_risiko_v1_trades.csv") if r["event"] == "fill" and r["currency"] == "USD"]
+    assert fills and any(abs(float(r["fx"]) - fx[r["price_date"]]) > 1e-4 for r in fills)
+
+
+def test_p30_hopp_40_prosent_og_kog_flagg():
+    logs = _logs_dir()
+    closes = P.close_map(logs / "portfolio_closes.csv")
+    for t, m in closes.items():
+        ds = sorted(d for d in m if d >= "2026-10-29")
+        for a, b in zip(ds, ds[1:]):
+            assert abs(m[b] / m[a] - 1) < 0.40, (t, a, b, m[a], m[b])        # ingen ≥40 % uten FLAG; KOG.OL inkludert
+    assert "KOG.OL" in closes and not any("jump_ge40" in r["kind"] for r in P._read(logs / "portfolio_nav_flags.csv"))
+    # kontrollen virker: et 45 % hopp blir flagget
+    import importlib.util, sys
+    spec = importlib.util.spec_from_file_location("recompute_nav", _logs_dir().parent / "scripts" / "recompute_nav.py")
+    mod = importlib.util.module_from_spec(spec); sys.modules["recompute_nav"] = mod; spec.loader.exec_module(mod)
+    fl = mod.jump_flags({"KOG.OL": {"2026-11-02": 100.0, "2026-11-03": 145.0}, "X": {"2026-11-02": 10.0, "2026-11-03": 10.5}})
+    assert [f["tickers"].split()[0] for f in fl] == ["KOG.OL"] and fl[0]["kind"] == "jump_ge40"
+
+
+def test_p31_step_usdnok_er_nok_x_sluttkurs_for_raddatoen(tmp_path):
+    """NAV-raden bruker NOK=X-sluttkurs for datoen (ikke kjøretidskursen); fillen beholder sin fill-fx; mangler kursen: tom nav."""
+    import csv
+    from tests.test_portfolio import run, tk
+    bench = lambda fxh: {"osebx": 1.0, "spx": 1.0, "hist": {"OSEBX.OL": {"2026-10-01": 1000.0, "2026-10-02": 1010.0},
+                                                          "^GSPC": {"2026-10-01": 5000.0, "2026-10-02": 5050.0}, "NOK=X": fxh}}
+    run(tmp_path, "2026-10-01", tk("ABC", close=100, d="2026-10-01"), usd=10.0, bench=bench({"2026-10-01": 10.5}))
+    run(tmp_path, "2026-10-02", tk("ABC", close=110, d="2026-10-02"), usd=10.0, bench=bench({"2026-10-01": 10.5, "2026-10-02": 11.0}))
+    rows = {r["date"]: r for r in csv.DictReader((tmp_path / "n.csv").open())}
+    fill = next(r for r in csv.DictReader((tmp_path / "t.csv").open()) if r["event"] == "fill")
+    assert float(fill["fx"]) == 10.0                                              # fill-fx: kjøretidskurs ved fill, uendret regel
+    r = rows["2026-10-02"]
+    assert float(r["usdnok"]) == 11.0 and r["usdnok_v0"] == ""                    # raden bruker NOK=X-slutt for 02.10, ikke 10.0
+    assert abs(float(r["nav"]) - (float(r["cash"]) + float(fill["shares"]) * 110 * 11.0)) < 0.02
+    cl = [x for x in csv.DictReader((tmp_path / "portfolio_closes.csv").open()) if x["ticker"] == "NOK=X"]
+    assert {(x["price_date"], float(x["close"])) for x in cl} == {("2026-10-01", 10.5), ("2026-10-02", 11.0)}
+    # mangler NOK=X for 05.10: USD-posisjon uten kurs -> tom nav og tom usdnok på raden (ingen fill-fx, ingen kjøretidskurs)
+    run(tmp_path, "2026-10-05", tk("ABC", close=120, d="2026-10-05"), usd=10.0, bench=bench({"2026-10-01": 10.5, "2026-10-02": 11.0}))
+    r = {x["date"]: x for x in csv.DictReader((tmp_path / "n.csv").open())}["2026-10-05"]
+    assert r["nav"] == "" and r["usdnok"] == ""
+
+
+def _gap_logs(tmp_path, skip=None):
+    """Kopi av de ekte porteføljeloggene i tmp; skip = (bok-nav-fil, dato) får tom nav (hull på åpen handelsdag)."""
+    import csv
+    import shutil
+    logs = _logs_dir()
+    for f in logs.glob("portfolio_*.csv"):
+        shutil.copy(f, tmp_path / f.name)
+    if skip:
+        name, day = skip
+        rows = list(csv.DictReader((tmp_path / name).open()))
+        with (tmp_path / name).open("w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+            w.writeheader()
+            for r in rows:
+                w.writerow({**r, "nav": ""} if r["date"] == day else r)
+    return tmp_path
+
+
+def test_p32_graf_uten_hull_en_linje_og_med_hull_avbrutt_og_fall_strek(tmp_path):
+    """Uten hull: én sammenhengende linje per portefølje, «Største fall» med tall. Med hull på en åpen handelsdag: linjen avbrytes
+    (to løp, ingen rett linje over hullet), og «Største fall» for den porteføljen er «–» med title «Mangler sluttkurs DD.MM»."""
+    from signaltool import graf0612 as G
+    (tmp_path / "a").mkdir()
+    d = G.portfolio_data(_gap_logs(tmp_path / "a"))
+    assert all(not b["hull"] and b["storste_fall_pct"] is not None for b in d["bøker"].values()) and not d["indeks"]["hull"]
+    h = G.portfolio_html(d, "07.12 14:00")
+    assert re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"', h) == ["hoy_risiko_v1", "kontroll_tilfeldig_v1", "indeks"]
+    assert "Mangler sluttkurs" not in h
+    # med hull: Kontroll mangler 18.11 (åpen handelsdag)
+    (tmp_path / "b").mkdir()
+    d2 = G.portfolio_data(_gap_logs(tmp_path / "b", ("portfolio_kontroll_tilfeldig_v1_nav.csv", "2026-11-18")))
+    k, hy = d2["bøker"]["kontroll_tilfeldig_v1"], d2["bøker"]["hoy_risiko_v1"]
+    assert k["hull"] == ["2026-11-18"] and k["storste_fall_pct"] is None and k["fall_mangler"] == "18.11"
+    assert hy["storste_fall_pct"] is not None and not hy["hull"]
+    h2 = G.portfolio_html(d2, "07.12 14:00")
+    polys = re.findall(r'<polyline class="pf6-l" data-k="([^"]+)" points="([^"]+)"', h2)
+    kp = [pts.split() for key, pts in polys if key == "kontroll_tilfeldig_v1"]
+    assert len(kp) == 2 and len(kp[0]) + len(kp[1]) == len(k["serie"]) == len(d["bøker"]["kontroll_tilfeldig_v1"]["serie"]) - 1
+    td = d2["handelsdager_liste"]
+    assert td.index("2026-11-19") - td.index("2026-11-17") == 2                      # 18.11 er en åpen handelsdag
+    assert [key for key, _ in polys].count("hoy_risiko_v1") == 1 and [key for key, _ in polys].count("indeks") == 1
+    assert '<td title="Mangler sluttkurs 18.11">–</td>' in h2 and h2.count("Mangler sluttkurs") == 1
+    assert "pf6-mk" not in h2 and "<circle" not in h2 and "<polygon" not in h2 and "<path" not in h2.split("pf6-plot", 1)[1].split("pf6-ends", 1)[0]   # ingen markør/skravering
+    # 18.11 er ikke et akse-/pekerpunkt (ikke komplett for alle linjer), og ingen null/None-verdier i linjene
+    assert "18.11" not in re.findall(r'class="pf6-x[^>]*>(\d\d\.\d\d)<', h2)
+    assert all(p["norm"] and p["norm"] > 0 for b in d2["bøker"].values() for p in b["serie"])
+
+
+def test_p33_utledede_dager_er_ikke_kjoringer_pa_testsidene():
+    """Utledet NAV (kilde=utledet) skal ikke telle som kjøring: «Ingen kjøring 12.11 …»-hullene står, og siste kjøring/univers er uendret."""
+    from signaltool import testbooks_page as TB
+    for book, n_all in (("hoy_risiko_v1", 23), ("kontroll_tilfeldig_v1", 23)):
+        d = TB.book_data(book)
+        assert not (set(d["dates"]) & set(P.DERIVE_DAYS)) and len(d["dates"]) == n_all - 0 and d["dates"][-1] == "2026-12-07"
+        assert [x for x in TB.no_run_dates(d, "2026-12-07") if x in P.DERIVE_DAYS] == [x for x in P.DERIVE_DAYS]
+    assert len(_nav_rows("portfolio_hoy_risiko_v1_nav.csv")) == 28           # 23 kjøringer + 5 utledede

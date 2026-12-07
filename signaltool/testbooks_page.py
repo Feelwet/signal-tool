@@ -48,14 +48,14 @@ def _dt(d: str) -> str:
 
 def _last_universe(book: str, logs: Path) -> tuple[str | None, int | None]:
     """Univers fra siste fullførte kjøring (NAV-rad). Kandidatrad uten kjøring (16.11) teller ikke."""
-    navs = {r["date"] for r in P._read(B.paths(book, logs)[1])}
+    navs = {r["date"] for r in P.run_rows(B.paths(book, logs)[1])}
     rs = [r for r in P._read(logs / B.CANDS.name) if r.get("book_id") == book and r.get("date") in navs]
     return (rs[-1]["date"], int(rs[-1]["universe_n"])) if rs and str(rs[-1].get("universe_n") or "").isdigit() else (None, None)
 
 
 def book_data(book: str, logs: Path = LOGS, snap: dict | None = None) -> dict:
     tp, npth = (logs / "portfolio_trades.csv", logs / "portfolio_nav.csv") if book == "rules_v1" else B.paths(book, logs)
-    navs, trades = P._read(npth), P._read(tp)
+    navs, trades = P.run_rows(npth), P._read(tp)       # utledede dager (kilde=utledet) er ikke kjøringer
     s = P.state(trades)
     if book == "rules_v1":   # universet for bok 1 = tickere i Kjøp i dagens liste
         udate = (snap or {}).get("date")

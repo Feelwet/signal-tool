@@ -128,7 +128,7 @@ def test_visible_book_card_counters_unchanged():
 
     for book in ("hoy_risiko_v1", "kontroll_tilfeldig_v1"):
         d = TB.book_data(book)
-        navs = _read(B.paths(book)[1])
+        navs = [r for r in _read(B.paths(book)[1]) if r.get("kilde") != "utledet"]   # utledede dager (07.12) er ikke kjøringer
         nav_dates = [r["date"] for r in navs]
         unique = list(dict.fromkeys(nav_dates))
         assert nav_dates == unique, f"{book}: duplikate NAV-datoer"

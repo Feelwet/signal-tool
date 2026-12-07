@@ -100,7 +100,10 @@ def test_portefolje_normalisert_fra_2910_og_storste_fall(tmp_path):
 def test_portefolje_html_graf_tekst_og_tabell(tmp_path):
     d = G.portfolio_data(_logs(tmp_path))
     h = G.portfolio_html(d, "03.11 21:00")
-    assert re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"', h) == ["hoy_risiko_v1", "kontroll_tilfeldig_v1", "indeks"]   # rules_v1 ikke som linje
+    # Kontroll mangler 30.10 (åpen handelsdag): linjen avbrytes, to løp. Ingen rett linje over hullet. rules_v1 er ikke en linje.
+    assert re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"', h) == ["hoy_risiko_v1", "kontroll_tilfeldig_v1", "kontroll_tilfeldig_v1", "indeks"]
+    assert d["bøker"]["kontroll_tilfeldig_v1"]["storste_fall_pct"] is None and d["bøker"]["kontroll_tilfeldig_v1"]["fall_mangler"] == "30.10"
+    assert '<td title="Mangler sluttkurs 30.10">–</td>' in h
     assert 'stroke-dasharray="1.5 4"' in h and 'stroke-dasharray="7 5"' in h
     assert "#22c55e" not in h and "#ef4444" not in h and "stroke-linecap" not in h
     assert "pf6-leg" in h and h.index("pf6-leg") < h.index("pf6-plot")

@@ -18,6 +18,8 @@ CLOSED = {"US": US_CLOSED, "OSLO": OSLO_CLOSED}
 def exchange(sym: str) -> str | None:
     """OSLO for .OL (og OSEBX.OL), US for tickere uten børssuffiks og ^GSPC/SPY. Andre børser: None (ukjent kalender)."""
     s = str(sym or "")
+    if "=" in s:      # valutakurser (NOK=X): handles hverdager, ingen børskalender
+        return None
     if s.endswith(".OL"):
         return "OSLO"
     if s in ("^GSPC", "SPY") or ("." not in s and not s.startswith("^") and s):
