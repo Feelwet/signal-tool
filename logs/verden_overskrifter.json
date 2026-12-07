@@ -1,10 +1,10 @@
 {
- "hentet": "2026-12-07T01:34:47+0100",
+ "hentet": "2026-12-07T09:51:51+0100",
  "dato": "2026-12-07",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (2020) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (6207) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
   "Oslo Børs Newsweb": "fra forrige henting"
@@ -12,39 +12,39 @@
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 121
+   "antall": 124
   },
   {
    "tema": "conflict_defense",
-   "antall": 51
+   "antall": 71
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 24
+   "antall": 35
   },
   {
    "tema": "risk_off_haven",
-   "antall": 13
+   "antall": 22
   },
   {
    "tema": "tariffs_trade",
-   "antall": 7
+   "antall": 16
   },
   {
-   "tema": "sentralbanker",
+   "tema": "rare_earths_semis",
    "antall": 3
+  },
+  {
+   "tema": "elections_political",
+   "antall": 2
   },
   {
    "tema": "food_agri",
    "antall": 2
   },
   {
-   "tema": "rare_earths_semis",
+   "tema": "sentralbanker",
    "antall": 2
-  },
-  {
-   "tema": "elections_political",
-   "antall": 1
   },
   {
    "tema": "nordic_arctic",
@@ -56,6 +56,1009 @@
   }
  ],
  "saker": [
+  {
+   "tittel": "Gold prices on MCX jump Rs 6,000 in 4 days. Will 2027 be a happy new year for bullion investors?",
+   "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-prices-on-mcx-jump-rs-6000-in-4-days-will-2027-be-a-happy-new-year-for-bullion-investors/articleshow/136520002.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "InterContinental The Red Sea Resort Opens, Advancing Saudi Vision 2030 Tourism Goals",
+   "url": "https://eturbonews.com/intercontinental-the-red-sea-resort-opens-advancing-saudi-vision-2030-tourism-goals/",
+   "kilde": "GDELT",
+   "domene": "eturbonews.com",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "red sea"
+   ]
+  },
+  {
+   "tittel": "India-US trade deal nears breakthrough - News Today",
+   "url": "https://newstodaynet.com/2026/12/07/india-us-trade-deal-nears-breakthrough/",
+   "kilde": "GDELT",
+   "domene": "newstodaynet.com",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Iran claims 5 oil tankers caught fire in Hormuz - News Today",
+   "url": "https://newstodaynet.com/2026/12/07/iran-claims-5-oil-tankers-caught-fire-in-hormuz/",
+   "kilde": "GDELT",
+   "domene": "newstodaynet.com",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Russia won't end Ukraine war this winter: CIA boss - News Today",
+   "url": "https://newstodaynet.com/2026/12/07/russia-wont-end-ukraine-war-this-winter-cia-boss/",
+   "kilde": "GDELT",
+   "domene": "newstodaynet.com",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Gold prices fall below Rs400,000 per tola in Pakistan",
+   "url": "https://pakobserver.net/gold-prices-fall-below-rs400000-per-tola-in-pakistan/",
+   "kilde": "GDELT",
+   "domene": "pakobserver.net",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Another US Aircraft Downed F-16 Near Strait of Hormuz, Military Says",
+   "url": "https://www.chronicle.lu/category/international/65095-another-us-aircraft-downed-f-16-near-strait-of-hormuz-military-says",
+   "kilde": "GDELT",
+   "domene": "chronicle.lu",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Russia unlikely to weigh deal to end Ukraine war until spring: CIA chief - World",
+   "url": "https://www.dawn.com/news/2049541/russia-unlikely-to-weigh-deal-to-end-ukraine-war-until-spring-cia-chief",
+   "kilde": "GDELT",
+   "domene": "dawn.com",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "US forces thwart oil tanker's attempt to breach naval blockade on Iran - Israel & Jewish News",
+   "url": "https://www.jns.org/news/world/us-forces-thwart-oil-tankers-attempt-to-breach-naval-blockade-on-iran",
+   "kilde": "GDELT",
+   "domene": "jns.org",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "India, Canada set to finalise ambitious trade deal during Modi-Carney talks this week",
+   "url": "https://www.orissapost.com/india-canada-set-to-finalise-ambitious-trade-deal-during-modi-carney-talks-this-week/",
+   "kilde": "GDELT",
+   "domene": "orissapost.com",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Iran responsible for killing of Indian seafarers in Hormuz: US envoy to UN",
+   "url": "https://www.tribuneindia.com/news/india/iran-responsible-for-killing-of-indian-seafarers-in-hormuz-us-envoy-to-un/",
+   "kilde": "GDELT",
+   "domene": "tribuneindia.com",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Iran reiterates offer to reopen Strait of Hormuz in 2 days if US 'implements' 7 demands",
+   "url": "https://www.tribuneindia.com/news/world/iran-fm-araghchi-says-tehran-ready-to-reopen-strait-of-hormuz-if-us-implements-demands/",
+   "kilde": "GDELT",
+   "domene": "tribuneindia.com",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Buying A Unitree Humanoid Robot Could Get Harder As China Tightens Export Controls",
+   "url": "https://www.zerohedge.com/technology/buying-unitree-humanoid-robot-could-get-harder-china-tightens-export-controls",
+   "kilde": "GDELT",
+   "domene": "zerohedge.com",
+   "publisert": "2026-12-07T09:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Zelensky warns London: Russia could strike financial markets through hybrid attacks",
+   "url": "https://albeu.com/english/zelensky-warns-london-russia-could-strike-financial-markets-through-hybrid-attacks/1130722/",
+   "kilde": "GDELT",
+   "domene": "albeu.com",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "CENTCOM Acknowledges US F-16 Was Hit in Friendly-Fire Incident Near Strait of Hormuz - Islam Times",
+   "url": "https://cedarnews.net/newstasks/1248306/centcom-acknowledges-us-f-16-hit-friendly/",
+   "kilde": "GDELT",
+   "domene": "cedarnews.net",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Air defense downs 88 of 114 Russian drones, hits recorded at 19 locations",
+   "url": "https://en.interfax.com.ua/news/general/1247991.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defense",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy ready to meet Putin at G20 summit in Miami if invited – media",
+   "url": "https://en.interfax.com.ua/news/general/1248030.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Drapaty names four priorities: halting Russian advance, air defense, deep strikes, development of Armed Forces",
+   "url": "https://en.interfax.com.ua/news/general/1248059.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defense",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Ukrainian Red Cross aids Zaporizhia after Russian airstrikes",
+   "url": "https://en.interfax.com.ua/news/general/1248075.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy warns of Russian hybrid attacks on Britain, its financial markets",
+   "url": "https://en.interfax.com.ua/news/general/1248083.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy urges Burnham to hand over frozen Russian assets to Ukraine",
+   "url": "https://en.interfax.com.ua/news/general/1248089.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Ukraine vows reply to attacks on ships in neutral waters – Zelenskyy",
+   "url": "https://en.interfax.com.ua/news/general/1248098.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "Volodymyr Zelensky dares Russian leader Vladimir Putin to meet him after G20 snub",
+   "url": "https://nypost.com/2026/12/07/world-news/volodymyr-zelensky-dares-russian-leader-vladimir-putin-to-meet-him-after-g20-snub/",
+   "kilde": "GDELT",
+   "domene": "nypost.com",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russian",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Oil prices fall for third session amid expectations of higher supply",
+   "url": "https://sana.sy/en/economic/2365504/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Bahrain condemns Houthi attack on Riyadh, backs Saudi Arabia",
+   "url": "https://sana.sy/en/middle-east/2365491/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Houthis strike landmark skyscraper in Saudi Arabia's capital",
+   "url": "https://www.breakingnews.ie/world/houthis-strike-landmark-skyscraper-in-saudi-arabias-capital-1961695.html",
+   "kilde": "GDELT",
+   "domene": "breakingnews.ie",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Pound to Euro Week-Ahead Forecast: Is Sterling Becoming a Safe-Haven Currency?",
+   "url": "https://www.currencynews.co.uk/forecast/20261207-47921_pound-to-euro-week-ahead-forecast-is-sterling-becoming-a-safe-haven-currency.html",
+   "kilde": "GDELT",
+   "domene": "currencynews.co.uk",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "safe haven"
+   ]
+  },
+  {
+   "tittel": "Gold prices rise by Rs 369, silver falls by Rs 368: Check 24K, 22K rates in Mumbai, Delhi, Chennai",
+   "url": "https://www.ibtimes.co.in/gold-prices-rise-by-rs-369-silver-falls-by-rs-368-check-24k-22k-rates-mumbai-delhi-chennai-908959",
+   "kilde": "GDELT",
+   "domene": "ibtimes.co.in",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "CIA chief says Russia won't end Ukraine war this winter, touts Trump's 'strategic patience' on Iran | News, Sports, Jobs",
+   "url": "https://www.lahainanews.com/wire/?category=5035&ID=403695",
+   "kilde": "GDELT",
+   "domene": "lahainanews.com",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "F-16 fighter jet goes down over the Strait of Hormuz and a drone boat helps rescue the pilot | News, Sports, Jobs",
+   "url": "https://www.lahainanews.com/wire/?category=5041&ID=403679",
+   "kilde": "GDELT",
+   "domene": "lahainanews.com",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Over 600,000 Russian troops killed in Ukraine since Moscow invaded, UK spy agency chief says | News, Sports, Jobs",
+   "url": "https://www.lahainanews.com/wire/?category=5041&ID=403687",
+   "kilde": "GDELT",
+   "domene": "lahainanews.com",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Russia 'hates the UK' and is preparing attacks, Volodymyr Zelensky says",
+   "url": "https://www.manchestereveningnews.co.uk/news/uk-news/russia-hates-uk-preparing-attacks-35020039",
+   "kilde": "GDELT",
+   "domene": "manchestereveningnews.co.uk",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "DGTR Recommends Five-Year Anti-Dumping Duties on Chinese Imports",
+   "url": "https://www.siliconindia.com/news/general/dgtr-recommends-fiveyear-antidumping-duties-on-chinese-imports-nid-243390-cid-1.html",
+   "kilde": "GDELT",
+   "domene": "siliconindia.com",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "anti-dumping"
+   ]
+  },
+  {
+   "tittel": "Yemeni cabinet approves new telecom company in partnership with Saudi Arabia",
+   "url": "https://www.telecompaper.com:443/news/yemeni-cabinet-approves-new-telecom-company-in-partnership-with-saudi-arabia--1591043",
+   "kilde": "GDELT",
+   "domene": "telecompaper.com",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Russia hates the UK and is planning hybrid attacks, says Zelensky",
+   "url": "https://www.wimbledonguardian.co.uk/news/national/26793356.russia-hates-uk-planning-hybrid-attacks-says-zelensky/",
+   "kilde": "GDELT",
+   "domene": "wimbledonguardian.co.uk",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "US Fighter Jet Likely Downed by Friendly Fire Near Strait of Hormuz",
+   "url": "https://www.wmac-am.com/2026/12/07/us-fighter-jet-likely-downed-by-friendly-fire-near-strait-of-hormuz/",
+   "kilde": "GDELT",
+   "domene": "wmac-am.com",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Friendly Fire Downed U.S. F-16 Near Strait Of Hormuz",
+   "url": "https://www.worthynews.com/119626-friendly-fire-us-f16-strait-hormuz",
+   "kilde": "GDELT",
+   "domene": "worthynews.com",
+   "publisert": "2026-12-07T08:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Ukrainian Presidential Office head announces possible prisoner exchange with Russia",
+   "url": "https://en.apa.az/cis-countries/ukrainian-presidential-office-head-announces-possible-prisoner-exchange-with-russia-540634",
+   "kilde": "GDELT",
+   "domene": "en.apa.az",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Gold prices rise, silver prices fall in commodity markets",
+   "url": "https://en.apa.az/energy-and-industry/gold-prices-rise-silver-prices-fall-in-commodity-markets-540600",
+   "kilde": "GDELT",
+   "domene": "en.apa.az",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Oil prices rise in global markets",
+   "url": "https://en.apa.az/energy-and-industry/oil-prices-rise-in-global-markets-540595",
+   "kilde": "GDELT",
+   "domene": "en.apa.az",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Two killed, including a young girl, and others wounded following Israeli strike on north of Gaza",
+   "url": "https://english.wafa.ps/Pages/Details/177624",
+   "kilde": "GDELT",
+   "domene": "english.wafa.ps",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Ethiopia-Eritrea Tensions Could Raise Red Sea Shipping Costs",
+   "url": "https://gfmag.com/news/ethiopia-eritrea-tensions-threaten-red-sea-shipping-costs/",
+   "kilde": "GDELT",
+   "domene": "gfmag.com",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "red sea"
+   ]
+  },
+  {
+   "tittel": "Oil Prices Edge Higher as Fresh Tanker Attacks Rattle Markets",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Edge-Higher-as-Fresh-Tanker-Attacks-Rattle-Markets.html",
+   "kilde": "GDELT",
+   "domene": "oilprice.com",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Iran claims five tankers caught fire off Hormuz",
+   "url": "https://thearabianpost.com/iran-claims-five-tankers-caught-fire-off-hormuz/",
+   "kilde": "GDELT",
+   "domene": "thearabianpost.com",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "'Ball is in America's court': Iran ready to reopen Strait of Hormuz in two days, but sets conditions",
+   "url": "https://timesofindia.indiatimes.com/world/middle-east/ball-is-in-americas-court-iran-ready-to-reopen-strait-of-hormuz-in-two-days-but-sets-conditions/articleshow/136519355.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Russia plans to 'weaken Ukraine's will' via civilians",
+   "url": "https://www.canberratimes.com.au/story/9404102/russia-plans-to-weaken-ukraines-will-via-civilians/",
+   "kilde": "GDELT",
+   "domene": "canberratimes.com.au",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Tehran reportedly behind Hezbollah's escalating campaign against Lebanese state",
+   "url": "https://www.israelnationalnews.com/flashes/699627",
+   "kilde": "GDELT",
+   "domene": "israelnationalnews.com",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "tehran"
+   ]
+  },
+  {
+   "tittel": "How Israel turned Gaza's Streets into Rivers",
+   "url": "https://www.juancole.com/2026/12/israel-turned-streets.html",
+   "kilde": "GDELT",
+   "domene": "juancole.com",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "'Incorrect Targeting': US Fighter Jet Shot Down By Another American Aircraft? What CENTCOM Said About F-16 Crash Near Strait Of Hormuz",
+   "url": "https://www.newsx.com/world/incorrect-targeting-us-fighter-jet-shot-down-by-another-american-aircraft-what-centcom-said-about-f-16-crash-near-strait-of-hormuz-297429/",
+   "kilde": "GDELT",
+   "domene": "newsx.com",
+   "publisert": "2026-12-07T08:30:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Hormuz reopening in two days? Iran lays out seven conditions for US",
+   "url": "https://economictimes.indiatimes.com/news/defence/hormuz-reopening-in-two-days-iran-lays-out-seven-conditions-for-us/articleshow/136518286.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-07T08:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Volodymyr Zelenskyy Warns 'Vladimir Putin Hates Britain'",
+   "url": "https://www.huffingtonpost.co.uk/entry/zelenskyy-putin-hates-britain-ukraine_uk_6b165a71e4b0a71739b287e3",
+   "kilde": "GDELT",
+   "domene": "huffingtonpost.co.uk",
+   "publisert": "2026-12-07T08:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Rapyder Opens Dubai Office to Expand Cloud and AI Services Across the UAE and Saudi Arabia – Thailand Business News",
+   "url": "https://www.thailand-business-news.com/pr-news/rapyder-opens-dubai-office-to-expand-cloud-and-ai-services-across-the-uae-and-saudi-arabia",
+   "kilde": "GDELT",
+   "domene": "thailand-business-news.com",
+   "publisert": "2026-12-07T08:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Russian engines could someday put the US in Iran's missile range",
+   "url": "https://article.wn.com/view/2026/12/07/russian_engines_could_someday_put_the_us_in_iran_8217s_missi/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-07T08:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "Today Gold Prices in Pakistan – 7 December 2026",
+   "url": "https://en.dailypakistan.com.pk/07-Dec-2026/today-gold-prices-in-pakistan-7-december-2026",
+   "kilde": "GDELT",
+   "domene": "dailypakistan.com.pk",
+   "publisert": "2026-12-07T08:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Arab News | Saudi Arabia reaffirms commitment to Lebanon's stability during Doha Forum",
+   "url": "https://www.arabnews.com/saudi-arabia/saudi-arabia-reaffirms-commitment-to-lebanons-stability-during-doha-forum-3015472",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-12-07T08:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "it is still not putin's intention to conquer, occupy, plunder, or topple ukraine...",
+   "url": "https://yourdemocracy.net/drupal/node/62126",
+   "kilde": "GDELT",
+   "domene": "yourdemocracy.net",
+   "publisert": "2026-12-07T08:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "After Ayatollah Arafi's Visit, the MEK and Israel Target the Iranian Embassy in Bosnia by Expelling Iranian Diplomats",
+   "url": "http://fax.al/news/49135481/after-ayatollah-arafi-s-visit-the-mek-and-israel-target-the-iranian-embassy-in-bosnia-by-expelling-iranian-diplomats",
+   "kilde": "GDELT",
+   "domene": "fax.al",
+   "publisert": "2026-12-07T07:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Israeli airstrike in Gaza kills senior Hamas military commander Nafea Sabih",
+   "url": "https://dailytimes.com.pk/1592433/israeli-airstrike-in-gaza-kills-senior-hamas-military-commander-nafea-sabih/",
+   "kilde": "GDELT",
+   "domene": "dailytimes.com.pk",
+   "publisert": "2026-12-07T07:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Taiwan Shares Drop 5.07% as AI Supply-Chain Fears Pressure Semiconductor Stocks",
+   "url": "https://econotimes.com/Taiwan-Shares-Drop-5-07-as-AI-Supply-Chain-Fears-Pressure-Semiconductor-Stocks-1784063",
+   "kilde": "GDELT",
+   "domene": "econotimes.com",
+   "publisert": "2026-12-07T07:45:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "semiconductor",
+    "taiwan"
+   ]
+  },
+  {
+   "tittel": "Taiwan reviews chip export controls after Nvidia scandal",
+   "url": "https://www.channelnewsasia.com/east-asia/taiwan-reviews-chip-export-controls-nvidia-scandal-6609616",
+   "kilde": "GDELT",
+   "domene": "channelnewsasia.com",
+   "publisert": "2026-12-07T07:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Vietnam trade deal talks and Eric Trump meeting",
+   "url": "https://www.straitstimes.com/asia/vietnams-leader-prepares-for-eric-trump-meeting-amid-crucial-us-trade-talks",
+   "kilde": "GDELT",
+   "domene": "straitstimes.com",
+   "publisert": "2026-12-07T07:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Thai parliament begins no-confidence debate against PM-Xinhua",
+   "url": "https://english.news.cn/20261207/d09e8126088242afa58fc3117955d80a/c.html",
+   "kilde": "GDELT",
+   "domene": "english.news.cn",
+   "publisert": "2026-12-07T07:30:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "no-confidence"
+   ]
+  },
+  {
+   "tittel": "Gold Price Forecast This Week: Fed Decision and US CPI Follow Weak Payrolls",
+   "url": "https://www.markets.com/news/gold-price-forecast-this-week-december-7",
+   "kilde": "GDELT",
+   "domene": "markets.com",
+   "publisert": "2026-12-07T07:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Gold Price Today: Spot Gold Slips to $3,779",
+   "url": "https://www.markets.com/news/gold-price-today-december-7-2026",
+   "kilde": "GDELT",
+   "domene": "markets.com",
+   "publisert": "2026-12-07T07:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "​US Air Force F-16 Went Down Near Strait of Hormuz After 'Incorrect Targeting' by Another US Aircraft: CENTCOM - Pragativadi I Latest Odisha News in English I Breaking News",
+   "url": "https://pragativadi.com/us-air-force-f-16-went-down-near-strait-of-hormuz-after-incorrect-targeting-by-another-us-aircraft-centcom/",
+   "kilde": "GDELT",
+   "domene": "pragativadi.com",
+   "publisert": "2026-12-07T07:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "First Tranche Of US Trade Deal Soon, Canada Talks Advancing: Goyal",
+   "url": "https://www.businessworld.in/article/first-tranche-of-us-trade-deal-soon-canada-talks-advancing-goyal-636931",
+   "kilde": "GDELT",
+   "domene": "businessworld.in",
+   "publisert": "2026-12-07T07:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Auto sector lobbies Joly, urges for swift U.S. trade deal: 'the current situation is not sustainable' - The Hill Times",
+   "url": "https://www.hilltimes.com/2026/12/07/auto-sector-urges-for-swift-u-s-trade-deal-the-current-situation-is-not-sustainable/528755/",
+   "kilde": "GDELT",
+   "domene": "hilltimes.com",
+   "publisert": "2026-12-07T07:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Where does Carney really stand on nuclear weapons? - The Hill Times",
+   "url": "https://www.hilltimes.com/2026/12/07/where-does-carney-really-stand-on-nuclear-weapons/528896/",
+   "kilde": "GDELT",
+   "domene": "hilltimes.com",
+   "publisert": "2026-12-07T07:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "nuclear weapon"
+   ]
+  },
+  {
+   "tittel": "Taiwan mulls tighter chip export controls amid US efforts to curb shipments to China",
+   "url": "https://www.hindustantimes.com/world-news/us-news/taiwan-mulls-tighter-chip-export-controls-amid-us-efforts-to-curb-shipments-to-china-101796619550224.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2026-12-07T07:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
   {
    "tittel": "Ocean Unity in the Arctic: OACM's Vision for Greenland's First SAFE Marine Area",
    "url": "https://eturbonews.com/ocean-unity-arctic-greenland-safe-marine-area/",
@@ -72,36 +1075,6 @@
    ]
   },
   {
-   "tittel": "Israeli Strike on Gaza City Apartment Kills Hamas Military Chief and Two Children",
-   "url": "https://news.antiwar.com/2026/12/06/israeli-strike-on-gaza-city-apartment-kills-hamas-military-chief-and-two-children/",
-   "kilde": "GDELT",
-   "domene": "antiwar.com",
-   "publisert": "2026-12-07T00:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy Complains About Not Getting Invitation to G20 - Blames Nvidia and Jensen Huang for Russian Attacks",
-   "url": "https://theconservativetreehouse.com/blog/2026/12/06/zelenskyy-complains-about-not-getting-invitation-to-g20-blames-nvidia-and-jensen-huang-for-russian-attacks/",
-   "kilde": "GDELT",
-   "domene": "theconservativetreehouse.com",
-   "publisert": "2026-12-07T00:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "russian"
-   ]
-  },
-  {
    "tittel": "'Incorrect targeting' by another US aircraft downed F-16 in Strait of Hormuz",
    "url": "https://www.bostonglobe.com/2026/12/06/world/incorrect-targeting-by-another-us-aircraft-downed-f-16-strait-hormuz/",
    "kilde": "GDELT",
@@ -113,21 +1086,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Israel kills chief of Hamas' armed wing in Gaza strike",
-   "url": "https://www.illawarramercury.com.au/story/9404291/israel-kills-chief-of-hamas-armed-wing-in-gaza-strike/",
-   "kilde": "GDELT",
-   "domene": "illawarramercury.com.au",
-   "publisert": "2026-12-07T00:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
    ]
   },
   {
@@ -156,65 +1114,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Saudi Tourism: Saudi Arabia's Hospitality Sector Expands Despite Iran War",
-   "url": "https://eturbonews.com/saudi-arabia-hospitality-growth-q1-2026-iran-war-riyadh-air-tourism/",
-   "kilde": "GDELT",
-   "domene": "eturbonews.com",
-   "publisert": "2026-12-07T00:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "A skyscraper in Saudi Arabia's capital is hit by Iran-backed Houthis as regional tensions rise",
-   "url": "https://www.businesstimes.com.sg/international/skyscraper-saudi-arabias-capital-hit-iran-backed-houthis-regional-tensions-rise",
-   "kilde": "GDELT",
-   "domene": "businesstimes.com.sg",
-   "publisert": "2026-12-07T00:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Zelenskiy urges US to tighten sanctions on Russia and bolster Ukraine's air defences",
-   "url": "https://www.pakistantimes.com/zelenskiy-urges-us-to-tighten-sanctions-on-russia-and-bolster-ukraines-air-defences-17342/",
-   "kilde": "GDELT",
-   "domene": "pakistantimes.com",
-   "publisert": "2026-12-07T00:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defence",
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Commerce minister rules out another soybean oil price increase before Ramadan",
-   "url": "https://bdnews24.com/business/8sm14owhvl",
-   "kilde": "GDELT",
-   "domene": "bdnews24.com",
-   "publisert": "2026-12-07T00:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
    ]
   },
   {
@@ -274,21 +1173,6 @@
    ]
   },
   {
-   "tittel": "Israel Adesanya still has heart of a champion despite UFC Saudi Arabia loss, says coach: \"I saw Izzy reconnect with something special\"",
-   "url": "https://www.bjpenn.com/mma-news/ufc/israel-adesanya-still-has-heart-of-a-champion-despite-ufc-saudi-arabia-loss-says-coach-i-saw-izzy-reconnect-with-something-special/",
-   "kilde": "GDELT",
-   "domene": "bjpenn.com",
-   "publisert": "2026-12-07T00:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia",
-    "israel"
-   ]
-  },
-  {
    "tittel": "Tighter US Chip Export Controls and Midterm Election Outcomes Introduce Uncertainties in Data Center Construction, Weighing on AI Supply Chain Growth, Says TrendForce · EMSNow",
    "url": "https://www.emsnow.com/tighter-us-chip-export-controls-and-midterm-election-outcomes-introduce-uncertainties-in-data-center-construction-weighing-on-ai-supply-chain-growth-says-trendforce/",
    "kilde": "GDELT",
@@ -300,35 +1184,6 @@
    ],
    "matchede_ord": [
     "export control"
-   ]
-  },
-  {
-   "tittel": "After Ayatollah Arafi's Visit, the MEK and Israel Target the Iranian Embassy in Bosnia by Expelling Iranian Diplomats",
-   "url": "http://fax.al/news/49133030/after-ayatollah-arafi-s-visit-the-mek-and-israel-target-the-iranian-embassy-in-bosnia-by-expelling-iranian-diplomats",
-   "kilde": "GDELT",
-   "domene": "fax.al",
-   "publisert": "2026-12-06T23:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "israel"
-   ]
-  },
-  {
-   "tittel": "A skyscraper in Saudi Arabia's capital is hit in attack claimed by Iran-backed Houthis",
-   "url": "http://www.sitkasentinel.com/stories/a-skyscraper-in-saudi-arabias-capital-is-hit-in-attack-claimed-by-iran-backed-houthis,191280",
-   "kilde": "GDELT",
-   "domene": "sitkasentinel.com",
-   "publisert": "2026-12-06T23:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -357,21 +1212,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Putin urges ruling United Russia to pursue pragmatic course in party development-Xinhua",
-   "url": "https://english.news.cn/20261207/94926a19548e4c829733b00b7c7712cf/c.html",
-   "kilde": "GDELT",
-   "domene": "english.news.cn",
-   "publisert": "2026-12-06T23:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "putin"
    ]
   },
   {
@@ -417,38 +1257,6 @@
    ]
   },
   {
-   "tittel": "Iran captures 10th US drone in Strait of Hormuz using electronic warfare: IRGC Navy",
-   "url": "https://www.presstv.co.uk/Detail/2026/12/06/782515/irgc-navy-captures-us-mqm-170-drone-through-electronic-warfare-operation",
-   "kilde": "GDELT",
-   "domene": "presstv.co.uk",
-   "publisert": "2026-12-06T23:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Araghchi: Iran ready to swiftly reopen Strait of Hormuz if US meets demands",
-   "url": "https://www.presstv.co.uk/Detail/2026/12/06/782517/araghchi-offers-swift-reopening-of-strait-of-hormuz-under-irans-proposal",
-   "kilde": "GDELT",
-   "domene": "presstv.co.uk",
-   "publisert": "2026-12-06T23:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
    "tittel": "CENTCOM admits US warplane mistakenly targeted F-16 near Strait of Hormuz",
    "url": "https://www.presstv.co.uk/Detail/2026/12/06/782519/centcom-admits-us-warplane-mistakenly-targeted-f-16-near-strait-of-hormuz",
    "kilde": "GDELT",
@@ -460,169 +1268,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Israeli Strike Kills Hamas Military Chief in Gaza, Officials Say",
-   "url": "https://www.theepochtimes.com/world/israeli-strike-kills-hamas-military-chief-in-gaza-officials-say-6133484",
-   "kilde": "GDELT",
-   "domene": "theepochtimes.com",
-   "publisert": "2026-12-06T23:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Kaniv, Ukraine, Sister City to Sonoma, Bombed by Russia",
-   "url": "https://sonomasun.com/2026/12/06/kaniv-ukraine-sister-city-to-sonoma-bombed-by-russia/",
-   "kilde": "GDELT",
-   "domene": "sonomasun.com",
-   "publisert": "2026-12-06T22:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Hamas armed wing leader killed in Israeli strike on Gaza",
-   "url": "https://www.abc.net.au/news/2026-12-07/israeli-military-kills-hamas-senior-leader-nafez-sbeih/107468408",
-   "kilde": "GDELT",
-   "domene": "abc.net.au",
-   "publisert": "2026-12-06T22:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "'Who is boss?' Zelensky questions Trump's resolve on Putin",
-   "url": "https://www.freemalaysiatoday.com/category/highlight/2026/12/07/who-is-boss-zelensky-questions-trump-s-resolve-on-putin",
-   "kilde": "GDELT",
-   "domene": "freemalaysiatoday.com",
-   "publisert": "2026-12-06T22:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia reports Riyadh tower strike and six Houthi dron",
-   "url": "https://www.pakistantoday.com.pk/2026/12/06/houthi-attacks-escalate-as-projectile-hits-riyadh-tower-six-drones-downed",
-   "kilde": "GDELT",
-   "domene": "pakistantoday.com.pk",
-   "publisert": "2026-12-06T22:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Skyscraper in Saudi Arabia's capital hit by Yemen's Houthi rebels",
-   "url": "https://www.wpbf.com/article/skyscraper-saudi-arabia-capital-houthi-rebels/74623145",
-   "kilde": "GDELT",
-   "domene": "wpbf.com",
-   "publisert": "2026-12-06T22:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "How espionage is reshaping the war between Russia and Ukraine",
-   "url": "http://www.jpost.com/opinion/article-916965",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-12-06T22:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Araghchi: Iran's proposal to reopen Hormuz remains on table, ball in US court - Shafaqna English",
-   "url": "https://en.shafaqna.com/497649/araghchi-irans-proposal-to-reopen-hormuz-remains-on-table-ball-in-us-court/",
-   "kilde": "GDELT",
-   "domene": "shafaqna.com",
-   "publisert": "2026-12-06T22:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia cuts Asia oil prices for a third month: how its official pricing works",
-   "url": "https://investinglive.com/education/saudi-arabia-cuts-asia-oil-prices-for-a-third-month-how-its-official-pricing-works/",
-   "kilde": "GDELT",
-   "domene": "investinglive.com",
-   "publisert": "2026-12-06T22:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia",
-    "oil price"
-   ]
-  },
-  {
-   "tittel": "Capito is frustrated by Trump's sanctions waiver as Russia's war against Ukraine grinds on",
-   "url": "https://wvmetronews.com/2026/12/06/capito-is-frustrated-by-trumps-sanctions-waiver-as-russias-war-against-ukraine-grinds-on/",
-   "kilde": "GDELT",
-   "domene": "wvmetronews.com",
-   "publisert": "2026-12-06T22:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "CIA chief says Russia won't end Ukraine war this winter, touts Trump's 'strategic patience' on Iran",
-   "url": "https://www.eldoradonews.com/news/2026/dec/06/cia-chief-says-russia-wont-end-ukraine-war-this/",
-   "kilde": "GDELT",
-   "domene": "eldoradonews.com",
-   "publisert": "2026-12-06T22:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -640,36 +1285,6 @@
    ]
   },
   {
-   "tittel": "Hezbollah is Iran in Lebanon – Ya Libnan",
-   "url": "https://yalibnan.com/2026/12/06/hezbollah-is-iran-in-lebanon/",
-   "kilde": "GDELT",
-   "domene": "yalibnan.com",
-   "publisert": "2026-12-06T22:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Zelensky Asks \"Who Is the Boss, Trump or Putin?\" After Trump's G20 Snub",
-   "url": "https://2paragraphs.com/2026/12/zelensky-asks-who-is-the-boss-trump-or-putin-after-trumps-g20-snub/",
-   "kilde": "GDELT",
-   "domene": "2paragraphs.com",
-   "publisert": "2026-12-06T22:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "putin"
-   ]
-  },
-  {
    "tittel": "Gold price prediction: Gold rate, silver head for another volatile week? All you need to know",
    "url": "https://economictimes.indiatimes.com/world/business/gold-price-prediction-gold-rate-silver-head-for-another-volatile-week-all-you-need-to-know/articleshow/136509408.cms",
    "kilde": "GDELT",
@@ -681,22 +1296,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "Iran warns civilian aircraft risk misidentification near Strait of Hormuz",
-   "url": "https://www.foxnews.com/world/iran-warns-civilian-planes-could-mistaken-military-aircraft-new-missile-debuts",
-   "kilde": "GDELT",
-   "domene": "foxnews.com",
-   "publisert": "2026-12-06T22:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
    ]
   },
   {
@@ -714,34 +1313,6 @@
    ]
   },
   {
-   "tittel": "Saudi Arabia's iconic skyscraper struck by drone in Houthi attack",
-   "url": "https://www.sbs.com.au/news/article/riyadh-skyscraper-faisaliah-tower-struck-by-houthis/s7q3asyip",
-   "kilde": "GDELT",
-   "domene": "sbs.com.au",
-   "publisert": "2026-12-06T22:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "No reason for soybean oil price hike in Ramadan",
-   "url": "https://www.thedailystar.net/business/economy/news/no-reason-soybean-oil-price-hike-ramadan-4354371",
-   "kilde": "GDELT",
-   "domene": "thedailystar.net",
-   "publisert": "2026-12-06T22:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
-   ]
-  },
-  {
    "tittel": "Blanche Denies Justice Department Probe Into Lutnick Over Nvidia Export Controls",
    "url": "https://econotimes.com/Blanche-Denies-Justice-Department-Probe-Into-Lutnick-Over-Nvidia-Export-Controls-1783996",
    "kilde": "GDELT",
@@ -753,21 +1324,6 @@
    ],
    "matchede_ord": [
     "export control"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy: Ukraine is holding its positions on the frontline",
-   "url": "https://en.apa.az/europe/zelenskyy-ukraine-is-holding-its-positions-on-the-frontline-540528",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-12-06T18:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine"
    ]
   },
   {
@@ -785,36 +1341,6 @@
    ]
   },
   {
-   "tittel": "Russian airstrikes in Ukraine's Zaporizhzhia wound at least 24 people",
-   "url": "https://www.the-messenger.com/news/world/article_8a6aa30f-27af-596e-81c8-eb6f8591809b.html",
-   "kilde": "GDELT",
-   "domene": "the-messenger.com",
-   "publisert": "2026-12-06T18:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Netherlands to buy Polish-made air defense missiles to counter growing drone threat",
-   "url": "https://nltimes.nl/2026/12/06/netherlands-buy-polish-made-air-defense-missiles-counter-growing-drone-threat",
-   "kilde": "GDELT",
-   "domene": "nltimes.nl",
-   "publisert": "2026-12-06T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defense",
-    "missile"
-   ]
-  },
-  {
    "tittel": "GOP Sen. Lankford: Need to Fix 'Case-by-Case Piece' of Chip Export Controls",
    "url": "https://www.breitbart.com/clips/2026/12/05/gop-sen-lankford-need-to-fix-case-by-case-piece-of-chip-export-controls/",
    "kilde": "GDELT",
@@ -826,97 +1352,6 @@
    ],
    "matchede_ord": [
     "export control"
-   ]
-  },
-  {
-   "tittel": "Russian Airstrikes in Ukraine's Zaporizhzhia Wound Dozens",
-   "url": "https://www.breitbart.com/europe/2026/12/06/russian-airstrikes-in-ukraines-zaporizhzhia-wound-dozens/",
-   "kilde": "GDELT",
-   "domene": "breitbart.com",
-   "publisert": "2026-12-06T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "CIA says Putin misled about battlefield situation in Ukraine | Nation & World News",
-   "url": "https://www.komu.com/news/nationworld/cia-director-says-putin-misled-about-battlefield-situation-in-ukraine/article_77029286-26aa-56d6-bc79-1ebf3c700364.html",
-   "kilde": "GDELT",
-   "domene": "komu.com",
-   "publisert": "2026-12-06T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "World: Russia says power to Ukraine nuclear plant restored a",
-   "url": "https://www.newvision.co.ug/category/world/russia-says-power-to-ukraine-nuclear-plant-re-NV_245402_122026",
-   "kilde": "GDELT",
-   "domene": "newvision.co.ug",
-   "publisert": "2026-12-06T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Zelensky visits UK for talks on Ukraine support",
-   "url": "https://www.rte.ie/news/world/2026/1206/1601876-zelensky-uk-support/",
-   "kilde": "GDELT",
-   "domene": "rte.ie",
-   "publisert": "2026-12-06T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine"
-   ]
-  },
-  {
-   "tittel": "Russian stuff blowing up: Ukraine hits Russian cruise missile fuel plant",
-   "url": "https://www.dailykos.com/stories/2026/12/6/800138491/community/russian-stuff-blowing-up/",
-   "kilde": "GDELT",
-   "domene": "dailykos.com",
-   "publisert": "2026-12-06T17:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Ukraine's Zelensky makes surprise visit to the UK for summit",
-   "url": "https://www.dailymail.com/news/article-16349111/Ukraines-Zelensky-makes-surprise-visit-UK-summit.html",
-   "kilde": "GDELT",
-   "domene": "dailymail.com",
-   "publisert": "2026-12-06T17:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine"
    ]
   },
   {
@@ -962,21 +1397,6 @@
    ]
   },
   {
-   "tittel": "Power to Ukraine nuclear plant restored after truce: Russia",
-   "url": "https://www.thehindu.com/news/international/power-to-ukraine-nuclear-plant-restored-after-truce-russia/article71784687.ece",
-   "kilde": "GDELT",
-   "domene": "thehindu.com",
-   "publisert": "2026-12-06T17:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Waves, mountains and a Black Sea sunrise inspire the Eurovision 2027 stage in Burgas",
    "url": "http://www.bgnes.com/entertainment/waves-mountains-and-a-black-sea-sunrise-inspire-the-eurovision-2027-stage-in-burgas",
    "kilde": "GDELT",
@@ -988,21 +1408,6 @@
    ],
    "matchede_ord": [
     "black sea"
-   ]
-  },
-  {
-   "tittel": "Zelensky: Who is the boss at the G20 - Trump or Putin?",
-   "url": "http://www.bgnes.com/politics/zelensky-who-is-the-boss-at-the-g20-trump-or-putin",
-   "kilde": "GDELT",
-   "domene": "bgnes.com",
-   "publisert": "2026-12-06T17:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "putin"
    ]
   },
   {
@@ -1025,20 +1430,6 @@
    "kilde": "GDELT",
    "domene": "foxnews.com",
    "publisert": "2026-12-06T17:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "US Air Force investigating whether F16 pilot was shot down by friendly fire over Strait of Hormuz",
-   "url": "https://www.wrganews.com/2026/12/06/us-air-force-investigating-whether-f16-pilot-was-shot-down-by-friendly-fire-over-strait-of-hormuz/",
-   "kilde": "GDELT",
-   "domene": "wrganews.com",
-   "publisert": "2026-12-06T17:00:00Z",
    "tema": "shipping_chokepoints",
    "temaer": [
     "shipping_chokepoints"
@@ -1090,20 +1481,6 @@
    ]
   },
   {
-   "tittel": "US probes possible friendly fire in F-16 crash near Strait of Hormuz",
-   "url": "https://sana.sy/en/international/2365165/",
-   "kilde": "GDELT",
-   "domene": "sana.sy",
-   "publisert": "2026-12-06T14:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
    "tittel": "Gold price fall and gold loan crisis: Nirmala Sitharaman says no economic concern, urges banks to delay gold auctions",
    "url": "https://www.ibtimes.co.in/gold-price-fall-gold-loan-crisis-nirmala-sitharaman-says-no-economic-concern-urges-banks-delay-908939",
    "kilde": "GDELT",
@@ -1132,62 +1509,6 @@
    ]
   },
   {
-   "tittel": "US Probes Possible Friendly Fire After F-16 Goes Down Near Strait of Hormuz",
-   "url": "https://www.kvor.com/2026/12/06/us-probes-possible-friendly-fire-after-f-16-goes-down-near-strait-of-hormuz/",
-   "kilde": "GDELT",
-   "domene": "kvor.com",
-   "publisert": "2026-12-06T14:00:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Explosions, Fires Hit Five Oil Tankers in Strait of Hormuz Amid Rising Gulf Tensions",
-   "url": "https://www.asianage.com/west-asia/explosions-fires-hit-five-oil-tankers-in-strait-of-hormuz-amid-rising-gulf-tensions-2011297",
-   "kilde": "GDELT",
-   "domene": "asianage.com",
-   "publisert": "2026-12-06T13:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "IRGC Claims 'Intelligence Superiority' in Seizure of $1.5 Million U.S. Navy Drone in Strait of Hormuz",
-   "url": "https://www.islamicinvitationturkey.com/irgc-claims-intelligence-superiority-in-seizure-of-1-5-million-u-s-navy-drone-in-strait-of-hormuz/",
-   "kilde": "GDELT",
-   "domene": "islamicinvitationturkey.com",
-   "publisert": "2026-12-06T13:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "IRGC Navy Says Five Oil Tankers Engulfed in Explosions and Fires East of Strait of Hormuz",
-   "url": "https://www.islamicinvitationturkey.com/irgc-navy-says-five-oil-tankers-engulfed-in-explosions-and-fires-east-of-strait-of-hormuz/",
-   "kilde": "GDELT",
-   "domene": "islamicinvitationturkey.com",
-   "publisert": "2026-12-06T13:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
    "tittel": "Tidal Is Building a Safe Haven From AI Music Slop",
    "url": "https://www.wired.com/story/tidal-is-building-a-safe-haven-from-ai-music-slop/",
    "kilde": "GDELT",
@@ -1199,34 +1520,6 @@
    ],
    "matchede_ord": [
     "safe haven"
-   ]
-  },
-  {
-   "tittel": "Gold price prediction: How Fed rate hike will affect gold rates in India? Impact on yellow metal decoded here",
-   "url": "https://www.livemint.com/market/commodities/gold-price-prediction-how-fed-rate-hike-will-affect-gold-rates-in-india-impact-on-yellow-metal-decoded-here-11796555110164.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2026-12-06T13:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Gold price crash: No reason to worry about gold loans, says Sitharaman; borrowers should get time to reclaim jewellery",
-   "url": "https://www.livemint.com/money/personal-finance/gold-price-crash-no-reason-to-worry-about-gold-loan-market-says-nirmala-sitharaman-borrowers-should-get-time-to-recla-11796558283233.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2026-12-06T13:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
    ]
   },
   {
@@ -1272,20 +1565,6 @@
    ]
   },
   {
-   "tittel": "Explosions Rock Five Oil Tankers in Strait of Hormuz Amid Rising US-Iran Tensions",
-   "url": "https://openthemagazine.com/world/explosions-reported-aboard-five-oil-tankers-in-strait-of-hormuz-as-us-iran-tensions-escalate",
-   "kilde": "GDELT",
-   "domene": "openthemagazine.com",
-   "publisert": "2026-12-06T07:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
    "tittel": "Federal Reserve Board announces approval of application by First Bancorp",
    "url": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261204a.htm",
    "kilde": "Federal Reserve",
@@ -1300,16 +1579,6 @@
    "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261204_1~02a5cfc894.en.pdf",
    "kilde": "ECB",
    "publisert": "2026-12-04T13:00:00Z",
-   "tema": "sentralbanker",
-   "temaer": [
-    "sentralbanker"
-   ]
-  },
-  {
-   "tittel": "Boris Vujčić: The AI opportunity for the euro area and the ECB",
-   "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261204~b7cc128979.en.html",
-   "kilde": "ECB",
-   "publisert": "2026-12-04T08:15:00Z",
    "tema": "sentralbanker",
    "temaer": [
     "sentralbanker"
