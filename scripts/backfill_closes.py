@@ -7,7 +7,8 @@ repoet, og scripts/recompute_nav.py og testene bruker bare de lagrede filene (ut
 Hva som fylles (bare kurser som mangler i logs/portfolio_closes.csv for price_date == raddato):
   - åpne posisjoner i hoy_risiko_v1 og kontroll_tilfeldig_v1 per NAV-rad og per utledet dag (portfolio.DERIVE_DAYS, uten kjøring)
   - referanseindeksene OSEBX.OL og ^GSPC for hver hverdag fra 2026-10-29
-  - USDNOK (NOK=X) sluttkurs for hver ferdige hverdag fra 2026-10-29 (usdnok på NAV-radene; dagens bar teller ikke)
+  (USDNOK hentes ikke her: usdnok på NAV-radene er Norges Banks kurs, scripts/fetch_norgesbank_fx.py. NOK=X-radene fra forrige runde ligger
+   igjen i backfill-filen som sporbar sammenligning, men brukes ikke.)
 Regler (ingen dikting):
   - Yahoo har lukket bar for datoen            -> source = yahoo_backfill_0712, ref_date = datoen
   - børsen stengt (signaltool/handelskalender)  -> source = market_closed, close = forrige åpne dags sluttkurs, ref_date = den dagen
@@ -73,8 +74,6 @@ def needed(prim: dict, corr: dict, now: datetime):
         for sym, proxy in BENCH:
             if D not in prim.get(sym, {}):
                 out.append((D, sym, proxy))
-        if D < last_day and D not in prim.get(P.FX_SYM, {}):
-            out.append((D, P.FX_SYM, None))
     return sorted(set(out), key=lambda x: (x[0], x[1]))
 
 

@@ -13,8 +13,10 @@ Utledede dager (portfolio.DERIVE_DAYS: 12.11, 13.11, 16.11, 19.11, 20.11 – nat
 kontroll_tilfeldig_v1 lages en NAV-rad med kilde=utledet fra fyllingene (price_date, f.eks. SCANA.OL solgt fra 12.11) og Yahoo-sluttkurser
 for datoen (backfill). Mangler kurs: tom nav + FLAG. Ingen signaler, ordre eller fyllinger fylles inn. rules_v1 får ingen utledede rader.
 
-USDNOK: `usdnok` på raden = Yahoo-sluttkurs NOK=X for raddatoen (backfill/closes), gammel kjøretidskurs flyttes til `usdnok_v0`. USD-posisjoner
-verdsettes med den (strict); fills beholder sin fill-fx (kontantene). Mangler NOK=X for datoen: tom nav + FLAG.
+USDNOK: `usdnok` på raden = Norges Banks offisielle USD/NOK for raddatoen (logs/portfolio_fx_norgesbank.csv, hentet av
+scripts/fetch_norgesbank_fx.py), `fx_kilde` = norges_bank, eller fx_forrige når Norges Bank ikke publiserte for datoen (norsk helligdag: forrige
+publiserte kurs). Gammel kjøretidskurs ligger i `usdnok_v0`. USD-posisjoner verdsettes med kursen (strict); fills beholder sin fill-fx
+(kontantene). Mangler kurs for datoen (etter siste publiserte): tom nav + FLAG (pending_close).
 
 Hopp: dagsbevegelse ≥ 40 % mellom påfølgende sluttkurser (alle tickere fra 29.10) skrives som FLAG (kind jump_ge40) i flaggfilen.
 
@@ -64,7 +66,9 @@ def _archive(path: Path, cols: list[str], rows: list[dict], key=("book", "date")
     return len(new)
 
 
-def recompute_book(book: str, nav_path: Path, trades_path: Path, closes: dict, corr: dict, fxmap: dict, last_data_day: str) -> dict:
+def recompute_book(book: str, nav_path: Path, trades_path: Path, closes: dict, corr: dict, fxmap: dict, last_data_day: str,
+                   fxkind: dict | None = None) -> dict:
+    fxkind = fxkind or {}
     raw = P._read(nav_path)
     trades = P._read(trades_path) if trades_path.exists() else []
     weekend = [r for r in raw if HK.is_weekend(r["date"])]
@@ -92,7 +96,7 @@ def recompute_book(book: str, nav_path: Path, trades_path: Path, closes: dict, c
         nav, pos, missing = P.mark_on(st, closes, D, None, fx=None, fxmap=fxmap, strict_fx=True)
         bm = P.bench_on(closes, D)
         row = {k: r.get(k, "") for k in P.N_COLS}
-        row.update({"nav_v0": nav_v0 or "", "usdnok_v0": usd_v0 or "", "usdnok": fxmap.get(D, ""), "kilde": r.get("kilde", "") or "",
+        row.update({"nav_v0": nav_v0 or "", "usdnok_v0": usd_v0 or "", "usdnok": fxmap.get(D, ""), "fx_kilde": fxkind.get(D, ""), "kilde": r.get("kilde", "") or "",
                     "cash": round(st["cash"], 2), "n_open": len(st["open"]),
                     "osebx": bm["osebx"] if bm["osebx"] else "", "spx": bm["spx"] if bm["spx"] else ""})
         if missing or nav is None:
@@ -132,7 +136,7 @@ def jump_flags(closes: dict, start: str = "2026-10-29") -> list[dict]:
 def main() -> int:
     closes = P.close_map(LOGS / "portfolio_closes.csv")
     corr = P.load_corrections(LOGS / "portfolio_corrections.csv")
-    fxmap = dict(closes.get(P.FX_SYM) or {})
+    fxmap, fxkind = P.fx_series(P.fx_rates(LOGS))
     last_data_day = min(max(closes.get("OSEBX.OL", {"": ""})), max(closes.get("^GSPC", {"": ""})))
     print("Kurskilde: logs/portfolio_closes.csv + logs/portfolio_closes_backfill.csv (close der price_date == raddato; market_closed på stengte børsdager). Ingen nett.")
     print(f"unike tickere: {len(closes)}, siste dato med indeks-sluttkurs: {last_data_day}")
@@ -143,7 +147,7 @@ def main() -> int:
         if not nav_p.exists():
             print(f"{book}: mangler {nav_p.name}, hopper over")
             continue
-        res = recompute_book(book, nav_p, tr_p, closes, corr, fxmap, last_data_day)
+        res = recompute_book(book, nav_p, tr_p, closes, corr, fxmap, last_data_day, fxkind)
         all_flags += res["flags"]
         miss = [f for f in res["flags"] if f["kind"] == "missing_close"]
         pend = [f for f in res["flags"] if f["kind"] == "pending_close"]
@@ -152,6 +156,8 @@ def main() -> int:
         for f in res["flags"]:
             print(f"  {f['date']} {f['kind']}: tom nav, åpne={f['n_open']}, mangler: {f['tickers'] or '(ingen)'}, nav_v0={f['nav_v0']}")
     all_flags += jf
+    kinds = [r.get("fx_kilde") for _b, nav_p, _t in BOOKS if nav_p.exists() for r in P._read(nav_p)]
+    print(f"fx_kilde: norges_bank {kinds.count('norges_bank')}, fx_forrige {kinds.count('fx_forrige')} rader (alle bøker)")
     FLAGS.parent.mkdir(parents=True, exist_ok=True)
     with FLAGS.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FLAG_COLS, lineterminator="\n")

@@ -600,20 +600,48 @@ def test_p28_intradag_closes_erstattet_sporbart_og_originalene_urort():
                 assert eff[t][d] == c
 
 
-def test_p29_usdnok_er_sluttkurs_per_price_date_og_gammel_beholdt():
-    logs = _logs_dir()
-    closes = P.close_map(logs / "portfolio_closes.csv")
-    fx = closes["NOK=X"]
+def test_p29_usdnok_er_norges_bank_per_price_date_og_gammel_beholdt():
+    """usdnok på radene = Norges Banks offisielle USD/NOK for raddatoen (fx_kilde norges_bank; fx_forrige uten publisert kurs).
+    usdnok_v0 = opprinnelig kjøretidskurs (uendret fra 5c6a2b8). Fill-fx er urørt."""
     import csv
+    logs = _logs_dir()
+    nb = P.fx_rates(logs)
+    assert nb and all(r["source"] == "norges_bank" and r["series"] == "EXR/B.USD.NOK.SP" for r in P._read(logs / P.FX_FILE))   # arkivert serie
+    daily, kinds = P.fx_series(nb)
     old = {r["date"]: r for r in csv.DictReader(_git_show("logs/portfolio_hoy_risiko_v1_nav.csv").splitlines())}
+    n_forrige = 0
     for book, name in NAV_FILES:
         for r in _nav_rows(name):
-            assert P._f(r["usdnok"]) == fx.get(r["date"]) or (r["usdnok"] == "" and r["date"] not in fx), (book, r["date"])
-            if r.get("kilde") != "utledet" and book == "hoy_risiko_v1" and r["date"] in old:
-                assert r["usdnok_v0"] == old[r["date"]]["usdnok"], (r["date"], r["usdnok_v0"])        # gammel kjøretidskurs beholdt
-    # fills beholder fill-fx (ikke omskrevet): USD-fills har fx fra loggen og ulik NOK=X-sluttkurs på minst én dato
+            d = r["date"]
+            if d in daily:
+                assert abs(P._f(r["usdnok"]) - daily[d]) < 1e-12 and r["fx_kilde"] == kinds[d], (book, d)
+                n_forrige += r["fx_kilde"] == "fx_forrige"
+            else:
+                assert r["usdnok"] == "" and r["fx_kilde"] == "", (book, d)        # etter siste publiserte kurs (07.12): venter
+            if r.get("kilde") != "utledet" and book == "hoy_risiko_v1" and d in old and d != "2026-12-07":
+                assert r["usdnok_v0"] == old[d]["usdnok_v0"] if "usdnok_v0" in old[d] else r["usdnok_v0"] == old[d]["usdnok"], (d, r["usdnok_v0"])
+    assert n_forrige == 0                                                          # ingen norske helligdager 29.10–04.12
+    # fills beholder fill-fx (filene er byte-identiske, se p27) og avviker fra Norges Bank-kursen på minst én dato
     fills = [r for r in P._read(logs / "portfolio_hoy_risiko_v1_trades.csv") if r["event"] == "fill" and r["currency"] == "USD"]
-    assert fills and any(abs(float(r["fx"]) - fx[r["price_date"]]) > 1e-4 for r in fills)
+    assert fills and any(abs(float(r["fx"]) - daily[r["price_date"]]) > 1e-4 for r in fills)
+    # spesielt 05.11, 06.11, 09.11: kursene er Norges Banks, ikke NOK=X
+    for d, v in (("2026-11-05", nb["2026-11-05"]), ("2026-11-06", nb["2026-11-06"]), ("2026-11-09", nb["2026-11-09"])):
+        row = next(r for r in _nav_rows("portfolio_hoy_risiko_v1_nav.csv") if r["date"] == d)
+        assert P._f(row["usdnok"]) == v and row["fx_kilde"] == "norges_bank"
+
+
+def test_p29b_fx_lookup_fx_forrige_og_venter():
+    rates = {"2026-10-01": 9.6, "2026-10-05": 9.7}
+    assert P.fx_lookup(rates, "2026-10-01") == (9.6, "norges_bank")
+    assert P.fx_lookup(rates, "2026-10-02") == (9.6, "fx_forrige")             # ingen publisert kurs: forrige
+    assert P.fx_lookup(rates, "2026-10-06") == (None, None)                    # etter siste publiserte: ingen gjetning
+    assert P.fx_lookup({}, "2026-10-02") == (None, None)
+    daily, kinds = P.fx_series(rates)
+    assert sorted(daily) == ["2026-10-01", "2026-10-02", "2026-10-05"]
+    assert kinds["2026-10-02"] == "fx_forrige" and "2026-10-03" not in daily     # helg: ingen rad
+    from signaltool import norgesbank as NB
+    txt = "FREQ;TIME_PERIOD;OBS_VALUE\nB;2026-10-01;9.6256\nB;2026-10-02;\nB;2026-10-05;9.6015\n"
+    assert NB.parse(txt) == {"2026-10-01": 9.6256, "2026-10-05": 9.6015}
 
 
 def test_p30_hopp_40_prosent_og_kog_flagg():
@@ -632,26 +660,30 @@ def test_p30_hopp_40_prosent_og_kog_flagg():
     assert [f["tickers"].split()[0] for f in fl] == ["KOG.OL"] and fl[0]["kind"] == "jump_ge40"
 
 
-def test_p31_step_usdnok_er_nok_x_sluttkurs_for_raddatoen(tmp_path):
-    """NAV-raden bruker NOK=X-sluttkurs for datoen (ikke kjøretidskursen); fillen beholder sin fill-fx; mangler kursen: tom nav."""
+def test_p31_step_usdnok_er_norges_bank_for_raddatoen(tmp_path):
+    """NAV-raden bruker Norges Banks kurs for datoen (ikke kjøretidskursen); fillen beholder fill-fx; mangler kursen: tom nav."""
     import csv
     from tests.test_portfolio import run, tk
-    bench = lambda fxh: {"osebx": 1.0, "spx": 1.0, "hist": {"OSEBX.OL": {"2026-10-01": 1000.0, "2026-10-02": 1010.0},
-                                                          "^GSPC": {"2026-10-01": 5000.0, "2026-10-02": 5050.0}, "NOK=X": fxh}}
+    bench = lambda nb: {"osebx": 1.0, "spx": 1.0, "fx_nb": nb, "hist": {"OSEBX.OL": {"2026-10-01": 1000.0, "2026-10-02": 1010.0},
+                                                                         "^GSPC": {"2026-10-01": 5000.0, "2026-10-02": 5050.0}}}
     run(tmp_path, "2026-10-01", tk("ABC", close=100, d="2026-10-01"), usd=10.0, bench=bench({"2026-10-01": 10.5}))
     run(tmp_path, "2026-10-02", tk("ABC", close=110, d="2026-10-02"), usd=10.0, bench=bench({"2026-10-01": 10.5, "2026-10-02": 11.0}))
     rows = {r["date"]: r for r in csv.DictReader((tmp_path / "n.csv").open())}
     fill = next(r for r in csv.DictReader((tmp_path / "t.csv").open()) if r["event"] == "fill")
     assert float(fill["fx"]) == 10.0                                              # fill-fx: kjøretidskurs ved fill, uendret regel
     r = rows["2026-10-02"]
-    assert float(r["usdnok"]) == 11.0 and r["usdnok_v0"] == ""                    # raden bruker NOK=X-slutt for 02.10, ikke 10.0
+    assert float(r["usdnok"]) == 11.0 and r["usdnok_v0"] == "" and r["fx_kilde"] == "norges_bank"
     assert abs(float(r["nav"]) - (float(r["cash"]) + float(fill["shares"]) * 110 * 11.0)) < 0.02
-    cl = [x for x in csv.DictReader((tmp_path / "portfolio_closes.csv").open()) if x["ticker"] == "NOK=X"]
-    assert {(x["price_date"], float(x["close"])) for x in cl} == {("2026-10-01", 10.5), ("2026-10-02", 11.0)}
-    # mangler NOK=X for 05.10: USD-posisjon uten kurs -> tom nav og tom usdnok på raden (ingen fill-fx, ingen kjøretidskurs)
+    nbf = {x["date"]: float(x["usdnok"]) for x in csv.DictReader((tmp_path / P.FX_FILE).open())}      # lagret, sporbar kilde
+    assert nbf == {"2026-10-01": 10.5, "2026-10-02": 11.0}
+    # mangler Norges Bank-kurs for 05.10: USD-posisjon uten kurs -> tom nav og tom usdnok (ingen fill-fx, ingen kjøretidskurs)
     run(tmp_path, "2026-10-05", tk("ABC", close=120, d="2026-10-05"), usd=10.0, bench=bench({"2026-10-01": 10.5, "2026-10-02": 11.0}))
     r = {x["date"]: x for x in csv.DictReader((tmp_path / "n.csv").open())}["2026-10-05"]
-    assert r["nav"] == "" and r["usdnok"] == ""
+    assert r["nav"] == "" and r["usdnok"] == "" and r["fx_kilde"] == ""
+    # kursen kommer senere: raden fylles med Norges Banks kurs for datoen
+    run(tmp_path, "2026-10-06", tk("ABC", close=120, d="2026-10-05"), usd=10.0, bench=bench({"2026-10-05": 11.5, "2026-10-06": 11.6}))
+    r = {x["date"]: x for x in csv.DictReader((tmp_path / "n.csv").open())}["2026-10-05"]
+    assert float(r["usdnok"]) == 11.5 and r["fx_kilde"] == "norges_bank" and r["nav"] != ""
 
 
 def _gap_logs(tmp_path, skip=None):
@@ -710,3 +742,67 @@ def test_p33_utledede_dager_er_ikke_kjoringer_pa_testsidene():
         assert not (set(d["dates"]) & set(P.DERIVE_DAYS)) and len(d["dates"]) == n_all - 0 and d["dates"][-1] == "2026-12-07"
         assert [x for x in TB.no_run_dates(d, "2026-12-07") if x in P.DERIVE_DAYS] == [x for x in P.DERIVE_DAYS]
     assert len(_nav_rows("portfolio_hoy_risiko_v1_nav.csv")) == 28           # 23 kjøringer + 5 utledede
+
+
+def test_p34_alle_fills_price_date_strengt_etter_ordrens_signal_price_date():
+    """Fast regel for alle bøker: fillens price_date er strengt etter ordrens price_date (sluttkursen signalet bygger på; er den tom,
+    signaldatoen). Hver fill har en ordre."""
+    import csv
+    n = 0
+    for f in sorted(_logs_dir().glob("portfolio*_trades.csv")):
+        rows = list(csv.DictReader(f.open()))
+        orders = {r["order_id"]: r for r in rows if r["event"] == "order"}
+        for r in rows:
+            if r["event"] != "fill":
+                continue
+            o = orders.get(r["order_id"])
+            assert o, (f.name, r["order_id"], "fill uten ordre")
+            ref = o["price_date"] or o["signal_date"]
+            assert r["price_date"] > ref, (f.name, r["order_id"], r["ticker"], r["price_date"], ref)
+            n += 1
+    assert n == 147        # hoy 73 + kontroll 74 (rules_v1 har ingen trades-fil)
+    assert {p.name for p in _logs_dir().glob("portfolio*_trades.csv")} >= {"portfolio_hoy_risiko_v1_trades.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv"}
+
+
+def test_p34b_step_fyller_aldri_pa_signalets_egen_sluttkurs(tmp_path):
+    import csv
+    from tests.test_portfolio import run, tk
+    run(tmp_path, "2026-10-01", tk("ABC.OL", close=100, d="2026-10-01"))
+    run(tmp_path, "2026-10-02", tk("ABC.OL", close=101, d="2026-10-02"))
+    rows = list(csv.DictReader((tmp_path / "t.csv").open()))
+    o = next(r for r in rows if r["event"] == "order")
+    f = next(r for r in rows if r["event"] == "fill")
+    assert f["price_date"] > (o["price_date"] or o["signal_date"])
+
+
+def test_p35_tech_intradag_fills_logget_som_avvik_uendret_og_ikke_vist_pa_siden():
+    import csv
+    from signaltool import graf0612 as G
+    from signaltool import testbooks_page as TB
+    from signaltool import portfolio_books as B
+    logs = _logs_dir()
+    dev = [r for r in csv.DictReader((logs / "portfolio_deviations.csv").open()) if r["kind"] == "intradag_fill"]
+    assert [(r["book_id"], r["order_id"], r["ticker"], r["side"], r["order_run"], r["fill_run"]) for r in dev] == [
+        ("kontroll_tilfeldig_v1", "2026-10-29-0001", "TECH.OL", "buy", "2026-10-29", "2026-10-30"),
+        ("kontroll_tilfeldig_v1", "2026-10-30-0018", "TECH.OL", "sell", "2026-10-30", "2026-11-02")]
+    assert "1,835" in dev[0]["note"] and "1,90" in dev[0]["note"] and "2,00" in dev[1]["note"] and "2,17" in dev[1]["note"]
+    assert list(csv.DictReader((logs / "portfolio_deviations.csv").open()).fieldnames) == B.D_COLS            # samme format som eksisterende rader
+    fills = {(r["order_id"], r["price"]) for r in P._read(logs / "portfolio_kontroll_tilfeldig_v1_trades.csv") if r["event"] == "fill"}
+    assert ("2026-10-29-0001", "1.835") in fills and ("2026-10-30-0018", "2.0") in fills                       # fillene er uendret
+    # siden viser dem ikke: ingen sidemodul leser avviksfila, og HTML for porteføljene/testbøkene har ingen avvik
+    import re
+    from pathlib import Path
+    mods = [p.name for p in (logs.parent / "signaltool").glob("*.py") if "portfolio_deviations" in p.read_text() or "STATIC_DEVIATIONS" in p.read_text()]
+    assert mods == ["portfolio_books.py"], mods
+    d = TB.book_data("kontroll_tilfeldig_v1")
+    h = TB.book_card(d, d["dates"], today="2026-12-07") + G.portfolio_html(G.portfolio_data(), "07.12 14:00")
+    assert "intradag" not in h.lower() and "TECH.OL" not in h and "1,835" not in h
+
+
+def test_p35b_avvikene_skrives_idempotent_pa_kopi(tmp_path):
+    import shutil
+    from signaltool import portfolio_books as B
+    for f in _logs_dir().glob("portfolio_*.csv"):
+        shutil.copy(f, tmp_path / f.name)
+    before = (tmp_path / "portfolio_deviations.csv").read_bytes()
+    assert B.log_late_fills(tmp_path) == [] and (tmp_path / "portfolio_deviations.csv").read_bytes() == before

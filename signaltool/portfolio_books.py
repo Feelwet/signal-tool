@@ -198,6 +198,15 @@ STATIC_DEVIATIONS = [
      "order_run": "2026-11-16", "fill_run": "", "missed_runs": "", "n_missed": "",
      "note": ("Samme avvik som hoy_risiko_v1 cands-2026-11-16: kandidatrad uten NAV/handler. universe_n=45 (begge bøker samme tall). "
               "Siste fullførte univers er 29 (11.11). Kontrollfills fra før 16.11 er ikke rullert tilbake.")},
+    # AnalBot 07.12: fills der prisen ikke er Yahoos sluttkurs for price_date (intradagspris). Fillene er uendret; kun avviket er logget.
+    {"date": "2026-12-07", "book_id": "kontroll_tilfeldig_v1", "kind": "intradag_fill", "order_id": "2026-10-29-0001",
+     "ticker": "TECH.OL", "side": "buy", "order_run": "2026-10-29", "fill_run": "2026-10-30", "missed_runs": "", "n_missed": "",
+     "note": ("fill-pris 1,835 mot Yahoo-sluttkurs 1,90 for 2026-10-30 (−3,42 %): intradagspris, ikke sluttkurs. Fillen er uendret; "
+              "ikke vist på siden. Revisjon: logs/archive/portfolio_fills_audit_0712.csv")},
+    {"date": "2026-12-07", "book_id": "kontroll_tilfeldig_v1", "kind": "intradag_fill", "order_id": "2026-10-30-0018",
+     "ticker": "TECH.OL", "side": "sell", "order_run": "2026-10-30", "fill_run": "2026-11-02", "missed_runs": "", "n_missed": "",
+     "note": ("fill-pris 2,00 mot Yahoo-sluttkurs 2,17 for 2026-11-02 (−7,83 %): intradagspris, ikke sluttkurs. Fillen er uendret; "
+              "ikke vist på siden. Revisjon: logs/archive/portfolio_fills_audit_0712.csv")},
 ]
 
 

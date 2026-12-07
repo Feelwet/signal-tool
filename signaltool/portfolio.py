@@ -22,8 +22,10 @@ NAV = LOGS / "portfolio_nav.csv"
 T_COLS = ["rules_version", "event", "order_id", "run_date", "signal_date", "ticker", "side", "reason", "price_date", "price",
           "currency", "fx", "shares", "nok_value", "cost_nok", "fx_effect_nok", "pnl_nok"]
 N_COLS = ["rules_version", "date", "nav", "nav_v0", "cash", "n_open", "usdnok", "osebx", "spx", "w_ose", "w_us", "bench_index",
-          "usdnok_v0", "kilde"]
-# usdnok = Yahoo-sluttkurs NOK=X for raddatoen (usdnok_v0 = kjøretidskursen som sto der før 07.12). kilde = «utledet» for dager uten kjøring.
+          "usdnok_v0", "kilde", "fx_kilde"]
+# usdnok = Norges Banks offisielle USD/NOK for raddatoen (logs/portfolio_fx_norgesbank.csv); fx_kilde = norges_bank, eller fx_forrige når
+# Norges Bank ikke publiserte for datoen (forrige publiserte kurs). usdnok_v0 = kjøretidskursen som sto der før 07.12.
+# kilde = «utledet» for dager uten kjøring.
 
 
 def is_us(t: str) -> bool:
@@ -160,8 +162,10 @@ def last_closes(path: Path = CLOSES) -> dict:
 BACKFILL = "portfolio_closes_backfill.csv"
 BF_COLS = ["date", "ticker", "close", "price_date", "source", "ref_date", "replaces"]
 REPLACE_SRC = "yahoo_close_0712"   # erstatter en intradag-/øyeblikkskurs i closes-loggen (originalen står uendret + i logs/archive); `replaces` = gammel kurs
-FX_SYM = "NOK=X"
-# Hverdager uten kjøring (nattkjøringen feilet; portfolio_deviations.csv). NAV utledes for dem fra fyllingene (price_date) og sluttkurser:
+FX_SYM = "NOK=X"          # Yahoo-FX: bare historikk fra forrige runde (backfill-filen); brukes ikke lenger til NAV
+FX_FILE = "portfolio_fx_norgesbank.csv"
+FX_COLS = ["date", "usdnok", "source", "series", "fetched"]
+# Hverdager uten kjøring (nattkjøringen feilet; se avviksloggen). NAV utledes for dem fra fyllingene (price_date) og sluttkurser:
 # kilde=utledet i NAV-loggene (hoy_risiko_v1 og kontroll_tilfeldig_v1). Ingen signaler, ordre eller fyllinger fylles inn.
 DERIVE_DAYS = ("2026-11-12", "2026-11-13", "2026-11-16", "2026-11-19", "2026-11-20")
 
@@ -213,12 +217,44 @@ def bench_on(closes: dict, D: str) -> dict:
     return {"osebx": o, "spx": s}
 
 
+def fx_rates(logs: Path) -> dict:
+    """Lagrede Norges Bank USD/NOK-kurser {dato: kurs} (logs/portfolio_fx_norgesbank.csv)."""
+    return {r["date"]: _f(r.get("usdnok")) for r in _read(Path(logs) / FX_FILE) if r.get("date") and _f(r.get("usdnok"))}
+
+
+def fx_lookup(rates: dict, D: str) -> tuple[float | None, str | None]:
+    """(kurs, fx_kilde) for D: Norges Banks kurs for D (norges_bank), ellers forrige publiserte kurs når D ligger inne i serien
+    (norsk helligdag; fx_forrige). D etter siste publiserte kurs: ingen kurs (None) – venter, ingen gjetning."""
+    if D in rates:
+        return rates[D], "norges_bank"
+    if rates and D < max(rates):
+        prev = [d for d in rates if d < D]
+        if prev:
+            return rates[max(prev)], "fx_forrige"
+    return None, None
+
+
+def fx_series(rates: dict) -> tuple[dict, dict]:
+    """({hverdag: kurs}, {hverdag: fx_kilde}) fra første til siste publiserte dato (helg uten rad)."""
+    from datetime import date, timedelta
+    if not rates:
+        return {}, {}
+    x, end, r, k = date.fromisoformat(min(rates)), date.fromisoformat(max(rates)), {}, {}
+    while x <= end:
+        if x.weekday() < 5:
+            v, kind = fx_lookup(rates, x.isoformat())
+            if v is not None:
+                r[x.isoformat()], k[x.isoformat()] = v, kind
+        x += timedelta(days=1)
+    return r, k
+
+
 def usdnok_on(logs: Path) -> dict:
-    """USDNOK per sluttkursdato = Yahoo-sluttkurs NOK=X (closes-logg + backfill). Finnes ingen slik kurs (stub-logger i tester):
-    gammel regel, nav-radens usdnok overskrevet av USD-fyllingens fx på samme price_date."""
-    daily = close_map(logs / "portfolio_closes.csv").get(FX_SYM)
+    """USDNOK per sluttkursdato = Norges Banks offisielle kurs (forrige publiserte kurs på norske helligdager: fx_forrige). Finnes ingen
+    lagret serie (stub-logger i tester): gammel regel, nav-radens usdnok overskrevet av USD-fyllingens fx på samme price_date."""
+    daily = fx_series(fx_rates(logs))[0]
     if daily:
-        return dict(daily)
+        return daily
     out = {}
     for name in ("portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
         for r in _read(logs / name):
@@ -270,7 +306,7 @@ def mark_on(s: dict, closes: dict, D: str, usdnok: float | None, fx: dict | None
         else:
             rate = _f(p.get("fx")) or _rate(cur, usdnok, fx)
         if not rate:
-            missing.append(t if not strict_fx or cur != "USD" else f"{t}(NOK=X)")
+            missing.append(t if not strict_fx or cur != "USD" else f"{t}(USDNOK)")
             continue
         nok = p["shares"] * c * rate
         nav += nok
@@ -526,8 +562,17 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
                 u, d = _f(r.get("fx")), r.get("price_date")
                 if u and d:
                     fxmap[d] = u
+        fx_kinds = {}
     else:
-        fxmap = dict(closes.get(FX_SYM) or {})
+        # Norges Banks kurs per dato (lagret fil + nye datoer fra henting). Nye datoer legges i filen (aldri endring av gamle).
+        nb = fx_rates(logs)
+        add = {d: v for d, v in ((bench or {}).get("fx_nb") or {}).items() if d not in nb and v}
+        if add:
+            from datetime import date as _d
+            _append(logs / FX_FILE, FX_COLS, [{"date": d, "usdnok": repr(v), "source": "norges_bank", "series": "EXR/B.USD.NOK.SP",
+                                               "fetched": _d.today().isoformat()} for d, v in sorted(add.items())])
+            nb.update(add)
+        fxmap, fx_kinds = fx_series(nb)
     existing = {r["date"]: r for r in _read(nav_path)}
     # I dag, datoer med fylling (tilbakelegg når kurs finnes), og rader med tom nav. Aldri helg.
     fill_dates = {r.get("price_date") for r in all_trades if r.get("event") == "fill" and r.get("price_date") and r["price_date"] <= today}
@@ -561,9 +606,10 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
         b_ose, b_spx = bm["osebx"], bm["spx"]
         bi = _next_bench(prev_complete, {"osebx": b_ose, "spx": b_spx}, w_ose, w_us) if (b_ose and b_spx) else None
         usd = (_f((old or {}).get("usdnok")) or fxmap.get(D) or usdnok) if legacy_fx else fxmap.get(D)
+        fxk = "" if legacy_fx else fx_kinds.get(D, "")
         row = {"rules_version": RULES_VERSION, "date": D, "nav": nav, "nav_v0": (old or {}).get("nav_v0", ""),
                "cash": round(st["cash"], 2), "n_open": len(st["open"]), "usdnok": usd,
-               "osebx": b_ose, "spx": b_spx, "w_ose": round(w_ose, 4), "w_us": round(w_us, 4), "bench_index": bi}
+               "osebx": b_ose, "spx": b_spx, "w_ose": round(w_ose, 4), "w_us": round(w_us, 4), "bench_index": bi, "fx_kilde": fxk}
         _write_nav_row(nav_path, row)
         if bi is not None:
             prev_complete = row
@@ -577,7 +623,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
             "nav_v0": old.get("nav_v0", ""), "cash": round(st_t["cash"], 2),
             "n_open": len(st_t["open"]), "usdnok": (_f(old.get("usdnok")) or fxmap.get(today) or usdnok) if legacy_fx else fxmap.get(today),
             "osebx": "", "spx": "", "w_ose": old.get("w_ose", ""), "w_us": old.get("w_us", ""),
-            "bench_index": "",
+            "bench_index": "", "fx_kilde": "" if legacy_fx else fx_kinds.get(today, ""),
         })
     return s
 
@@ -598,10 +644,13 @@ def fetch_market() -> tuple[float | None, dict]:
         for sym, proxy in (("OSEBX.OL", "OSEBX.OL"), ("^GSPC", "SPY")):
             if sym in raw:
                 hist[sym] = {str(i)[:10]: float(v) for i, v in raw[sym].dropna().items() if CB.ok(proxy, str(i)[:10])}
-        if "NOK=X" in raw:     # valuta: bare ferdige dager (dagens bar er ikke lukket)
-            from datetime import date as _date
-            hist[FX_SYM] = {str(i)[:10]: float(v) for i, v in raw["NOK=X"].dropna().items() if str(i)[:10] < _date.today().isoformat()}
         out["hist"] = hist
+        try:   # Norges Banks offisielle USD/NOK (siste 21 dager); mangler: USD-posisjoner uten kurs -> tom nav, ingen gjetning
+            from datetime import date as _date, timedelta as _td
+            from . import norgesbank
+            out["fx_nb"] = norgesbank.fetch((_date.today() - _td(days=21)).isoformat(), _date.today().isoformat())
+        except Exception as ex:
+            log.warning("norges bank fx: %s", ex)
         return usd, out
     except Exception as ex:
         log.warning("portfolio market data: %s", ex)

@@ -228,11 +228,11 @@ def _closes_px(logs: Path) -> dict[str, dict[str, float]]:
 
 
 def _usdnok_on(logs: Path) -> dict[str, float]:
-    """USDNOK per dato = Yahoo-sluttkurs NOK=X (closes + backfill). Uten slike kurser (stub-logger): NAV-radens usdnok, deretter fyllingens fx."""
+    """USDNOK per dato = Norges Banks offisielle kurs (fx_forrige på norske helligdager). Uten lagret serie (stub-logger): NAV-radens usdnok, deretter fyllingens fx."""
     from . import portfolio as P
-    daily = P.close_map(logs / "portfolio_closes.csv").get(P.FX_SYM)
+    daily = P.fx_series(P.fx_rates(logs))[0]
     if daily:
-        return dict(daily)
+        return daily
     out: dict[str, float] = {}
     for name in ("portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
         for r in _read(logs / name):
@@ -263,7 +263,7 @@ def marked_rows(book: str, logs: Path, start: str = PF_START,
     corr = P.load_corrections(logs / "portfolio_corrections.csv")
     closes = _closes_px(logs) if closes is None else closes
     fxmap = _usdnok_on(logs) if fxmap is None else fxmap
-    daily_fx = bool(P.close_map(logs / "portfolio_closes.csv").get(P.FX_SYM))
+    daily_fx = bool(P.fx_rates(logs))
     dates = sorted({d for m in closes.values() for d in m if d >= start})
     rows = [{"dato": start, "nav": float(P.RULES["start_nok"]), "cash": float(P.RULES["start_nok"]), "pos": []}]
     fills_all = [t for t in trades if t.get("event") == "fill"]
@@ -326,7 +326,7 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
     Graf og tabell kuttes på siste dato der alle bøker har komplett nav (ikke tom)."""
     from . import portfolio as P
     closes, fxmap = _closes_px(logs), _usdnok_on(logs)
-    daily_fx = bool(closes.get(P.FX_SYM))
+    daily_fx = bool(P.fx_rates(logs))
     corr = P.load_corrections(logs / "portfolio_corrections.csv")
 
     def complete(rows):
