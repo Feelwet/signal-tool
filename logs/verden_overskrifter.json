@@ -1,35 +1,34 @@
 {
- "hentet": "2026-12-07T23:12:04+0100",
- "dato": "2026-12-07",
+ "hentet": "2026-12-08T00:13:41+0100",
+ "dato": "2026-12-08",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (2674) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (1167) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "ok (6657 i 95d-uttrekket)",
-  "Norges Bank": "ok (5)"
+  "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
    "tema": "conflict_defense",
-   "antall": 97
+   "antall": 93
   },
   {
    "tema": "mideast_energy",
-   "antall": 96
+   "antall": 83
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 40
+   "antall": 32
   },
   {
    "tema": "tariffs_trade",
-   "antall": 23
+   "antall": 24
   },
   {
    "tema": "risk_off_haven",
-   "antall": 22
+   "antall": 19
   },
   {
    "tema": "nordic_arctic",
@@ -41,7 +40,7 @@
   },
   {
    "tema": "rare_earths_semis",
-   "antall": 3
+   "antall": 2
   },
   {
    "tema": "elections_political",
@@ -50,11 +49,100 @@
  ],
  "saker": [
   {
-   "tittel": "Iran says 3 oil tankers struck mines in the Strait of Hormuz, and other Mideast news",
-   "url": "http://www.reflector.com/news/national/iran-says-3-oil-tankers-struck-mines-in-the-strait-of-hormuz-and-other-mideast/article_fbc9ed9c-d72f-5daf-a13d-f15e46fae709.html",
+   "tittel": "Britain to supply Ukraine more long range missiles: PM Burnham",
+   "url": "https://dailypioneer.com/world/britain-to-supply-ukraine-more-long-range-missiles-pm-burnham",
    "kilde": "GDELT",
-   "domene": "reflector.com",
-   "publisert": "2026-12-07T22:15:00Z",
+   "domene": "dailypioneer.com",
+   "publisert": "2026-12-07T22:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "Taiwan mulls tighter chip export controls amid US efforts to curb shipments to China",
+   "url": "https://dailypioneer.com/world/taiwan-mulls-tighter-chip-export-controls-amid-us-efforts-to-curb-shipments-to-china",
+   "kilde": "GDELT",
+   "domene": "dailypioneer.com",
+   "publisert": "2026-12-07T22:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Iran says four oil tankers on fire in Strait of Hormuz",
+   "url": "https://www.canberratimes.com.au/story/9404926/iran-says-four-oil-tankers-on-fire-in-strait-of-hormuz/",
+   "kilde": "GDELT",
+   "domene": "canberratimes.com.au",
+   "publisert": "2026-12-07T22:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Vance says Nvidia CEO not under investigation, urges stronger export controls",
+   "url": "https://www.chinatechnews.com/2026/12/08/134530-vance-says-nvidia-ceo-not-under-investigation-urges-stronger-export-controls",
+   "kilde": "GDELT",
+   "domene": "chinatechnews.com",
+   "publisert": "2026-12-07T22:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "ADAPTIVE INDOMITABLE UKRAINE: Drapatyi, Sirskyi & Zaluzhnyi United in Their View of How Ukraine Ends the War. Their United Stance is Another Defeat for Putin",
+   "url": "https://www.dailykos.com/stories/2026/12/7/800138894/community/adaptive-indomitable-ukraine/",
+   "kilde": "GDELT",
+   "domene": "dailykos.com",
+   "publisert": "2026-12-07T22:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "In London, Zelensky urges US to be decisive on Ukraine",
+   "url": "https://www.sowetan.co.za/news/world/2026-12-07-zelensky-says-russia-wants-to-destroy-uks-financial-centre/",
+   "kilde": "GDELT",
+   "domene": "sowetan.co.za",
+   "publisert": "2026-12-07T22:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "Iran says 3 oil tankers struck mines in the Strait of Hormuz, and other Mideast news",
+   "url": "https://www.union-bulletin.com/news/national/iran-says-3-oil-tankers-struck-mines-in-the-strait-of-hormuz-and-other-mideast/article_53589363-ac13-5b1f-a6c5-05de35a3d356.html",
+   "kilde": "GDELT",
+   "domene": "union-bulletin.com",
+   "publisert": "2026-12-07T22:45:00Z",
    "tema": "mideast_energy",
    "temaer": [
     "mideast_energy",
@@ -196,37 +284,6 @@
    "matchede_ord": [
     "ukraine",
     "missile"
-   ]
-  },
-  {
-   "tittel": "Iran says four oil tankers on fire in Strait of Hormuz",
-   "url": "https://www.standard.net.au/story/9404926/iran-says-four-oil-tankers-on-fire-in-strait-of-hormuz/",
-   "kilde": "GDELT",
-   "domene": "standard.net.au",
-   "publisert": "2026-12-07T22:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "In London, Zelensky urges US to be decisive on Ukraine",
-   "url": "https://www.timeslive.co.za/news/world/2026-12-07-zelensky-says-russia-wants-to-destroy-uks-financial-centre/",
-   "kilde": "GDELT",
-   "domene": "timeslive.co.za",
-   "publisert": "2026-12-07T22:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine"
    ]
   },
   {
@@ -727,22 +784,6 @@
    ]
   },
   {
-   "tittel": "UK to send more Storm Shadow missiles to Ukraine as Zelensky visits London",
-   "url": "https://en.mercopress.com/2026/12/07/uk-to-send-more-storm-shadow-missiles-to-ukraine-as-zelensky-visits-london",
-   "kilde": "GDELT",
-   "domene": "mercopress.com",
-   "publisert": "2026-12-07T21:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine",
-    "missile"
-   ]
-  },
-  {
    "tittel": "Houthis strike skyscraper in Saudi Arabia's capital",
    "url": "https://morningstaronline.co.uk/article/saudi-skyscraper-hit-yemens-houthis",
    "kilde": "GDELT",
@@ -754,22 +795,6 @@
    ],
    "matchede_ord": [
     "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "UK to provide more Storm Shadow missiles to Ukraine as Zelensky meets PM and Prince William",
-   "url": "https://tert.am/en/news/2026/12/07/Andy%20Burnham/4293064",
-   "kilde": "GDELT",
-   "domene": "tert.am",
-   "publisert": "2026-12-07T21:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine",
-    "missile"
    ]
   },
   {
@@ -1507,34 +1532,6 @@
    ]
   },
   {
-   "tittel": "First Tranche Of US Trade Deal Soon, Canada Talks Advancing: Goyal",
-   "url": "https://www.businessworld.in/article/first-tranche-of-us-trade-deal-soon-canada-talks-advancing-goyal-636931",
-   "kilde": "GDELT",
-   "domene": "businessworld.in",
-   "publisert": "2026-12-07T07:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Auto sector lobbies Joly, urges for swift U.S. trade deal: 'the current situation is not sustainable' - The Hill Times",
-   "url": "https://www.hilltimes.com/2026/12/07/auto-sector-urges-for-swift-u-s-trade-deal-the-current-situation-is-not-sustainable/528755/",
-   "kilde": "GDELT",
-   "domene": "hilltimes.com",
-   "publisert": "2026-12-07T07:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Where does Carney really stand on nuclear weapons? - The Hill Times",
    "url": "https://www.hilltimes.com/2026/12/07/where-does-carney-really-stand-on-nuclear-weapons/528896/",
    "kilde": "GDELT",
@@ -1603,34 +1600,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "Compute Cold War: Beijing Shrugs Off Cloud Crackdown, But Goldman Says MATCH Act Would Unleash Rare Earth Card",
-   "url": "http://www.zerohedge.com/markets/compute-cold-war-beijing-shrugs-cloud-crackdown-goldman-says-match-act-would-unleash-rare",
-   "kilde": "GDELT",
-   "domene": "zerohedge.com",
-   "publisert": "2026-12-06T23:00:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Arkansas governor declares state of emergency after tornado and storms",
-   "url": "https://kyma.com/news/top-stories/2026/12/06/arkansas-governor-declares-state-of-emergency-after-tornado-and-storms/",
-   "kilde": "GDELT",
-   "domene": "kyma.com",
-   "publisert": "2026-12-06T23:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
    ]
   }
  ]
