@@ -111,7 +111,7 @@ def test_portefolje_html_graf_tekst_og_tabell(tmp_path):
     assert "rules_v1: 0 handler siden 29.10" in h and "0 handler ennå" in h
     assert h.index("pf6-fig") < h.index("pf6-note") < h.index("pf6-t")                     # rett under grafen, ikke bak ⓘ
     assert "<th>Portefølje</th><th>Verdi</th><th>Siden start</th><th>Største fall</th><th class=\"pf6-ap\">Åpne</th><th>Handler</th>" in h
-    assert "Høy risiko" in h and "Kontroll (tilfeldig)" in h and 'title="bench_index">Indeks' in h
+    assert "Høy risiko" in h and "Kontroll (tilfeldig)" in h and f'title="bench_index">{G.E(G.PF_CMP)}' in h
     assert ".pf6-plot{position:relative;height:200px" in G.CSS and ".pf6-plot{height:320px}" in G.CSS and ".pf6{max-width:840px}" in G.CSS
     assert "height:44px" in G.CSS.split(".pf6-t th,.pf6-t td{", 1)[1].split("}", 1)[0]
     assert ".pf6-note{margin:4px 0 0;font-size:13px" in G.CSS

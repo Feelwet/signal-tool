@@ -1,4 +1,4 @@
-"""UxBot 07.12: sju avvik + fire rester (løs brikke, forklaring 1280, trykkflater 390/1280)."""
+"""UxBot/AnalBot 07.12: navn (Sammenligning), forklaringsrad, NAV-merking og trykkflater."""
 import re
 
 from signaltool import graf0612 as G
@@ -14,8 +14,8 @@ def test_p1_forklaring_stiler_og_forste_xmerke():
     # forklaringsrad over grafen, tre elementer med linjeprøve
     assert h.index("pf6-leg") < h.index("pf6-plot")
     items = re.findall(r'class="pf6-sw pf6-sw-(\w+)"[^>]*>.*?</svg><span>([^<]+)</span>', h, re.S)
-    assert items == [("solid", "Høy risiko"), ("dash", "Kontroll (tilfeldig)"), ("dot", "Indeks")]
-    # stiler også på selve linjene (Høy risiko hel, Kontroll stiplet, Indeks prikket)
+    assert items == [("solid", "Høy risiko"), ("dash", "Kontroll (tilfeldig)"), ("dot", G.E(G.PF_CMP))]
+    # stiler også på selve linjene (Høy risiko hel, Kontroll stiplet, Sammenligning prikket)
     def dash(k):
         tag = re.search(rf'<polyline class="pf6-l" data-k="{k}"[^>]*>', h).group(0)
         m = re.search(r'stroke-dasharray="([^"]+)"', tag)
@@ -36,7 +36,7 @@ def test_p2_visningsnavn_apne_og_handler_fra_2910():
     h = G.portfolio_html(d, "28.11 15:19")
     assert re.search(r'<td title="hoy_risiko_v1">Høy risiko</td>', h)
     assert re.search(r'<td title="kontroll_tilfeldig_v1">Kontroll \(tilfeldig\)</td>', h)
-    assert re.search(r'<td title="bench_index">Indeks</td>', h)
+    assert f'<td title="bench_index">{G.E(G.PF_CMP)}</td>' in h
     assert re.search(r'<td title="rules_v1">rules_v1</td>', h)
     assert "overflow-wrap:anywhere" not in G.CSS.split(".pf6-t th,.pf6-t td{", 1)[1]
     assert "hyphens:none" in G.CSS
@@ -139,20 +139,17 @@ def test_p8_ingen_los_rund_brikke():
     assert ".pf6-box:not([hidden]){display:flex}" in G.CSS
 
 
-def test_p9_forklaringsrad_skjult_ved_1280():
-    # HTML har raden (vises ved 390); CSS skjuler den bare fra 769 px. Navn ved linjeslutt består.
+def test_p9_forklaringsrad_synlig_begge_og_tabell_to_linjer():
+    # Forklaringsrad vises ved 390 og 1280 (ikke lenger display:none fra 769). Navn ved linjeslutt bare 1280.
     h = G.portfolio_html(G.portfolio_data(), "28.11 15:19")
     assert "pf6-leg" in h and "pf6-ends" in h
-    assert "@media(min-width:769px)" in G.CSS
-    desk = G.CSS.split("@media(min-width:769px)", 2)[2] if G.CSS.count("@media(min-width:769px)") >= 2 else G.CSS.split("@media(min-width:769px)")[-1]
-    # siste 769-blokk i G.CSS er porteføljegrafen
-    block = G.CSS.split("@media(min-width:769px){.pf6-plot")[1].split("}", 1)[0] + G.CSS.split("@media(min-width:769px){.pf6-plot")[1].split("}", 1)[1][:400]
-    assert ".pf6-leg{display:none}" in block
-    assert ".pf6-ends{display:block" in block
-    # ved 390 skal raden fortsatt vises (ingen display:none utenfor 769-blokken)
-    before = G.CSS.split("@media(min-width:769px){.pf6-plot")[0]
-    assert ".pf6-leg{display:none}" not in before
-    assert ".pf6-leg{" in before and "display:flex" in before.split(".pf6-leg{", 1)[1].split("}", 1)[0]
+    assert ".pf6-leg{display:none}" not in G.CSS
+    assert ".pf6-ends{display:none}" in G.CSS and ".pf6-ends{display:block" in G.CSS
+    assert ".pf6-leg li:last-child{flex:1 0 100%" in G.CSS   # 390: linje 2 = Sammenligning
+    # tabell: fullt navn, opptil 2 linjer, ingen orddeling eller ellipse
+    assert "hyphens:none" in G.CSS.split(".pf6-t th:first-child,.pf6-t td:first-child{", 1)[1].split("}", 1)[0]
+    name_css = G.CSS.split(".pf6-t th:first-child,.pf6-t td:first-child{", 1)[1].split("}", 1)[0]
+    assert "white-space:normal" in name_css and "ellipsis" not in name_css and "max-height:32px" in name_css
 
 
 def test_p10_trykkflater_390_info_og_treffrate():
@@ -183,3 +180,44 @@ def test_p11_trykkflater_1280_polstring_uten_radhoyde():
     assert ".n6-ch .n6-i{" in d and "width:24px" in d.split(".n6-ch .n6-i{")[1][:180]
     assert "height:24px" in d.split(".n6-ch .n6-i{")[1][:180]
     assert "min-height:48px!important" in d and "max-height:64px!important" in d
+
+
+# ---------------------------------------------------------------- A–C: navn, merking
+def test_p12_sammenligning_overalt_ingen_indeks_som_visningsnavn():
+    h = G.portfolio_html(G.portfolio_data(), "28.11 15:19")
+    assert G.E(G.PF_CMP) in h and G.PF_CMP_SHORT in h
+    assert "Indeks" not in h
+    # forklaringsrad, tabell, kortform + fullt navn i title på linjeslutt
+    assert re.search(r'class="pf6-sw pf6-sw-dot".*?</svg><span>' + re.escape(G.E(G.PF_CMP)) + r'</span>', h, re.S)
+    assert f'<td title="bench_index">{G.E(G.PF_CMP)}</td>' in h
+    assert re.search(r'class="pf6-end"[^>]*title="' + re.escape(G.E(G.PF_CMP)) + r'">' + re.escape(G.PF_CMP_SHORT) + r' ', h)
+
+
+def test_p13_siste_rad_price_date_er_sidens_dato():
+    """Ingen frosne tall: alle posisjoner på siste merkede rad har price_date lik datoen siden viser."""
+    d = G.portfolio_data()
+    per = d["sluttkurs_per"]
+    assert per and re.fullmatch(r"\d{4}-\d{2}-\d{2}", per)
+    assert d["bøker"]["hoy_risiko_v1"]["serie"][-1]["dato"] == per
+    assert d["bøker"]["kontroll_tilfeldig_v1"]["serie"][-1]["dato"] == per
+    assert all(p["dato"] <= per for p in d["bøker"]["hoy_risiko_v1"]["serie"])
+    merker = d["siste_merker"]
+    assert merker["hoy_risiko_v1"] and merker["kontroll_tilfeldig_v1"]
+    for book, pos in merker.items():
+        assert pos, book
+        for p in pos:
+            assert p["price_date"] == per, (book, p["ticker"], p["price_date"], per)
+
+
+def test_p14_nav_er_kontanter_pluss_posisjoner():
+    """NAV == kontanter + sum(antall × kurs) med avvik < 0,01 % for hver merket rad. Ingen frosne tall."""
+    d = G.portfolio_data()
+    assert d["nav_rader"]
+    for book, rows in d["nav_rader"].items():
+        assert rows and rows[0]["dato"] == d["start"]
+        for r in rows:
+            calc = r["cash"] + sum(p["nok"] for p in r["pos"])
+            if r["nav"] == 0:
+                assert abs(calc) < 1e-6
+                continue
+            assert abs(calc - r["nav"]) / abs(r["nav"]) < 0.0001, (book, r["dato"], r["nav"], calc)

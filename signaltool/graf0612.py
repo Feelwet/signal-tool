@@ -190,7 +190,10 @@ def tema_html(recs: list[dict]) -> str:
 # ---------------------------------------------------------------- C: papirporteføljer
 PF_START = "2026-10-29"
 PF_BOOKS = (("hoy_risiko_v1", "Høy risiko", "solid"), ("kontroll_tilfeldig_v1", "Kontroll (tilfeldig)", "dash"))
-PF_LABEL = {"hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll (tilfeldig)", "indeks": "Indeks", "rules_v1": "rules_v1"}
+PF_CMP = "Sammenligning (OSEBX/S&P vektet som porteføljen)"
+PF_CMP_SHORT = "Sammenligning"
+PF_LABEL = {"hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll (tilfeldig)", "indeks": PF_CMP, "rules_v1": "rules_v1"}
+PF_SHORT = {"hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll (tilfeldig)", "indeks": PF_CMP_SHORT, "rules_v1": "rules_v1"}
 PF_TECH = {"hoy_risiko_v1": "hoy_risiko_v1", "kontroll_tilfeldig_v1": "kontroll_tilfeldig_v1", "indeks": "bench_index", "rules_v1": "rules_v1"}
 PF_DASH = {"solid": "", "dash": ' stroke-dasharray="7 5"', "dot": ' stroke-dasharray="1.5 4"'}
 PF_INK = {"solid": "#cbd5e1", "dash": "#cbd5e1", "dot": GREY}
@@ -218,6 +221,88 @@ def _norm(rows: list[dict], col: str, start: str) -> list[tuple[str, float, floa
     return [(r["date"], round(100 * _f(r[col]) / b, 4), _f(r[col])) for r in rows]
 
 
+def _closes_px(logs: Path) -> dict[str, dict[str, float]]:
+    """ticker -> price_date -> sluttkurs (siste logging av samme dato vinner)."""
+    out: dict[str, dict[str, float]] = {}
+    for r in _read(logs / "portfolio_closes.csv"):
+        c, t, d = _f(r.get("close")), r.get("ticker"), r.get("price_date")
+        if c and t and d:
+            out.setdefault(t, {})[d] = c
+    return out
+
+
+def _usdnok_on(logs: Path) -> dict[str, float]:
+    """USDNOK per dato: først NAV-radens usdnok, deretter fyllingens fx (sluttkursdatoen)."""
+    out: dict[str, float] = {}
+    for name in ("portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
+        for r in _read(logs / name):
+            u = _f(r.get("usdnok"))
+            if u and r.get("date"):
+                out[r["date"]] = u
+    for key, *_ in PF_BOOKS:
+        for r in _read(logs / f"portfolio_{key}_trades.csv"):
+            if r.get("event") == "fill" and (r.get("currency") or "") == "USD":
+                u, d = _f(r.get("fx")), r.get("price_date")
+                if u and d:
+                    out[d] = u
+    return out
+
+
+def _can_mark(trades: list[dict]) -> bool:
+    return any(r.get("event") == "fill" and r.get("ticker") and _f(r.get("shares")) for r in trades)
+
+
+def marked_rows(book: str, logs: Path, start: str = PF_START,
+                closes: dict | None = None, fxmap: dict | None = None) -> list[dict] | None:
+    """NAV-rader merket med sluttkursen for raddatoen. Mangler kurs for en åpen posisjon: datoen utelates (ikke diktes opp).
+    None når loggen ikke har nok fyllinger til å bygge posisjoner (f.eks. stub i tester)."""
+    trades = _nav_trades(book, logs)
+    if not _can_mark(trades):
+        return None
+    from . import portfolio as P
+    corr = P.load_corrections(logs / "portfolio_corrections.csv")
+    closes = _closes_px(logs) if closes is None else closes
+    fxmap = _usdnok_on(logs) if fxmap is None else fxmap
+    dates = sorted({d for m in closes.values() for d in m if d >= start})
+    rows = [{"dato": start, "nav": float(P.RULES["start_nok"]), "cash": float(P.RULES["start_nok"]), "pos": []}]
+    fills_all = [t for t in trades if t.get("event") == "fill"]
+    for D in dates:
+        fills = [t for t in fills_all if start <= (t.get("price_date") or "") <= D]
+        st = P.state(fills, corr)
+        pos, nav = [], st["cash"]
+        missing = False
+        for t, p in st["open"].items():
+            c = (closes.get(t) or {}).get(D)
+            if c is None:
+                missing = True
+                break
+            fx = 1.0 if (p.get("currency") or "NOK") != "USD" else (fxmap.get(D) or _f(p.get("fx")) or 1.0)
+            nok = p["shares"] * c * fx
+            nav += nok
+            pos.append({"ticker": t, "shares": p["shares"], "close": c, "price_date": D, "fx": fx, "nok": nok})
+        if missing:
+            continue
+        rows.append({"dato": D, "nav": round(nav, 2), "cash": st["cash"], "pos": pos})
+    return rows
+
+
+def _nav_trades(book: str, logs: Path) -> list[dict]:
+    p = logs / ("portfolio_trades.csv" if book == "rules_v1" else f"portfolio_{book}_trades.csv")
+    return _read(p)
+
+
+def _serie_from_marked(rows: list[dict], start: str) -> list[tuple[str, float, float]]:
+    rows = [r for r in rows if r["dato"] >= start and r.get("nav") is not None]
+    if not rows or rows[0]["dato"] != start:
+        return []
+    b = rows[0]["nav"]
+    return [(r["dato"], round(100 * r["nav"] / b, 4), r["nav"]) for r in rows]
+
+
+def _cut(pairs: list[tuple[str, float, float]], end: str) -> list[tuple[str, float, float]]:
+    return [p for p in pairs if p[0] <= end]
+
+
 def max_fall(vals: list[float]) -> float:
     """Største fall fra topp (prosent, ≤ 0) på den normaliserte serien."""
     top, worst = -math.inf, 0.0
@@ -228,33 +313,71 @@ def max_fall(vals: list[float]) -> float:
 
 
 def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
+    """Papirporteføljer til siden. Graf og tabell går ikke lenger enn siste dato der alle åpne posisjoner
+    har sluttkurs for den datoen (ikke dikte opp kurs; ikke bruke en eldre kurs på en nyere rad)."""
+    closes, fxmap = _closes_px(logs), _usdnok_on(logs)
+    marked: dict[str, list[dict] | None] = {key: marked_rows(key, logs, start, closes, fxmap) for key, *_ in PF_BOOKS}
+    complete_sets = []
+    for key, rows in marked.items():
+        if rows:
+            complete_sets.append({r["dato"] for r in rows})
+    # Siste dato der *alle* bøker som kan merkes, har kurs for alle posisjoner.
+    common = set.intersection(*complete_sets) if complete_sets else set()
+    end = max(common) if common else (max((r.get("price_date") or "" for r in _read(logs / "portfolio_closes.csv")), default="") or None)
+
+    def pack(s, last_nav, last_open, handler, kilde, style):
+        if end:
+            s = _cut(s, end)
+        last = s[-1] if s else None
+        return {"stil": style, "serie": [{"dato": d, "norm": v, "nav_kr": kr} for d, v, kr in s],
+                "slutt_norm": last[1] if last else None, "siden_start_pct": round(last[1] - 100, 2) if last else None,
+                "storste_fall_pct": max_fall([v for _, v, _ in s]) if s else None,
+                "verdi_kr": last[2] if last else last_nav, "apne": last_open,
+                "handler": handler, "kilde": kilde}
+
     books = {}
+    nav_rader = {}
     for key, _, style in PF_BOOKS:
-        rows = _nav(key, logs)
-        s = _norm(rows, "nav", start)
-        last = rows[-1] if rows else {}
-        books[key] = {"stil": style, "serie": [{"dato": d, "norm": v, "nav_kr": kr} for d, v, kr in s],
-                      "slutt_norm": s[-1][1] if s else None, "siden_start_pct": round(s[-1][1] - 100, 2) if s else None,
-                      "storste_fall_pct": max_fall([v for _, v, _ in s]) if s else None,
-                      "verdi_kr": _f(last.get("nav")), "apne": int(_f(last.get("n_open")) or 0) if last else None,
-                      "handler": _fills(key, logs, start), "kilde": f"logs/portfolio_{key}_nav.csv (nav), _trades.csv (event=fill)"}
+        raw = _nav(key, logs)
+        if marked[key] and end:
+            rows = [r for r in marked[key] if r["dato"] <= end]
+            s = _serie_from_marked(rows, start)
+            last_open = len(rows[-1]["pos"]) if rows else None
+            last_nav = rows[-1]["nav"] if rows else None
+            nav_rader[key] = rows
+        else:
+            s = _norm(raw, "nav", start)
+            last = raw[-1] if raw else {}
+            last_open = int(_f(last.get("n_open")) or 0) if last else None
+            last_nav = _f(last.get("nav"))
+        books[key] = pack(s, last_nav, last_open, _fills(key, logs, start),
+                          f"logs/portfolio_{key}_nav.csv (nav), _trades.csv (event=fill), merket med sluttkurs for raddatoen",
+                          style)
     hb = _nav("hoy_risiko_v1", logs)
-    bi = _norm(hb, "bench_index", start)
-    kb = _norm(_nav("kontroll_tilfeldig_v1", logs), "bench_index", start)
+    bi = _cut(_norm(hb, "bench_index", start), end) if end else _norm(hb, "bench_index", start)
+    kb = _cut(_norm(_nav("kontroll_tilfeldig_v1", logs), "bench_index", start), end) if end else _norm(_nav("kontroll_tilfeldig_v1", logs), "bench_index", start)
+    # sammenligningslinjen bare på datoer som er med i den merkede serien
+    if common:
+        allow = common
+        bi = [p for p in bi if p[0] in allow]
+        kb = [p for p in kb if p[0] in allow]
     idx = {"stil": "dot", "serie": [{"dato": d, "norm": v} for d, v, _ in bi], "slutt_norm": bi[-1][1] if bi else None,
            "siden_start_pct": round(bi[-1][1] - 100, 2) if bi else None,
            "storste_fall_pct": max_fall([v for _, v, _ in bi]) if bi else None,
            "kilde": "bench_index i logs/portfolio_hoy_risiko_v1_nav.csv, renormalisert til 100 på 29.10",
            "kontroll_bench_index": [{"dato": d, "norm": v} for d, v, _ in kb]}
     rr = _nav("rules_v1", logs)
-    rs = _norm(rr, "nav", start)
-    rules = {"handler": _fills("rules_v1", logs, start), "verdi_kr": _f(rr[-1]["nav"]) if rr else None,
-             "apne": int(_f(rr[-1].get("n_open")) or 0) if rr else None,
+    rs = _cut(_norm(rr, "nav", start), end) if end else _norm(rr, "nav", start)
+    # rules_v1: ingen posisjoner; verdi fra siste rad på eller før sluttkursdatoen
+    rlast = next((r for r in reversed(rr) if (r.get("date") or "") <= (end or "9999")), rr[-1] if rr else None)
+    rules = {"handler": _fills("rules_v1", logs, start), "verdi_kr": _f(rlast["nav"]) if rlast else None,
+             "apne": int(_f(rlast.get("n_open")) or 0) if rlast else None,
              "siden_start_pct": round(rs[-1][1] - 100, 2) if rs else None,
              "storste_fall_pct": max_fall([v for _, v, _ in rs]) if rs else None, "kilde": "logs/portfolio_nav.csv (rules_v1)"}
-    per = max((r.get("price_date") or "" for r in _read(logs / "portfolio_closes.csv")), default="") or None
-    nd = bdays_between(date.fromisoformat(start), date.fromisoformat(per)) if per else None
-    return {"start": start, "sluttkurs_per": per, "handelsdager": nd, "bøker": books, "indeks": idx, "rules_v1": rules}
+    nd = bdays_between(date.fromisoformat(start), date.fromisoformat(end)) if end else None
+    siste = {k: (nav_rader[k][-1]["pos"] if nav_rader.get(k) else []) for k, *_ in PF_BOOKS}
+    return {"start": start, "sluttkurs_per": end, "handelsdager": nd, "bøker": books, "indeks": idx, "rules_v1": rules,
+            "nav_rader": nav_rader, "siste_merker": siste}
 
 
 def _ticks(dates: list[str], k: int) -> list[str]:
@@ -294,7 +417,9 @@ def portfolio_svg(pd_: dict) -> str:
     t4, t6 = _ticks(dates, 4), _ticks(dates, 6)
     labs += "".join(xtick(4, d, i, 4) for i, d in enumerate(t4))
     labs += "".join(xtick(6, d, i, 6) for i, d in enumerate(t6))
-    ends_html = "".join(f'<span class="pf6-end" style="top:{y:.1f}%">{E(PF_LABEL.get(k, k))} {_nb(v)}</span>' for y, k, v in ends)
+    ends_html = "".join(
+        f'<span class="pf6-end" style="top:{y:.1f}%" title="{E(PF_LABEL.get(k, k))}">{E(PF_SHORT.get(k, PF_LABEL.get(k, k)))} {_nb(v)}</span>'
+        for y, k, v in ends)
     data = {"x": [X(d) / 10 for d in dates], "d": [_dm(d) for d in dates],
             "l": [{"k": k, "n": PF_LABEL.get(k, k),
                    "v": [next((p["norm"] for p in b["serie"] if p["dato"] == d), None) for d in dates],
@@ -313,9 +438,9 @@ def _leg_sw(kind: str) -> str:
 
 
 def pf_legend() -> str:
-    """Forklaringsrad over grafen: Høy risiko (hel), Kontroll (tilfeldig) (stiplet), Indeks (prikket)."""
-    items = (("Høy risiko", "solid"), ("Kontroll (tilfeldig)", "dash"), ("Indeks", "dot"))
-    li = "".join(f'<li>{_leg_sw(k)}<span>{E(n)}</span></li>' for n, k in items)
+    """Forklaringsrad over grafen: Høy risiko (hel), Kontroll (tilfeldig) (stiplet), Sammenligning (prikket)."""
+    items = (("hoy_risiko_v1", "solid"), ("kontroll_tilfeldig_v1", "dash"), ("indeks", "dot"))
+    li = "".join(f'<li>{_leg_sw(k)}<span>{E(PF_LABEL[n])}</span></li>' for n, k in items)
     return f'<ul class="pf6-leg" aria-label="Forklaring">{li}</ul>'
 
 
@@ -429,7 +554,7 @@ a.chg-out{{margin:-4px 0 8px}}
 .pf6-leg,.pf6-leg li{{list-style:none;list-style-type:none}}
 .pf6-leg li::marker{{content:none;display:none}}
 .pf6-leg{{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;padding:0;font-size:13px;line-height:18px;color:#cbd5e1}}
-.pf6-leg li{{display:flex;align-items:center;gap:8px;min-height:32px;white-space:nowrap}}
+.pf6-leg li{{display:flex;align-items:center;gap:8px;min-height:32px;white-space:nowrap;hyphens:none;-webkit-hyphens:none}}
 .pf6-sw{{display:block;flex:0 0 24px;overflow:hidden}}
 polyline.pf6-l,.pf6-grid,.pf6-sw line{{stroke-linecap:butt;stroke-linejoin:miter}}
 .pf6-chart{{display:flex;align-items:stretch;min-width:0}}
@@ -447,16 +572,16 @@ polyline.pf6-l,.pf6-grid,.pf6-sw line{{stroke-linecap:butt;stroke-linejoin:miter
 .pf6-box[hidden]{{display:none!important}}
 .pf6-note{{margin:4px 0 0;font-size:13px;line-height:18px;color:#94a3b8;max-width:840px}}
 .pf6-tw{{overflow-x:auto;max-width:840px;margin-top:8px}}.pf6-t{{width:100%;border-collapse:collapse;font-size:13px}}
-.pf6-t th,.pf6-t td{{height:44px;box-sizing:border-box;padding:0 6px;text-align:right;white-space:nowrap;border-bottom:1px solid #2a3441}}
-.pf6-t th:first-child,.pf6-t td:first-child{{text-align:left}}
-@media(max-width:768px){{.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:0 3px;white-space:normal;line-height:16px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}.pf6-t td:first-child{{max-width:110px}}.pf6-t td:nth-child(2){{white-space:nowrap}}
+.pf6-t th,.pf6-t td{{min-height:44px;height:auto;box-sizing:border-box;padding:4px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid #2a3441}}
+.pf6-t th:first-child,.pf6-t td:first-child{{text-align:left;white-space:normal;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal;line-height:16px;max-height:32px;text-overflow:clip}}
+@media(max-width:768px){{.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:4px 3px;white-space:normal;line-height:16px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}.pf6-tw{{margin-left:-16px;margin-right:-16px;width:calc(100% + 32px);max-width:none;overflow-x:hidden}}.pf6-t{{table-layout:fixed;width:100%}}.pf6-t th.pf6-ap,.pf6-t td.pf6-ap{{width:0;padding:0;border:0}}.pf6-t th:first-child,.pf6-t td:first-child{{width:170px;max-width:170px;overflow:visible;text-overflow:clip}}.pf6-t th:nth-child(2),.pf6-t td:nth-child(2){{width:76px;white-space:nowrap}}.pf6-t th:nth-child(3),.pf6-t td:nth-child(3){{width:43px}}.pf6-t th:nth-child(4),.pf6-t td:nth-child(4){{width:48px}}.pf6-t th:last-child,.pf6-t td:last-child{{width:53px;white-space:normal}}
 .pf6-t th.pf6-ap,.pf6-t th:nth-child(5),.pf6-t td.pf6-ap{{display:none}}
+.pf6-leg li:last-child{{flex:1 0 100%;white-space:normal;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}
 body.pg-other .tb-h a{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
 .pf-h1 a[href="#regler"],footer a[href*="treffrate"]{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
 }}
 @media(min-width:769px){{.pf6-plot{{height:320px}}.pf6-x4{{display:none}}.pf6-x6{{display:block}}
 .pf6-ends{{display:block;position:relative;flex:0 0 118px;margin-left:14px;margin-bottom:18px}}  /* navn utenfor plottet, ≥ 14 px */
-.pf6-leg{{display:none}}  /* 1280: bare navn ved linjeslutt, ikke forklaringsrad */
 .tb-h a[href^="#regler"],footer a[href*="treffrate"]{{display:inline-flex;align-items:center;min-height:24px;box-sizing:border-box;padding:3px 8px;margin-top:-3px;margin-bottom:-3px}}
 }}
 .tb-k .s{{font-size:12px!important;line-height:16px!important}}   /* portefolje.html: ingen tekst under 12 px */
