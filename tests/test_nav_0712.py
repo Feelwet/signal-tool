@@ -14,7 +14,11 @@ def test_p1_forklaring_stiler_og_forste_xmerke():
     # forklaringsrad over grafen, tre elementer med linjeprøve
     assert h.index("pf6-leg") < h.index("pf6-plot")
     items = re.findall(r'class="pf6-sw pf6-sw-(\w+)"[^>]*>.*?</svg><span>([^<]+)</span>', h, re.S)
-    assert items == [("solid", "Høy risiko"), ("dash", "Kontroll (tilfeldig)"), ("dot", G.E(G.PF_CMP))]
+    assert items == [("solid", "Høy risiko"), ("dash", "Kontroll (tilfeldig)")]
+    assert re.search(
+        r'class="pf6-sw pf6-sw-dot".*?</svg><span class="pf6-ln-full">' + re.escape(G.E(G.PF_CMP))
+        + r'</span><span class="pf6-ln-short" title="' + re.escape(G.E(G.PF_CMP)) + r'">'
+        + re.escape(G.PF_CMP_SHORT) + r'</span>', h, re.S)
     # stiler også på selve linjene (Høy risiko hel, Kontroll stiplet, Sammenligning prikket)
     def dash(k):
         tag = re.search(rf'<polyline class="pf6-l" data-k="{k}"[^>]*>', h).group(0)
@@ -36,7 +40,8 @@ def test_p2_visningsnavn_apne_og_handler_fra_2910():
     h = G.portfolio_html(d, "28.11 15:19")
     assert re.search(r'<td title="hoy_risiko_v1">Høy risiko</td>', h)
     assert re.search(r'<td title="kontroll_tilfeldig_v1">Kontroll \(tilfeldig\)</td>', h)
-    assert f'<td title="bench_index">{G.E(G.PF_CMP)}</td>' in h
+    assert (f'<td title="bench_index"><span class="pf6-ln-full">{G.E(G.PF_CMP)}</span>'
+            f'<span class="pf6-ln-short" title="{G.E(G.PF_CMP)}">{G.PF_CMP_SHORT}</span></td>') in h
     assert re.search(r'<td title="rules_v1">rules_v1</td>', h)
     assert "overflow-wrap:anywhere" not in G.CSS.split(".pf6-t th,.pf6-t td{", 1)[1]
     assert "hyphens:none" in G.CSS
@@ -145,7 +150,10 @@ def test_p9_forklaringsrad_synlig_begge_og_tabell_to_linjer():
     assert "pf6-leg" in h and "pf6-ends" in h
     assert ".pf6-leg{display:none}" not in G.CSS
     assert ".pf6-ends{display:none}" in G.CSS and ".pf6-ends{display:block" in G.CSS
-    assert ".pf6-leg li:last-child{flex:1 0 100%" in G.CSS   # 390: linje 2 = Sammenligning
+    assert ".pf6-leg li:last-child{flex:1 0 100%" not in G.CSS  # 390: én linje, kortform
+    assert ".pf6-ln-short{display:none}" in G.CSS  # 1280: kort skjules
+    mob = G.CSS.split("@media(max-width:768px){")[-1]
+    assert ".pf6-ln-full{display:none}" in mob and ".pf6-ln-short{display:inline}" in mob
     # tabell: fullt navn, opptil 2 linjer, ingen orddeling eller ellipse
     assert "hyphens:none" in G.CSS.split(".pf6-t th:first-child,.pf6-t td:first-child{", 1)[1].split("}", 1)[0]
     name_css = G.CSS.split(".pf6-t th:first-child,.pf6-t td:first-child{", 1)[1].split("}", 1)[0]
@@ -188,9 +196,27 @@ def test_p12_sammenligning_overalt_ingen_indeks_som_visningsnavn():
     assert G.E(G.PF_CMP) in h and G.PF_CMP_SHORT in h
     assert "Indeks" not in h
     # forklaringsrad, tabell, kortform + fullt navn i title på linjeslutt
-    assert re.search(r'class="pf6-sw pf6-sw-dot".*?</svg><span>' + re.escape(G.E(G.PF_CMP)) + r'</span>', h, re.S)
-    assert f'<td title="bench_index">{G.E(G.PF_CMP)}</td>' in h
+    assert re.search(
+        r'class="pf6-sw pf6-sw-dot".*?</svg><span class="pf6-ln-full">' + re.escape(G.E(G.PF_CMP))
+        + r'</span><span class="pf6-ln-short" title="' + re.escape(G.E(G.PF_CMP)) + r'">'
+        + re.escape(G.PF_CMP_SHORT) + r'</span>', h, re.S)
+    assert (f'<td title="bench_index"><span class="pf6-ln-full">{G.E(G.PF_CMP)}</span>'
+            f'<span class="pf6-ln-short" title="{G.E(G.PF_CMP)}">{G.PF_CMP_SHORT}</span></td>') in h
     assert re.search(r'class="pf6-end"[^>]*title="' + re.escape(G.E(G.PF_CMP)) + r'">' + re.escape(G.PF_CMP_SHORT) + r' ', h)
+
+
+def test_p15_kortform_390_fullt_navn_1280():
+    """390: forklaring og tabell viser «Sammenligning» med fullt navn i title. 1280: fullt navn, linjeslutt uendret."""
+    h = G.portfolio_html(G.portfolio_data(), "28.11 15:19")
+    full, short = G.E(G.PF_CMP), G.PF_CMP_SHORT
+    assert f'<span class="pf6-ln-full">{full}</span><span class="pf6-ln-short" title="{full}">{short}</span>' in h
+    base, _, rest = G.CSS.partition("@media(max-width:768px){")
+    mob, _, desk = rest.partition("@media(min-width:769px){")
+    assert ".pf6-ln-short{display:none}" in base and ".pf6-ln-full{display:none}" not in base
+    assert ".pf6-ln-full{display:none}" in mob and ".pf6-ln-short{display:inline}" in mob
+    assert "flex-wrap:nowrap" in mob
+    assert ".pf6-ln-short{display:none}" not in desk
+    assert re.search(r'class="pf6-end"[^>]*title="' + re.escape(full) + r'">' + re.escape(short) + r' ', h)
 
 
 def test_p13_siste_rad_price_date_er_sidens_dato():

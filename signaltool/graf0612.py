@@ -437,10 +437,19 @@ def _leg_sw(kind: str) -> str:
             f'<line x1="2" y1="4" x2="22" y2="4" stroke="{ink}" stroke-width="2"{dash}/></svg>')
 
 
+def _navn_html(key: str) -> str:
+    """Fullt navn som standard (1280); kortform med fullt navn i title vises bare ved 390."""
+    full, short = E(PF_LABEL[key]), E(PF_SHORT[key])
+    if full == short:
+        return full
+    return (f'<span class="pf6-ln-full">{full}</span>'
+            f'<span class="pf6-ln-short" title="{full}">{short}</span>')
+
+
 def pf_legend() -> str:
     """Forklaringsrad over grafen: Høy risiko (hel), Kontroll (tilfeldig) (stiplet), Sammenligning (prikket)."""
     items = (("hoy_risiko_v1", "solid"), ("kontroll_tilfeldig_v1", "dash"), ("indeks", "dot"))
-    li = "".join(f'<li>{_leg_sw(k)}<span>{E(PF_LABEL[n])}</span></li>' for n, k in items)
+    li = "".join(f'<li>{_leg_sw(k)}{_navn_html(n) if n == "indeks" else f"<span>{E(PF_LABEL[n])}</span>"}</li>' for n, k in items)
     return f'<ul class="pf6-leg" aria-label="Forklaring">{li}</ul>'
 
 
@@ -455,7 +464,7 @@ def portfolio_html(pd_: dict, kjort: str) -> str:
         h = "0 handler ennå" if key == "rules_v1" and not handler else (handler if handler is not None else "–")
         v = "–" if verdi is None else _kr(verdi)
         vt = f' title="{_kr(verdi)}"' if verdi is not None else ""
-        return (f'<tr class="{extra_cls}" title="{title}"><td title="{E(tech)}">{E(lab)}</td><td{vt}>{v}</td>'
+        return (f'<tr class="{extra_cls}" title="{title}"><td title="{E(tech)}">{_navn_html(key) if key == "indeks" else E(lab)}</td><td{vt}>{v}</td>'
                 f'<td>{pc(siden)}</td><td>{pc(fall)}</td><td class="pf6-ap">{ap}</td><td>{h}</td></tr>')
 
     rows = []
@@ -554,7 +563,7 @@ a.chg-out{{margin:-4px 0 8px}}
 .pf6-leg,.pf6-leg li{{list-style:none;list-style-type:none}}
 .pf6-leg li::marker{{content:none;display:none}}
 .pf6-leg{{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;padding:0;font-size:13px;line-height:18px;color:#cbd5e1}}
-.pf6-leg li{{display:flex;align-items:center;gap:8px;min-height:32px;white-space:nowrap;hyphens:none;-webkit-hyphens:none}}
+.pf6-leg li{{display:flex;align-items:center;gap:8px;min-height:32px;white-space:nowrap;hyphens:none;-webkit-hyphens:none}}.pf6-ln-short{{display:none}}
 .pf6-sw{{display:block;flex:0 0 24px;overflow:hidden}}
 polyline.pf6-l,.pf6-grid,.pf6-sw line{{stroke-linecap:butt;stroke-linejoin:miter}}
 .pf6-chart{{display:flex;align-items:stretch;min-width:0}}
@@ -576,7 +585,7 @@ polyline.pf6-l,.pf6-grid,.pf6-sw line{{stroke-linecap:butt;stroke-linejoin:miter
 .pf6-t th:first-child,.pf6-t td:first-child{{text-align:left;white-space:normal;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal;line-height:16px;max-height:32px;text-overflow:clip}}
 @media(max-width:768px){{.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:4px 3px;white-space:normal;line-height:16px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}.pf6-tw{{margin-left:-16px;margin-right:-16px;width:calc(100% + 32px);max-width:none;overflow-x:hidden}}.pf6-t{{table-layout:fixed;width:100%}}.pf6-t th.pf6-ap,.pf6-t td.pf6-ap{{width:0;padding:0;border:0}}.pf6-t th:first-child,.pf6-t td:first-child{{width:170px;max-width:170px;overflow:visible;text-overflow:clip}}.pf6-t th:nth-child(2),.pf6-t td:nth-child(2){{width:76px;white-space:nowrap}}.pf6-t th:nth-child(3),.pf6-t td:nth-child(3){{width:43px}}.pf6-t th:nth-child(4),.pf6-t td:nth-child(4){{width:48px}}.pf6-t th:last-child,.pf6-t td:last-child{{width:53px;white-space:normal}}
 .pf6-t th.pf6-ap,.pf6-t th:nth-child(5),.pf6-t td.pf6-ap{{display:none}}
-.pf6-leg li:last-child{{flex:1 0 100%;white-space:normal;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}
+.pf6-ln-full{{display:none}}.pf6-ln-short{{display:inline}}.pf6-leg{{gap:4px 4px;flex-wrap:nowrap}}.pf6-leg li{{gap:4px}}
 body.pg-other .tb-h a{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
 .pf-h1 a[href="#regler"],footer a[href*="treffrate"]{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
 }}
