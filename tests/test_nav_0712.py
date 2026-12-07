@@ -220,6 +220,31 @@ def test_p15_kortform_390_fullt_navn_1280():
     assert re.search(r'class="pf6-end"[^>]*title="' + re.escape(full) + r'">' + re.escape(short) + r' ', h)
 
 
+
+def test_p19_tickere_risikoinfo_trykkflate_og_handler_390():
+    """Tickere: ⓘ etter risikolinjens tekst har 44×44 trykkflate ved 390 og minst 24×24 ved 1280; tegn 14 px.
+    Portefølje 390: Handler viser «0» med title «0 handler ennå». 1280: full tekst."""
+    assert ".sc-i.ri.ri-c{display:inline-flex" in S.SCORE_CSS or "width:14px;height:14px" in S.SCORE_CSS
+    assert 'width:14px;height:14px' in S.SCORE_CSS
+    mob = NAV6.CSS.split("@media(max-width:768px){")[-1]
+    # siste 768-blokk (risikolinjens ⓘ)
+    assert "body.pg-tickere #tf-table>" in mob or "body.pg-tickere #tf-table >" in NAV6.CSS
+    chunk44 = [s for s in NAV6.CSS.split("@media(max-width:768px){") if "rk-status" in s and "44px" in s]
+    assert chunk44, "mangler 44 px-regel for risikolinjens ⓘ ved 390"
+    assert "width:44px" in chunk44[-1] and "height:44px" in chunk44[-1]
+    desk = [s for s in NAV6.CSS.split("@media(min-width:769px){") if "rk-status" in s]
+    assert desk, "mangler 1280-regel for risikolinjens ⓘ"
+    # minst 24 (her 32)
+    assert "width:32px" in desk[-1] or "width:24px" in desk[-1]
+    h = G.portfolio_html(G.portfolio_data(), "28.11 15:19")
+    assert '<span class="pf6-ln-full">0 handler ennå</span><span class="pf6-ln-short" title="0 handler ennå">0</span>' in h
+    # 73/74-tallene røres ikke
+    assert ">73</td>" in h and ">74</td>" in h
+    base, _, rest = G.CSS.partition("@media(max-width:768px){")
+    mobc, _, _desk = rest.partition("@media(min-width:769px){")
+    assert ".pf6-ln-short{display:none}" in base
+    assert ".pf6-ln-full{display:none}" in mobc and ".pf6-ln-short{display:inline}" in mobc
+
 def test_p13_siste_rad_price_date_er_sidens_dato():
     """Ingen frosne tall: alle posisjoner på siste merkede rad har price_date lik datoen siden viser."""
     d = G.portfolio_data()

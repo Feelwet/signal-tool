@@ -266,6 +266,7 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 @media(min-width:769px){{
  body.pg-tickere .tf-wrap .tf-top{{height:34px;min-height:0!important;align-items:center;overflow:visible}}
  body.pg-tickere .tf-wrap .tf-top :is(input,button){{height:30px!important;min-height:30px!important;box-sizing:border-box}}
+ body.pg-tickere #tf-table>.rk-status .sc-i.ri.ri-c::before,body.pg-tickere #tf-table>p.catdisc.rk-status .sc-i.ri.ri-c::before{{width:32px;height:32px;min-width:32px;min-height:32px}}
  .n6-ch{{height:22px;padding:0;gap:0;overflow:visible}}
  .n6-ch .n6-m{{display:none}}
  .n6-ch .n6-i{{width:24px;min-width:24px;height:24px;min-height:24px;font-size:13px;box-sizing:border-box}}
@@ -287,6 +288,9 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
  .n6-ch .n6-i,.n6-ch button.n6-i{{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}}
  .n6-ch .n6-i::before,.n6-ch button.n6-i::before{{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}}
  .fchip .fchip-full{{display:none!important}}.fchip .fchip-n{{display:inline!important}}
+ body.pg-tickere #tf-table>.rk-status,body.pg-tickere #tf-table>p.catdisc.rk-status{{overflow:visible}}
+ body.pg-tickere #tf-table>.rk-status .sc-i.ri.ri-c,body.pg-tickere #tf-table>p.catdisc.rk-status .sc-i.ri.ri-c{{z-index:2}}
+ body.pg-tickere #tf-table>.rk-status .sc-i.ri.ri-c::before,body.pg-tickere #tf-table>p.catdisc.rk-status .sc-i.ri.ri-c::before{{width:44px;height:44px;min-width:44px;min-height:44px}}
 }}
 /* UxBot 06.12/07.12 (3): plottet og SVG er 120 px (390) / 200 px (1280); figuren er høyere pga. bildetekst */
 .tg-wrap{{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 16px}}

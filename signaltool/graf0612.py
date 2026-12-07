@@ -491,7 +491,11 @@ def portfolio_html(pd_: dict, kjort: str) -> str:
         lab, tech = PF_LABEL[key], PF_TECH[key]
         ap = "–" if apne is None else apne
         title = E(tech) + ("" if apne is None else f" · Åpne: {apne}")
-        h = "0 handler ennå" if key == "rules_v1" and not handler else (handler if handler is not None else "–")
+        if key == "rules_v1" and not handler:
+            h = ('<span class="pf6-ln-full">0 handler ennå</span>'
+                 '<span class="pf6-ln-short" title="0 handler ennå">0</span>')
+        else:
+            h = handler if handler is not None else "–"
         v = "–" if verdi is None else _kr(verdi)
         vt = f' title="{_kr(verdi)}"' if verdi is not None else ""
         return (f'<tr class="{extra_cls}" title="{title}"><td title="{E(tech)}">{_navn_html(key) if key == "indeks" else E(lab)}</td><td{vt}>{v}</td>'
