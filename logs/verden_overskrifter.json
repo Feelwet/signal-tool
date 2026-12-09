@@ -1,42 +1,43 @@
 {
- "hentet": "2026-12-08T21:48:45+0100",
- "dato": "2026-12-08",
+ "hentet": "2026-12-09T03:58:40+0100",
+ "dato": "2026-12-09",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (13038) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (8440) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "fra forrige henting"
+  "Oslo Børs Newsweb": "ok (6730 i 95d-uttrekket)",
+  "Norges Bank": "ok (5)"
  },
  "temaer": [
   {
    "tema": "conflict_defense",
-   "antall": 116
+   "antall": 105
   },
   {
    "tema": "mideast_energy",
-   "antall": 90
+   "antall": 83
   },
   {
    "tema": "tariffs_trade",
-   "antall": 27
+   "antall": 22
   },
   {
    "tema": "risk_off_haven",
-   "antall": 24
+   "antall": 20
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 21
+   "antall": 14
   },
   {
    "tema": "rare_earths_semis",
-   "antall": 9
+   "antall": 11
   },
   {
    "tema": "elections_political",
-   "antall": 5
+   "antall": 6
   },
   {
    "tema": "sanctions_energy",
@@ -44,7 +45,7 @@
   },
   {
    "tema": "food_agri",
-   "antall": 1
+   "antall": 2
   },
   {
    "tema": "nordic_arctic",
@@ -56,6 +57,473 @@
   }
  ],
  "saker": [
+  {
+   "tittel": "Indian Embassy urges citizens in Saudi Arabia to follow local rules as Civil Defence says danger has passed in Riyadh",
+   "url": "http://www.russiaherald.com/news/279492096/indian-embassy-urges-citizens-in-saudi-arabia-to-follow-local-rules-as-civil-defence-says-danger-has-passed-in-riyadh",
+   "kilde": "GDELT",
+   "domene": "russiaherald.com",
+   "publisert": "2026-12-09T03:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Ukrainian President Zelenskyy urges US to put more pressure on Russia",
+   "url": "https://www.chicagotribune.com/2026/12/08/zelenskyy-us-aid-ukraine/",
+   "kilde": "GDELT",
+   "domene": "chicagotribune.com",
+   "publisert": "2026-12-09T03:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "zelenskyy",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Houthis strike Riyadh's iconic Kingdom Centre Tower as attacks on Saudi Arabia escalate",
+   "url": "https://www.israelnationalnews.com/news/438191",
+   "kilde": "GDELT",
+   "domene": "israelnationalnews.com",
+   "publisert": "2026-12-09T03:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Senate rejects effort to block Trump's nuclear agreement with Saudi Arabia",
+   "url": "https://www.wapt.com/article/senate-rejects-effort-to-reject-trump-nuclear-deal-saudi-arabia/74644817",
+   "kilde": "GDELT",
+   "domene": "wapt.com",
+   "publisert": "2026-12-09T03:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "New Russian tactics have killed Ukrainians, damaged buildings and changed life in Kyiv",
+   "url": "https://www.wwno.org/npr-news/2026-12-08/new-russian-tactics-have-killed-ukrainians-damaged-buildings-and-changed-life-in-kyiv",
+   "kilde": "GDELT",
+   "domene": "wwno.org",
+   "publisert": "2026-12-09T03:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Oil Price Today (December 8): Brent crude rises to $91, up for second session as attacks outweigh fuel inventory. What are experts saying?",
+   "url": "https://economictimes.indiatimes.com/markets/commodities/news/oil-price-today-december-8-brent-crude-rises-to-91-up-for-second-session-as-attacks-outweigh-fuel-inventory-what-are-experts-saying/articleshow/136577763.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-09T02:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "brent crude",
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy says Russia benefits if Trump pulls troops from Europe during shutdown",
+   "url": "https://midmichigannow.com/news/nation-world/zelenskyy-says-russia-benefits-if-donald-trump-pulls-troops-from-europe-during-shutdown-pentagon-memo-volodymyr-zelenskyy-mike-johnson-committee-on-foreign-relations-vladimir-putin",
+   "kilde": "GDELT",
+   "domene": "midmichigannow.com",
+   "publisert": "2026-12-09T02:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Crude prices cool as US oil stocks climb, but Strait of Hormuz risks keep traders cautious",
+   "url": "https://timesofindia.indiatimes.com/business/international-business/crude-prices-cool-as-us-oil-stocks-climb-but-strait-of-hormuz-risks-keep-traders-cautious/articleshow/136577394.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-09T02:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "'NAZA' filmmakers expose Israeli military's killing of civilians in Gaza",
+   "url": "https://www.krwg.org/national-news/2026-12-08/naza-filmmakers-expose-israeli-militarys-killing-of-civilians-in-gaza",
+   "kilde": "GDELT",
+   "domene": "krwg.org",
+   "publisert": "2026-12-09T02:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Brit troops dig trenches on vulnerable NATO border as Estonia defence minister warns war with Russia 'is possible'",
+   "url": "https://www.the-sun.com/news/17417157/",
+   "kilde": "GDELT",
+   "domene": "the-sun.com",
+   "publisert": "2026-12-09T02:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russia",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "US Iran war: Tehran declares nationwide holiday as US naval blockade worsens fuel crisis",
+   "url": "https://www.businesstoday.in/world/story/us-iran-war-tehran-declares-nationwide-holiday-as-us-naval-blockade-worsens-fuel-crisis-572033-2026-12-09",
+   "kilde": "GDELT",
+   "domene": "businesstoday.in",
+   "publisert": "2026-12-09T02:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Pentagon Draft Memo Signals Total Ukraine Aid Cutoff And NATO Troop Withdrawal If Spending Deal Fails",
+   "url": "https://www.foreignpolicyjournal.com/2026/12/08/pentagon-draft-memo-signals-total-ukraine-aid-cutoff-and-nato-troop-withdrawal-if-spending-deal-fails/",
+   "kilde": "GDELT",
+   "domene": "foreignpolicyjournal.com",
+   "publisert": "2026-12-09T02:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "RI reiterates unchanged South China Sea stance - Asia & Pacific",
+   "url": "http://www.thejakartapost.com/world/2026/12/09/ri-reiterates-unchanged-south-china-sea-stance",
+   "kilde": "GDELT",
+   "domene": "thejakartapost.com",
+   "publisert": "2026-12-09T02:15:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "south china sea"
+   ]
+  },
+  {
+   "tittel": "Rupee gains 18 paise as oil prices and dollar index ease",
+   "url": "https://economictimes.indiatimes.com/markets/forex/rupee-gains-18-paise-as-oil-prices-and-dollar-index-ease/articleshow/136577103.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-09T02:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "India seeks Canada investment pledge in return for market access in trade deal, envoy says",
+   "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/india-seeks-canada-investment-pledge-in-return-for-market-access-in-trade-deal-envoy-says/articleshow/136577008.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-09T02:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Senate turns away effort to reject Trump's nuclear deal with Saudi Arabia",
+   "url": "https://www.ksat.com/business/2026/12/08/senate-turns-away-effort-to-reject-trumps-nuclear-deal-with-saudi-arabia-slated-to-go-into-effect-later-this-month/",
+   "kilde": "GDELT",
+   "domene": "ksat.com",
+   "publisert": "2026-12-09T02:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Zelensky Responds to Trump's Threat to Halt Ukraine Aid",
+   "url": "https://www.kyivpost.com/post/92424",
+   "kilde": "GDELT",
+   "domene": "kyivpost.com",
+   "publisert": "2026-12-09T02:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy urges US to put more pressure on Russia after Trump threatens to cut aid to Ukraine",
+   "url": "https://www.newindianexpress.com/world/2026/Dec/09/zelenskyy-urges-us-to-put-more-pressure-on-russia-after-trump-threatens-to-cut-aid-to-ukraine",
+   "kilde": "GDELT",
+   "domene": "newindianexpress.com",
+   "publisert": "2026-12-09T02:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Trade wars: Trump and America are losing as the rest of the world wins",
+   "url": "https://www.theage.com.au/business/the-economy/the-biggest-loser-trump-s-war-on-the-world-is-not-going-to-plan-20261209-p61kxb.html",
+   "kilde": "GDELT",
+   "domene": "theage.com.au",
+   "publisert": "2026-12-09T02:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade war"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy says U.S. troops in Europe vital to deter Russia after Trump threatens pullout",
+   "url": "https://www.thehindu.com/news/international/zelenskyy-says-us-troops-in-europe-vital-to-deter-russia-after-trump-threatens-pullout/article71793967.ece",
+   "kilde": "GDELT",
+   "domene": "thehindu.com",
+   "publisert": "2026-12-09T02:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "MJF Suggests AEW Revolution Is a Safer Alternative to WWE WrestleMania 43 in Saudi Arabia",
+   "url": "https://www.wrestlezone.com/news/1677906-mjf-aew-revolution-wwe-wrestlemania-43-saudi-arabia-safety-concerns",
+   "kilde": "GDELT",
+   "domene": "wrestlezone.com",
+   "publisert": "2026-12-09T02:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "AEW's MJF Doubles Down on WWE WrestleMania 43 Saudi Arabia Remarks Amid Backlash",
+   "url": "https://www.wrestlezone.com/news/1677908-mjf-wwe-wrestlemania-43-saudi-arabia-remarks-backlash",
+   "kilde": "GDELT",
+   "domene": "wrestlezone.com",
+   "publisert": "2026-12-09T02:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Two Ukrainian cities lose power as Russia intensifies energy strikes",
+   "url": "http://fax.al/news/49165660/two-ukrainian-cities-lose-power-as-russia-intensifies-energy-strikes",
+   "kilde": "GDELT",
+   "domene": "fax.al",
+   "publisert": "2026-12-09T02:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "French Government Faces No-Confidence Vote",
+   "url": "http://www.bgnes.com/politics/french-government-faces-no-confidence-vote",
+   "kilde": "GDELT",
+   "domene": "bgnes.com",
+   "publisert": "2026-12-09T02:00:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "no-confidence"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia's iconic Kingdom Tower damaged in suspected Houthi attack",
+   "url": "https://cyprusnews.eu/cnn-kosmos/saudi-arabias-iconic-kingdom-tower-damaged-in-suspected-houthi-attack/",
+   "kilde": "GDELT",
+   "domene": "cyprusnews.eu",
+   "publisert": "2026-12-09T02:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "New Export Controls Put On Fast Track",
+   "url": "https://politicalwire.com/2026/12/08/new-export-controls-put-on-fast-track/",
+   "kilde": "GDELT",
+   "domene": "politicalwire.com",
+   "publisert": "2026-12-09T02:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "For rare earth scheme winners, the trophy is input security",
+   "url": "https://www.livemint.com/industry/energy/india-rare-earth-scheme-policy-coal-india-prozeal-renew-midwest-energy-11796721581685.html",
+   "kilde": "GDELT",
+   "domene": "livemint.com",
+   "publisert": "2026-12-09T02:00:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Senate motion to block Trump from sharing nuclear technology with Saudi Arabia fails",
+   "url": "https://www.aol.com/articles/senate-motion-block-trump-sharing-235533000.html",
+   "kilde": "GDELT",
+   "domene": "aol.com",
+   "publisert": "2026-12-09T01:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Ukraine war briefing: Zelenskyy frets about public morale as Russia steps up winter strikes",
+   "url": "https://www.theguardian.com/world/2026/dec/09/ukraine-war-briefing-public-morale-russia-winter-strikes",
+   "kilde": "GDELT",
+   "domene": "theguardian.com",
+   "publisert": "2026-12-09T01:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Heat pump businesses see increase in demand amid high oil prices",
+   "url": "https://www.wmtw.com/article/heat-pump-businesses-see-increase-in-demand-amid-high-heating-oil-prices/74644029",
+   "kilde": "GDELT",
+   "domene": "wmtw.com",
+   "publisert": "2026-12-09T01:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Zelensky: NATO Won't Take Action on Black Sea Shipping Attacks",
+   "url": "https://maritime-executive.com/article/zelensky-nato-won-t-take-action-on-black-sea-shipping-attacks",
+   "kilde": "GDELT",
+   "domene": "maritime-executive.com",
+   "publisert": "2026-12-09T01:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense",
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Zelensky voices concern over Ukrainian morale during tough winter",
+   "url": "https://www.freemalaysiatoday.com/category/world/2026/12/09/zelensky-voices-concern-over-ukrainian-morale-during-tough-winter",
+   "kilde": "GDELT",
+   "domene": "freemalaysiatoday.com",
+   "publisert": "2026-12-09T01:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "zelensky"
+   ]
+  },
   {
    "tittel": "EU grants strategic status to Norwegian rare earth project, battery graphite plant",
    "url": "http://www.bignewsnetwork.com/news/279491700/eu-grants-strategic-status-to-norwegian-rare-earth-project-battery-graphite-plant",
@@ -112,22 +580,6 @@
    ],
    "matchede_ord": [
     "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy urges US to put more pressure on Russia after Trump threatens to cut aid to Ukraine",
-   "url": "https://www.mesabitribune.com/ap/business/zelenskyy-urges-us-to-put-more-pressure-on-russia-after-trump-threatens-to-cut-aid/article_862403cd-fe51-5a24-9317-9bd0571e4c43.html",
-   "kilde": "GDELT",
-   "domene": "mesabitribune.com",
-   "publisert": "2026-12-08T20:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -336,34 +788,6 @@
    ]
   },
   {
-   "tittel": "Energy Sector Power Roundtable: Where Are Oil Prices Headed?",
-   "url": "https://www.zerohedge.com/markets/energy-sector-power-roundtable-where-are-oil-prices-headed",
-   "kilde": "GDELT",
-   "domene": "zerohedge.com",
-   "publisert": "2026-12-08T20:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
-   ]
-  },
-  {
-   "tittel": "Senate vote will test support for Trump's nuclear deal with Saudi Arabia | Nation & World",
-   "url": "http://www.hngnews.com/nation_world/senate-vote-will-test-support-for-trump-s-nuclear-deal-with-saudi-arabia/article_f60d8253-0109-5fdf-9dbe-0ddc818efbbb.html",
-   "kilde": "GDELT",
-   "domene": "hngnews.com",
-   "publisert": "2026-12-08T19:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "Estonia questions whether Nato ready to fend off Russian threat by 2030",
    "url": "https://article.wn.com/view/2026/12/08/Estonia_questions_whether_Nato_ready_to_fend_off_Russian_thr/",
    "kilde": "GDELT",
@@ -376,109 +800,6 @@
    "matchede_ord": [
     "russian",
     "nato"
-   ]
-  },
-  {
-   "tittel": "Russia Threatens NATO Nation at UN as Its Attacks Spill Into Europe | CBN",
-   "url": "https://news.crossmap.com/2026/12/08/russia-threatens-nato-nation-at-un-as-its-attacks-spill-into-europe-cbn/",
-   "kilde": "GDELT",
-   "domene": "crossmap.com",
-   "publisert": "2026-12-08T19:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "nato"
-   ]
-  },
-  {
-   "tittel": "Russia Avoids NATO Provocations Trap – by Sebgo – Moon of Alabama",
-   "url": "https://www.moonofalabama.org/2026/12/12716.html",
-   "kilde": "GDELT",
-   "domene": "moonofalabama.org",
-   "publisert": "2026-12-08T19:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "nato"
-   ]
-  },
-  {
-   "tittel": "Morning Joe Urges Trump to Fire Hegseth Over Ukraine Aid and GOP Russia Ties",
-   "url": "https://www.newsbusters.org/blogs/nb/nicholas-spinnato/2026/12/08/morning-joe-begs-trump-fire-hegseth-insists-gop-bed-commies",
-   "kilde": "GDELT",
-   "domene": "newsbusters.org",
-   "publisert": "2026-12-08T19:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Senate vote will test support for Trump's nuclear deal with Saudi Arabia – Winnipeg Free Press",
-   "url": "https://www.winnipegfreepress.com/business/2026/12/08/senate-vote-will-test-support-for-trumps-nuclear-deal-with-saudi-arabia",
-   "kilde": "GDELT",
-   "domene": "winnipegfreepress.com",
-   "publisert": "2026-12-08T19:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Gaza Flotilla group backs Hezbollah protesters, says Beirut supports Zionists",
-   "url": "http://www.jpost.com/middle-east/article-917534",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-12-08T19:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Pakistan, Saudi Arabia to deepen cooperation in oil, LPG sectors",
-   "url": "https://arynews.tv/pakistan-saudi-arabia-to-deepen-cooperation-in-oil-lpg-sectors",
-   "kilde": "GDELT",
-   "domene": "arynews.tv",
-   "publisert": "2026-12-08T19:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Putin's Times Square campaign could change how Americans see Russia",
-   "url": "https://pravdareport.com/news/opinion/176187-putin-times-square-advertisement-impact/",
-   "kilde": "GDELT",
-   "domene": "pravdareport.com",
-   "publisert": "2026-12-08T19:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "putin"
    ]
   },
   {
@@ -510,156 +831,6 @@
    ]
   },
   {
-   "tittel": "Russia warns Japan against deploying hypersonic missiles in Hokkaido",
-   "url": "http://www.japanherald.com/news/279491198/russia-warns-japan-against-deploying-hypersonic-missiles-in-hokkaido",
-   "kilde": "GDELT",
-   "domene": "japanherald.com",
-   "publisert": "2026-12-08T19:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "missile",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Freedom Flotilla Coalition plans 2027 voyage to break Israel's Gaza blockade",
-   "url": "https://aa.com.tr/en/middle-east/freedom-flotilla-coalition-plans-2027-voyage-to-break-israel-s-gaza-blockade/4152156",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-08T19:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia briefly issues early warning alert in Jazan Province",
-   "url": "https://aa.com.tr/en/middle-east/saudi-arabia-briefly-issues-early-warning-alert-in-jazan-province/4152248",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-08T19:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Kremlin and White House officials discuss prisoner exchange between Russia and Ukraine",
-   "url": "https://en.apa.az/america/kremlin-and-white-house-officials-discuss-prisoner-exchange-between-russia-and-ukraine-540996",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-12-08T19:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "kremlin",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Iran's IRGC says two oil tankers struck mines in Strait of Hormuz",
-   "url": "https://en.apa.az/asia/irans-irgc-says-two-oil-tankers-struck-mines-in-strait-of-hormuz-540988",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-12-08T19:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Swedish Patriot air defense system been deployed in Poland",
-   "url": "https://en.interfax.com.ua/news/general/1249209.html",
-   "kilde": "GDELT",
-   "domene": "interfax.com.ua",
-   "publisert": "2026-12-08T19:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defense"
-   ]
-  },
-  {
-   "tittel": "Brinksmanship Squared: Hegseth Drafts Shutdown Order That Shuts Down NATO, Ukraine",
-   "url": "https://hotair.com/ed-morrissey/2026/12/08/brinksmanship-squared-hegseth-drafts-order-to-pull-troops-in-govt-shutdown-n3821705",
-   "kilde": "GDELT",
-   "domene": "hotair.com",
-   "publisert": "2026-12-08T19:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "nato"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy urges pressure on Russia after Trump threatened to cut US aid to Ukraine",
-   "url": "https://mymotherlode.com/news/world/11373739/zelenskyy-urges-pressure-on-russia-after-trump-threatened-to-cut-us-aid-to-ukraine.html",
-   "kilde": "GDELT",
-   "domene": "mymotherlode.com",
-   "publisert": "2026-12-08T19:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Zelensky Calls for Unity as Trump Threatens to Cut Ukraine Aid",
-   "url": "https://time.com/article/2026/12/08/trump-threatens-pull-us-troops-cut-ukraine-aid-zelensky-response/",
-   "kilde": "GDELT",
-   "domene": "time.com",
-   "publisert": "2026-12-08T19:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine"
-   ]
-  },
-  {
-   "tittel": "Ian Machado Garry hopes UFC Saudi Arabia knockout win impressed Dana White, but 'he controls the narrative'",
-   "url": "https://www.mmafighting.com/ufc/525020/ian-machado-garry-hopes-ufc-saudi-arabia-knockout-win-impressed-dana-white-but-he-controls-the-narrative",
-   "kilde": "GDELT",
-   "domene": "mmafighting.com",
-   "publisert": "2026-12-08T19:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "Seizing the opportunity: on India's trade deals",
    "url": "https://www.thehindu.com/opinion/editorial/seizing-the-opportunity-on-indias-trade-deals/article71791594.ece",
    "kilde": "GDELT",
@@ -674,36 +845,6 @@
    ]
   },
   {
-   "tittel": "US congressman backtracks on calling Israel's war in Gaza a 'genocide'  - Grenada Chronicle – Daily Grenada And Caribbean News",
-   "url": "https://grenadachronicle.com/us-congressman-backtracks-on-calling-israels-war-in-gaza-a-genocide/",
-   "kilde": "GDELT",
-   "domene": "grenadachronicle.com",
-   "publisert": "2026-12-08T19:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Same Playbook, Different Seas: How Russia and Turkey Use Fake Crises Against Ukraine, Cyprus, and Greece",
-   "url": "https://www.dailykos.com/stories/2026/12/8/800133687/community/same-playbook-different-seas-how-russia-and-turkey-use-fake-crises-against-ukraine-cyprus-and-greece/",
-   "kilde": "GDELT",
-   "domene": "dailykos.com",
-   "publisert": "2026-12-08T19:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Why Winning the AI Race Means Trump Losing His Trade War",
    "url": "https://www.newsweek.com/ai-race-trump-trade-war-12805220",
    "kilde": "GDELT",
@@ -715,34 +856,6 @@
    ],
    "matchede_ord": [
     "trade war"
-   ]
-  },
-  {
-   "tittel": "UAE strongly condemns Houthi group's targeting of gas station in Khamis Mushait in Saudi Arabia",
-   "url": "http://www.kenyastar.com/news/279491125/uae-strongly-condemns-houthi-group-targeting-of-gas-station-in-khamis-mushait-in-saudi-arabia",
-   "kilde": "GDELT",
-   "domene": "kenyastar.com",
-   "publisert": "2026-12-08T17:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Four Injured in Houthi Drone Attack on Gas Station in Saudi Arabia's Khamis Mushait",
-   "url": "https://english.aawsat.com/gulf/5350585-four-injured-houthi-drone-attack-gas-station-saudi-arabia%E2%80%99s-khamis-mushait",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-12-08T17:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -786,21 +899,6 @@
    "matchede_ord": [
     "trade deal",
     "tariff"
-   ]
-  },
-  {
-   "tittel": "US congressman backtracks on calling Israel's war in Gaza a 'genocide'  - Dominican Republic Post – Caribbean News, Business, Travel & Culture",
-   "url": "https://dominicanrepublicpost.com/us-congressman-backtracks-on-calling-israels-war-in-gaza-a-genocide/",
-   "kilde": "GDELT",
-   "domene": "dominicanrepublicpost.com",
-   "publisert": "2026-12-08T17:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
    ]
   },
   {
@@ -1503,20 +1601,6 @@
    ]
   },
   {
-   "tittel": "Russia-Pakistan ties, US trade deal, Sheikh Hasina's extradition: What MEA told parliamentary panel",
-   "url": "https://www.moneycontrol.com/world/russia-pakistan-ties-us-trade-deal-sheikh-hasina-s-extradition-what-mea-told-parliamentary-panel-key-takeaways-article-14098462.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-08T04:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Two tankers struck in Strait of Hormuz, one catches fire: UKMTO",
    "url": "http://www.britainnews.net/news/279489675/two-tankers-struck-in-strait-of-hormuz-one-catches-fire-ukmto",
    "kilde": "GDELT",
@@ -1573,20 +1657,6 @@
    ]
   },
   {
-   "tittel": "WANDILE SIHLOBO | China trade deal boosts SA agricultural exports",
-   "url": "https://www.businessday.co.za/opinion/2026-12-08-wandile-sihlobo-china-trade-deal-boosts-sa-agricultural-exports/",
-   "kilde": "GDELT",
-   "domene": "businessday.co.za",
-   "publisert": "2026-12-08T04:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Telecom Egypt Completes Sharm El Sheikh-Ras Ghareb Subsea Cable Landings to Strengthen International Connectivity",
    "url": "https://www.thefastmode.com/technology-solutions/51710-telecom-egypt-completes-sharm-el-sheikh-ras-ghareb-subsea-cable-landings-to-strengthen-international-connectivity",
    "kilde": "GDELT",
@@ -1598,62 +1668,6 @@
    ],
    "matchede_ord": [
     "subsea cable"
-   ]
-  },
-  {
-   "tittel": "Taiwan mulls tighter chip export controls amid US efforts to curb shipments to China",
-   "url": "https://dailypioneer.com/world/taiwan-mulls-tighter-chip-export-controls-amid-us-efforts-to-curb-shipments-to-china",
-   "kilde": "GDELT",
-   "domene": "dailypioneer.com",
-   "publisert": "2026-12-07T22:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "IRGC: Three tankers escorted by US military aircraft hit mines in Strait of Hormuz",
-   "url": "https://en.apa.az/asia/irgc-three-tankers-escorted-by-us-military-aircraft-hit-mines-in-strait-of-hormuz-540778",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-12-07T22:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "US F-16 Crash Near Strait of Hormuz Linked to Targeting Error",
-   "url": "https://www.almontasaf.net/news154702.html",
-   "kilde": "GDELT",
-   "domene": "almontasaf.net",
-   "publisert": "2026-12-07T21:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "LNG tanker hit by unidentified projectile near Strait of Hormuz",
-   "url": "https://www.middle-east-online.com/en/lng-tanker-hit-unidentified-projectile-near-strait-hormuz",
-   "kilde": "GDELT",
-   "domene": "middle-east-online.com",
-   "publisert": "2026-12-07T21:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
    ]
   }
  ]
