@@ -1,31 +1,30 @@
 {
- "hentet": "2026-12-12T22:07:50+0100",
- "dato": "2026-12-12",
+ "hentet": "2026-12-13T04:14:03+0100",
+ "dato": "2026-12-13",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (3529) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (1760) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "ok (6947 i 95d-uttrekket)",
-  "Norges Bank": "ok (5)"
+  "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
    "tema": "conflict_defense",
-   "antall": 80
+   "antall": 55
   },
   {
    "tema": "mideast_energy",
-   "antall": 52
+   "antall": 41
   },
   {
    "tema": "tariffs_trade",
-   "antall": 37
+   "antall": 36
   },
   {
    "tema": "risk_off_haven",
-   "antall": 18
+   "antall": 13
   },
   {
    "tema": "shipping_chokepoints",
@@ -36,23 +35,218 @@
    "antall": 5
   },
   {
-   "tema": "rare_earths_semis",
-   "antall": 2
-  },
-  {
-   "tema": "sanctions_energy",
-   "antall": 2
-  },
-  {
    "tema": "elections_political",
    "antall": 1
   },
   {
    "tema": "food_agri",
    "antall": 1
+  },
+  {
+   "tema": "sanctions_energy",
+   "antall": 1
   }
  ],
  "saker": [
+  {
+   "tittel": "Indian ambassador to US Vinay Kwatra outlines India's Miami G20 agenda, says trade deal talks are",
+   "url": "http://www.orlandoecho.com/news/279500644/indian-ambassador-to-us-vinay-kwatra-outlines-india-miami-g20-agenda-says-trade-deal-talks-are-close",
+   "kilde": "GDELT",
+   "domene": "orlandoecho.com",
+   "publisert": "2026-12-13T02:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Trump claims Putin 'will stop' escalating Ukraine war, urges Zelensky to go to Moscow for talks",
+   "url": "https://dunyanews.tv/en/World/988000-trump-claims-putin-will-stop-escalating-ukraine-war-urges-zelensky-",
+   "kilde": "GDELT",
+   "domene": "dunyanews.tv",
+   "publisert": "2026-12-13T02:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Survival of the richest: How the world's billionaires are building nuclear-proof bunkers and buying up swathes of land in safe havens such as New Zealand",
+   "url": "https://www.dailymail.com/news/article-16364887/Survival-richest-worlds-billionaires-building-nuclear-proof-bunkers-buying-swathes-land-safe-havens-New-Zealand.html",
+   "kilde": "GDELT",
+   "domene": "dailymail.com",
+   "publisert": "2026-12-13T02:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "safe haven"
+   ]
+  },
+  {
+   "tittel": "Maryland declares state of emergency amid payroll and benefits cybersecurity concern",
+   "url": "https://www.wknofm.org/2026-12-12/maryland-declares-state-of-emergency-amid-payroll-and-benefits-cybersecurity-concern",
+   "kilde": "GDELT",
+   "domene": "wknofm.org",
+   "publisert": "2026-12-13T02:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Gaza doctors save baby from womb of mother killed in Israeli strike",
+   "url": "https://www.freemalaysiatoday.com/category/world/2026/12/13/gaza-doctors-save-baby-from-womb-of-mother-killed-in-israeli-strike",
+   "kilde": "GDELT",
+   "domene": "freemalaysiatoday.com",
+   "publisert": "2026-12-13T02:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Supertanker with two million barrels of oil on fire in the Strait of Hormuz, the Pasdaran: \"The US smugglers don't tell you\"",
+   "url": "https://www.thevermilion.com/supertanker-with-two-million-barrels-of-oil-on-fire-in-the-strait-of-hormuz-the-pasdaran-the-us-smugglers-dont-tell-you/article_23845/",
+   "kilde": "GDELT",
+   "domene": "thevermilion.com",
+   "publisert": "2026-12-13T02:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Canada and India reach free trade deal as Modi echoes Carney's Davos message | World News",
+   "url": "http://www.thegazette.com/news/world/canada-and-india-reach-free-trade-deal-as-modi-echoes-carney-s-davos-message/article_8282aef5-d7e7-5d0b-a019-a5068f2ebfab.html",
+   "kilde": "GDELT",
+   "domene": "thegazette.com",
+   "publisert": "2026-12-13T01:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "India-Canada trade deal: 70 billion Canadian dollars only our first benchmark, says Piyush Goyal",
+   "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/india-canada-trade-deal-70-billion-canadian-dollars-only-our-first-benchmark-says-piyush-goyal/articleshow/136692525.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-13T01:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "India-Canada trade deal: What gets cheaper, which sectors benefit and what stays protected",
+   "url": "https://timesofindia.indiatimes.com/business/india-business/india-canada-trade-deal-what-gets-cheaper-which-sectors-benefit-and-what-stays-protected/articleshow/136692111.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-13T01:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Lived through two World Wars, six monarchs, outlived both her daughters, survived COVID-19 at 110: Ethel Caterham, the world's oldest person, passed away at 117",
+   "url": "https://timesofindia.indiatimes.com/life-style/people/who-was-ethel-caterham-worlds-oldest-person-who-lived-through-two-world-wars-six-monarchs-and-a-pandemic-died-at-117/articleshow/136692312.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-13T01:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "world war"
+   ]
+  },
+  {
+   "tittel": "Agriculture To Space: How India-Canada Trade Deal Will Reshape Economies",
+   "url": "https://www.cinaradio.com/2026/12/12/agriculture-to-space-how-india-canada-trade-deal-will-reshape-economies/",
+   "kilde": "GDELT",
+   "domene": "cinaradio.com",
+   "publisert": "2026-12-13T01:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Lombardo declares state of emergency after fire damages Carlin Tunnel on I-80",
+   "url": "https://cedarnews.net/newstasks/1275666/lombardo-declares-state-emergency-fire-damages-carlin/",
+   "kilde": "GDELT",
+   "domene": "cedarnews.net",
+   "publisert": "2026-12-13T01:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Trump to Dine with Xi, Meet Erdogan, and Sign Vietnam Trade Deal at G20",
+   "url": "https://www.manilatimes.net/2026/12/13/world/americas-emea/trump-to-dine-with-xi-meet-erdogan-and-sign-vietnam-trade-deal-at-g20/2489041",
+   "kilde": "GDELT",
+   "domene": "manilatimes.net",
+   "publisert": "2026-12-13T01:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Canada, India Reach Major Free Trade Deal",
+   "url": "https://www.newser.com/story/401575/canada-india-reach-major-free-trade-deal.html",
+   "kilde": "GDELT",
+   "domene": "newser.com",
+   "publisert": "2026-12-13T01:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
   {
    "tittel": "Trump Expects Putin to Stop the Escalation of the War in Ukraine",
    "url": "http://www.bgnes.com/politics/trump-expects-putin-to-stop-the-escalation-of-the-war-in-ukraine",
@@ -504,20 +698,6 @@
    ]
   },
   {
-   "tittel": "India, US may announce 'substantial completion' of trade deal at G20 meet in Miami",
-   "url": "https://www.tribuneindia.com/news/india/india-us-may-announce-substantial-completion-of-trade-deal-at-g20-meet-in-miami/",
-   "kilde": "GDELT",
-   "domene": "tribuneindia.com",
-   "publisert": "2026-12-12T19:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Russian refining sinks to post-Soviet lows on Ukraine attacks",
    "url": "http://www.baltimorestar.com/news/279498373/russian-refining-sinks-to-post-soviet-lows-on-ukraine-attacks",
    "kilde": "GDELT",
@@ -589,20 +769,6 @@
    "matchede_ord": [
     "israel",
     "gaza"
-   ]
-  },
-  {
-   "tittel": "India's Modi visits Canada with free trade deal in sight | The Arkansas Democrat-Gazette",
-   "url": "https://www.arkansasonline.com/news/2026/dec/12/indias-modi-visits-canada-with-free-trade-deal-in/",
-   "kilde": "GDELT",
-   "domene": "arkansasonline.com",
-   "publisert": "2026-12-12T11:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
    ]
   },
   {
@@ -902,21 +1068,6 @@
    ]
   },
   {
-   "tittel": "Arab News | Israeli strikes kill four in Gaza: emergency workers",
-   "url": "https://www.arabnews.com/middle-east/israeli-strikes-kill-four-in-gaza-emergency-workers-3016195",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-12-12T11:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Drones and Missiles Strike Russian Missile Electronics and Chemical Plants",
    "url": "https://www.kyivpost.com/post/92779",
    "kilde": "GDELT",
@@ -947,63 +1098,6 @@
    ]
   },
   {
-   "tittel": "Russian Armed Forces strike military airfields in Ukraine",
-   "url": "https://en.apa.az/cis-countries/russian-armed-forces-strike-military-airfields-in-ukraine-541834",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-12-12T10:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "'India-Canada finalising Rs 4.5 lakh crore trade deal': PM Modi announces CEPA breakthrough in Toronto",
-   "url": "https://article.wn.com/view/2026/12/12/IndiaCanada_finalising_Rs_45_lakh_crore_trade_deal_PM_Modi_a/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-12-12T10:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "India's Modi to meet Carney eyeing Canada trade deal as ties warm",
-   "url": "https://article.wn.com/view/2026/12/12/india_aposs_modi_to_meet_carney_eyeing_canada_trade_deal_as_/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-12-12T10:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "PM Modi eyes key trade deals in global trip as US talks drag on",
-   "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/pm-modi-eyes-key-trade-deals-in-global-trip-as-us-talks-drag-on/articleshow/136676718.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-12T10:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "'Second UK nuclear weapons system' calls spark backlash in Scotland « nuclear-news",
    "url": "https://nuclear-news.net/2026/12/11/2-b1-second-uk-nuclear-weapons-system-calls-spark-backlash-in-scotland/",
    "kilde": "GDELT",
@@ -1015,34 +1109,6 @@
    ],
    "matchede_ord": [
     "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "PM Modi-Carney Reset India-Canada Ties: Key Facts About the Rs 4.5 Lakh Crore Trade Deal, How It Impacts Indians",
-   "url": "https://www.jagranjosh.com/general-knowledge/pm-modicarney-reset-indiacanada-ties-key-facts-rs-45-lakh-crore-trade-deal-cepa-how-impacts-indians-1820014725-1",
-   "kilde": "GDELT",
-   "domene": "jagranjosh.com",
-   "publisert": "2026-12-12T09:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Can India & Canada Seal A Big Trade Deal? CEPA Talks In Focus As PM Modi Heads To Ottawa For First Visit In 11 Years",
-   "url": "https://www.freepressjournal.in/world/can-india-canada-seal-a-big-trade-deal-cepa-talks-in-focus-as-pm-modi-heads-to-ottawa-for-first-visit-in-11-years",
-   "kilde": "GDELT",
-   "domene": "freepressjournal.in",
-   "publisert": "2026-12-12T09:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
    ]
   },
   {
@@ -1184,188 +1250,6 @@
    "matchede_ord": [
     "chokepoint",
     "red sea"
-   ]
-  },
-  {
-   "tittel": "Panama Canal Prequalifies Three Firms for Concession Bids at Corozal, Telfers Terminals",
-   "url": "http://www.maritimeprofessional.com/news/panama-canal-prequalifies-three-firms-424966",
-   "kilde": "GDELT",
-   "domene": "maritimeprofessional.com",
-   "publisert": "2026-12-11T22:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "panama canal"
-   ]
-  },
-  {
-   "tittel": "Gov. Moore declares State of Emergency after cyber incident affecting unemployment portal",
-   "url": "https://news4sanantonio.com/news/nation-world/gov-moore-cyber-incident-affecting-marylands-unemployment-portal",
-   "kilde": "GDELT",
-   "domene": "news4sanantonio.com",
-   "publisert": "2026-12-11T22:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Gov. Moore declares state of emergency over unemployment hack – NBC4 Washington",
-   "url": "https://www.nbcwashington.com/news/local/gov-moore-declares-state-of-emergency-over-unemployment-portal-hack/4195311/",
-   "kilde": "GDELT",
-   "domene": "nbcwashington.com",
-   "publisert": "2026-12-11T22:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Cyberattacks force Maryland to declare state of emergency for labor systems",
-   "url": "https://www.wsoctv.com/news/trending/maryland-first-state-declare-emergency-over-agency-cyberattacks/XHMUBEL7VZE4VFAZOJO2PHIA7U/",
-   "kilde": "GDELT",
-   "domene": "wsoctv.com",
-   "publisert": "2026-12-11T22:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Maryland declares state of emergency over unemployment portal cyberattacks",
-   "url": "https://www.fox5dc.com/news/maryland-declares-state-of-emergency-over-cyberattacks-unemployment-portal",
-   "kilde": "GDELT",
-   "domene": "fox5dc.com",
-   "publisert": "2026-12-11T22:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "EU taps British Columbia rare earth project to diversify supply",
-   "url": "https://www.mining.com/eu-taps-british-columbia-rare-earth-project-to-diversify-supply/",
-   "kilde": "GDELT",
-   "domene": "mining.com",
-   "publisert": "2026-12-11T22:00:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Dollarama CEO says $5 price cap will stay even with inflation",
-   "url": "https://www.moneysense.ca/news/dollarama-price-cap-inflation/",
-   "kilde": "GDELT",
-   "domene": "moneysense.ca",
-   "publisert": "2026-12-11T22:00:00Z",
-   "tema": "sanctions_energy",
-   "temaer": [
-    "sanctions_energy"
-   ],
-   "matchede_ord": [
-    "price cap"
-   ]
-  },
-  {
-   "tittel": "Gold price holding $3,700 support, but strong U.S. dollar remains biggest obstacle to recovery",
-   "url": "http://www.kitco.com/news/article/2026-12-11/gold-price-holding-3700-support-strong-us-dollar-remains-biggest-obstacle",
-   "kilde": "GDELT",
-   "domene": "kitco.com",
-   "publisert": "2026-12-11T21:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Maryland Declares State Of Emergency After Cyberattack",
-   "url": "https://92q.com/5921954/maryland-state-of-emergency-unemployment-cyberattack/",
-   "kilde": "GDELT",
-   "domene": "92q.com",
-   "publisert": "2026-12-11T21:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Maryland declares state of emergency after cyberattacks on government agencies in 17 states",
-   "url": "https://www.aol.com/articles/maryland-declares-state-emergency-cyberattacks-210159000.html",
-   "kilde": "GDELT",
-   "domene": "aol.com",
-   "publisert": "2026-12-11T21:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Maryland declares state of emergency as cyber-attacks affect government websites across US",
-   "url": "https://www.theguardian.com/us-news/2026/dec/11/maryland-ai-emergency-wes-moore",
-   "kilde": "GDELT",
-   "domene": "theguardian.com",
-   "publisert": "2026-12-11T21:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "China Expands Economic Retaliation With Rare Earth Controls and U.S.-Style Tools",
-   "url": "https://econotimes.com/China-Expands-Economic-Retaliation-With-Rare-Earth-Controls-and-U-S-Style-Tools-1785799",
-   "kilde": "GDELT",
-   "domene": "econotimes.com",
-   "publisert": "2026-12-11T21:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Gold price outlook 2027: World Gold Council sees 10–20% upside in economic slowdown scenario",
-   "url": "https://www.pakistantimes.com/gold-price-outlook-2027-world-gold-council-scenarios-18975/",
-   "kilde": "GDELT",
-   "domene": "pakistantimes.com",
-   "publisert": "2026-12-11T21:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
    ]
   },
   {
