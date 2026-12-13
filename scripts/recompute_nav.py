@@ -50,7 +50,7 @@ FLAGS = LOGS / "portfolio_nav_flags.csv"
 FLAG_COLS = ["date", "book", "kind", "tickers", "n_open", "nav_v0"]
 DERIVE_BOOKS = ("hoy_risiko_v1", "kontroll_tilfeldig_v1")
 JUMP = 0.40
-NAV_V0_UNTIL = "2026-12-07"   # rader fra og med denne datoen får ikke nav_v0
+NAV_V0_UNTIL = "2026-12-08"   # rader fra og med denne datoen får ikke nav_v0 (07.12 beholder det som sto der; AnalBot 14.12)
 BOOKS = [
     ("hoy_risiko_v1", LOGS / "portfolio_hoy_risiko_v1_nav.csv", LOGS / "portfolio_hoy_risiko_v1_trades.csv"),
     ("kontroll_tilfeldig_v1", LOGS / "portfolio_kontroll_tilfeldig_v1_nav.csv", LOGS / "portfolio_kontroll_tilfeldig_v1_trades.csv"),

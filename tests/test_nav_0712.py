@@ -328,7 +328,9 @@ def test_p17_logg_nav_identitet_og_siden_lik_logg():
             assert not miss, (book, r["date"], miss)
             assert abs(calc - nav) / abs(nav) < 0.0001, (book, r["date"], nav, calc)
             assert abs((st["cash"] + sum(p["nok"] for p in pos)) - nav) / abs(nav) < 0.0001
-        last = P.last_complete([r for r in rows if r["date"] <= d["sluttkurs_per"]])
+        # AnalBot 14.12: siden (frossen 07.12-kopi) sammenlignes med samme frosne kopi av loggen; levende logg er rettet (fill-fx = NB) etterpå
+        frozen_rows = list(csv.DictReader((_logs_dir() / fname).open()))
+        last = P.last_complete([r for r in frozen_rows if r["date"] <= d["sluttkurs_per"]])
         assert last and last["date"] == d["sluttkurs_per"]
         assert abs(float(last["nav"]) - d["bøker"][book]["verdi_kr"]) < 0.01
 
@@ -695,7 +697,7 @@ def test_p31_step_usdnok_er_norges_bank_for_raddatoen(tmp_path):
     run(tmp_path, "2026-10-02", tk("ABC", close=110, d="2026-10-02"), usd=10.0, bench=bench({"2026-10-01": 10.5, "2026-10-02": 11.0}))
     rows = {r["date"]: r for r in csv.DictReader((tmp_path / "n.csv").open())}
     fill = next(r for r in csv.DictReader((tmp_path / "t.csv").open()) if r["event"] == "fill")
-    assert float(fill["fx"]) == 10.0                                              # fill-fx: kjøretidskurs ved fill, uendret regel
+    assert float(fill["fx"]) == 11.0                                              # fill-fx: Norges Bank for fyllets price_date (AnalBot 14.12; var kjøretidskursen 10.0)
     r = rows["2026-10-02"]
     assert float(r["usdnok"]) == 11.0 and r["usdnok_v0"] == "" and r["fx_kilde"] == "norges_bank"
     assert abs(float(r["nav"]) - (float(r["cash"]) + float(fill["shares"]) * 110 * 11.0)) < 0.02

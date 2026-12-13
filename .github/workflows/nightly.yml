@@ -49,8 +49,10 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
           pip install -r requirements.txt
 
+      # AnalBot 14.12: testene mot de faktiske loggene (merket live_logs) kjøres ETTER pipelinen (steget «Invarianter mot loggene»), ikke her:
+      # ellers kunne et brudd i loggene stoppe nattjobben før den fikk rettet dem.
       - name: Tests
-        run: python -m pytest -q
+        run: python -m pytest -q -m "not live_logs"
 
       # State between runs (GDELT daily aggregates, RSS/Reddit history = baselines, HTTP/Form 4 cache, snapshots)
       # lives in data/ and is carried over with actions/cache (never committed). Cache entries are immutable, so each
@@ -126,6 +128,13 @@ jobs:
         run: |
           mkdir -p site/rapport && cp reports/latest.md site/rapport/latest.md 2>/dev/null || true
 
+      # AnalBot 14.12: invariantene mot de faktiske loggene (ingen tom nav uten FLAG, ingen ufylt ordre med fylldato <= i går, cash i nav = cash fra
+      # fills, fx i USD-fyll = Norges Bank for price_date, bench_index-kjeden, nav_v0 tom fra 08.12). Etter pipelinen, før commit og deploy.
+      # Brudd = exit ≠ 0 (ingen continue-on-error): jobben feiler, logger committes ikke, siden deployes ikke og står med gårsdagens tall.
+      - name: Invarianter mot loggene
+        id: invariants
+        run: python -m pytest -q -m live_logs
+
       # Sanity check before deploy (index.html exists, reasonable size, key sections present). If it fails, this job fails:
       # no artifact is uploaded, the deploy job does not run and the previous GitHub Pages version stays live.
       - name: Sanity check site before deploy
@@ -139,7 +148,7 @@ jobs:
       # no commit if unchanged; "[skip ci]" as an extra guard against loops. Rebase + retry in case master moved.
       - name: Commit forward log
         id: logpush
-        if: always()
+        if: ${{ always() && steps.invariants.outcome != 'failure' }}   # brudd i invariantene stopper commit (AnalBot 14.12)
         continue-on-error: true   # a failed push must not block the Pages deploy (shows as an error annotation)
         run: |
           test -s logs/categories.csv || { echo "no forward log to commit"; exit 0; }
@@ -149,7 +158,7 @@ jobs:
           # 07.12: «tillegg» = signaltool.logmerge.continues (prefiks, eller tomme/ventende NAV-rader i origin fylt inn; rader med nav/fills røres aldri).
           # 02.11: men bare når vår kopi er et tillegg til origin-versjonen; ellers beholdes origin (ingen overskriving av en annen kjørings rader).
           # 16.11 (AnalBot): logs/gs_index.csv er fryst historikk, samme prefiksregel: bare tillegg pushes, ellers beholdes origin.
-          FILES="logs/categories.csv logs/calendar.json logs/source_status.jsonl logs/theme_score.csv logs/portfolio_trades.csv logs/portfolio_nav.csv logs/portfolio_hoy_risiko_v1_trades.csv logs/portfolio_hoy_risiko_v1_nav.csv logs/portfolio_kontroll_tilfeldig_v1_trades.csv logs/portfolio_kontroll_tilfeldig_v1_nav.csv logs/portfolio_candidates.csv logs/portfolio_closes.csv logs/portfolio_fx_norgesbank.csv logs/portfolio_price_missing.csv logs/portfolio_deviations.csv logs/portfolio_corrections.csv logs/learn_raw.csv logs/learn_exits.csv logs/list_exits.csv logs/list_members.csv logs/price_log_times.csv logs/intraday_fills.csv logs/dq_flags.jsonl logs/risk_levels.csv logs/gs_index.csv logs/gs_invalid.csv logs/entry_prices.csv logs/price_source.csv logs/source_fallback.csv logs/verden_overskrifter.json logs/verden_state.json logs/oppsummering_avvik.csv logs/tema_match_sjekk.csv logs/merker_logg.csv"
+          FILES="logs/categories.csv logs/calendar.json logs/source_status.jsonl logs/theme_score.csv logs/portfolio_trades.csv logs/portfolio_nav.csv logs/portfolio_hoy_risiko_v1_trades.csv logs/portfolio_hoy_risiko_v1_nav.csv logs/portfolio_kontroll_tilfeldig_v1_trades.csv logs/portfolio_kontroll_tilfeldig_v1_nav.csv logs/portfolio_candidates.csv logs/portfolio_closes.csv logs/portfolio_fx_norgesbank.csv logs/portfolio_price_missing.csv logs/portfolio_deviations.csv logs/portfolio_corrections.csv logs/portfolio_fill_rettelser.csv logs/learn_raw.csv logs/learn_exits.csv logs/list_exits.csv logs/list_members.csv logs/price_log_times.csv logs/intraday_fills.csv logs/dq_flags.jsonl logs/risk_levels.csv logs/gs_index.csv logs/gs_invalid.csv logs/entry_prices.csv logs/price_source.csv logs/source_fallback.csv logs/verden_overskrifter.json logs/verden_state.json logs/oppsummering_avvik.csv logs/tema_match_sjekk.csv logs/merker_logg.csv"
           mkdir -p /tmp/ours && for f in $FILES; do test -f "$f" && cp "$f" "/tmp/ours/$(basename $f)"; done
           for i in 1 2 3 4 5; do
             git fetch -q origin "${GITHUB_REF_NAME}" && git reset -q --hard "origin/${GITHUB_REF_NAME}"

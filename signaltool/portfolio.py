@@ -56,7 +56,7 @@ def _rate(cur: str, usdnok, fx: dict | None):
 
 
 CORR = LOGS / "portfolio_corrections.csv"
-NAV_V0_UNTIL = "2026-12-07"   # rader fra og med denne datoen får ikke nav_v0
+NAV_V0_UNTIL = "2026-12-08"   # rader fra og med denne datoen får ikke nav_v0
 
 
 # AnalBot 07.12 (variant A): fylldato for en ordre = første åpne børsdag (tickerens børs) etter ordrens price_date
@@ -194,6 +194,18 @@ def state(trades: list[dict], corr: dict | None = None) -> dict:
                 closed.append({"ticker": t, "pnl_nok": _f(r["pnl_nok"]), "fx_effect_nok": _f(r["fx_effect_nok"]),
                                "entry": p["date"] if p else None, "exit": r["price_date"], "reason": r["reason"]})
     return {"cash": cash, "open": opn, "pending": pend, "closed": closed}
+
+
+NB_FILL_FROM = "2026-12-04"   # AnalBot-FLAG 14.12: USD-fyll fra og med denne kursdatoen bruker Norges Banks kurs for price_date
+
+
+def fill_fx(cur: str, pdt: str | None, usdnok, fx: dict | None, nb: dict | None):
+    """Kurs et fyll regnes i. USD: Norges Banks USD/NOK for fyllets price_date (fx_lookup: norges_bank, eller forrige publiserte på norsk
+    helligdag). `nb` = None: gammel regel (kjøretidskursen; kall uten `hist`, eldre tester). `nb` satt men uten kurs for datoen (ikke publisert
+    ennå): None = fyllet venter, aldri kjøretidskursen. Andre valutaer: kjøretidskursen som før."""
+    if cur == "USD" and nb is not None:
+        return fx_lookup(nb, pdt)[0] if pdt else None
+    return _rate(cur, usdnok, fx)
 
 
 def _cost_rate(illiquid: bool) -> float:
@@ -517,12 +529,18 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
     last = last_closes(cpath)
     new = []
     runs = sorted({r["date"] for r in _read(nav_path)})
+    # Norges Banks kurs per dato (lagret fil + nye datoer fra henting) – også til fyll (AnalBot-FLAG 14.12). Skrives til filen i punkt 5.
+    nb_fill = None
+    if "hist" in (bench or {}):
+        nb_fill = {**{d: v for d, v in ((bench or {}).get("fx_nb") or {}).items() if v}, **fx_rates(logs)}
     # 1) fyll ventende ordre (også når dagen allerede er kjørt, hvis en ufylt ordre har fylldato <= i dag)
     if not ran_today or fill_only:
         for oid, o in list(s["pending"].items()):
             px, pdt = _px(by.get(o["ticker"]))
             cur = ccy(o["ticker"])                                       # valuta etter suffiks (ordreraden kunne før 02.11 si NOK for DKK)
-            fxv = _rate(cur, usdnok, fx)
+            fxv = fill_fx(cur, pdt, usdnok, fx, nb_fill)
+            if px and pdt and pdt > (o["price_date"] or "") and not fxv and cur == "USD" and nb_fill is not None:
+                continue                                                  # Norges Banks kurs for price_date er ikke publisert ennå: fyllet venter (ingen kansellering)
             if px and pdt and pdt > (o["price_date"] or "") and fxv:
                 illq = o["reason"].endswith("illiquid")
                 if o["side"] == "buy":

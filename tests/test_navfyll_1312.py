@@ -10,6 +10,8 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+import pytest
+
 from signaltool import handelskalender as HK
 from signaltool import logmerge as LM
 from signaltool import portfolio as P
@@ -18,6 +20,8 @@ from signaltool import portfolio_books as PB
 ROOT = Path(__file__).resolve().parent.parent
 LIVE = ROOT / "logs"
 FROZEN = Path(__file__).resolve().parent / "data" / "logs_0712"     # 07.12 ventende (tom nav, 10 ufylte ordrer fra 05.12)
+FROZEN_1412 = Path(__file__).resolve().parent / "data" / "logs_1412"   # loggene etter fill-fx-rettelsen, før natt 14.12 (frosset; negative tester og simulering)
+live = pytest.mark.live_logs   # tester mot de faktiske loggene: kjøres etter pipelinen i nightly.yml, ikke i «Tests» før den
 BOOKS = (("hoy_risiko_v1", "portfolio_hoy_risiko_v1_nav.csv", "portfolio_hoy_risiko_v1_trades.csv"),
          ("kontroll_tilfeldig_v1", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv"),
          ("rules_v1", "portfolio_nav.csv", "portfolio_trades.csv"))
@@ -32,7 +36,7 @@ def _rows(p):
     return list(csv.DictReader(open(p, newline=""))) if Path(p).exists() else []
 
 
-def _copy_logs(dst: Path, src: Path = LIVE) -> Path:
+def _copy_logs(dst: Path, src: Path = FROZEN_1412) -> Path:
     dst.mkdir(parents=True, exist_ok=True)
     for f in src.glob("portfolio_*"):
         if f.is_file():
@@ -54,6 +58,7 @@ def empty_nav_without_flag(logs: Path, as_of: str) -> list[tuple[str, str]]:
     return bad
 
 
+@live
 def test_invariant_a_live_ingen_tom_nav_uten_flagg():
     assert empty_nav_without_flag(LIVE, _as_of()) == []
 
@@ -88,6 +93,7 @@ def test_fylldato_er_neste_aapne_boersdag_etter_ordrens_kursdato():
     assert P.order_fill_date({"ticker": "KOG.OL", "price_date": "2026-12-23"}) == "2026-12-28"    # julaften/1. juledag stengt på Oslo? (24., 25.)
 
 
+@live
 def test_invariant_b_live_ingen_ufylt_ordre_med_fylldato_til_og_med_as_of():
     assert unfilled_due(LIVE, _as_of()) == []
 
@@ -129,6 +135,7 @@ def cash_mismatch(logs: Path, as_of: str) -> list[tuple]:
     return bad
 
 
+@live
 def test_invariant_c_live_cash_i_nav_lik_cash_fra_fills():
     assert cash_mismatch(LIVE, _as_of()) == []
 
@@ -147,22 +154,26 @@ def test_invariant_c_negativ_endret_cash(tmp_path):
 
 
 # ----------------------------------------------------------------- nav_v0 tom på nye rader
-def test_nav_v0_tom_paa_rader_etter_0712_i_alle_boeker():
+@live
+def test_nav_v0_tom_paa_rader_fra_og_med_0812_i_alle_boeker():
+    """AnalBot 14.12: nav_v0 på Kontroll 07.12 og rules_v1 07.12 får stå; invarianten gjelder fra og med 08.12."""
     for _b, n, _t in BOOKS:
         for r in _rows(LIVE / n):
-            if r["date"] > "2026-12-07":
+            if r["date"] >= "2026-12-08":
                 assert r["nav_v0"] == "", (n, r["date"], r["nav_v0"])
+    k = {r["date"]: r for r in _rows(LIVE / "portfolio_kontroll_tilfeldig_v1_nav.csv")}
+    assert k["2026-12-07"]["nav_v0"] == "1001117.87"                                      # står
 
 
 def test_recompute_fyller_ikke_nav_v0_paa_nye_rader(tmp_path):
     root = tmp_path
-    shutil.copytree(ROOT / "logs", root / "logs")
+    shutil.copytree(FROZEN_1412, root / "logs")
     shutil.copytree(ROOT / "scripts", root / "scripts")
     (root / "signaltool").symlink_to(ROOT / "signaltool")
     subprocess.run([sys.executable, "scripts/recompute_nav.py"], cwd=root, check=True, capture_output=True)
     for _b, n, _t in BOOKS:
         for r in _rows(root / "logs" / n):
-            if r["date"] > "2026-12-07":
+            if r["date"] >= "2026-12-08":
                 assert r["nav_v0"] == "", (n, r["date"])
 
 
@@ -178,8 +189,8 @@ def _close_on(logs: Path, trades: list[Path], D: str) -> dict:
     return out
 
 
-def _snap_bench(day, logs, price_day):
-    cl = _close_on(LIVE, list(LIVE.glob("portfolio_*trades.csv")), price_day)
+def _snap_bench(day, logs, price_day, fx_nb=None):
+    cl = _close_on(FROZEN_1412, list(FROZEN_1412.glob("portfolio_*trades.csv")), price_day)
     held = set()
     for tp in logs.glob("portfolio_*trades.csv"):
         s = P.state(P._read(tp))
@@ -187,13 +198,13 @@ def _snap_bench(day, logs, price_day):
     snap = {"date": day, "generated": f"{day} 23:00",
             "tickers": [{"ticker": t, "category": "kjop", "score": 1.0, "cat_flags": {},
                          "stats": {"close": cl.get(t), "last_date": price_day}} for t in sorted(held) if cl.get(t)]}
-    bench = {"osebx": cl.get("OSEBX.OL"), "spx": cl.get("^GSPC"), "fx_nb": {},
+    bench = {"osebx": cl.get("OSEBX.OL"), "spx": cl.get("^GSPC"), "fx_nb": fx_nb or {},
              "hist": {"OSEBX.OL": {price_day: cl.get("OSEBX.OL")}, "^GSPC": {price_day: cl.get("^GSPC")}}}
     return snap, bench
 
 
-def _run(logs, day, price_day, usd=9.86):
-    snap, bench = _snap_bench(day, logs, price_day)
+def _run(logs, day, price_day, usd=9.86, fx_nb=None):
+    snap, bench = _snap_bench(day, logs, price_day, fx_nb)
     PB.run(snap, {}, usd, bench, logs=logs, fx={})
 
 
@@ -201,7 +212,7 @@ def _pending_0712(tmp_path) -> Path:
     d = tmp_path / "logs"
     shutil.copytree(FROZEN, d)
     for n in ("portfolio_closes_backfill.csv", "portfolio_fx_norgesbank.csv"):
-        shutil.copy(LIVE / n, d / n)
+        shutil.copy(FROZEN_1412 / n, d / n)
     return d
 
 
@@ -218,7 +229,7 @@ def test_step_fyller_ventende_dag_uten_nye_ordre_og_uten_duplikat(tmp_path):
         assert added and all(l.split(",")[1] == "fill" for l in added), (book, added)           # bare fyllinger, ingen nye ordre
         assert P.unfilled_orders(_rows(d / t)) == [], book
         r = [x for x in _rows(d / n) if x["date"] == "2026-12-07"]
-        assert len(r) == 1 and P.complete_row(r[0]) and r[0]["nav_v0"] == "", (book, r)
+        assert len(r) == 1 and P.complete_row(r[0]), (book, r)       # nav_v0 på 07.12 får stå (AnalBot 14.12)
     after = {f.name: f.read_bytes() for f in d.glob("portfolio_*")}
     _run(d, "2026-12-07", "2026-12-07")                          # ny kjøring samme dag: ingenting dupliseres
     assert {f.name: f.read_bytes() for f in d.glob("portfolio_*")} == after
@@ -227,14 +238,14 @@ def test_step_fyller_ventende_dag_uten_nye_ordre_og_uten_duplikat(tmp_path):
 def test_step_beholder_linjeskift_i_nav_og_kursloggen_noekles_paa_ticker_og_price_date(tmp_path):
     d = _copy_logs(tmp_path / "logs")
     for n in ("portfolio_closes_backfill.csv", "portfolio_fx_norgesbank.csv", "portfolio_corrections.csv", "portfolio_closes.csv"):
-        shutil.copy(LIVE / n, d / n)
+        shutil.copy(FROZEN_1412 / n, d / n)
     crlf = {n: b"\r\n" in (d / n).read_bytes() for _b, n, _t in BOOKS}
     _run(d, "2026-12-14", "2026-12-11")
     for _b, n, _t in BOOKS:
         b = (d / n).read_bytes()
         assert (b"\r\n" in b) == crlf[n] and (b.count(b"\r\n") in (0, b.count(b"\n"))), n          # ikke blandet, ikke endret
     keys = [(r["ticker"], r["price_date"]) for r in _rows(d / "portfolio_closes.csv")]
-    new = keys[len(_rows(LIVE / "portfolio_closes.csv")):]
+    new = keys[len(_rows(FROZEN_1412 / "portfolio_closes.csv")):]
     assert len(new) == len(set(new)) and not set(new) & set(keys[:len(keys) - len(new)])           # ingen (ticker, price_date) to ganger
 
 
@@ -248,9 +259,9 @@ def test_logmerge_ventende_rad_slippes_gjennom_endelig_avvises(tmp_path):
         assert LM.continues(filled_nav, pend_nav)                       # tom nav fylt inn: ventende, slippes gjennom
     # ufylt ordre med fylldato <= raddato gjør en rad med nav ventende (bare når bokas trades gis med)
     n, t = BOOKS[0][1], BOOKS[0][2]
-    live_nav, live_tr = (LIVE / n).read_text(), (LIVE / t).read_text()
-    rows = _rows(LIVE / n)
-    stale = live_nav.replace("1025156.07", "1025156.00")
+    live_nav, live_tr = (FROZEN_1412 / n).read_text(), (FROZEN_1412 / t).read_text()
+    rows = _rows(FROZEN_1412 / n)
+    stale = live_nav.replace("1025285.53", "1025285.00")
     assert stale != live_nav
     assert not LM.continues(live_nav, stale)                            # uten ufylte ordrer: 07.12 er endelig (nav fylt)
     pend_tr = (FROZEN / t).read_text()                                  # trades med ufylte ordrer fra 05.12 (fylldato 07.12)
@@ -296,7 +307,7 @@ def test_nattkjoring_1412_endrer_ikke_endelige_rader_og_logmerge_godtar(tmp_path
     d = _copy_logs(tmp_path / "logs")
     for n in ("portfolio_closes_backfill.csv", "portfolio_fx_norgesbank.csv", "portfolio_corrections.csv", "portfolio_closes.csv",
               "portfolio_nav_flags.csv"):
-        shutil.copy(LIVE / n, d / n)
+        shutil.copy(FROZEN_1412 / n, d / n)
     _run(d, "2026-12-14", "2026-12-11")
     for book, n, t in BOOKS:
         old = [l for l in (origin / n).read_bytes().split(b"\n") if l]
@@ -305,9 +316,176 @@ def test_nattkjoring_1412_endrer_ikke_endelige_rader_og_logmerge_godtar(tmp_path
         tb = (origin / t).read_bytes() if (origin / t).exists() else b""
         if tb:
             assert (d / t).read_bytes().startswith(tb)
+    assert fill_fx_mismatch(d, "2026-12-14") == []                                  # evt. nye fyll bruker NB for price_date
     work = _copy_logs(tmp_path / "work")
     assert LM.resolve_books(d, origin, work) == []
     for _b, n, t in BOOKS:
         assert (work / n).read_bytes() == (d / n).read_bytes()
         if (d / t).exists():
             assert (work / t).read_bytes() == (d / t).read_bytes()
+
+
+# ----------------------------------------------------------------- (d) fx i USD-fyll = Norges Bank for price_date (AnalBot-FLAG 14.12)
+def fill_fx_mismatch(logs: Path, as_of: str) -> list[tuple]:
+    """USD-fyll fra og med NB_FILL_FROM: fx == Norges Banks kurs for price_date. Alle fyll: nok_value == antall × kurs × fx (±0,05)."""
+    nb = P.fx_rates(logs)
+    bad = []
+    for book, _n, t in BOOKS:
+        for r in _rows(logs / t):
+            pdt = r.get("price_date") or ""
+            if r["event"] != "fill" or pdt < P.NB_FILL_FROM or pdt > as_of:
+                continue
+            fx, px, sh, nok = P._f(r["fx"]), P._f(r["price"]), P._f(r["shares"]), P._f(r["nok_value"])
+            want = P.fx_lookup(nb, pdt)[0] if r["currency"] == "USD" else 1.0
+            if want is None or fx is None or abs(fx - want) > 1e-9:
+                bad.append((book, r["order_id"], r["ticker"], "fx", r["fx"], want))
+            elif None in (px, sh, nok) or abs(sh * px * fx - nok) > 0.05:
+                bad.append((book, r["order_id"], r["ticker"], "størrelse", sh and px and fx and round(sh * px * fx, 2), nok))
+    return bad
+
+
+@live
+def test_invariant_d_live_fx_i_usd_fyll_er_norges_bank_for_price_date():
+    assert fill_fx_mismatch(LIVE, _as_of()) == []
+
+
+def test_invariant_d_negativ_fyll_med_kjoeretidskurs_og_feil_antall(tmp_path):
+    assert fill_fx_mismatch(FROZEN_1412, "2026-12-11") == []                                  # frosset tilstand er rett
+    d = _copy_logs(tmp_path / "logs")
+    p = d / "portfolio_kontroll_tilfeldig_v1_trades.csv"
+    b = p.read_bytes()
+    assert b"9.8093,38.166848" in b                                                           # VST 10.12 (NB 9.8093)
+    p.write_bytes(b.replace(b"9.8093,38.166848", b"9.942049980163574,38.166848", 1))          # kjøretidskursen som før
+    bad = fill_fx_mismatch(d, "2026-12-11")
+    assert [(x[1], x[3]) for x in bad] == [("2026-12-10-0186", "fx")]
+    p.write_bytes(b.replace(b"9.8093,38.166848", b"9.8093,37.657232", 1))                     # riktig fx, gammelt antall
+    assert [(x[1], x[3]) for x in fill_fx_mismatch(d, "2026-12-11")] == [("2026-12-10-0186", "størrelse")]
+    assert fill_fx_mismatch(d, "2026-12-09") == [] or all(x[1] != "2026-12-10-0186" for x in fill_fx_mismatch(d, "2026-12-09"))   # etter as_of: ikke med
+
+
+# ----------------------------------------------------------------- bench_index-kjeden (HR 08.–11.12 rettet; Kontroll sjekket)
+def bench_chain_mismatch(logs: Path, as_of: str, start: str = "2026-12-04") -> list[tuple]:
+    bad = []
+    for book, n, _t in BOOKS:
+        prev = None
+        for r in _rows(logs / n):
+            if r["date"] > as_of or P._f(r.get("nav")) is None or P._f(r.get("bench_index")) is None or not (P._f(r.get("osebx")) and P._f(r.get("spx"))):
+                continue
+            if prev is not None and r["date"] >= start:
+                want = P._next_bench(prev, {"osebx": P._f(r["osebx"]), "spx": P._f(r["spx"])}, 0.0, 0.0)
+                if abs(want - P._f(r["bench_index"])) > 1e-4:
+                    bad.append((book, r["date"], r["bench_index"], want))
+            prev = r
+    return bad
+
+
+@live
+def test_bench_index_kjeden_i_alle_boeker_live():
+    assert bench_chain_mismatch(LIVE, _as_of()) == []
+
+
+def test_bench_index_kjeden_negativ_og_rettet_hr_0812(tmp_path):
+    assert bench_chain_mismatch(FROZEN_1412, "2026-12-11") == []
+    hr = {r["date"]: r for r in _rows(FROZEN_1412 / "portfolio_hoy_risiko_v1_nav.csv")}
+    assert [hr[d]["bench_index"] for d in ("2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11")] == ["97.2488", "97.4245", "95.2968", "94.5924"]
+    d = _copy_logs(tmp_path / "logs")
+    p = d / "portfolio_hoy_risiko_v1_nav.csv"
+    p.write_bytes(p.read_bytes().replace(b",97.2488,", b",97.1438,", 1))                      # gammel (feil) kjede
+    assert [x[:2] for x in bench_chain_mismatch(d, "2026-12-11")][:1] == [("hoy_risiko_v1", "2026-12-08")]
+
+
+# ----------------------------------------------------------------- fremtidige fyll bruker NB for price_date; manglende NB = ventende
+def _usd_fills(d: Path):
+    out = []
+    for _b, _n, t in BOOKS[:2]:
+        out += [r for r in _rows(d / t) if r["event"] == "fill" and r["currency"] == "USD" and r["price_date"] == "2026-12-07"]
+    return out
+
+
+def test_step_usd_fyll_bruker_norges_bank_for_price_date_ikke_kjoeretidskursen(tmp_path):
+    d = _pending_0712(tmp_path)
+    _run(d, "2026-12-07", "2026-12-07", usd=9.86)                      # kjøretidskurs 9.86; NB 07.12 = 9.8886
+    f = _usd_fills(d)
+    assert len(f) == 6 and {x["fx"] for x in f} == {"9.8886"}, [x["fx"] for x in f]
+    assert not [x for x in fill_fx_mismatch(d, "2026-12-07") if x[1] in {r["order_id"] for r in f}]       # (04.12-fyllet i frosset 07.12-logg er fra før rettelsen)
+
+
+def test_step_uten_nb_for_price_date_blir_fyllet_ventende_ikke_kjoeretidskurs(tmp_path):
+    d = _pending_0712(tmp_path)
+    nbp = d / "portfolio_fx_norgesbank.csv"
+    keep = [l for l in nbp.read_bytes().splitlines(keepends=True) if not l.startswith(b"2026-12-07,") and not any(l.startswith(f"2026-12-{x:02d},".encode()) for x in (8, 9, 10, 11, 12))]
+    nbp.write_bytes(b"".join(keep))
+    assert P.fx_lookup(P.fx_rates(d), "2026-12-07")[0] is None
+    _run(d, "2026-12-07", "2026-12-07", usd=9.86)                      # NB 07.12 finnes ikke ennå
+    assert _usd_fills(d) == []                                         # ingen USD-fyll med 9.86
+    for _b, _n, t in BOOKS[:2]:
+        rows = _rows(d / t)
+        assert not [r for r in rows if r["event"] == "cancel" and r["run_date"] == "2026-12-07"]       # ingen kansellering
+        assert any(o["currency"] == "USD" for o in P.unfilled_orders(rows)), t                          # USD-ordrene står ventende
+    assert [o["ticker"] for _b, _n, t in BOOKS[:1] for o in P.unfilled_orders(_rows(d / t))]            # og pending_nav_dates ser dem:
+    assert "2026-12-07" in P.pending_nav_dates(_rows(d / BOOKS[0][1]), _rows(d / BOOKS[0][2]), "2026-12-07")
+    _run(d, "2026-12-07", "2026-12-07", usd=9.86, fx_nb={"2026-12-07": 9.8886})                         # NB publisert: fyllene går
+    f = _usd_fills(d)
+    assert len(f) == 6 and {x["fx"] for x in f} == {"9.8886"}
+
+
+# ----------------------------------------------------------------- kjøp uten kurs: kanselleres etter 5 kjøringer med årsak; salg aldri
+def _mini_book(tmp: Path, extra_rows: list[dict]) -> tuple[Path, Path]:
+    tp, np_ = tmp / "t.csv", tmp / "n.csv"
+    P._append(tp, P.T_COLS, extra_rows)
+    return tp, np_
+
+
+def test_kjop_uten_kurs_kanselleres_etter_5_kjoringer_med_aarsak_og_salg_aldri(tmp_path):
+    order = lambda oid, side: {"rules_version": "rules_v1", "event": "order", "order_id": oid, "run_date": "2026-12-07", "signal_date": "2026-12-07",
+                               "ticker": "ZZZ.OL", "side": side, "reason": "x", "price_date": "2026-12-04", "currency": "NOK"}
+    buy_fill = {"rules_version": "rules_v1", "event": "fill", "order_id": "2026-12-01-0001", "run_date": "2026-12-02", "signal_date": "2026-12-01",
+                "ticker": "QQQ.OL", "side": "buy", "reason": "x", "price_date": "2026-12-02", "price": 10.0, "currency": "NOK", "fx": 1.0,
+                "shares": 100, "nok_value": 1000.0, "cost_nok": 2.0}
+    tp, np_ = _mini_book(tmp_path, [order("2026-12-07-0001", "buy"), buy_fill, {**order("2026-12-07-0002", "sell"), "ticker": "QQQ.OL"}])
+    days = ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15"]
+    cancelled_on = None
+    for day in days:
+        P.step({"date": day, "tickers": []}, 9.9, {}, trades_path=tp, nav_path=np_, logs=tmp_path)
+        canc = [r for r in _rows(tp) if r["event"] == "cancel"]
+        if canc and cancelled_on is None:
+            cancelled_on = day
+        assert not [c for c in canc if c["side"] == "sell"], "salg kanselleres aldri"
+    assert cancelled_on == "2026-12-14"                                # 5. kjøring etter ordren (08., 09., 10., 11., 14.)
+    c = [r for r in _rows(tp) if r["event"] == "cancel"]
+    assert len(c) == 1 and c[0]["order_id"] == "2026-12-07-0001" and c[0]["reason"] == "ingen kurs" and c[0]["run_date"] == "2026-12-14"
+    assert [o["order_id"] for o in P.unfilled_orders(_rows(tp))] == ["2026-12-07-0002"]                 # salget venter fortsatt
+
+
+# ----------------------------------------------------------------- nightly.yml: invariantene mot de faktiske loggene etter pipelinen
+def _nightly():
+    import yaml
+    return yaml.safe_load((ROOT / ".github" / "workflows" / "nightly.yml").read_text())
+
+
+def test_nightly_yml_live_invarianter_etter_pipelinen_foer_commit_og_deploy():
+    wf = _nightly()
+    steps = wf["jobs"]["build"]["steps"]
+    names = [s.get("name", s.get("uses", "")) for s in steps]
+    tests = next(s for s in steps if s.get("name") == "Tests")
+    assert "-m" in tests["run"] and "not live_logs" in tests["run"]                       # vanlig pytest før pipelinen kjører ikke live-testene
+    inv = next(s for s in steps if s.get("id") == "invariants")
+    assert "live_logs" in inv["run"] and "not live_logs" not in inv["run"]
+    assert "continue-on-error" not in inv and inv.get("if") in (None, "success()")        # brudd = exit ≠ 0, ingen continue-on-error
+    i_run = names.index("Run pipeline (collect, score, report, build site)")
+    i_inv = names.index(inv["name"])
+    i_commit = names.index("Commit forward log")
+    i_art = next(i for i, s in enumerate(steps) if str(s.get("uses", "")).startswith("actions/upload-pages-artifact"))
+    assert i_run < i_inv < i_commit and i_inv < i_art                                      # etter pipelinen, før commit og deploy
+    commit = steps[i_commit]
+    assert "steps.invariants.outcome" in str(commit.get("if")) and "failure" in str(commit.get("if"))   # brudd stopper commit
+    assert wf["jobs"]["deploy"]["needs"] in ("build", ["build"])                           # build feiler -> ingen deploy, siden står med gårsdagens tall
+
+
+def test_live_tester_er_merket_og_utelatt_fra_vanlig_pytest():
+    base = [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", str(Path(__file__))]
+    live_ = subprocess.run(base + ["-m", "live_logs"], capture_output=True, text=True, cwd=ROOT).stdout
+    rest = subprocess.run(base + ["-m", "not live_logs"], capture_output=True, text=True, cwd=ROOT).stdout
+    for n in ("invariant_a_live", "invariant_b_live", "invariant_c_live", "invariant_d_live", "bench_index_kjeden_i_alle_boeker_live", "nav_v0_tom_paa_rader_fra_og_med_0812"):
+        assert n in live_ and n not in rest, n
+    assert "invariant_d_negativ" in rest                                                   # negative tester kjører alltid
