@@ -1,17 +1,22 @@
 {
- "hentet": "2026-12-13T04:14:03+0100",
+ "hentet": "2026-12-13T08:57:44+0100",
  "dato": "2026-12-13",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (1760) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (2401) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "fra forrige henting"
+  "Oslo Børs Newsweb": "ok (6946 i 95d-uttrekket)",
+  "Norges Bank": "ok (5)"
  },
  "temaer": [
   {
    "tema": "conflict_defense",
+   "antall": 60
+  },
+  {
+   "tema": "tariffs_trade",
    "antall": 55
   },
   {
@@ -19,27 +24,23 @@
    "antall": 41
   },
   {
-   "tema": "tariffs_trade",
-   "antall": 36
-  },
-  {
    "tema": "risk_off_haven",
-   "antall": 13
+   "antall": 15
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 7
+   "antall": 8
   },
   {
    "tema": "sentralbanker",
-   "antall": 5
-  },
-  {
-   "tema": "elections_political",
-   "antall": 1
+   "antall": 4
   },
   {
    "tema": "food_agri",
+   "antall": 2
+  },
+  {
+   "tema": "elections_political",
    "antall": 1
   },
   {
@@ -49,17 +50,564 @@
  ],
  "saker": [
   {
-   "tittel": "Indian ambassador to US Vinay Kwatra outlines India's Miami G20 agenda, says trade deal talks are",
-   "url": "http://www.orlandoecho.com/news/279500644/indian-ambassador-to-us-vinay-kwatra-outlines-india-miami-g20-agenda-says-trade-deal-talks-are-close",
+   "tittel": "\"Consensus on verge of being reached on almost all issues\": Piyush Goyal on India-US trade deal",
+   "url": "http://www.austinglobe.com/news/279500853/consensus-on-verge-of-being-reached-on-almost-all-issues-piyush-goyal-on-india-us-trade-deal",
    "kilde": "GDELT",
-   "domene": "orlandoecho.com",
-   "publisert": "2026-12-13T02:15:00Z",
+   "domene": "austinglobe.com",
+   "publisert": "2026-12-13T07:15:00Z",
    "tema": "tariffs_trade",
    "temaer": [
     "tariffs_trade"
    ],
    "matchede_ord": [
     "trade deal"
+   ]
+  },
+  {
+   "tittel": "French village seeks relatives of Aberaeron airman killed in Second World War",
+   "url": "https://www.cambrian-news.co.uk/news/french-village-seeks-relatives-of-aberaeron-airman-killed-in-second-world-war-978992",
+   "kilde": "GDELT",
+   "domene": "cambrian-news.co.uk",
+   "publisert": "2026-12-13T07:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "world war"
+   ]
+  },
+  {
+   "tittel": "Ukrainian steel town shutting down as Russia's war grinds on",
+   "url": "https://www.dw.com/en/ukrainian-steel-town-in-dire-straits-as-russias-war-grinds-on/a-80193361",
+   "kilde": "GDELT",
+   "domene": "dw.com",
+   "publisert": "2026-12-13T07:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy renews invitation for Trump to visit Ukraine",
+   "url": "https://www.wgal.com/article/zelenskyy-invitation-trump-to-visit-ukraine/74685772",
+   "kilde": "GDELT",
+   "domene": "wgal.com",
+   "publisert": "2026-12-13T07:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "Trade deal close, but Trump tariffs have widened India-US trust deficit: Experts",
+   "url": "https://article.wn.com/view/2026/12/13/Trade_deal_close_but_Trump_tariffs_have_widened_IndiaUS_trus/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal",
+    "tariff"
+   ]
+  },
+  {
+   "tittel": "Dark comedy: Israel's Hezbollah device blasts' survivors tell stories in Beirut theatre",
+   "url": "https://article.wn.com/view/2026/12/13/dark_comedy_israel_aposs_hezbollah_device_blasts_apos_surviv/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Canada and India reach free trade deal as Modi echoes Carney's Davos message",
+   "url": "https://www.asiaone.com/world/canada-and-india-reach-free-trade-deal-modi-echoes-carneys-davos-message",
+   "kilde": "GDELT",
+   "domene": "asiaone.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Trump to sign trade deal with Vietnam during G20 summit, White House says",
+   "url": "https://www.asiaone.com/world/trump-sign-trade-deal-vietnam-during-g20-summit-white-house-says",
+   "kilde": "GDELT",
+   "domene": "asiaone.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Gold price outlook for 2027: can prices recover after a 16% fall through November?",
+   "url": "https://www.euronews.com/2026/12/13/gold-price-in-2027-analysts-expect-a-narrow-range-or-a-rise-after-the-2026-correction",
+   "kilde": "GDELT",
+   "domene": "euronews.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia: Houthi drone launched towards Riyadh intercepted",
+   "url": "https://www.israelnationalnews.com/flashes/700202",
+   "kilde": "GDELT",
+   "domene": "israelnationalnews.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "India-Canada trade deal: Textile exporters eye 10% market share, tariff edge over China",
+   "url": "https://www.moneycontrol.com/news/business/india-canada-trade-deal-textile-exporters-eye-10-market-share-tariff-edge-over-china-14102589.html",
+   "kilde": "GDELT",
+   "domene": "moneycontrol.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal",
+    "tariff"
+   ]
+  },
+  {
+   "tittel": "India-Canada Trade Deal: What Is CEPA, How Will It Benefit Indian Businesses, Farmers And Workers? FAQs",
+   "url": "https://www.oneindia.com/india/india-canada-trade-deal-what-is-cepa-how-will-it-benefit-indian-businesses-farmers-and-workers-f-8287791.html",
+   "kilde": "GDELT",
+   "domene": "oneindia.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "'Trade deal to benefit traders, MSMEs': BJP MP hopeful of early India-US pact",
+   "url": "https://www.prokerala.com/news/articles/a1848302.html",
+   "kilde": "GDELT",
+   "domene": "prokerala.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Tanker carrying 19 Indians targeted in Strait of Hormuz",
+   "url": "https://www.siasat.com/tanker-carrying-19-indians-targeted-in-strait-of-hormuz-3599633/",
+   "kilde": "GDELT",
+   "domene": "siasat.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy invites Trump to Ukraine amid ceasefire push",
+   "url": "https://www.siasat.com/zelenskyy-invites-trump-to-ukraine-amid-ceasefire-push-3599571/",
+   "kilde": "GDELT",
+   "domene": "siasat.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "At G20, Trump is expected to dine with Xi, meet with Erdogan and sign a trade deal with Vietnam",
+   "url": "https://www.twincities.com/2026/12/12/at-g20-trump-is-expected-to-dine-with-xi-meet-with-erdogan-and-sign-a-trade-deal-with-vietnam/",
+   "kilde": "GDELT",
+   "domene": "twincities.com",
+   "publisert": "2026-12-13T07:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Consensus on verge of being reached on almost all issues: Piyush Goyal on India-US trade deal",
+   "url": "https://news.webindia123.com/news/Articles/World/20261213/4532067.html",
+   "kilde": "GDELT",
+   "domene": "webindia123.com",
+   "publisert": "2026-12-13T06:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Russian Strikes Smash Ukraine's Supply Chain",
+   "url": "https://sputnikglobe.com/20261213/russian-strikes-smash-ukraines-supply-chain-1125234202.html",
+   "kilde": "GDELT",
+   "domene": "sputnikglobe.com",
+   "publisert": "2026-12-13T06:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "CEPA negotiations conclude: What Indian exporters get from Canada trade deal",
+   "url": "https://www.hindustantimes.com/ht-explainers/india-canada-cepa-trade-deal-negotiations-conclude-narendra-modi-mark-carney-announce-what-indian-exporters-get-zero-tariffs-101797140148847.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2026-12-13T06:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "India-Canada Trade Deal: What's in It for Both Nations",
+   "url": "https://www.rediff.com/news/report/india-canada-trade-deal-whats-in-it-for-both-nations/20261213.htm",
+   "kilde": "GDELT",
+   "domene": "rediff.com",
+   "publisert": "2026-12-13T06:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Kosovo has signed a contract to acquire its first air defense missile system",
+   "url": "http://www.bgnes.com/politics/kosovo-has-signed-a-contract-to-acquire-its-first-air-defense-missile-system",
+   "kilde": "GDELT",
+   "domene": "bgnes.com",
+   "publisert": "2026-12-13T06:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defense",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "FII sell Rs 1,500 crore worth of Indian shares last week. Will falling oil prices offer a year-end reprieve?",
+   "url": "https://economictimes.indiatimes.com/markets/stocks/news/fii-sell-rs-1500-crore-worth-of-indian-shares-last-week-will-falling-oil-prices-offer-a-year-end-reprieve/articleshow/136694678.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-13T06:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Romania's Portort Buys Four US Drones To Guard Black Sea Port",
+   "url": "https://gcaptain.com/romanias-portort-buys-four-us-drones-to-guard-black-sea-port/",
+   "kilde": "GDELT",
+   "domene": "gcaptain.com",
+   "publisert": "2026-12-13T06:30:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "US Wants More Oil Tankers Through Strait Of Hormuz",
+   "url": "https://gcaptain.com/us-wants-more-oil-tankers-through-strait-of-hormuz/",
+   "kilde": "GDELT",
+   "domene": "gcaptain.com",
+   "publisert": "2026-12-13T06:30:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "From trade deal to defence cooperation, MEA highlights 20 major outcomes from PM Modi's Canada visit",
+   "url": "https://www.livemint.com/news/india/from-trade-deal-to-defence-cooperation-mea-highlights-20-major-outcomes-from-pm-modis-canada-visit-11797128861137.html",
+   "kilde": "GDELT",
+   "domene": "livemint.com",
+   "publisert": "2026-12-13T06:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "India-US trade deal: What we know and what to expect as Trump meets PM Modi at Miami G20?",
+   "url": "https://www.livemint.com/news/india/indiaus-trade-deal-what-we-know-and-what-to-expect-as-trump-meets-pm-modi-at-miami-g20-11797129171505.html",
+   "kilde": "GDELT",
+   "domene": "livemint.com",
+   "publisert": "2026-12-13T06:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "India-Canada trade deal: What gets cheaper as textiles, jewellery, auto parts emerge as biggest export gainers",
+   "url": "https://www.livemint.com/news/world/indiacanada-trade-deal-what-gets-cheaper-as-textiles-jewellery-auto-parts-emerge-as-biggest-export-gainers-11797139200125.html",
+   "kilde": "GDELT",
+   "domene": "livemint.com",
+   "publisert": "2026-12-13T06:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "India, Canada seal trade deal, signing in 2027",
+   "url": "https://www.mangalorean.com/india-canada-seal-trade-deal-signing-in-2027/",
+   "kilde": "GDELT",
+   "domene": "mangalorean.com",
+   "publisert": "2026-12-13T06:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "India, US closest ever to trade deal, says Gor",
+   "url": "https://www.mangalorean.com/india-us-closest-ever-to-trade-deal-says-gor/",
+   "kilde": "GDELT",
+   "domene": "mangalorean.com",
+   "publisert": "2026-12-13T06:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Israel's new leadership leaves Palestinians caught between hope and resignation   | Gaza",
+   "url": "https://www.theguardian.com/world/2026/dec/13/israel-new-leadership-palestinians-hope-resignation",
+   "kilde": "GDELT",
+   "domene": "theguardian.com",
+   "publisert": "2026-12-13T06:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Canada clinches India trade deal with farm tariff concessions, investment pledges",
+   "url": "https://bdnews24.com/economy/4hd7ieuqkp",
+   "kilde": "GDELT",
+   "domene": "bdnews24.com",
+   "publisert": "2026-12-13T06:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal",
+    "tariff"
+   ]
+  },
+  {
+   "tittel": "India-Canada trade deal explained: From textiles and pharma to jewellery, what gets cheaper and which sectors gain",
+   "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/india-canada-trade-deal-explained-from-textiles-and-pharma-to-jewellery-what-gets-cheaper-and-which-sectors-gain/articleshow/136693769.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-13T06:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy renews invitation to Trump to visit Ukraine",
+   "url": "https://pajhwok.com/2026/12/13/zelenskyy-renews-invitation-to-trump-to-visit-ukraine/",
+   "kilde": "GDELT",
+   "domene": "pajhwok.com",
+   "publisert": "2026-12-13T06:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "Ukraine war briefing: Putin agrees to holiday ceasefire and prisoner swap in 'constructive' Trump call",
+   "url": "https://www.aol.co.uk/articles/ukraine-war-briefing-putin-agrees-025614000.html",
+   "kilde": "GDELT",
+   "domene": "aol.co.uk",
+   "publisert": "2026-12-13T06:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "India, Canada Trade Deal to Boost Telangana's Pharma, Paper Industries",
+   "url": "https://www.deccanchronicle.com/southern-states/telangana/india-canada-trade-deal-to-boost-telanganas-pharma-paper-industries-2013425",
+   "kilde": "GDELT",
+   "domene": "deccanchronicle.com",
+   "publisert": "2026-12-13T06:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "India-Canada trade deal: Zero-duty boost for textiles, gems, pharma",
+   "url": "https://www.deccanherald.com/business/zero-duty-boost-for-indian-exports-textiles-gems-pharma-it-services-among-key-sectors-set-to-gain-from-india-canada-trade-deal-4252424",
+   "kilde": "GDELT",
+   "domene": "deccanherald.com",
+   "publisert": "2026-12-13T06:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy renews invitation for Trump to visit Ukraine as holiday ceasefires are set",
+   "url": "https://www.eldoradonews.com/news/2026/dec/12/zelenskyy-renews-invitation-for-trump-to-visit/",
+   "kilde": "GDELT",
+   "domene": "eldoradonews.com",
+   "publisert": "2026-12-13T06:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "Putin's bodyguard keeps intense watch as man adjusts Russian President's mic",
+   "url": "https://www.moneycontrol.com/world/putin-s-bodyguard-keeps-intense-watch-as-man-adjusts-russian-president-s-mic-watch-article-14102551.html",
+   "kilde": "GDELT",
+   "domene": "moneycontrol.com",
+   "publisert": "2026-12-13T06:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "How Israel's scholasticide is erasing Gaza's intellectual future",
+   "url": "https://www.thedailystar.net/opinion/views/news/how-israels-scholasticide-erasing-gazas-intellectual-future-4359276",
+   "kilde": "GDELT",
+   "domene": "thedailystar.net",
+   "publisert": "2026-12-13T06:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
    ]
   },
   {
@@ -136,48 +684,6 @@
    ]
   },
   {
-   "tittel": "Canada and India reach free trade deal as Modi echoes Carney's Davos message | World News",
-   "url": "http://www.thegazette.com/news/world/canada-and-india-reach-free-trade-deal-as-modi-echoes-carney-s-davos-message/article_8282aef5-d7e7-5d0b-a019-a5068f2ebfab.html",
-   "kilde": "GDELT",
-   "domene": "thegazette.com",
-   "publisert": "2026-12-13T01:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "India-Canada trade deal: 70 billion Canadian dollars only our first benchmark, says Piyush Goyal",
-   "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/india-canada-trade-deal-70-billion-canadian-dollars-only-our-first-benchmark-says-piyush-goyal/articleshow/136692525.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-13T01:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "India-Canada trade deal: What gets cheaper, which sectors benefit and what stays protected",
-   "url": "https://timesofindia.indiatimes.com/business/india-business/india-canada-trade-deal-what-gets-cheaper-which-sectors-benefit-and-what-stays-protected/articleshow/136692111.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-13T01:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Lived through two World Wars, six monarchs, outlived both her daughters, survived COVID-19 at 110: Ethel Caterham, the world's oldest person, passed away at 117",
    "url": "https://timesofindia.indiatimes.com/life-style/people/who-was-ethel-caterham-worlds-oldest-person-who-lived-through-two-world-wars-six-monarchs-and-a-pandemic-died-at-117/articleshow/136692312.cms",
    "kilde": "GDELT",
@@ -192,20 +698,6 @@
    ]
   },
   {
-   "tittel": "Agriculture To Space: How India-Canada Trade Deal Will Reshape Economies",
-   "url": "https://www.cinaradio.com/2026/12/12/agriculture-to-space-how-india-canada-trade-deal-will-reshape-economies/",
-   "kilde": "GDELT",
-   "domene": "cinaradio.com",
-   "publisert": "2026-12-13T01:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Lombardo declares state of emergency after fire damages Carlin Tunnel on I-80",
    "url": "https://cedarnews.net/newstasks/1275666/lombardo-declares-state-emergency-fire-damages-carlin/",
    "kilde": "GDELT",
@@ -217,34 +709,6 @@
    ],
    "matchede_ord": [
     "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Trump to Dine with Xi, Meet Erdogan, and Sign Vietnam Trade Deal at G20",
-   "url": "https://www.manilatimes.net/2026/12/13/world/americas-emea/trump-to-dine-with-xi-meet-erdogan-and-sign-vietnam-trade-deal-at-g20/2489041",
-   "kilde": "GDELT",
-   "domene": "manilatimes.net",
-   "publisert": "2026-12-13T01:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Canada, India Reach Major Free Trade Deal",
-   "url": "https://www.newser.com/story/401575/canada-india-reach-major-free-trade-deal.html",
-   "kilde": "GDELT",
-   "domene": "newser.com",
-   "publisert": "2026-12-13T01:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
    ]
   },
   {
@@ -324,34 +788,6 @@
    ]
   },
   {
-   "tittel": "At G20, Trump is expected to dine with Xi, meet with Erdogan and sign a trade deal with Vietnam",
-   "url": "https://www.capitalgazette.com/2026/12/12/at-g20-trump-is-expected-to-dine-with-xi-meet-with-erdogan-and-sign-a-trade-deal-with-vietnam/",
-   "kilde": "GDELT",
-   "domene": "capitalgazette.com",
-   "publisert": "2026-12-12T21:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Trump expected to sign Vietnam trade deal, meet Xi at G20 summit",
-   "url": "https://www.cnbc.com/2026/12/12/trump-expected-to-sign-vietnam-trade-deal-meet-xi-at-g20-summit.html",
-   "kilde": "GDELT",
-   "domene": "cnbc.com",
-   "publisert": "2026-12-12T21:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Newborn in critical condition after Israeli strike kills his parents in Gaza",
    "url": "https://www.latimes.com/world-nation/story/2026-12-12/newborn-in-critical-condition-after-israeli-strike-kills-his-parents-in-gaza",
    "kilde": "GDELT",
@@ -411,20 +847,6 @@
    ]
   },
   {
-   "tittel": "Trump: Trump to sign Vietnam trade deal, host Xi for private dinner at G20 summit; India announcement possible",
-   "url": "https://timesofindia.indiatimes.com/world/us/trump-to-sign-vietnam-trade-deal-host-xi-for-private-dinner-at-g20-summit-india-announcement-possible/articleshow/136689044.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-12T20:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Gaza doctors say saved baby from womb of mother killed in Israeli strike",
    "url": "https://www.al-monitor.com/originals/2026/12/gaza-doctors-say-saved-baby-womb-mother-killed-israeli-strike",
    "kilde": "GDELT",
@@ -440,48 +862,6 @@
    ]
   },
   {
-   "tittel": "Trump to sign trade deal with Vietnam during G20 summit, White House says",
-   "url": "https://www.al-monitor.com/originals/2026/12/trump-sign-trade-deal-vietnam-during-g20-summit-white-house-says",
-   "kilde": "GDELT",
-   "domene": "al-monitor.com",
-   "publisert": "2026-12-12T20:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Trump says trade deal with India",
-   "url": "http://www.bignewsnetwork.com/news/279500281/trump-says-trade-deal-with-india-going-fine-ahead-of-pm-modi-miami-g20-visit",
-   "kilde": "GDELT",
-   "domene": "bignewsnetwork.com",
-   "publisert": "2026-12-12T20:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "AICC spokesperson Rathore seeks 100% duty on apple imports, urges Centre to review EU, NZ trade deals",
-   "url": "http://www.newzealandstar.com/news/279499929/aicc-spokesperson-rathore-seeks-100-duty-on-apple-imports-urges-centre-to-review-eu-nz-trade-deals",
-   "kilde": "GDELT",
-   "domene": "newzealandstar.com",
-   "publisert": "2026-12-12T20:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Highland MP calls for price cap on heating oil to combat fuel poverty",
    "url": "https://www.inverness-courier.co.uk/news/highland-mp-calls-for-action-to-combat-fuel-poverty-452507/",
    "kilde": "GDELT",
@@ -493,20 +873,6 @@
    ],
    "matchede_ord": [
     "price cap"
-   ]
-  },
-  {
-   "tittel": "India and Israel conclude third round of FTA talks: What are key negotiation hurdles and what could a trade deal unlock?",
-   "url": "https://www.livemint.com/news/world/india-and-israel-conclude-third-round-of-fta-talks-what-are-key-negotiation-hurdles-and-what-could-a-trade-deal-unlock-11797096699283.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2026-12-12T20:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
    ]
   },
   {
@@ -568,34 +934,6 @@
    ]
   },
   {
-   "tittel": "India, US May Announce Near-Completion of Trade Deal at G20",
-   "url": "https://www.deccanchronicle.com/nation/india-us-may-announce-near-completion-of-trade-deal-at-g20-2013398",
-   "kilde": "GDELT",
-   "domene": "deccanchronicle.com",
-   "publisert": "2026-12-12T19:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "India, US May Announce Major Trade Deal Progress on G20 Sidelines: Official",
-   "url": "https://www.deccanchronicle.com/news/current-affairs/india-us-may-announce-major-trade-deal-progress-on-g20-sidelines-official-2013330",
-   "kilde": "GDELT",
-   "domene": "deccanchronicle.com",
-   "publisert": "2026-12-12T19:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "'Like a horror film': Ukrainian teacher loses hand after surviving Russian bus strike as drone attacks kill 27",
    "url": "https://www.lbc.co.uk/article/like-a-horror-film-ukrainian-teacher-loses-hand-after-surviving-russian-bus-stri-5HjdpLX_2/",
    "kilde": "GDELT",
@@ -611,20 +949,6 @@
    ]
   },
   {
-   "tittel": "Afghan, Kyrgyz entrepreneurs sign trade deals to bolster bilateral ties",
-   "url": "http://www.centralasiatimes.com/news/279499499/afghan-kyrgyz-entrepreneurs-sign-trade-deals-to-bolster-bilateral-ties",
-   "kilde": "GDELT",
-   "domene": "centralasiatimes.com",
-   "publisert": "2026-12-12T19:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Baby delivered alive but in critical condition after Israeli strike kills his parents in Gaza",
    "url": "http://www.leadertelegram.com/news/world/baby-delivered-alive-but-in-critical-condition-after-israeli-strike-kills-his-parents-in-gaza/article_c8917b6f-b08f-5a5c-8649-2e274c367642.html",
    "kilde": "GDELT",
@@ -637,48 +961,6 @@
    "matchede_ord": [
     "israeli",
     "gaza"
-   ]
-  },
-  {
-   "tittel": "US sees 'good chance' of announcing substantial completion of India trade deal at G20 Summit this week",
-   "url": "http://www.torontotelegraph.com/news/279500164/us-sees-good-chance-of-announcing-substantial-completion-of-india-trade-deal-at-g20-summit-this-week",
-   "kilde": "GDELT",
-   "domene": "torontotelegraph.com",
-   "publisert": "2026-12-12T19:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "India-US trade deal 'going fine', Trump confirms bilateral meeting with PM Modi at G20 summit",
-   "url": "https://economictimes.indiatimes.com/news/india/india-us-trade-deal-going-fine-trump-confirms-bilateral-meeting-with-pm-modi-at-g20-summit/articleshow/136687963.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-12T19:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Modi arrives in Ottawa as Trump's trade war draws Canada and India closer",
-   "url": "https://www.bostonherald.com/2026/12/12/modi-arrives-in-ottawa-as-trumps-trade-war-draws-canada-and-india-closer/",
-   "kilde": "GDELT",
-   "domene": "bostonherald.com",
-   "publisert": "2026-12-12T19:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade war"
    ]
   },
   {
@@ -728,20 +1010,6 @@
    ]
   },
   {
-   "tittel": "Japan to raise core defence spending by 50% to $411 billion over five years",
-   "url": "http://www.japanherald.com/news/279498982/japan-to-raise-core-defence-spending-by-50-to-411-billion-over-five-years",
-   "kilde": "GDELT",
-   "domene": "japanherald.com",
-   "publisert": "2026-12-12T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "defence spending"
-   ]
-  },
-  {
    "tittel": "At Least 10 Palestinians Killed in Israeli Strikes Across Gaza",
    "url": "https://english.globalarabnetwork.com/2026/12/12/at-least-10-palestinians-killed-in-israeli-strikes-across-gaza/",
    "kilde": "GDELT",
@@ -769,36 +1037,6 @@
    "matchede_ord": [
     "israel",
     "gaza"
-   ]
-  },
-  {
-   "tittel": "Zelensky invites Trump to visit Ukraine to see what the people 'really think'",
-   "url": "https://www.ipswichstar.co.uk/news/national/26812596.zelensky-invites-trump-visit-ukraine-see-people-really-think/",
-   "kilde": "GDELT",
-   "domene": "ipswichstar.co.uk",
-   "publisert": "2026-12-12T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine"
-   ]
-  },
-  {
-   "tittel": "Iraq denies reports of plans to purchase Russian S-400 air defence system",
-   "url": "https://www.middle-east-online.com/en/iraq-denies-reports-plans-purchase-russian-s-400-air-defence-system",
-   "kilde": "GDELT",
-   "domene": "middle-east-online.com",
-   "publisert": "2026-12-12T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defence",
-    "russian"
    ]
   },
   {
@@ -846,21 +1084,6 @@
    ]
   },
   {
-   "tittel": "Zelenskyy renews invitation for Trump to visit Ukraine as holiday ceasefires are set",
-   "url": "https://www.wellandtribune.ca/news/world/zelenskyy-renews-invitation-for-trump-to-visit-ukraine-as-holiday-ceasefires-are-set/article_4dd844cd-20b1-58b1-8668-ec67dcf4fba1.html",
-   "kilde": "GDELT",
-   "domene": "wellandtribune.ca",
-   "publisert": "2026-12-12T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine"
-   ]
-  },
-  {
    "tittel": "Pregnant woman and husband among five killed in Israeli attacks on Gaza  - Dominican Republic Post – Caribbean News, Business, Travel & Culture",
    "url": "https://dominicanrepublicpost.com/pregnant-woman-and-husband-among-five-killed-in-israeli-attacks-on-gaza/",
    "kilde": "GDELT",
@@ -887,22 +1110,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy urges Trump to visit Ukraine after Putin agrees to ceasefires",
-   "url": "https://www.breakingnews.ie/world/zelenskyy-urges-trump-to-visit-ukraine-after-putin-agrees-to-ceasefires-1591491404.html",
-   "kilde": "GDELT",
-   "domene": "breakingnews.ie",
-   "publisert": "2026-12-12T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine",
-    "putin"
    ]
   },
   {
@@ -935,21 +1142,6 @@
    ]
   },
   {
-   "tittel": "Zelensky invites Trump to visit Ukraine to see what the people 'really think' | East London and West Essex Guardian Series",
-   "url": "https://www.guardian-series.co.uk/news/national/26812596.zelensky-invites-trump-visit-ukraine-see-people-really-think/",
-   "kilde": "GDELT",
-   "domene": "guardian-series.co.uk",
-   "publisert": "2026-12-12T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine"
-   ]
-  },
-  {
    "tittel": "Oil Prices Fall as New Israeli Government Eases Risk of Unilateral Iran Attack",
    "url": "https://www.haaretz.com/middle-east-news/2026-12-12/ty-article/oil-prices-fall-as-new-israeli-government-eases-risk-of-unilateral-iran-attack/000001a2-68a0-d54c-aff7-efb02daf0000",
    "kilde": "GDELT",
@@ -977,124 +1169,6 @@
    ],
    "matchede_ord": [
     "oil price"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia intercepts Houthi missiles, drones targeting Riyadh",
-   "url": "https://www.siasat.com/saudi-arabia-intercepts-houthi-missiles-drones-targeting-riyadh-3599024/",
-   "kilde": "GDELT",
-   "domene": "siasat.com",
-   "publisert": "2026-12-12T11:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Commentary by Aide to the President of Russia Yury Ushakov following a telephone conversation between Vladimir Putin and US President Donald Trump",
-   "url": "http://en.kremlin.ru/events/president/news/81523",
-   "kilde": "GDELT",
-   "domene": "en.kremlin.ru",
-   "publisert": "2026-12-12T11:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Israeli Strikes Kill Four in Gaza, Emergency Workers Say",
-   "url": "https://english.aawsat.com/arab-world/5351851-israeli-strikes-kill-four-gaza-emergency-workers-say",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-12-12T11:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia Opens New Horizons for Railway Investment Over 5 Years",
-   "url": "https://english.aawsat.com/business/5351852-saudi-arabia-opens-new-horizons-railway-investment-over-5-years",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-12-12T11:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Hezbollah and the Cost of Subservience to Tehran!",
-   "url": "https://english.aawsat.com/opinion/5351853-hezbollah-and-cost-subservience-tehran",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-12-12T11:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "tehran"
-   ]
-  },
-  {
-   "tittel": "Pregnant woman and husband among five killed in Israeli attacks on Gaza",
-   "url": "https://www.aljazeera.com/news/2026/12/12/pregnant-woman-and-husband-among-five-killed-in-israeli-attacks-on-gaza",
-   "kilde": "GDELT",
-   "domene": "aljazeera.com",
-   "publisert": "2026-12-12T11:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Drones and Missiles Strike Russian Missile Electronics and Chemical Plants",
-   "url": "https://www.kyivpost.com/post/92779",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2026-12-12T11:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Putin Chose to Skip Miami G20 to Avoid Meeting Zelensky – Bloomberg",
-   "url": "https://www.kyivpost.com/post/92783",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2026-12-12T11:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "putin"
    ]
   },
   {
@@ -1238,21 +1312,6 @@
    ]
   },
   {
-   "tittel": "Instability at vital maritime chokepoints including Hormuz and Red Sea threatens global peace: Pakistan",
-   "url": "https://dunyanews.tv/en/Pakistan/987874-instability-at-vital-maritime-chokepoints-including-hormuz-and-red-sea",
-   "kilde": "GDELT",
-   "domene": "dunyanews.tv",
-   "publisert": "2026-12-12T07:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "chokepoint",
-    "red sea"
-   ]
-  },
-  {
    "tittel": "Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank",
    "url": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261211a.htm",
    "kilde": "Federal Reserve",
@@ -1287,16 +1346,6 @@
    "url": "https://www.norges-bank.no/en/news-events/news/Press-releases/2026/2026-12-10-regional-network/",
    "kilde": "Norges Bank",
    "publisert": "2026-12-10T09:00:00Z",
-   "tema": "sentralbanker",
-   "temaer": [
-    "sentralbanker"
-   ]
-  },
-  {
-   "tittel": "Frank Elderson: Interview with Milano Finanza",
-   "url": "https://www.ecb.europa.eu//press/inter/date/2026/html/ecb.in261209~58445ec832.en.html",
-   "kilde": "ECB",
-   "publisert": "2026-12-10T07:00:00Z",
    "tema": "sentralbanker",
    "temaer": [
     "sentralbanker"
