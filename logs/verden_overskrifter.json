@@ -1,33 +1,34 @@
 {
- "hentet": "2026-12-13T19:21:12+0100",
+ "hentet": "2026-12-13T22:01:36+0100",
  "dato": "2026-12-13",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (5199) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (3961) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "fra forrige henting"
+  "Oslo Børs Newsweb": "ok (6946 i 95d-uttrekket)",
+  "Norges Bank": "ok (5)"
  },
  "temaer": [
   {
    "tema": "tariffs_trade",
-   "antall": 51
-  },
-  {
-   "tema": "conflict_defense",
-   "antall": 34
+   "antall": 49
   },
   {
    "tema": "mideast_energy",
-   "antall": 29
+   "antall": 43
   },
   {
-   "tema": "risk_off_haven",
-   "antall": 11
+   "tema": "conflict_defense",
+   "antall": 35
   },
   {
    "tema": "shipping_chokepoints",
+   "antall": 10
+  },
+  {
+   "tema": "risk_off_haven",
    "antall": 9
   },
   {
@@ -37,13 +38,654 @@
   {
    "tema": "sentralbanker",
    "antall": 2
-  },
-  {
-   "tema": "sanctions_energy",
-   "antall": 1
   }
  ],
  "saker": [
+  {
+   "tittel": "Vietnam to scrap tariffs on US industrial goods to zero, says USTR as Trump set to sign trade deal with Hanoi at G20",
+   "url": "http://www.kenyastar.com/news/279501590/vietnam-to-scrap-tariffs-on-us-industrial-goods-to-zero-says-ustr-as-trump-set-to-sign-trade-deal-with-hanoi-at-g20",
+   "kilde": "GDELT",
+   "domene": "kenyastar.com",
+   "publisert": "2026-12-13T21:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal",
+    "tariff"
+   ]
+  },
+  {
+   "tittel": "PM Modi arrives in Miami to attend G20 leaders summit; key bilateral talks, US trade deal on cards",
+   "url": "http://www.kenyastar.com/news/279501591/pm-modi-arrives-in-miami-to-attend-g20-leaders-summit-key-bilateral-talks-us-trade-deal-on-cards",
+   "kilde": "GDELT",
+   "domene": "kenyastar.com",
+   "publisert": "2026-12-13T21:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "\"Human suffering is not a weapon'\" Israeli FM Yair Lapid calls for \"cautious progress\" in Gaza, West Bank",
+   "url": "http://www.kenyastar.com/news/279501636/human-suffering-is-not-a-weapon-israeli-fm-yair-lapid-calls-for-cautious-progress-in-gaza-west-bank",
+   "kilde": "GDELT",
+   "domene": "kenyastar.com",
+   "publisert": "2026-12-13T21:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Markets live updates: ASX set to edge higher after Wall Street pulls out of its dive, oil prices sink on renewed peace hopes",
+   "url": "https://www.abc.net.au/news/2026-12-14/asx-markets-business-live-news/107494624",
+   "kilde": "GDELT",
+   "domene": "abc.net.au",
+   "publisert": "2026-12-13T21:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Russian attacks cause power outages in Ukraine",
+   "url": "https://www.bendigoadvertiser.com.au/story/9408317/russian-attacks-cause-power-outages-in-ukraine/",
+   "kilde": "GDELT",
+   "domene": "bendigoadvertiser.com.au",
+   "publisert": "2026-12-13T21:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "UK's Burnham vows to call out Putin over Ukraine at G20",
+   "url": "https://www.bordermail.com.au/story/9408338/uks-burnham-vows-to-call-out-putin-over-ukraine-at-g20/",
+   "kilde": "GDELT",
+   "domene": "bordermail.com.au",
+   "publisert": "2026-12-13T21:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Joint Statement by the Foreign Ministers of Türkiye, Egypt, Indonesia, Jordan, Pakistan, Qatar, Saudi Arabia and the United Arab Emirates, 13 December 2026 / Republic of Türkiye Ministry of Foreign Affairs",
+   "url": "https://www.mfa.gov.tr/joint-statement-by-the-foreign-ministers-13-december-2026.en.mfa",
+   "kilde": "GDELT",
+   "domene": "mfa.gov.tr",
+   "publisert": "2026-12-13T21:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "REGIONAL REACTIONS: Iran And Hamas Attack New Government, PA Says It Hopes For Israeli Peace Partner",
+   "url": "https://www.theyeshivaworld.com/news/israel-news/2635689/regional-reactions-iran-and-hamas-attack-new-government-pa-says-it-hopes-for-israeli-peace-partner.html",
+   "kilde": "GDELT",
+   "domene": "theyeshivaworld.com",
+   "publisert": "2026-12-13T21:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "IRAN SHUTDOWN: Tehran Orders Second Nationwide Closure This Week As Trump Maintains Economic Pressure",
+   "url": "https://www.theyeshivaworld.com/news/liveblogs/live-blog/2636053/iran-shutdown-tehran-orders-second-nationwide-closure-this-week-as-trump-maintains-economic-pressure.html",
+   "kilde": "GDELT",
+   "domene": "theyeshivaworld.com",
+   "publisert": "2026-12-13T21:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "India, Canada clinch trade deal - The Tribune",
+   "url": "https://www.tribuneindia.com/news/india/india-canada-clinch-trade-deal/",
+   "kilde": "GDELT",
+   "domene": "tribuneindia.com",
+   "publisert": "2026-12-13T21:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "India-Canada trade deal: 97.7% of exports to get duty-free access",
+   "url": "https://www.tribuneindia.com/news/india/india-canada-trade-deal-97-7-of-exports-to-get-duty-free-access/",
+   "kilde": "GDELT",
+   "domene": "tribuneindia.com",
+   "publisert": "2026-12-13T21:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Hamas leader calls for full implementation of Gaza ceasefire to end Israeli attacks, rebuild enclave",
+   "url": "https://aa.com.tr/en/middle-east/hamas-leader-calls-for-full-implementation-of-gaza-ceasefire-to-end-israeli-attacks-rebuild-enclave/4157651",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-13T20:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Iran says 5 vessels hit mines in Hormuz in single day, US disputes claim",
+   "url": "https://aa.com.tr/en/middle-east/iran-says-5-vessels-hit-mines-in-hormuz-in-single-day-us-disputes-claim/4157551",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-13T20:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia to urge US to ease tensions with Iran: Report",
+   "url": "https://aa.com.tr/en/middle-east/saudi-arabia-to-urge-us-to-ease-tensions-with-iran-report/4157655",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-13T20:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Türkiye, 7 other countries condemn latest Israeli airstrike on Gaza",
+   "url": "https://aa.com.tr/en/turkiye/turkiye-7-other-countries-condemn-latest-israeli-airstrike-on-gaza/4157621",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-13T20:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Iran Says Five Tankers Hit Naval Mines In Strait Of Hormuz",
+   "url": "https://gcaptain.com/iran-says-five-tankers-hit-naval-mines-in-strait-of-hormuz/",
+   "kilde": "GDELT",
+   "domene": "gcaptain.com",
+   "publisert": "2026-12-13T20:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Russia Says It Struck Three Cargo Ships Near Ukraine's Odesa",
+   "url": "https://gcaptain.com/russia-says-it-struck-three-cargo-ships-near-ukraines-odesa/",
+   "kilde": "GDELT",
+   "domene": "gcaptain.com",
+   "publisert": "2026-12-13T20:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Modi-Trump bilateral in Miami crucial to \"clear the air\" on India-US trade deal: Ex-diplomat Veena Sikri",
+   "url": "https://news.webindia123.com/news/Articles/World/20261214/4532282.html",
+   "kilde": "GDELT",
+   "domene": "webindia123.com",
+   "publisert": "2026-12-13T20:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Carney, Modi announce new Canada-India trade deal",
+   "url": "https://theprovince.com/news/canadian-politics/carney-modi-announce-new-canada-india-trade-deal/wcm/0c2f69ee-24e8-40e2-8955-e37f08646823",
+   "kilde": "GDELT",
+   "domene": "theprovince.com",
+   "publisert": "2026-12-13T20:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Andy Burnham vows to confront Vladimir Putin over Ukraine - even if it's by video link",
+   "url": "https://www.mirror.co.uk/news/politics/andy-burnham-vladimir-putin-confront-37973550",
+   "kilde": "GDELT",
+   "domene": "mirror.co.uk",
+   "publisert": "2026-12-13T20:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "India-Canada trade deal: Easier visa processing for students, new opportunities for tech professionals",
+   "url": "https://economictimes.indiatimes.com/nri/work/india-canada-trade-deal-easier-visa-processing-for-students-new-opportunities-for-tech-professionals/articleshow/136709155.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-13T20:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Israeli forces kill Palestinian girl as deadly attacks continue in Gaza",
+   "url": "https://www.aljazeera.com/news/2026/12/13/israeli-forces-kill-palestinian-girl-as-deadly-attacks-continue-in-gaza",
+   "kilde": "GDELT",
+   "domene": "aljazeera.com",
+   "publisert": "2026-12-13T20:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Arab News | Israeli gunfire kills 7-year-old girl in central Gaza, hospital says",
+   "url": "https://www.arabnews.com/middle-east/israeli-gunfire-kills-7-year-old-girl-in-central-gaza-hospital-says-3016346",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-12-13T20:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Trump Set to Sign Trade Deal With Vietnam at G20",
+   "url": "https://www.theepochtimes.com/us/trump-set-to-sign-trade-deal-with-vietnam-at-g20-6136387",
+   "kilde": "GDELT",
+   "domene": "theepochtimes.com",
+   "publisert": "2026-12-13T20:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Iraq not considering exit from OPEC, country's oil minister confirms",
+   "url": "https://www.hindustantimes.com/world-news/iraq-not-considering-exit-from-opec-country-s-oil-minister-confirms-101797186753123.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2026-12-13T20:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iraq",
+    "opec"
+   ]
+  },
+  {
+   "tittel": "New Israel FM acknowledges 'human tragedy' in Gaza",
+   "url": "https://www.hindustantimes.com/world-news/us-news/new-israel-fm-acknowledges-human-tragedy-in-gaza-101797190651901.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2026-12-13T20:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Bought gold at its peak in 2026? History shows how long you may have to wait for gold prices to reclaim record highs",
+   "url": "https://www.livemint.com/market/commodities/bought-gold-at-its-peak-in-2026-history-shows-how-long-you-may-have-to-wait-for-gold-prices-to-reclaim-record-highs-11797154867681.html",
+   "kilde": "GDELT",
+   "domene": "livemint.com",
+   "publisert": "2026-12-13T20:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "'Like a horror film': Ukrainian teacher recounts Russian strike on bus, as toll hits 27",
+   "url": "https://www.newstribune.com/news/2026/dec/13/like-a-horror-film-ukrainian-teacher-recounts-russian-strike-on-bus-as-toll-hits-27/",
+   "kilde": "GDELT",
+   "domene": "newstribune.com",
+   "publisert": "2026-12-13T20:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Zelensky warns partners against welcoming Russia back as Trump pushes for 'deal'",
+   "url": "https://www.southwalesguardian.co.uk/news/national/26813950.zelensky-warns-partners-welcoming-russia-back-trump-pushes-deal/",
+   "kilde": "GDELT",
+   "domene": "southwalesguardian.co.uk",
+   "publisert": "2026-12-13T20:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "$100 billion investment: India-Canada trade deal: Protection for PLI-driven sectors, remedial action for unmet investment targets",
+   "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/india-canada-trade-deal-protection-for-pli-driven-sectors-remedial-action-for-unmet-investment-targets/articleshow/136708893.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-13T19:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Greer defends tighter U.S. chip export controls despite China's retaliation threats (NVDA)",
+   "url": "https://seekingalpha.com/news/4681938-greer-defends-tighter-u-s-chip-export-controls-despite-china-s-retaliation-threats",
+   "kilde": "GDELT",
+   "domene": "seekingalpha.com",
+   "publisert": "2026-12-13T19:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Europeans Using Ukraine as Testing Ground - Russia's OSCE Envoy",
+   "url": "https://sputnikglobe.com/20261213/europeans-using-ukraine-as-testing-ground---russias-osce-envoy-1125237825.html",
+   "kilde": "GDELT",
+   "domene": "sputnikglobe.com",
+   "publisert": "2026-12-13T19:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Israel suspects Iran launched drone toward Israel before Eisenkot's swearing-in",
+   "url": "https://www.israelnationalnews.com/news/438557",
+   "kilde": "GDELT",
+   "domene": "israelnationalnews.com",
+   "publisert": "2026-12-13T19:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Gaza death toll rises to seven after Israeli attack on Khan Younis kills at least one Palestinian",
+   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/gaza-death-toll-rises-seven-after-israeli-attack-khan-younis-kills-least",
+   "kilde": "GDELT",
+   "domene": "middleeasteye.net",
+   "publisert": "2026-12-13T19:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy warns partners against welcoming Russia back as Trump presses him to 'make a deal'",
+   "url": "https://abcnews.com/Business/wireStory/zelenskyy-warns-partners-welcoming-russia-back-trump-presses-138884239",
+   "kilde": "GDELT",
+   "domene": "abcnews.com",
+   "publisert": "2026-12-13T19:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia briefly issues threat alert for Najran province",
+   "url": "https://article.wn.com/view/2026/12/13/Saudi_Arabia_briefly_issues_threat_alert_for_Najran_province/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-13T19:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "At Least 27 Palestinians Killed by the Israeli Military in Gaza Since Eisenkot Took Power",
+   "url": "https://news.antiwar.com/2026/12/13/at-least-27-palestinians-killed-by-the-israeli-military-in-gaza-since-eisenkot-took-power/",
+   "kilde": "GDELT",
+   "domene": "antiwar.com",
+   "publisert": "2026-12-13T19:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Gaza civil defence says Israeli strikes kill 4, including young girl - World",
+   "url": "https://www.dawn.com/news/2050979/gaza-civil-defence-says-israeli-strikes-kill-4-including-young-girl",
+   "kilde": "GDELT",
+   "domene": "dawn.com",
+   "publisert": "2026-12-13T19:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Zelensky warns partners against welcoming Russia back as Trump presses him to 'make a deal'",
+   "url": "https://www.inquirer.com/news/nation-world/zelensky-ukraine-russia-europe-international-stage-20261213.html",
+   "kilde": "GDELT",
+   "domene": "inquirer.com",
+   "publisert": "2026-12-13T19:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Strait of Hormuz Faces Severe Threat: Gulf Shipping Risks at All-Time High",
+   "url": "https://gulfnews.com/world/mena/us-iran-blockade-how-risky-is-the-strait-of-hormuz-gulf-shipping-threat-levels-revealed-1.500782368",
+   "kilde": "GDELT",
+   "domene": "gulfnews.com",
+   "publisert": "2026-12-13T19:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Saudi PIF Bets on Home as Saudi Arabia Eyes 10.9% Growth",
+   "url": "https://www.livetradingnews.com/saudi-pif-bets-on-home-as-saudi-arabia-eyes-10-9percent-growth",
+   "kilde": "GDELT",
+   "domene": "livetradingnews.com",
+   "publisert": "2026-12-13T19:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Zelensky urges allies not to ignore intensifying Russian attacks",
+   "url": "https://www.omanobserver.om/article/1201096/world/europe/zelensky-urges-allies-not-to-ignore-intensifying-russian-attacks",
+   "kilde": "GDELT",
+   "domene": "omanobserver.om",
+   "publisert": "2026-12-13T19:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Ukraine hits back on battlefield while suffering under Russian strikes",
+   "url": "https://www.rnz.co.nz/news/world/3193978/ukraine-hits-back-on-battlefield-while-suffering-under-russian-strikes",
+   "kilde": "GDELT",
+   "domene": "rnz.co.nz",
+   "publisert": "2026-12-13T19:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "China's New Attack Drones Could Overwhelm Taiwan's Air Defenses, Experts Warn",
+   "url": "https://www.theepochtimes.com/china/chinas-new-attack-drones-could-overwhelm-taiwans-air-defenses-experts-warn-6136115",
+   "kilde": "GDELT",
+   "domene": "theepochtimes.com",
+   "publisert": "2026-12-13T19:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defense"
+   ]
+  },
   {
    "tittel": "Media: Ukraine's NATO membership considered most cost-effective security guarantee",
    "url": "https://en.apa.az/europe/media-ukraines-nato-membership-considered-most-cost-effective-security-guarantee-541943",
@@ -90,22 +732,6 @@
    ]
   },
   {
-   "tittel": "Israel's new PM offers little change on Gaza, Palestine or Iran policy",
-   "url": "https://www.business-standard.com/opinion/editorial/israel-s-new-pm-offers-little-change-on-gaza-palestine-or-iran-policy-126121300905_1.html",
-   "kilde": "GDELT",
-   "domene": "business-standard.com",
-   "publisert": "2026-12-13T18:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Russia's Sarmat nuclear missile system now on combat duty: Putin",
    "url": "https://www.business-standard.com/world-news/russia-s-sarmat-nuclear-missile-system-now-on-combat-duty-putin-126121300899_1.html",
    "kilde": "GDELT",
@@ -119,51 +745,6 @@
     "missile",
     "russia",
     "putin"
-   ]
-  },
-  {
-   "tittel": "New Israel FM rules out Palestinian state, laments Gaza conditions",
-   "url": "https://www.dailysabah.com/world/mid-east/new-israel-fm-rules-out-palestinian-state-laments-gaza-conditions",
-   "kilde": "GDELT",
-   "domene": "dailysabah.com",
-   "publisert": "2026-12-13T18:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy warns partners against welcoming Russia back as Trump presses him to 'make a deal'",
-   "url": "https://www.wbrz.com/news/zelenskyy-warns-partners-against-welcoming-russia-back-as-trump-presses-him-to-make-a-deal-",
-   "kilde": "GDELT",
-   "domene": "wbrz.com",
-   "publisert": "2026-12-13T18:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "6 Palestinians, including child, die in Israeli army fire in Gaza",
-   "url": "http://www.bignewsnetwork.com/news/279501440/6-palestinians-including-child-die-in-israeli-army-fire-in-gaza",
-   "kilde": "GDELT",
-   "domene": "bignewsnetwork.com",
-   "publisert": "2026-12-13T18:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -225,36 +806,6 @@
    ]
   },
   {
-   "tittel": "Foreign press association calls on new Israel PM to reopen Gaza to journalists",
-   "url": "https://article.wn.com/view/2026/12/13/Foreign_press_association_calls_on_new_Israel_PM_to_reopen_G/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-12-13T18:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Israel seeks probe into Gaza war amid international isolation",
-   "url": "https://article.wn.com/view/2026/12/13/Israel_seeks_probe_into_Gaza_war_amid_international_isolatio/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-12-13T18:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Trump to sign trade deal with Vietnam during G20 summit: White House",
    "url": "https://article.wn.com/view/2026/12/13/Trump_to_sign_trade_deal_with_Vietnam_during_G20_summit_Whit_8/",
    "kilde": "GDELT",
@@ -266,36 +817,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "Ukraine hits back on battlefield while suffering under Russian strikes",
-   "url": "https://bdnews24.com/world/gmr79eq1c9",
-   "kilde": "GDELT",
-   "domene": "bdnews24.com",
-   "publisert": "2026-12-13T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Arab News | Jordan's FM presses Israel's Lapid on Gaza aid in first call",
-   "url": "https://www.arabnews.com/middle-east/jordans-fm-presses-israels-lapid-on-gaza-aid-in-first-call-3016341",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-12-13T18:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
    ]
   },
   {
@@ -314,22 +835,6 @@
    ]
   },
   {
-   "tittel": "Iran's IRGC says 3 \"violating\" oil tankers explode after hitting mines in Strait of Hormuz",
-   "url": "https://www.the-star.co.ke/news/world/2026-12-13-irans-irgc-says-3-violating-oil-tankers-explode-after-hitting-mines-in-strait-of-hormuz",
-   "kilde": "GDELT",
-   "domene": "the-star.co.ke",
-   "publisert": "2026-12-13T18:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Trump says he will hold bilateral meeting with Modi in Miami; trade deal is 'going fine'",
    "url": "https://www.thehindubusinessline.com/economy/trump-says-he-will-hold-bilateral-meeting-with-modi-in-miami-trade-deal-is-going-fine/article71811309.ece",
    "kilde": "GDELT",
@@ -341,21 +846,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "Zelensky warns partners against welcoming Russia back as Trump pushes for 'deal'",
-   "url": "https://www.andoveradvertiser.co.uk/news/national/26813950.zelensky-warns-partners-welcoming-russia-back-trump-pushes-deal/",
-   "kilde": "GDELT",
-   "domene": "andoveradvertiser.co.uk",
-   "publisert": "2026-12-13T17:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "russia"
    ]
   },
   {
@@ -389,82 +879,6 @@
    ]
   },
   {
-   "tittel": "Israeli media claims Eisenkot rejected proposed large-scale attack on Iran",
-   "url": "https://www.samaa.tv/2087362100-israeli-media-claims-eisenkot-rejected-proposed-large-scale-attack-on-iran",
-   "kilde": "GDELT",
-   "domene": "samaa.tv",
-   "publisert": "2026-12-13T17:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Iran War Day 289: Protests Convulse Israel, Ousted PM Netanyahu Says He'll 'Set Streets on Fire'",
-   "url": "https://www.theamericanconservative.com/iran-war-day-289-protests-convulse-israel-ousted-pm-netanyahu-says-hell-set-streets-on-fire/",
-   "kilde": "GDELT",
-   "domene": "theamericanconservative.com",
-   "publisert": "2026-12-13T17:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Iran says five tankers hit naval mines in Strait of Hormuz",
-   "url": "https://www.thehindu.com/news/international/iran-says-five-tankers-hit-naval-mines-in-strait-of-hormuz/article71811522.ece",
-   "kilde": "GDELT",
-   "domene": "thehindu.com",
-   "publisert": "2026-12-13T17:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "ALL CAPS Ep. 39 | Thamar Eilam Gindin on Iran beyond the regime: Can Israelis and Ira",
-   "url": "https://www.ynetnews.com/culture/allcaps/article/rjdaub2lmg",
-   "kilde": "GDELT",
-   "domene": "ynetnews.com",
-   "publisert": "2026-12-13T17:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Six wounded as Israeli occupation army opens fire across Gaza strip",
-   "url": "http://thepeninsulaqatar.com/article/13/12/2026/six-wounded-as-israeli-occupation-army-opens-fire-across-gaza-strip",
-   "kilde": "GDELT",
-   "domene": "thepeninsulaqatar.com",
-   "publisert": "2026-12-13T17:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Pakistan: Tharparkar faces deepening food crisis as flour prices mount",
    "url": "http://www.southeastasiapost.com/news/279501111/pakistan-tharparkar-faces-deepening-food-crisis-as-flour-prices-mount",
    "kilde": "GDELT",
@@ -476,22 +890,6 @@
    ],
    "matchede_ord": [
     "food crisis"
-   ]
-  },
-  {
-   "tittel": "Iran Says 5 Tankers Hit Naval Mines in Strait of Hormuz",
-   "url": "https://english.aawsat.com/world/5352264-iran-says-5-tankers-hit-naval-mines-strait-hormuz",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-12-13T17:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
    ]
   },
   {
@@ -507,65 +905,6 @@
    "matchede_ord": [
     "zelensky",
     "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Russia says it struck 3 cargo ships near Ukraine's Odesa",
-   "url": "https://www.freemalaysiatoday.com/category/world/2026/12/13/russia-says-it-struck-3-cargo-ships-near-ukraine-s-odesa",
-   "kilde": "GDELT",
-   "domene": "freemalaysiatoday.com",
-   "publisert": "2026-12-13T17:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Iran says 3 tankers hit Hormuz mines despite U.S. escort",
-   "url": "https://www.inquisitr.com/iran-oil-tankers-mines-strait-hormuz/",
-   "kilde": "GDELT",
-   "domene": "inquisitr.com",
-   "publisert": "2026-12-13T17:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Houthi strikes have ruined Saudi Arabia's grand plans, and put its very future in jeopardy | Nesrine Malik",
-   "url": "https://www.theguardian.com/commentisfree/2026/dec/13/houthi-strikes-saudi-arabia-grand-plans-future-jeopardy",
-   "kilde": "GDELT",
-   "domene": "theguardian.com",
-   "publisert": "2026-12-13T17:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy warns partners against welcoming Russia back",
-   "url": "https://www.wdbo.com/news/world/zelenskyy-warns/MVLEFDSWUQZSBPVFKF2NPNJEDA/",
-   "kilde": "GDELT",
-   "domene": "wdbo.com",
-   "publisert": "2026-12-13T17:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
     "russia"
    ]
   },
@@ -613,21 +952,6 @@
    ]
   },
   {
-   "tittel": "Russian authorities arrest Israeli at airport over suspects funds to Ukraine",
-   "url": "https://www.jpost.com/diaspora/article-918041",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-12-13T17:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
    "tittel": "Gold price prediction: 24K gold in India may average  ₹1.38 lakh in 2027 and rise to  ₹1.74 lakh by 2030",
    "url": "https://www.livemint.com/money/personal-finance/gold-price-prediction-24k-gold-in-india-may-average-1-38-lakh-in-2027-and-rise-to-1-74-lakh-by-2030-11797174657918.html",
    "kilde": "GDELT",
@@ -639,37 +963,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "Putin is waging war on Ukraine's Christians. Congress can make him pay",
-   "url": "https://www.washingtonexaminer.com/op-eds/4829869/russia-persecution-christians-ukraine-ndaa/",
-   "kilde": "GDELT",
-   "domene": "washingtonexaminer.com",
-   "publisert": "2026-12-13T17:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Iran raises tanker mine-strike claim to five in Strait of Hormuz · Digg",
-   "url": "https://digg.com/world-business/mlhlopzq",
-   "kilde": "GDELT",
-   "domene": "digg.com",
-   "publisert": "2026-12-13T17:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
    ]
   },
   {
@@ -730,35 +1023,6 @@
    ]
   },
   {
-   "tittel": "Iran Replaces All Air Defense Systems Lost in US-israeli War, Top Commander Says",
-   "url": "https://www.islamicinvitationturkey.com/iran-replaces-all-air-defense-systems-lost-in-us-israeli-war-top-commander-says/",
-   "kilde": "GDELT",
-   "domene": "islamicinvitationturkey.com",
-   "publisert": "2026-12-13T16:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defense"
-   ]
-  },
-  {
-   "tittel": "Israel rules out Palestinian statehood in Gaza war policy speech",
-   "url": "https://www.straitstimes.com/world/europe/israels-new-foreign-minister-says-relations-with-the-palestinians-not-a-zero-sum-game",
-   "kilde": "GDELT",
-   "domene": "straitstimes.com",
-   "publisert": "2026-12-13T16:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Five tankers strike mines in Strait of Hormuz",
    "url": "https://www.straitstimes.com/world/middle-east/iran-says-five-tankers-hit-naval-mines-in-strait-of-hormuz",
    "kilde": "GDELT",
@@ -770,20 +1034,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "\"Consensus on verge of being reached on almost all issues\": Piyush Goyal on India-US trade deal",
-   "url": "http://www.austinglobe.com/news/279500853/consensus-on-verge-of-being-reached-on-almost-all-issues-piyush-goyal-on-india-us-trade-deal",
-   "kilde": "GDELT",
-   "domene": "austinglobe.com",
-   "publisert": "2026-12-13T07:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
    ]
   },
   {
@@ -801,94 +1051,6 @@
    ]
   },
   {
-   "tittel": "Ukrainian steel town shutting down as Russia's war grinds on",
-   "url": "https://www.dw.com/en/ukrainian-steel-town-in-dire-straits-as-russias-war-grinds-on/a-80193361",
-   "kilde": "GDELT",
-   "domene": "dw.com",
-   "publisert": "2026-12-13T07:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy renews invitation for Trump to visit Ukraine",
-   "url": "https://www.wgal.com/article/zelenskyy-invitation-trump-to-visit-ukraine/74685772",
-   "kilde": "GDELT",
-   "domene": "wgal.com",
-   "publisert": "2026-12-13T07:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine"
-   ]
-  },
-  {
-   "tittel": "Trade deal close, but Trump tariffs have widened India-US trust deficit: Experts",
-   "url": "https://article.wn.com/view/2026/12/13/Trade_deal_close_but_Trump_tariffs_have_widened_IndiaUS_trus/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-12-13T07:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal",
-    "tariff"
-   ]
-  },
-  {
-   "tittel": "Dark comedy: Israel's Hezbollah device blasts' survivors tell stories in Beirut theatre",
-   "url": "https://article.wn.com/view/2026/12/13/dark_comedy_israel_aposs_hezbollah_device_blasts_apos_surviv/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-12-13T07:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
-   ]
-  },
-  {
-   "tittel": "Canada and India reach free trade deal as Modi echoes Carney's Davos message",
-   "url": "https://www.asiaone.com/world/canada-and-india-reach-free-trade-deal-modi-echoes-carneys-davos-message",
-   "kilde": "GDELT",
-   "domene": "asiaone.com",
-   "publisert": "2026-12-13T07:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Trump to sign trade deal with Vietnam during G20 summit, White House says",
-   "url": "https://www.asiaone.com/world/trump-sign-trade-deal-vietnam-during-g20-summit-white-house-says",
-   "kilde": "GDELT",
-   "domene": "asiaone.com",
-   "publisert": "2026-12-13T07:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Gold price outlook for 2027: can prices recover after a 16% fall through November?",
    "url": "https://www.euronews.com/2026/12/13/gold-price-in-2027-analysts-expect-a-narrow-range-or-a-rise-after-the-2026-correction",
    "kilde": "GDELT",
@@ -903,63 +1065,6 @@
    ]
   },
   {
-   "tittel": "Saudi Arabia: Houthi drone launched towards Riyadh intercepted",
-   "url": "https://www.israelnationalnews.com/flashes/700202",
-   "kilde": "GDELT",
-   "domene": "israelnationalnews.com",
-   "publisert": "2026-12-13T07:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "India-Canada trade deal: Textile exporters eye 10% market share, tariff edge over China",
-   "url": "https://www.moneycontrol.com/news/business/india-canada-trade-deal-textile-exporters-eye-10-market-share-tariff-edge-over-china-14102589.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-13T07:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal",
-    "tariff"
-   ]
-  },
-  {
-   "tittel": "India-Canada Trade Deal: What Is CEPA, How Will It Benefit Indian Businesses, Farmers And Workers? FAQs",
-   "url": "https://www.oneindia.com/india/india-canada-trade-deal-what-is-cepa-how-will-it-benefit-indian-businesses-farmers-and-workers-f-8287791.html",
-   "kilde": "GDELT",
-   "domene": "oneindia.com",
-   "publisert": "2026-12-13T07:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "'Trade deal to benefit traders, MSMEs': BJP MP hopeful of early India-US pact",
-   "url": "https://www.prokerala.com/news/articles/a1848302.html",
-   "kilde": "GDELT",
-   "domene": "prokerala.com",
-   "publisert": "2026-12-13T07:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Tanker carrying 19 Indians targeted in Strait of Hormuz",
    "url": "https://www.siasat.com/tanker-carrying-19-indians-targeted-in-strait-of-hormuz-3599633/",
    "kilde": "GDELT",
@@ -971,92 +1076,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy invites Trump to Ukraine amid ceasefire push",
-   "url": "https://www.siasat.com/zelenskyy-invites-trump-to-ukraine-amid-ceasefire-push-3599571/",
-   "kilde": "GDELT",
-   "domene": "siasat.com",
-   "publisert": "2026-12-13T07:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine"
-   ]
-  },
-  {
-   "tittel": "At G20, Trump is expected to dine with Xi, meet with Erdogan and sign a trade deal with Vietnam",
-   "url": "https://www.twincities.com/2026/12/12/at-g20-trump-is-expected-to-dine-with-xi-meet-with-erdogan-and-sign-a-trade-deal-with-vietnam/",
-   "kilde": "GDELT",
-   "domene": "twincities.com",
-   "publisert": "2026-12-13T07:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Consensus on verge of being reached on almost all issues: Piyush Goyal on India-US trade deal",
-   "url": "https://news.webindia123.com/news/Articles/World/20261213/4532067.html",
-   "kilde": "GDELT",
-   "domene": "webindia123.com",
-   "publisert": "2026-12-13T06:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Russian Strikes Smash Ukraine's Supply Chain",
-   "url": "https://sputnikglobe.com/20261213/russian-strikes-smash-ukraines-supply-chain-1125234202.html",
-   "kilde": "GDELT",
-   "domene": "sputnikglobe.com",
-   "publisert": "2026-12-13T06:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "CEPA negotiations conclude: What Indian exporters get from Canada trade deal",
-   "url": "https://www.hindustantimes.com/ht-explainers/india-canada-cepa-trade-deal-negotiations-conclude-narendra-modi-mark-carney-announce-what-indian-exporters-get-zero-tariffs-101797140148847.html",
-   "kilde": "GDELT",
-   "domene": "hindustantimes.com",
-   "publisert": "2026-12-13T06:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "FII sell Rs 1,500 crore worth of Indian shares last week. Will falling oil prices offer a year-end reprieve?",
-   "url": "https://economictimes.indiatimes.com/markets/stocks/news/fii-sell-rs-1500-crore-worth-of-indian-shares-last-week-will-falling-oil-prices-offer-a-year-end-reprieve/articleshow/136694678.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-13T06:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
    ]
   },
   {
@@ -1155,62 +1174,6 @@
    ],
    "matchede_ord": [
     "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Ethel Caterham: World's Oldest Woman dies at 117 after witnessing 2 World Wars, Six Monarchs",
-   "url": "https://en.dailypakistan.com.pk/12-Dec-2026/ethel-caterham-worlds-oldest-woman-dies-at-117-after-witnessing-2-world-wars-six-monarchs",
-   "kilde": "GDELT",
-   "domene": "dailypakistan.com.pk",
-   "publisert": "2026-12-12T20:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "world war"
-   ]
-  },
-  {
-   "tittel": "Highland MP calls for price cap on heating oil to combat fuel poverty",
-   "url": "https://www.inverness-courier.co.uk/news/highland-mp-calls-for-action-to-combat-fuel-poverty-452507/",
-   "kilde": "GDELT",
-   "domene": "inverness-courier.co.uk",
-   "publisert": "2026-12-12T20:00:00Z",
-   "tema": "sanctions_energy",
-   "temaer": [
-    "sanctions_energy"
-   ],
-   "matchede_ord": [
-    "price cap"
-   ]
-  },
-  {
-   "tittel": "Nobody Knew That This Dreamy New Wave Song From 1982 Was Actually About Nuclear War",
-   "url": "https://americansongwriter.com/nobody-knew-that-this-dreamy-new-wave-song-from-1982-was-actually-about-nuclear-war/",
-   "kilde": "GDELT",
-   "domene": "americansongwriter.com",
-   "publisert": "2026-12-12T19:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear war"
-   ]
-  },
-  {
-   "tittel": "AI and Nuclear Weapons",
-   "url": "https://www.dailykos.com/stories/2026/12/12/800141305/community/ai-and-nuclear-w/",
-   "kilde": "GDELT",
-   "domene": "dailykos.com",
-   "publisert": "2026-12-12T19:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear weapon"
    ]
   },
   {
