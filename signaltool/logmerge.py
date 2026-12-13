@@ -38,33 +38,102 @@ def merge(ours: str, theirs: str, path_hint: str) -> str:
     return "\n".join(b + [l for l in a if l not in have and not have.add(l)]) + "\n"
 
 
-def continues(ours: str, origin: str) -> bool:
+def _read_csv(text: str):
+    import csv, io
+    return list(csv.reader(io.StringIO(text)))
+
+
+def continues(ours: str, origin: str, origin_trades: str | None = None) -> bool:
     """Er `ours` en lovlig fortsettelse av `origin` for en bare-tillegg-logg? (AnalBot 07.12, bruk: papirbøkenes portfolio_*-filer)
     1) ours = origin + nye rader (byte-prefiks, som før), eller
-    2) samme kolonner, minst like mange rader, og hver origin-rad er uendret, bortsett fra NAV-rader der origin hadde tom nav (eller manglende kurs, se under)
-       (ventende sluttkurs/kurs, eller i nytt format manglende usdnok/osebx/spx/bench_index: raden markerer bare at kjøringen er gjort). Nattkjøringen fyller dem inn neste dag (portfolio._write_nav_row);
-       uten denne regelen ble hver slik fylling et «ikke prefiks» og hele nattens rader ble kastet. Samme dato/nøkkel (kol 1-2) kreves.
-    Rader med nav, fills og andre rader endres aldri."""
-    import csv, io
+    2) samme kolonner, minst like mange rader, og hver origin-rad er uendret, bortsett fra NAV-rader som er ventende i origin:
+       - origin hadde tom nav (eller i nytt format manglende usdnok/osebx/spx/bench_index: raden markerer bare at kjøringen er gjort), eller
+       - (variant A) bokas origin-trades har en ufylt ordre med fylldato til og med raddatoen (`origin_trades`, bokas trades-logg).
+    Endrede endelige rader (nav fylt og alle ordrer med fylldato <= raddato fylt) avvises. Filer uten nav-kolonne (trades) godtas
+    bare som byte-prefiks. Samme dato/nøkkel (kol 1-2) kreves."""
     if ours.startswith(origin):
         return True
-    a, b = list(csv.reader(io.StringIO(ours))), list(csv.reader(io.StringIO(origin)))
+    a, b = _read_csv(ours), _read_csv(origin)
     if not a or not b or a[0] != b[0] or len(a) < len(b) or "nav" not in a[0]:
         return False
     i_nav = a[0].index("nav")
     # «ventende» origin-rad: tom nav, eller (nytt format med fx_kilde) manglende Norges Bank-kurs/sluttkurs/bench_index (portfolio.complete_row)
     need = [a[0].index(k) for k in ("usdnok", "osebx", "spx", "bench_index") if k in a[0]] if "fx_kilde" in a[0] else []
     pending = lambda r: len(r) == len(a[0]) and (r[i_nav] == "" or any(r[i] == "" for i in need))
+    due_dates = _due_fill_dates(origin_trades) if origin_trades is not None else []
+    i_date = a[0].index("date") if "date" in a[0] else 1
     for ra, rb in zip(a[1:], b[1:]):
         if ra == rb:
             continue
-        if not (pending(rb) and ra[:2] == rb[:2]):
+        orders_due = len(rb) > i_date and any(fd <= rb[i_date] for fd in due_dates)
+        if not ((pending(rb) or orders_due) and ra[:2] == rb[:2]):
             return False
     return True
 
 
+def _due_fill_dates(trades_text: str) -> list[str]:
+    """Fylldatoer for ufylte ordrer i en trades-logg (portfolio.order_fill_date)."""
+    import csv, io
+    from . import portfolio as P
+    rows = list(csv.DictReader(io.StringIO(trades_text)))
+    return sorted(P.order_fill_date(o) for o in P.unfilled_orders(rows))
+
+
+# Bok -> (trades, nav). rules_v1 (portfolio_trades.csv) finnes ikke i repoet; tas med bare hvis filen finnes.
+BOOK_PAIRS = [("logs/portfolio_trades.csv", "logs/portfolio_nav.csv"),
+              ("logs/portfolio_hoy_risiko_v1_trades.csv", "logs/portfolio_hoy_risiko_v1_nav.csv"),
+              ("logs/portfolio_kontroll_tilfeldig_v1_trades.csv", "logs/portfolio_kontroll_tilfeldig_v1_nav.csv")]
+
+
+def _prefix_bytes(ours: bytes, origin: bytes) -> bool:
+    return ours.startswith(origin)
+
+
+def resolve_books(ours_dir, origin_dir, logs_dir) -> list[str]:
+    """Nattkjøringens sammenslåing per bok (variant A): trades og nav for samme bok avgjøres sammen.
+    For hver bok: nav godtas når den er en lovlig fortsettelse av origin-nav (ventende rader, også rader med ufylte ordrer i
+    origin-trades, kan endres). Trades godtas bare som byte-prefiks av origin-trades. Avvises én av dem, beholdes origin for
+    BEGGE (koblet), så trades aldri slipper gjennom uten sin nav og omvendt. Arbeidskopien i logs_dir skrives med resultatet."""
+    from pathlib import Path
+    ours_dir, origin_dir, logs_dir = Path(ours_dir), Path(origin_dir), Path(logs_dir)
+    msgs = []
+    for tname, nname in BOOK_PAIRS:
+        tn, nn = Path(tname).name, Path(nname).name
+        ot, gt, wt = ours_dir / tn, origin_dir / tn, logs_dir / tn
+        on, gn, wn = ours_dir / nn, origin_dir / nn, logs_dir / nn
+        nav_ok = trades_ok = True
+        if on.exists() and gn.exists():
+            gtr = gt.read_bytes().decode("utf-8") if gt.exists() else ""
+            nav_ok = continues(on.read_bytes().decode("utf-8"), gn.read_bytes().decode("utf-8"), origin_trades=gtr)
+        if ot.exists() and gt.exists():
+            trades_ok = ot.read_bytes().startswith(gt.read_bytes())
+        if nav_ok and trades_ok:
+            if on.exists():
+                wn.write_bytes(on.read_bytes())
+            if ot.exists():
+                wt.write_bytes(ot.read_bytes())
+            continue
+        why = []
+        if not nav_ok:
+            why.append("nav endrer endelig origin-rad")
+        if not trades_ok:
+            why.append("trades er ikke et tillegg til origin")
+        msgs.append(f"{nn} + {tn}: {', '.join(why)} – origin beholdes for begge (koblet)")
+        if gn.exists():
+            wn.write_bytes(gn.read_bytes())
+        if gt.exists():
+            wt.write_bytes(gt.read_bytes())
+    return msgs
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "--continues":      # exit 0 når <ours> er en lovlig fortsettelse av <origin> (brukes i nightly.yml)
-        sys.exit(0 if continues(open(sys.argv[2], newline="").read(), open(sys.argv[3], newline="").read()) else 1)
+        # valgfritt 4. argument: bokas origin-trades (ufylte ordrer gjør NAV-rader ventende)
+        otr = open(sys.argv[4], newline="").read() if len(sys.argv) > 4 else None
+        sys.exit(0 if continues(open(sys.argv[2], newline="").read(), open(sys.argv[3], newline="").read(), origin_trades=otr) else 1)
+    if sys.argv[1] == "--books":          # python -m signaltool.logmerge --books <vår_kopi_dir> <origin_dir> <logs_dir>
+        for m in resolve_books(*sys.argv[2:5]):
+            print("::warning::" + m)
+        sys.exit(0)
     o, t, out = sys.argv[1:4]
     open(out, "w").write(merge(open(o).read(), open(t).read(), out))

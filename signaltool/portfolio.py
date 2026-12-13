@@ -56,6 +56,62 @@ def _rate(cur: str, usdnok, fx: dict | None):
 
 
 CORR = LOGS / "portfolio_corrections.csv"
+NAV_V0_UNTIL = "2026-12-07"   # rader fra og med denne datoen får ikke nav_v0
+
+
+# AnalBot 07.12 (variant A): fylldato for en ordre = første åpne børsdag (tickerens børs) etter ordrens price_date
+# (sluttkursen ordren ble lagt på). En NAV-rad er «endelig» bare når alle ordrer med fylldato til og med raddatoen er fylt
+# (eller kansellert). Ellers er raden ventende og kan fylles/regnes på nytt ved neste kjøring.
+def next_open_day(ex: str | None, d: str) -> str:
+    from datetime import date as _date, timedelta as _td
+    from . import handelskalender as HK
+    x = _date.fromisoformat(str(d)[:10]) + _td(days=1)
+    while not HK.open_day(ex, x.isoformat()):
+        x += _td(days=1)
+    return x.isoformat()
+
+
+def order_fill_date(o: dict) -> str:
+    """Planlagt fylldato for en ordrerad (event=order)."""
+    base = o.get("price_date") or o.get("signal_date") or o.get("run_date") or ""
+    return next_open_day(exchange_of(o.get("ticker", "")), base) if base else ""
+
+
+def exchange_of(t: str) -> str | None:
+    from . import handelskalender as HK
+    return HK.exchange(t)
+
+
+def unfilled_orders(trades: list[dict]) -> list[dict]:
+    """Ordrerader uten fill/cancel."""
+    done = {r.get("order_id") for r in trades if r.get("event") in ("fill", "cancel")}
+    return [r for r in trades if r.get("event") == "order" and r.get("order_id") not in done]
+
+
+def due_unfilled(trades: list[dict], D: str, closes: dict | None = None) -> list[dict]:
+    """Ufylte ordrer med fylldato til og med D.
+    Med `closes` (close_map) utelates KJØPSordrer uten noen sluttkurs nyere enn ordrens kursdato i loggene: tickeren er ute av snapshotet
+    (f.eks. rødt flagg), motoren har ingen kurs og kansellerer ordren etter order_expiry_runs («ingen kurs», regelen er uendret).
+    Salgsordrer utelates aldri (salg kanselleres ikke)."""
+    out = [o for o in unfilled_orders(trades) if (order_fill_date(o) or "9999") <= D]
+    if closes is not None:
+        out = [o for o in out if o.get("side") != "buy"
+               or any(d > (o.get("price_date") or "") for d in (closes.get(o["ticker"]) or {}))]
+    return out
+
+
+def pending_nav_dates(nav_rows: list[dict], trades: list[dict], as_of: str | None = None) -> set[str]:
+    """Raddatoer som er ventende: tom nav, (nytt format) manglende kurs/bench, eller ufylt ordre med fylldato <= raddato."""
+    out = set()
+    for r in nav_rows:
+        D = r.get("date") or ""
+        if not D or (as_of and D > as_of):
+            continue
+        if not complete_row(r) or due_unfilled(trades, D):
+            out.add(D)
+    return out
+
+
 K_COLS = ["date", "book_id", "order_id", "event", "ticker", "kind", "logged", "corrected", "fx", "fx_date", "note"]
 
 
@@ -371,15 +427,17 @@ def _write_nav_row(path: Path, row: dict) -> str:
             new_ok = complete_row({k: ("" if row.get(k) is None else row.get(k)) for k in N_COLS})
             if same_cash and same_n and (complete_row(old) or not new_ok):
                 return "exists"
-        # bevar nav_v0, usdnok_v0 og kilde
-        keep = {k: old[k] for k in ("nav_v0", "usdnok_v0", "kilde") if old.get(k) not in (None, "") and not row.get(k)}
+        # bevar nav_v0, usdnok_v0 og kilde. nav_v0 bare for rader før 07.12 (nye rader skal ha tom nav_v0, AnalBot 07.12 variant A)
+        keep_cols = ("usdnok_v0", "kilde") if D >= NAV_V0_UNTIL else ("nav_v0", "usdnok_v0", "kilde")
+        keep = {k: old[k] for k in keep_cols if old.get(k) not in (None, "") and not row.get(k)}
         row = {**row, **keep}
         rows[by_d[D]] = {k: ("" if row.get(k) is None else row.get(k)) for k in N_COLS} | {
             k: v for k, v in old.items() if k not in N_COLS
         }
-        # rewrite file
+        # rewrite file – behold filens linjeskift (nav-loggene er LF; csv-standard CRLF ville endret alle rader som bytes)
+        lt = "\r\n" if b"\r\n" in path.read_bytes() else "\n"
         with path.open("w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=N_COLS)
+            w = csv.DictWriter(f, fieldnames=N_COLS, lineterminator=lt)
             w.writeheader()
             for r in rows:
                 w.writerow({k: r.get(k, "") for k in N_COLS})
@@ -423,9 +481,19 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
     today = str(snap.get("date"))
     trades = _read(trades_path)
     corr = load_corrections(Path(logs or Path(nav_path).parent) / CORR.name)
-    if any(r["run_date"] == today and (r.get("rules_version"), r.get("order_id")) not in MANUAL_FILL_IDS for r in trades) \
-            or any(r["date"] == today for r in _read(nav_path)):
+    # AnalBot 07.12: en NAV-rad uten nav (ventende sluttkurs) er ikke en kjøring. Finnes en slik rad for i dag eller tidligere,
+    # går steget videre til NAV-merkingen (5) og fyller den når sluttkurs og Norges Bank-kurs for raddatoen finnes. Ordre og fyllinger (1–3) hoppes over når dagen allerede er kjørt, så ny kjøring samme dag ikke dupliserer. Kursloggen (4) skrives
+    # likevel, men bare for nye (ticker, price_date).
+    nav_before = _read(nav_path)
+    ran_today = any(r["run_date"] == today and (r.get("rules_version"), r.get("order_id")) not in MANUAL_FILL_IDS for r in trades) \
+        or any(r["date"] == today for r in nav_before)
+    pending = [r["date"] for r in nav_before if r.get("date") and r["date"] <= today and not complete_row(r)]
+    # AnalBot 07.12 (variant A): en dag er også ventende når en ufylt ordre har fylldato <= dagen. Da skal step() fylle de
+    # ufylte ordrene selv om dagen allerede er kjørt – men uten å legge nye ordre (steg 2–3).
+    due = due_unfilled(trades, today)
+    if ran_today and not pending and not due:
         return state(trades, corr)                                # allerede kjørt i dag
+    fill_only = ran_today and bool(due)
     by = {e["ticker"]: e for e in snap.get("tickers", [])}
     for e in extra or []:
         by.setdefault(e["ticker"], e)
@@ -449,93 +517,103 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
     last = last_closes(cpath)
     new = []
     runs = sorted({r["date"] for r in _read(nav_path)})
-    # 1) fyll ventende ordre
-    for oid, o in list(s["pending"].items()):
-        px, pdt = _px(by.get(o["ticker"]))
-        cur = ccy(o["ticker"])                                       # valuta etter suffiks (ordreraden kunne før 02.11 si NOK for DKK)
-        fxv = _rate(cur, usdnok, fx)
-        if px and pdt and pdt > (o["price_date"] or "") and fxv:
-            illq = o["reason"].endswith("illiquid")
-            if o["side"] == "buy":
-                if len(s["open"]) >= RULES["max_positions"] or o["ticker"] in s["open"]:
-                    new.append({**o, "event": "cancel", "run_date": today, "reason": "full eller allerede eid"}); continue
-                nok = RULES["position_pct"] * _value(s, by, usdnok or 0, last, fx)
-                nok = min(nok, s["cash"] / (1 + _cost_rate(illq)))
-                if nok <= 0:
-                    new.append({**o, "event": "cancel", "run_date": today, "reason": "ingen kontanter"}); continue
-                sh = nok / (px * fxv)
-                r = {**o, "event": "fill", "run_date": today, "price_date": pdt, "price": px, "fx": fxv, "shares": round(sh, 6), "currency": cur,
-                     "nok_value": round(nok, 2), "cost_nok": round(nok * _cost_rate(illq), 2)}
-                if annotate:
-                    r["bench_entry"] = (bench or {}).get("spx" if is_us(o["ticker"]) else "osebx")
-            else:
-                p = s["open"].get(o["ticker"])
-                if not p:
-                    new.append({**o, "event": "cancel", "run_date": today, "reason": "ingen posisjon"}); continue
-                nok = p["shares"] * px * fxv
-                cost = nok * _cost_rate(illq)
-                fx_eff = p["shares"] * px * (fxv - p["fx"]) if p["currency"] != "NOK" else 0.0
-                r = {**o, "event": "fill", "run_date": today, "price_date": pdt, "price": px, "fx": fxv, "shares": p["shares"],
-                     "nok_value": round(nok, 2), "cost_nok": round(cost, 2), "fx_effect_nok": round(fx_eff, 2),
-                     "pnl_nok": round(nok - cost - p["nok_cost"], 2)}
-            new.append(r)
-            s = state(trades + new, corr)
-        elif o["side"] == "buy" and o["ticker"] in wait:
-            pass                                                      # AnalBot 11.11: venter på sluttkurs (stengetid + 30) – VENTENDE
-        elif o["side"] == "buy":                                      # salg kanselleres aldri (AnalBot 02.11): venter på første kurs
-            n_runs = len([d for d in runs if d > o["run_date"]]) + 1
-            if n_runs >= RULES["order_expiry_runs"]:
-                new.append({**o, "event": "cancel", "run_date": today, "reason": "ingen kurs"})
+    # 1) fyll ventende ordre (også når dagen allerede er kjørt, hvis en ufylt ordre har fylldato <= i dag)
+    if not ran_today or fill_only:
+        for oid, o in list(s["pending"].items()):
+            px, pdt = _px(by.get(o["ticker"]))
+            cur = ccy(o["ticker"])                                       # valuta etter suffiks (ordreraden kunne før 02.11 si NOK for DKK)
+            fxv = _rate(cur, usdnok, fx)
+            if px and pdt and pdt > (o["price_date"] or "") and fxv:
+                illq = o["reason"].endswith("illiquid")
+                if o["side"] == "buy":
+                    if len(s["open"]) >= RULES["max_positions"] or o["ticker"] in s["open"]:
+                        new.append({**o, "event": "cancel", "run_date": today, "reason": "full eller allerede eid"}); continue
+                    nok = RULES["position_pct"] * _value(s, by, usdnok or 0, last, fx)
+                    nok = min(nok, s["cash"] / (1 + _cost_rate(illq)))
+                    if nok <= 0:
+                        new.append({**o, "event": "cancel", "run_date": today, "reason": "ingen kontanter"}); continue
+                    sh = nok / (px * fxv)
+                    r = {**o, "event": "fill", "run_date": today, "price_date": pdt, "price": px, "fx": fxv, "shares": round(sh, 6), "currency": cur,
+                         "nok_value": round(nok, 2), "cost_nok": round(nok * _cost_rate(illq), 2)}
+                    if annotate:
+                        r["bench_entry"] = (bench or {}).get("spx" if is_us(o["ticker"]) else "osebx")
+                else:
+                    p = s["open"].get(o["ticker"])
+                    if not p:
+                        new.append({**o, "event": "cancel", "run_date": today, "reason": "ingen posisjon"}); continue
+                    nok = p["shares"] * px * fxv
+                    cost = nok * _cost_rate(illq)
+                    fx_eff = p["shares"] * px * (fxv - p["fx"]) if p["currency"] != "NOK" else 0.0
+                    r = {**o, "event": "fill", "run_date": today, "price_date": pdt, "price": px, "fx": fxv, "shares": p["shares"],
+                         "nok_value": round(nok, 2), "cost_nok": round(cost, 2), "fx_effect_nok": round(fx_eff, 2),
+                         "pnl_nok": round(nok - cost - p["nok_cost"], 2)}
+                new.append(r)
                 s = state(trades + new, corr)
-    # 2) salgsordre for åpne posisjoner
-    pend_t = {(o["ticker"], o["side"]) for o in s["pending"].values()}
-    seq = len(trades) + len(new)
-    def order(t, side, why, e):
-        nonlocal seq
-        seq += 1
-        px, pdt = _px(e)
-        illq = "illiquid" in ((e or {}).get("cat_flags") or {})
-        row = {"rules_version": RULES_VERSION, "event": "order", "order_id": f"{today}-{seq:04d}", "run_date": today, "signal_date": today,
-               "ticker": t, "side": side, "reason": why + (";illiquid" if illq else ""), "price_date": pdt or ("" if why == NO_PRICE else today),
-               "currency": ccy(t)}
-        if annotate and side == "buy":
-            row.update(annotate(e))
-            row["bench_signal"] = (bench or {}).get("spx" if is_us(t) else "osebx")
-        return row
-    for t, p in s["open"].items():
-        if (t, "sell") in pend_t:
-            continue
-        e = by.get(t)
-        _, pdt = _px(e)
-        why = None
-        if e is None and not RULES["sell_on_folg_or_lower"]:
-            pdt = today                                               # ute av lista: holdetid telles mot kjøringsdatoen
-        if RULES["sell_on_folg_or_lower"] and (e is None or e.get("category") not in ("kjop", "hold")):
-            why = "under Hold"
-        elif not _px(e)[0]:
-            why = NO_PRICE                                            # ingen kurs i dag: selges første dag det finnes kurs
-        elif (e or {}).get("cat_flags"):   # e er None når tickeren har falt ut av lista (bok 2/3); før 02.11 krasjet det her
-            why = "rødt flagg"
-        elif pdt and int(np.busday_count(p["date"], pdt)) >= RULES["hold_trading_days"]:
-            why = f"{RULES['hold_trading_days']} handelsdager"
-        if why:
-            new.append(order(t, "sell", why, e or {"stats": {}}))
-    # 3) kjøpsordre: Kjøp, ikke eid, ikke ventende, plass igjen
-    slots = RULES["max_positions"] - len(s["open"]) - len([o for o in s["pending"].values() if o["side"] == "buy"])
-    cands = sorted(snap.get("tickers", []), key=lambda x: -(x.get("score") or 0)) if picks is None else picks
-    for e in cands:
-        if slots <= 0:
-            break
-        t = e["ticker"]
-        if (picks is not None or e.get("category") == RULES["buy_category"]) and t not in s["open"] and (t, "buy") not in pend_t:
-            new.append(order(t, "buy", why_buy, e)); slots -= 1
-    _append(trades_path, cols, new)
+            elif o["side"] == "buy" and o["ticker"] in wait:
+                pass                                                      # AnalBot 11.11: venter på sluttkurs (stengetid + 30) – VENTENDE
+            elif o["side"] == "buy":                                      # salg kanselleres aldri (AnalBot 02.11): venter på første kurs
+                n_runs = len([d for d in runs if d > o["run_date"]]) + 1
+                if n_runs >= RULES["order_expiry_runs"]:
+                    new.append({**o, "event": "cancel", "run_date": today, "reason": "ingen kurs"})
+                    s = state(trades + new, corr)
+        if not ran_today:   # dagen allerede kjørt: bare ufylte ordrer fylles (over), ingen nye ordre
+            # 2) salgsordre for åpne posisjoner
+            pend_t = {(o["ticker"], o["side"]) for o in s["pending"].values()}
+            seq = len(trades) + len(new)
+            def order(t, side, why, e):
+                nonlocal seq
+                seq += 1
+                px, pdt = _px(e)
+                illq = "illiquid" in ((e or {}).get("cat_flags") or {})
+                row = {"rules_version": RULES_VERSION, "event": "order", "order_id": f"{today}-{seq:04d}", "run_date": today, "signal_date": today,
+                       "ticker": t, "side": side, "reason": why + (";illiquid" if illq else ""), "price_date": pdt or ("" if why == NO_PRICE else today),
+                       "currency": ccy(t)}
+                if annotate and side == "buy":
+                    row.update(annotate(e))
+                    row["bench_signal"] = (bench or {}).get("spx" if is_us(t) else "osebx")
+                return row
+            for t, p in s["open"].items():
+                if (t, "sell") in pend_t:
+                    continue
+                e = by.get(t)
+                _, pdt = _px(e)
+                why = None
+                if e is None and not RULES["sell_on_folg_or_lower"]:
+                    pdt = today                                               # ute av lista: holdetid telles mot kjøringsdatoen
+                if RULES["sell_on_folg_or_lower"] and (e is None or e.get("category") not in ("kjop", "hold")):
+                    why = "under Hold"
+                elif not _px(e)[0]:
+                    why = NO_PRICE                                            # ingen kurs i dag: selges første dag det finnes kurs
+                elif (e or {}).get("cat_flags"):   # e er None når tickeren har falt ut av lista (bok 2/3); før 02.11 krasjet det her
+                    why = "rødt flagg"
+                elif pdt and int(np.busday_count(p["date"], pdt)) >= RULES["hold_trading_days"]:
+                    why = f"{RULES['hold_trading_days']} handelsdager"
+                if why:
+                    new.append(order(t, "sell", why, e or {"stats": {}}))
+            # 3) kjøpsordre: Kjøp, ikke eid, ikke ventende, plass igjen
+            slots = RULES["max_positions"] - len(s["open"]) - len([o for o in s["pending"].values() if o["side"] == "buy"])
+            cands = sorted(snap.get("tickers", []), key=lambda x: -(x.get("score") or 0)) if picks is None else picks
+            for e in cands:
+                if slots <= 0:
+                    break
+                t = e["ticker"]
+                if (picks is not None or e.get("category") == RULES["buy_category"]) and t not in s["open"] and (t, "buy") not in pend_t:
+                    new.append(order(t, "buy", why_buy, e)); slots -= 1
+        _append(trades_path, cols, new)
     s = state(trades + new, corr)
     # 4) kurslogg + price_missing (uendret: siste kjente bare i missing-loggen, ikke i NAV)
-    seen = {(r["date"], r["ticker"]) for r in _read(cpath)}
-    _append(cpath, C_COLS, [{"date": today, "ticker": t, "close": _px(by.get(t))[0], "price_date": _px(by.get(t))[1],
-                             "source": "yahoo" if (by.get(t) or {}).get("off_list") else "snapshot"}
-                            for t in s["open"] if _px(by.get(t))[0] and (today, t) not in seen])
+    # AnalBot 07.12: nøkkel (ticker, price_date), ikke (kjøringsdato, ticker). Morgenkjøringen kan ha logget gårsdagens sluttkurs
+    # under dagens dato; da ble dagens sluttkurs aldri logget ved kveldskjøringen, og den ventende NAV-raden ble stående tom.
+    seen = {(r["ticker"], r.get("price_date") or "") for r in _read(cpath)}
+    seen |= {(r["ticker"], r.get("price_date") or "") for r in _read(logs / BACKFILL)}
+    add_c, add_keys = [], set()
+    for t in sorted(s["open"]):
+        px, pdt = _px(by.get(t))
+        if px and pdt and (t, pdt) not in seen and (t, pdt) not in add_keys:
+            add_keys.add((t, pdt))
+            add_c.append({"date": today, "ticker": t, "close": px, "price_date": pdt,
+                          "source": "yahoo" if (by.get(t) or {}).get("off_list") else "snapshot"})
+    _append(cpath, C_COLS, add_c)
     # Referanseindeksene (OSEBX.OL, ^GSPC): lukkede barer fra Yahoo-hentingen, én rad per ny sluttkursdato (datoen på selve baren).
     have_bench = close_map(cpath)
     _append(cpath, C_COLS, [{"date": today, "ticker": sym, "close": v, "price_date": d, "source": "yahoo"}
@@ -619,7 +697,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
         bi = _next_bench(prev_complete, {"osebx": b_ose, "spx": b_spx}, w_ose, w_us) if (b_ose and b_spx) else None
         usd = (_f((old or {}).get("usdnok")) or fxmap.get(D) or usdnok) if legacy_fx else fxmap.get(D)
         fxk = "" if legacy_fx else fx_kinds.get(D, "")
-        row = {"rules_version": RULES_VERSION, "date": D, "nav": nav, "nav_v0": (old or {}).get("nav_v0", ""),
+        row = {"rules_version": RULES_VERSION, "date": D, "nav": nav, "nav_v0": "" if D >= NAV_V0_UNTIL else (old or {}).get("nav_v0", ""),
                "cash": round(st["cash"], 2), "n_open": len(st["open"]), "usdnok": usd,
                "osebx": b_ose, "spx": b_spx, "w_ose": round(w_ose, 4), "w_us": round(w_us, 4), "bench_index": bi, "fx_kilde": fxk}
         _write_nav_row(nav_path, row)
@@ -632,7 +710,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
         old = existing.get(today) or {}
         _write_nav_row(nav_path, {
             "rules_version": RULES_VERSION, "date": today, "nav": "",
-            "nav_v0": old.get("nav_v0", ""), "cash": round(st_t["cash"], 2),
+            "nav_v0": "" if today >= NAV_V0_UNTIL else old.get("nav_v0", ""), "cash": round(st_t["cash"], 2),
             "n_open": len(st_t["open"]), "usdnok": (_f(old.get("usdnok")) or fxmap.get(today) or usdnok) if legacy_fx else fxmap.get(today),
             "osebx": "", "spx": "", "w_ose": old.get("w_ose", ""), "w_us": old.get("w_us", ""),
             "bench_index": "", "fx_kilde": "" if legacy_fx else fx_kinds.get(today, ""),

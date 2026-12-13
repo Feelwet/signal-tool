@@ -50,6 +50,7 @@ FLAGS = LOGS / "portfolio_nav_flags.csv"
 FLAG_COLS = ["date", "book", "kind", "tickers", "n_open", "nav_v0"]
 DERIVE_BOOKS = ("hoy_risiko_v1", "kontroll_tilfeldig_v1")
 JUMP = 0.40
+NAV_V0_UNTIL = "2026-12-07"   # rader fra og med denne datoen får ikke nav_v0
 BOOKS = [
     ("hoy_risiko_v1", LOGS / "portfolio_hoy_risiko_v1_nav.csv", LOGS / "portfolio_hoy_risiko_v1_trades.csv"),
     ("kontroll_tilfeldig_v1", LOGS / "portfolio_kontroll_tilfeldig_v1_nav.csv", LOGS / "portfolio_kontroll_tilfeldig_v1_trades.csv"),
@@ -87,7 +88,9 @@ def recompute_book(book: str, nav_path: Path, trades_path: Path, closes: dict, c
         D = r["date"]
         derived = r.get("kilde") == "utledet"
         nav_v0 = r.get("nav_v0")
-        if nav_v0 in (None, "") and not derived:
+        # nav_v0 = gammel kjøretids-nav, bare for rader som fantes før nav_v0-kolonnen (a40f2dc). Nye rader (fra 07.12) skal ha
+        # tom nav_v0: ikke fyll den med radens egen nav (AnalBot 07.12).
+        if nav_v0 in (None, "") and not derived and D < NAV_V0_UNTIL:
             nav_v0 = r.get("nav", "")
         usd_v0 = r.get("usdnok_v0")
         if usd_v0 in (None, "") and not derived:

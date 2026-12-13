@@ -153,11 +153,15 @@ jobs:
           mkdir -p /tmp/ours && for f in $FILES; do test -f "$f" && cp "$f" "/tmp/ours/$(basename $f)"; done
           for i in 1 2 3 4 5; do
             git fetch -q origin "${GITHUB_REF_NAME}" && git reset -q --hard "origin/${GITHUB_REF_NAME}"
+            # 07.12 variant A: origin-versjonen av bøkenes trades/nav tas vare på før løkka; bokparene avgjøres samlet etterpå.
+            rm -rf /tmp/origin && mkdir -p /tmp/origin && for f in logs/portfolio_*trades.csv logs/portfolio_*nav.csv logs/portfolio_nav.csv; do test -f "$f" && cp "$f" "/tmp/origin/$(basename $f)"; done
             for f in $FILES; do
               o="/tmp/ours/$(basename $f)"; test -f "$o" || continue
               if [ -f "$f" ] && [ "$f" != logs/calendar.json ] && [ "$f" != logs/verden_overskrifter.json ] && [ "$f" != logs/verden_state.json ] && [ "$f" != logs/portfolio_nav.csv ] && [ "${f#logs/portfolio_}" = "$f" -o "$f" = logs/portfolio_candidates.csv ] && [ "$f" != logs/gs_index.csv ] && [ "$f" != logs/gs_invalid.csv ]; then python -m signaltool.logmerge "$o" "$f" "$f"; elif [ -f "$f" ] && [ "${f#logs/portfolio_}" != "$f" -o "$f" = logs/gs_index.csv ] && ! python -m signaltool.logmerge --continues "$o" "$f"; then echo "::warning::$f: origin har rader som ikke er i vår kopi (annen kjøring) – origin beholdes"; else cp "$o" "$f"; fi
               git add "$f"
             done
+            python -m signaltool.logmerge --books /tmp/ours /tmp/origin logs
+            for f in logs/portfolio_*trades.csv logs/portfolio_*nav.csv logs/portfolio_nav.csv; do git add "$f"; done
             git diff --cached --quiet && { echo "forward log already up to date"; exit 0; }
             git -c user.name=GrokBot -c user.email=bot@box commit -q -m "Fremoverlogg: oppdatert $(date +%F) [skip ci]"
             git push origin "HEAD:${GITHUB_REF_NAME}" && { echo "forward log pushed ($(wc -l < logs/categories.csv) lines)"; exit 0; }
