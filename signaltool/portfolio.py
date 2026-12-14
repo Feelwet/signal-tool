@@ -140,7 +140,7 @@ def _append(p: Path, cols: list[str], rows: list[dict]) -> None:
         return
     new = not p.exists() or p.stat().st_size == 0
     with p.open("a", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=cols)
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")   # kolonner som ikke står i filens header (fx_kilde i gamle filer) droppes
         if new:
             w.writeheader()
         for r in rows:
@@ -199,13 +199,61 @@ def state(trades: list[dict], corr: dict | None = None) -> dict:
 NB_FILL_FROM = "2026-12-04"   # AnalBot-FLAG 14.12: USD-fyll fra og med denne kursdatoen bruker Norges Banks kurs for price_date
 
 
+def nb_bank_day(d: str) -> bool:
+    """Norsk bankdag: hverdag som ikke er norsk helligdag, og ikke julaften (Norges Bank publiserer ikke valutakurser på julaften).
+    Påske: skjærtorsdag, langfredag, 2. påskedag; Kristi himmelfartsdag (+39) og 2. pinsedag (+50)."""
+    from datetime import date, timedelta
+    x = date.fromisoformat(d)
+    if x.weekday() >= 5 or (x.month, x.day) in ((1, 1), (5, 1), (5, 17), (12, 24), (12, 25), (12, 26)):
+        return False
+    y = x.year                                   # påskedag (anonym gregoriansk algoritme)
+    a, b, c = y % 19, y // 100, y % 100
+    dd, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - dd - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = ((h + l - 7 * m + 114) % 31) + 1
+    easter = date(y, month, day)
+    return x not in {easter + timedelta(days=n) for n in (-3, -2, 1, 39, 50)}
+
+
 def fill_fx(cur: str, pdt: str | None, usdnok, fx: dict | None, nb: dict | None):
-    """Kurs et fyll regnes i. USD: Norges Banks USD/NOK for fyllets price_date (fx_lookup: norges_bank, eller forrige publiserte på norsk
-    helligdag). `nb` = None: gammel regel (kjøretidskursen; kall uten `hist`, eldre tester). `nb` satt men uten kurs for datoen (ikke publisert
-    ennå): None = fyllet venter, aldri kjøretidskursen. Andre valutaer: kjøretidskursen som før."""
+    """Kurs et fyll regnes i. USD: Norges Banks USD/NOK for fyllets price_date. `nb` = None: gammel regel (kjøretidskursen; kall uten `hist`,
+    eldre tester). `nb` satt men uten kurs for datoen: norsk helligdag/dag uten NB-kurs (price_date ikke norsk bankdag, eller datoen ligger før en
+    senere publisert kurs) -> NBs siste publiserte kurs før price_date (fx_forrige). Er price_date en vanlig bankdag og kursen bare ikke publisert
+    ennå: None = fyllet venter, aldri kjøretidskursen. Andre valutaer: kjøretidskursen som før."""
+    return fill_fx_source(cur, pdt, usdnok, fx, nb)[0]
+
+
+def fill_fx_source(cur: str, pdt: str | None, usdnok, fx: dict | None, nb: dict | None) -> tuple:
+    """(kurs, fx_kilde). fx_kilde for USD-fyll med NB: «NB» eller «NB_forrige:<dato>»; ellers «»."""
     if cur == "USD" and nb is not None:
-        return fx_lookup(nb, pdt)[0] if pdt else None
-    return _rate(cur, usdnok, fx)
+        if not pdt:
+            return None, ""
+        if pdt in nb:
+            return nb[pdt], "NB"
+        prev = [d for d in nb if d < pdt]
+        if prev and (not nb_bank_day(pdt) or pdt < max(nb)):
+            return nb[max(prev)], f"NB_forrige:{max(prev)}"
+        return None, ""
+    return _rate(cur, usdnok, fx), ""
+
+
+FXK_COL = "fx_kilde"          # ny kolonne i trades (AnalBot 14.12): USD-fyll fra 04.12 = NB eller NB_forrige:<dato>; ellers tom
+FXK_FROM = NB_FILL_FROM
+
+
+def trades_cols(path: Path, cols: list[str]) -> list[str]:
+    """Kolonnene en trades-fil skrives med: filens egen header (linjeskift og rekkefølge bevart), ellers `cols` + fx_kilde for nye filer."""
+    path = Path(path)
+    if path.exists() and path.stat().st_size:
+        head = path.open(newline="").readline().rstrip("\r\n").split(",")
+        return head if head and head[0] else list(cols)
+    return list(cols) + ([FXK_COL] if FXK_COL not in cols else [])
 
 
 def _cost_rate(illiquid: bool) -> float:
@@ -538,7 +586,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
         for oid, o in list(s["pending"].items()):
             px, pdt = _px(by.get(o["ticker"]))
             cur = ccy(o["ticker"])                                       # valuta etter suffiks (ordreraden kunne før 02.11 si NOK for DKK)
-            fxv = fill_fx(cur, pdt, usdnok, fx, nb_fill)
+            fxv, fxk = fill_fx_source(cur, pdt, usdnok, fx, nb_fill)
             if px and pdt and pdt > (o["price_date"] or "") and not fxv and cur == "USD" and nb_fill is not None:
                 continue                                                  # Norges Banks kurs for price_date er ikke publisert ennå: fyllet venter (ingen kansellering)
             if px and pdt and pdt > (o["price_date"] or "") and fxv:
@@ -617,7 +665,12 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
                 t = e["ticker"]
                 if (picks is not None or e.get("category") == RULES["buy_category"]) and t not in s["open"] and (t, "buy") not in pend_t:
                     new.append(order(t, "buy", why_buy, e)); slots -= 1
-        _append(trades_path, cols, new)
+        for r in new:   # fx_kilde: bare USD-fyll fra og med 04.12 (AnalBot 14.12)
+            if not (r.get("event") == "fill" and r.get("currency") == "USD" and (r.get("price_date") or "") >= FXK_FROM and nb_fill is not None):
+                r[FXK_COL] = ""
+            else:
+                r[FXK_COL] = fill_fx_source("USD", r.get("price_date"), None, None, nb_fill)[1]
+        _append(trades_path, trades_cols(trades_path, cols), new)
     s = state(trades + new, corr)
     # 4) kurslogg + price_missing (uendret: siste kjente bare i missing-loggen, ikke i NAV)
     # AnalBot 07.12: nøkkel (ticker, price_date), ikke (kjøringsdato, ticker). Morgenkjøringen kan ha logget gårsdagens sluttkurs

@@ -327,18 +327,33 @@ def test_nattkjoring_1412_endrer_ikke_endelige_rader_og_logmerge_godtar(tmp_path
 
 # ----------------------------------------------------------------- (d) fx i USD-fyll = Norges Bank for price_date (AnalBot-FLAG 14.12)
 def fill_fx_mismatch(logs: Path, as_of: str) -> list[tuple]:
-    """USD-fyll fra og med NB_FILL_FROM: fx == Norges Banks kurs for price_date. Alle fyll: nok_value == antall × kurs × fx (±0,05)."""
+    """USD-fyll fra og med NB_FILL_FROM: fx == Norges Banks kurs for price_date, eller NBs siste publiserte kurs før price_date når fx_kilde
+    sier NB_forrige:<dato> (helligdag/dag uten NB-kurs). fx_kilde må stemme med kursen: NB <=> kurs for price_date. Alle fyll:
+    nok_value == antall × kurs × fx (±0,05). Fyll før 04.12 og ikke-USD-rader skal ha tom fx_kilde."""
     nb = P.fx_rates(logs)
     bad = []
     for book, _n, t in BOOKS:
         for r in _rows(logs / t):
             pdt = r.get("price_date") or ""
-            if r["event"] != "fill" or pdt < P.NB_FILL_FROM or pdt > as_of:
+            kilde = r.get("fx_kilde") or ""
+            usd_fill = r["event"] == "fill" and r["currency"] == "USD" and pdt >= P.NB_FILL_FROM
+            if not usd_fill:
+                if kilde:
+                    bad.append((book, r["order_id"], r["ticker"], "fx_kilde skal være tom", kilde))
+                continue
+            if pdt > as_of:
                 continue
             fx, px, sh, nok = P._f(r["fx"]), P._f(r["price"]), P._f(r["shares"]), P._f(r["nok_value"])
-            want = P.fx_lookup(nb, pdt)[0] if r["currency"] == "USD" else 1.0
+            if pdt in nb:
+                want, want_k = nb[pdt], "NB"
+            else:
+                prev = [d for d in nb if d < pdt]
+                allowed = prev and (not P.nb_bank_day(pdt) or pdt < max(nb))
+                want, want_k = (nb[max(prev)], f"NB_forrige:{max(prev)}") if allowed else (None, None)
             if want is None or fx is None or abs(fx - want) > 1e-9:
                 bad.append((book, r["order_id"], r["ticker"], "fx", r["fx"], want))
+            elif kilde != want_k:
+                bad.append((book, r["order_id"], r["ticker"], "fx_kilde", kilde, want_k))
             elif None in (px, sh, nok) or abs(sh * px * fx - nok) > 0.05:
                 bad.append((book, r["order_id"], r["ticker"], "størrelse", sh and px and fx and round(sh * px * fx, 2), nok))
     return bad
@@ -402,11 +417,25 @@ def _usd_fills(d: Path):
     return out
 
 
+def _add_fxk_column(d: Path) -> None:
+    for _b, _n, t in BOOKS[:2]:
+        p = d / t
+        raw = p.read_bytes().decode()
+        lt = "\r\n" if "\r\n" in raw else "\n"
+        lines = raw.split(lt)
+        if lines[0].endswith(",fx_kilde"):
+            continue
+        out = [lines[0] + ",fx_kilde"] + [l + "," for l in lines[1:] if l]
+        p.write_bytes((lt.join(out) + lt).encode())
+
+
 def test_step_usd_fyll_bruker_norges_bank_for_price_date_ikke_kjoeretidskursen(tmp_path):
     d = _pending_0712(tmp_path)
+    _add_fxk_column(d)                                                 # som loggene etter 14.12 (kolonnen fx_kilde)
     _run(d, "2026-12-07", "2026-12-07", usd=9.86)                      # kjøretidskurs 9.86; NB 07.12 = 9.8886
     f = _usd_fills(d)
     assert len(f) == 6 and {x["fx"] for x in f} == {"9.8886"}, [x["fx"] for x in f]
+    assert {x["fx_kilde"] for x in f} == {"NB"}
     assert not [x for x in fill_fx_mismatch(d, "2026-12-07") if x[1] in {r["order_id"] for r in f}]       # (04.12-fyllet i frosset 07.12-logg er fra før rettelsen)
 
 
@@ -489,3 +518,105 @@ def test_live_tester_er_merket_og_utelatt_fra_vanlig_pytest():
     for n in ("invariant_a_live", "invariant_b_live", "invariant_c_live", "invariant_d_live", "bench_index_kjeden_i_alle_boeker_live", "nav_v0_tom_paa_rader_fra_og_med_0812"):
         assert n in live_ and n not in rest, n
     assert "invariant_d_negativ" in rest                                                   # negative tester kjører alltid
+
+
+# ----------------------------------------------------------------- fx_kilde-kolonnen og NB-forrige på helligdager (AnalBot 14.12)
+def _edit_fill(p: Path, order_id: str, **vals) -> None:
+    rows = _rows(p)
+    cols = list(rows[0])
+    hit = 0
+    for r in rows:
+        if r["order_id"] == order_id and r["event"] == "fill":
+            r.update(vals)
+            hit += 1
+    assert hit == 1
+    lt = "\r\n" if b"\r\n" in p.read_bytes() else "\n"
+    with p.open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator=lt)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def test_fx_kilde_kolonnen_i_begge_boeker_og_tom_foer_0412():
+    for _b, _n, t in BOOKS[:2]:
+        rows = _rows(LIVE / t)
+        assert list(rows[0])[-1] == "fx_kilde", t
+        usd = [r for r in rows if r["event"] == "fill" and r["currency"] == "USD" and r["price_date"] >= "2026-12-04"]
+        assert usd and all(r["fx_kilde"] == "NB" for r in usd), t
+        assert all(r["fx_kilde"] == "" for r in rows if r not in usd), t
+    assert (LIVE / "portfolio_trades.csv").exists() is False or "fx_kilde" in (LIVE / "portfolio_trades.csv").read_text().splitlines()[0]
+
+
+def test_invariant_d_negativ_fx_kilde_nb_men_feil_kurs(tmp_path):
+    d = _copy_logs(tmp_path / "logs")
+    p = d / "portfolio_kontroll_tilfeldig_v1_trades.csv"
+    assert fill_fx_mismatch(d, "2026-12-11") == []
+    _edit_fill(p, "2026-12-10-0186", fx="9.942049980163574")                      # fx_kilde NB, men kjøretidskursen
+    assert [(x[1], x[3]) for x in fill_fx_mismatch(d, "2026-12-11")] == [("2026-12-10-0186", "fx")]
+    d = _copy_logs(tmp_path / "logs2")
+    p = d / "portfolio_kontroll_tilfeldig_v1_trades.csv"
+    _edit_fill(p, "2026-12-10-0186", fx_kilde="")                                  # riktig kurs, men fx_kilde mangler
+    assert [(x[1], x[3]) for x in fill_fx_mismatch(d, "2026-12-11")] == [("2026-12-10-0186", "fx_kilde")]
+    d = _copy_logs(tmp_path / "logs3")
+    p = d / "portfolio_kontroll_tilfeldig_v1_trades.csv"
+    _edit_fill(p, "2026-12-04-0155", fx_kilde="NB")                                # VRT 04.12 er fra 04.12 ... bruk et fyll før 04.12 i stedet
+    rows = _rows(p)
+    early = [r for r in rows if r["event"] == "fill" and r["currency"] == "USD" and r["price_date"] < "2026-12-04"][0]
+    _edit_fill(p, "2026-12-04-0155", fx_kilde="NB")
+    d2 = _copy_logs(tmp_path / "logs4")
+    _edit_fill(d2 / "portfolio_kontroll_tilfeldig_v1_trades.csv", early["order_id"], fx_kilde="NB")
+    assert any(x[3] == "fx_kilde skal være tom" for x in fill_fx_mismatch(d2, "2026-12-11"))
+
+
+def _holiday_logs(tmp_path, name, nb_rows):
+    d = _copy_logs(tmp_path / name)
+    p = d / "portfolio_kontroll_tilfeldig_v1_trades.csv"
+    _edit_fill(p, "2026-12-10-0186", price_date="2026-12-24")                      # julaften: ingen NB-kurs
+    fxnb = d / "portfolio_fx_norgesbank.csv"
+    lt = "\r\n" if b"\r\n" in fxnb.read_bytes() else "\n"
+    fxnb.write_bytes((lt.join(["date,usdnok,source,series,fetched"] + nb_rows) + lt).encode())
+    return d, p
+
+
+def test_invariant_d_nb_forrige_paa_helligdag_og_negativ(tmp_path):
+    base = [l for l in (FROZEN_1412 / "portfolio_fx_norgesbank.csv").read_text().splitlines()[1:] if l]
+    d, p = _holiday_logs(tmp_path, "h1", base)
+    prev = max(r["date"] for r in _rows(d / "portfolio_fx_norgesbank.csv"))
+    rate = P.fx_rates(d)[prev]
+    assert not P.nb_bank_day("2026-12-24") and prev == "2026-12-11"
+    _edit_fill(p, "2026-12-10-0186", fx=repr(rate), fx_kilde=f"NB_forrige:{prev}", shares="", nok_value="")
+    r = [x for x in _rows(p) if x["order_id"] == "2026-12-10-0186" and x["event"] == "fill"][0]
+    _edit_fill(p, "2026-12-10-0186", shares=r["shares"] or "1", nok_value=r["nok_value"] or "1")
+    bad = [x for x in fill_fx_mismatch(d, "2026-12-31") if x[1] == "2026-12-10-0186"]
+    assert [x[3] for x in bad] in ([], ["størrelse"]), bad                          # kurs og fx_kilde godtas (størrelse ikke tema her)
+    _edit_fill(p, "2026-12-10-0186", fx_kilde="NB")                                 # sier NB, men 24.12 har ingen NB-kurs
+    assert [x[3] for x in fill_fx_mismatch(d, "2026-12-31") if x[1] == "2026-12-10-0186"] == ["fx_kilde"]
+    _edit_fill(p, "2026-12-10-0186", fx_kilde=f"NB_forrige:{prev}", fx="9.0")       # sier forrige, men feil kurs
+    assert [x[3] for x in fill_fx_mismatch(d, "2026-12-31") if x[1] == "2026-12-10-0186"] == ["fx"]
+    # vanlig bankdag uten publisert kurs ennå: ingen forrige-kurs er lov
+    d2 = _copy_logs(tmp_path / "h2")
+    p2 = d2 / "portfolio_kontroll_tilfeldig_v1_trades.csv"
+    _edit_fill(p2, "2026-12-10-0186", price_date="2026-12-14", fx_kilde="NB_forrige:2026-12-11", fx="9.9131")
+    assert [x[3] for x in fill_fx_mismatch(d2, "2026-12-31") if x[1] == "2026-12-10-0186"] == ["fx"]
+
+
+def test_step_helligdag_bruker_nb_forrige_men_bankdag_uten_publisert_kurs_venter(tmp_path):
+    assert P.fill_fx_source("USD", "2026-12-24", None, None, {"2026-12-23": 9.9}) == (9.9, "NB_forrige:2026-12-23")
+    assert P.fill_fx_source("USD", "2026-12-25", None, None, {"2026-12-23": 9.9}) == (9.9, "NB_forrige:2026-12-23")
+    assert P.fill_fx_source("USD", "2026-12-28", None, None, {"2026-12-23": 9.9}) == (None, "")          # bankdag, ikke publisert ennå
+    assert P.fill_fx_source("USD", "2026-12-23", None, None, {"2026-12-23": 9.9}) == (9.9, "NB")
+    assert P.fill_fx_source("USD", "2026-12-24", None, None, {"2026-12-23": 9.9, "2026-12-28": 9.7}) == (9.9, "NB_forrige:2026-12-23")
+    assert P.fill_fx_source("NOK", "2026-12-24", None, None, {"2026-12-23": 9.9}) == (1.0, "")
+
+
+def test_logmerge_godtar_fx_kilde_lagt_til_paa_slutten_men_ikke_endrede_rader(tmp_path):
+    origin = tmp_path / "o.csv"
+    ours = tmp_path / "u.csv"
+    g = b"a,b\r\n1,2\r\n"
+    origin.write_bytes(g)
+    ours.write_bytes(b"a,b,fx_kilde\r\n1,2,\r\n3,4,NB\r\n")
+    assert LM.trades_continues(ours.read_bytes(), g)
+    ours.write_bytes(b"a,b,fx_kilde\r\n1,9,\r\n")
+    assert not LM.trades_continues(ours.read_bytes(), g)
+    ours.write_bytes(b"a,b,annet\r\n1,2,\r\n")
+    assert not LM.trades_continues(ours.read_bytes(), g)

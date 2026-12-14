@@ -137,7 +137,7 @@ def test_book1_ignores_books(tmp_path):
     assert rows(tmp_path / "t.csv") == []
     P.step(snap("2026-10-03", tk("K.OL", cat="kjop")), 10.0, {}, tmp_path / "t.csv", tmp_path / "n.csv")
     r = rows(tmp_path / "t.csv")
-    assert len(r) == 1 and r[0]["rules_version"] == "rules_v1" and list(r[0]) == P.T_COLS
+    assert len(r) == 1 and r[0]["rules_version"] == "rules_v1" and list(r[0]) == P.T_COLS + ["fx_kilde"]   # ny kolonne sist (AnalBot 14.12)
 
 
 def test_position_out_of_list_does_not_crash_0211(tmp_path):

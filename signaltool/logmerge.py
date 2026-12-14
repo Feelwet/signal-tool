@@ -85,6 +85,22 @@ BOOK_PAIRS = [("logs/portfolio_trades.csv", "logs/portfolio_nav.csv"),
               ("logs/portfolio_kontroll_tilfeldig_v1_trades.csv", "logs/portfolio_kontroll_tilfeldig_v1_nav.csv")]
 
 
+def trades_continues(ours: bytes, origin: bytes) -> bool:
+    """Trades-logg: lovlig fortsettelse når origin-headeren har fått kolonnen fx_kilde lagt til på slutten (AnalBot 14.12) og ellers bare nye
+    rader er lagt til. Origin-radene skal være uendret (sammenlignet uten den nye kolonnen). Uten kolonneendring gjelder byte-prefiks."""
+    o, g = ours.decode("utf-8").split("\n"), origin.decode("utf-8").split("\n")
+    strip = lambda l: l[:-1] if l.endswith("\r") else l
+    oh, gh = strip(o[0]), strip(g[0])
+    if oh != gh + ",fx_kilde":
+        return False
+    g_rows = [strip(l) for l in g[1:] if strip(l)]
+    o_rows = [strip(l) for l in o[1:] if strip(l)]
+    if len(o_rows) < len(g_rows):
+        return False
+    # origin-rad uten ny kolonne: lik vår rad uten siste felt (fx_kilde)
+    return all(a.rsplit(",", 1)[0] == b for a, b in zip(o_rows, g_rows))
+
+
 def _prefix_bytes(ours: bytes, origin: bytes) -> bool:
     return ours.startswith(origin)
 
@@ -106,7 +122,7 @@ def resolve_books(ours_dir, origin_dir, logs_dir) -> list[str]:
             gtr = gt.read_bytes().decode("utf-8") if gt.exists() else ""
             nav_ok = continues(on.read_bytes().decode("utf-8"), gn.read_bytes().decode("utf-8"), origin_trades=gtr)
         if ot.exists() and gt.exists():
-            trades_ok = ot.read_bytes().startswith(gt.read_bytes())
+            trades_ok = ot.read_bytes().startswith(gt.read_bytes()) or trades_continues(ot.read_bytes(), gt.read_bytes())
         if nav_ok and trades_ok:
             if on.exists():
                 wn.write_bytes(on.read_bytes())
