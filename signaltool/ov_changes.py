@@ -491,12 +491,21 @@ def ticker_periods(t: str, path: Path | None = None, exits_path: Path | None = N
     return out
 
 
+KEEP_PERIODS = 3   # UxBot 14.12: de tre siste periodene synlige, resten bak «Alle perioder (n)»
+
+
+def _lp_li(ps: list[dict]) -> str:
+    return "".join(f'<li><span class="lp-a">{E(p["lead"])}</span>' + (f' <span class="lp-r">{E(p["why"])}</span>' if p["why"] else "")
+                   + (f'<span class="lp-g"> · {E(p["gap"])}</span>' if p.get("gap") else "") + "</li>" for p in ps)
+
+
 def periods_html(ps: list[dict]) -> str:
     if not ps:
         return ""
-    li = "".join(f'<li><span class="lp-a">{E(p["lead"])}</span>' + (f' <span class="lp-r">{E(p["why"])}</span>' if p["why"] else "")
-                 + (f'<span class="lp-g"> · {E(p["gap"])}</span>' if p.get("gap") else "") + "</li>" for p in ps)
-    return f'<p class="lp-note">{E(CHART_NOTE)}</p><ul class="lp-list">{li}</ul>'
+    if len(ps) <= KEEP_PERIODS:
+        return f'<p class="lp-note">{E(CHART_NOTE)}</p><ul class="lp-list">{_lp_li(ps)}</ul>'
+    return (f'<p class="lp-note">{E(CHART_NOTE)}</p><ul class="lp-list">{_lp_li(ps[-KEEP_PERIODS:])}</ul>'
+            f'<details class="lp-all"><summary>Alle perioder ({len(ps)})</summary><ul class="lp-list">{_lp_li(ps)}</ul></details>')
 
 
 CSS = """
@@ -515,5 +524,6 @@ CSS = """
 .ov-ct td.sgt .sgc{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%}.ov-ct td.nmc{min-width:0}}
 .lp-note,.lp-list{font-size:13px;line-height:18px;color:#94a3b8}.lp-note{margin:6px 0 2px}.lp-list{list-style:none;margin:0;padding:0}.lp-list li{margin:0;padding:0;white-space:normal;overflow:visible;text-overflow:clip}
 @media(max-width:599px){.lp-list li{max-height:58px}.lp-list .lp-r{display:block}.lp-list .lp-r+.lp-g{display:inline}}
+.lp-all{margin:4px 0 0}.lp-all>summary{display:flex;align-items:center;min-height:44px;font-size:13px;line-height:18px;color:#94a3b8;cursor:pointer}
 /* UxBot 11.11: periodelinje 13/18 på 390 – to linjer 36 px (maks 40), tre linjer 54 px (maks 58); brytes, kuttes aldri */
 """

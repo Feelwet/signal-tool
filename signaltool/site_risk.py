@@ -57,6 +57,13 @@ def chip(r: dict | None, small: bool = False, bare: bool = False, ticker: str | 
     return f'<span class="rk rk-{KEY[lv]}{" rk-s" if small else ""}">{pre}{lv}</span>'
 
 
+def date_after(r: dict | None, ticker: str | None = None) -> str:
+    """UxBot 14.12: risk_date i grå 12 px rett etter brikken, «· uke 11.12». Bare ved vist nivå (ellers ingen dato, som src())."""
+    if shown_level(r, ticker) is None or not (r or {}).get("date"):
+        return ""
+    return f'<span class="rk-d" title="Risikonivå beregnet for uken med fredag {_dm(r["date"])}">· uke {_dm(r["date"])}</span>'
+
+
 def info_btn() -> str:
     return ('<button type="button" class="rk-i" aria-expanded="false" aria-controls="rk-tip" aria-label="Om risikonivå">ⓘ</button>')
 
@@ -96,8 +103,10 @@ EMPTY_BOOK = "Ingen avsluttede handler ennå. Resultater vises etter 30."
 
 CSS = """
 .rk{display:inline-flex;align-items:center;box-sizing:border-box;height:28px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;color:var(--ink,#e6edf3);vertical-align:middle}
-/* UxBot/AnalBot 17.11: nøytralt merke uten fargevariant. Ingen --up/--down/--warn på merket. */
+/* UxBot 14.12 (erstatter 17.11): Lav grønn, Middels oransje, Høy rød på tekst og ramme; ordet står alltid i brikken. Ikke vurdert: grå uten farge. */
 .rk-lav,.rk-middels,.rk-hoy,.rk-na{background:transparent;color:var(--ink,#e6edf3);border:1px solid #6b7787}
+.rk-lav{color:#4ade80;border-color:#4ade80}.rk-middels{color:#fbbf24;border-color:#fbbf24}.rk-hoy{color:#f87171;border-color:#f87171}.rk-na{color:#94a3b8;border-color:#6b7787}
+.rk-d{flex:none;margin-left:6px;font-size:12px;line-height:16px;font-weight:400;color:#94a3b8;white-space:nowrap}
 .rk.rk-s{height:20px;padding:0 7px;font-size:12px;line-height:16px;border-radius:5px}
 p.since.rk-line{display:flex;align-items:center;gap:0;overflow:visible;white-space:nowrap;margin:0 0 8px;min-height:28px}
 p.since.rk-line .sl-t{overflow:hidden;text-overflow:ellipsis;min-width:0}
