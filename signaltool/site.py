@@ -22,6 +22,7 @@ from . import tema_trend as TT
 from . import tabbar as TB
 from . import min12 as MIN12
 from . import graf0612 as G6
+from .portfolio_pos import PosInvariantError as PP_InvariantError
 from . import nyheter_page as NP
 from . import sectors as SEC
 from . import calendar_view as CV
@@ -1139,8 +1140,14 @@ def build(snap: dict) -> Path:
         from . import portfolio
         portfolio.write_json(SITE / "portfolio.json")
         from . import portfolio_page
-        _pf6 = G6.portfolio_html(G6.portfolio_data(), gen_short(snap.get("generated")) if snap.get("generated") else "") + G6.PF_JS   # UxBot/AnalBot 06.12 (C)
+        from . import portfolio_pos as PP
+        _pfd = G6.portfolio_data()
+        _pages = {f.stem for f in (SITE / "ticker").glob("*.html")}   # lenk bare til tickersider som finnes i dette bygget
+        _pf6 = (G6.portfolio_html(_pfd, gen_short(snap.get("generated")) if snap.get("generated") else "")      # UxBot/AnalBot 06.12 (C)
+                + PP.section(PP.build_data(_pfd), _pages) + G6.PF_JS)   # 14.12: «Posisjoner og handler»; PosInvariantError feiler bygget
         (SITE / "portefolje.html").write_text(page("Papirporteføljer", _pf6 + sec("Signal-boka", portfolio_page.html, snap), 0, snap))   # Signal-boka (rules_v1) står under
+    except PP_InvariantError:
+        raise   # Σ posisjoner + kontanter ≠ NAV (> 1 kr): bygget feiler, ingen deploy
     except Exception as ex:
         print(f"portfolio.json: {ex}")
     if C.LOG_PATH.exists():  # public forward log of every day's categories (also restores CI state if the cache is lost)

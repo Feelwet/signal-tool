@@ -101,26 +101,28 @@ def test_portefolje_html_graf_tekst_og_tabell(tmp_path):
     d = G.portfolio_data(_logs(tmp_path))
     h = G.portfolio_html(d, "03.11 21:00")
     # Kontroll mangler 30.10 (åpen handelsdag): linjen avbrytes, to løp. Ingen rett linje over hullet. rules_v1 er ikke en linje.
-    assert re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"', h) == ["hoy_risiko_v1", "kontroll_tilfeldig_v1", "kontroll_tilfeldig_v1", "indeks"]
+    assert re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"', h) == ["hoy_risiko_v1", "kontroll_tilfeldig_v1", "kontroll_tilfeldig_v1", "indeks", "indeks_kontroll", "indeks_kontroll"]   # 14.12: to indekslinjer, én per bok
     assert d["bøker"]["kontroll_tilfeldig_v1"]["storste_fall_pct"] is None and d["bøker"]["kontroll_tilfeldig_v1"]["fall_mangler"] == "30.10"
     assert '<td title="Mangler sluttkurs 30.10">–</td>' in h
     assert 'stroke-dasharray="1.5 4"' in h and 'stroke-dasharray="7 5"' in h
     assert "#22c55e" not in h and "#ef4444" not in h and "stroke-linecap" not in h
     assert "pf6-leg" in h and h.index("pf6-leg") < h.index("pf6-plot")
-    assert re.findall(r'class="pf6-end"[^>]*>([^<]+)<', h)                                 # navn ved linjeslutt (vises bare ved 1280)
+    ends = re.findall(r'class="pf6-end[^"]*"[^>]*><i class="pf6-dot" style="background:(#[0-9a-f]{6})"></i><b class="(pf6-\w+)">([^<]+)</b>', h)
+    assert {e[0] for e in ends} == {"#60a5fa", "#c084fc"} and len(ends) == 4   # indekslinjene i bokas farge, ingen grå linje
+    assert all(re.fullmatch(r"[+\u2212]\d+,\d\u00a0%|0,0\u00a0%", e[2]) for e in ends)   # farget prikk + fortegn-% (vises bare ved 1280)
     # aksemerker bare på datoer som er komplette for alle linjer: 30.10 mangler for Kontroll, så 3 merker (ikke 4)
-    assert len(re.findall(r'class="pf6-x pf6-x4', h)) == 3 and len(re.findall(r'class="pf6-y"', h)) == 3
+    assert len(re.findall(r'class="pf6-x pf6-x4', h)) == 3 and len(re.findall(r'class="pf6-y"', h)) == 4
     assert "30.10" not in re.findall(r'class="pf6-x[^>]*>(\d\d\.\d\d)<', h)
     assert ("Papirporteføljer, ikke ekte penger. 3 handelsdager, ingen test av om reglene treffer. Kontroll = tilfeldige kjøp. "
             "Etter kurtasje/spread 0,2 % per vei (0,5 % illikvide). Sluttkurs per 03.11 · kjørt 03.11 21:00") in re.sub(r"<[^>]+>", "", h)
     assert "rules_v1: 0 handler siden 29.10" in h and "0 handler ennå" in h
     assert h.index("pf6-fig") < h.index("pf6-note") < h.index("pf6-t")                     # rett under grafen, ikke bak ⓘ
     assert "<th>Portefølje</th><th>Verdi</th><th>Siden start</th><th>Største fall</th><th class=\"pf6-ap\">Åpne</th><th>Handler</th>" in h
-    assert "Høy risiko" in h and "Kontroll (tilfeldig)" in h and G.E(G.PF_CMP) in h and G.PF_CMP_SHORT in h and 'title="bench_index">' in h
-    assert ".pf6-plot{position:relative;height:200px" in G.CSS and ".pf6-plot{height:320px}" in G.CSS and ".pf6{max-width:840px}" in G.CSS
+    assert "Høy risiko" in h and "Kontroll (tilfeldig)" in h and '<td title="bench_index hoy_risiko_v1">Høy risiko indeks</td>' in h and '<td title="bench_index kontroll_tilfeldig_v1">Kontroll indeks</td>' in h
+    assert ".pf6-plot{position:relative;height:200px" in G.CSS and ".pf6-plot{height:320px;margin-left:72px}" in G.CSS and ".pf6{max-width:840px}" in G.CSS
     assert "height:44px" in G.CSS.split(".pf6-t th,.pf6-t td{", 1)[1].split("}", 1)[0]
     assert ".pf6-note{margin:4px 0 0;font-size:13px" in G.CSS
-    assert "pointermove" in G.PF_JS and "click" in G.PF_JS and "bx.title" in G.PF_JS
+    assert "pointermove" in G.PF_JS and "click" in G.PF_JS and "kr(l.kr[i])" in G.PF_JS and "pc(l.p[i])" in G.PF_JS
 
 
 def test_ekte_logger_ingen_oppdiktede_tall():
