@@ -627,8 +627,10 @@ def _merge_case(tmp_path, origin_ref: str, mutate=None):
     import subprocess
     base = tmp_path / origin_ref
     ours, origin, work = base / "ours", base / "origin", base / "work"
-    _copy_logs(ours, LIVE)
-    shutil.copy(LIVE / "portfolio_fill_rettelser.csv", ours / "portfolio_fill_rettelser.csv")
+    # «ours» = våre rettede logger før natt 14.12 (frosset kopi). De ekte loggene har fått origins ventende 14.12-rader
+    # etter rebasen, og ville kollidere med testenes egne 14.12-rader.
+    _copy_logs(ours, FROZEN_1412)
+    shutil.copy(FROZEN_1412 / "portfolio_fill_rettelser.csv", ours / "portfolio_fill_rettelser.csv")
     origin.mkdir(parents=True)
     for f in ("portfolio_hoy_risiko_v1_trades.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv", "portfolio_hoy_risiko_v1_nav.csv",
               "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
