@@ -16,7 +16,7 @@ def _dm(d: str | None) -> str:
     return f"{d[8:10]}.{d[5:7]}" if d else "–"
 
 
-NA_LABEL = "ikke vurdert"   # UxBot/AnalBot 14.12 (før: «Ingen risikonivå»), grå uten farge
+NA_LABEL = "ikke vurdert"   # UxBot/AnalBot 14.12, grå uten farge
 
 
 def shown_level(r: dict | None, ticker: str | None = None) -> str | None:

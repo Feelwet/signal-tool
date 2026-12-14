@@ -306,18 +306,20 @@ def _chips(w: dict) -> str:
 def card_html(d: dict) -> str:
     cur, p = d.get("cur") or "", d.get("period")
     now = d.get("now")
+    mvhtml = ""
     if now:
         l1 = (f'<span class="pos-px">{E(_px(now[0], cur))}</span> <span class="pos-d">sluttkurs {E(_dm(now[1]))}</span>')
         mv = d.get("move")
+        mvhtml = ""
         if mv:
             tip = f"Siste sluttkurs endret seg {mv['chg'] * 100:+.0f} % fra forrige sluttkurs ({_dm(mv['prev_date'])}). Ikke kryssjekket mot annen kilde."
             if mv.get("url"):
-                l1 += (f' <span class="pos-mv" title="{E(tip)}">{MOVE_TEXT} · <a href="{E(mv["url"])}" rel="noopener">kilde ↗</a></span>')
+                mvhtml = (f'<p class="pos-mv" title="{E(tip)}">{MOVE_TEXT} · <a href="{E(mv["url"])}" rel="noopener">kilde ↗</a></p>')
             else:
-                l1 += f' <span class="pos-mv" title="{E(tip)}">{MOVE_TEXT}</span>'
+                mvhtml = f'<p class="pos-mv" title="{E(tip)}">{MOVE_TEXT}</p>'
     else:
         l1 = '<span class="pos-px pos-na" title="ingen lukket sluttkurs i Yahoo-serien">–</span>'
-    rows = [f'<p class="pos-1">{l1}<span class="pos-h">Posisjon</span></p>']
+    rows = [f'<p class="pos-1">{l1}<span class="pos-h">Posisjon</span></p>'] + ([mvhtml] if mvhtml else [])
     if not p:
         rows.append('<p class="pos-2"><span class="pos-na" title="tickeren har aldri stått på kandidatlista i loggen">–</span> '
                     '<span class="pos-d">ikke på kandidatlista</span></p>')
@@ -335,9 +337,9 @@ def card_html(d: dict) -> str:
                 f'<span class="pos-d">({E("sluttkurs " + _dm(x["px_date"]) if x["px_date"] else "dato mangler")})</span>')
     s2 = f'<span class="pos-in"{t_first}>{part(lead, inn).rstrip()}</span>'
     if ut:
-        s2 += f' <span class="pos-out"><span class="pos-sep">· </span>{part("Ut", ut)}</span>'
+        s2 += f'<span class="pos-out">{part("Ut", ut)}</span>'
     else:
-        s2 += ' <span class="pos-out"><span class="pos-sep">· </span>på lista nå</span>'
+        s2 += '<span class="pos-out">på lista nå</span>'
     rows.append(f'<p class="pos-2">{s2}</p>')
     r = d["ret"]
     label = ("Avkastning inn–ut" if ut else ("siden loggstart" if inn.get("first") else "siden inn"))
@@ -350,7 +352,7 @@ def card_html(d: dict) -> str:
         s3 += ' <span class="pos-d">· åpen, ikke endelig</span>'
     if d.get("bench"):
         b = d["bench"]
-        s3 += f' <span class="pos-d pos-bench">· mot indeks ({E(b["sym"])}) {E(_pp(b["ex"]))}</span>'
+        s3 += f'<span class="pos-d pos-bench">mot indeks ({E(b["sym"])}) {E(_pp(b["ex"]))}</span>'
     rows.append(f'<p class="pos-3">{s3}</p>')
     rows.append(f'<p class="pos-w"><span class="pos-l">Hvorfor inn:</span> {_chips(d["why_in"])}</p>')
     if ut:
@@ -416,7 +418,7 @@ main .card.pos{margin:0;padding:10px 12px;color:#e6edf3}
 .pos p{margin:0}.pos-1{display:flex;align-items:baseline;gap:8px;font-size:20px;line-height:26px;font-weight:700}
 .pos-px{font-variant-numeric:tabular-nums}.pos-h{margin-left:auto;font-size:12px;line-height:16px;font-weight:400;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em}
 .pos-d{font-size:13px;line-height:18px;font-weight:400;color:#94a3b8}.pos-2 .pos-d{font-size:12px}
-.pos-2{font-size:14px;line-height:20px;margin-top:2px}.pos-2 b{font-weight:600;font-variant-numeric:tabular-nums}.pos-in,.pos-out{display:inline-block;max-width:100%}
+.pos-2{font-size:14px;line-height:20px;margin-top:2px}.pos-2 b{font-weight:600;font-variant-numeric:tabular-nums}.pos-in,.pos-out{display:block}
 .pos-3{font-size:16px;line-height:22px;margin-top:4px}.pos-3 .pos-d{font-size:13px}
 main .pos-r{font-weight:700;font-variant-numeric:tabular-nums}
 main .pos-up,main .rv.rup,main .rn.rup,main .rup{color:#4ade80}main .pos-dn,main .rv.rdn,main .rn.rdn,main .rdn{color:#f87171}main .pos-0,main .rv.r0,main .rn.r0,main .r0,main .pos-na{color:#94a3b8}
@@ -429,9 +431,9 @@ main .card.pos-next{margin:0;padding:0 12px;height:64px;box-sizing:border-box;di
 .pn-1{margin:0;font-size:16px;line-height:16px;font-weight:700}
 .pn-2{display:flex;align-items:center;min-height:24px;margin:0;font-size:12px;line-height:16px;color:#94a3b8}a.pn-2{text-decoration:none}
 @media(max-width:599px){a.pn-2{min-height:44px}}
-.pos-bench{white-space:nowrap}.pos-out{white-space:nowrap}.pos-in{white-space:nowrap}
-@media(max-width:599px){.pos-1{flex-wrap:wrap}.pos-mv{flex-basis:100%}}
-.pos-mv{font-size:12px;line-height:16px;font-weight:400;color:#94a3b8}.pos-mv a{color:#94a3b8;text-decoration:underline}
+.pos-bench{display:block;white-space:nowrap}.pos-out{white-space:nowrap}.pos-in{white-space:nowrap}
+.pos-h{flex:none}.pos-1 .pos-d{white-space:nowrap}
+p.pos-mv{margin:0;font-size:12px;line-height:16px;font-weight:400;color:#94a3b8}.pos-mv a{color:#94a3b8;text-decoration:underline}
 .pos-chip{display:inline-block;padding:1px 8px;border:1px solid #3b4757;border-radius:999px;background:#111821;color:#94a3b8;font-size:12px;line-height:16px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .pos-none{border-style:dashed}
 @media(max-width:599px){main .card.pos{padding:8px 12px}.pos-1{font-size:20px}}

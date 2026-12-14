@@ -240,4 +240,34 @@ def test_missing_risk_label_is_ikke_vurdert():
 
 
 def test_bench_nowrap_and_link_min_height():
-    assert ".pos-bench{white-space:nowrap}" in P.CSS and "min-height:24px" in P.CSS
+    assert ".pos-bench{display:block;white-space:nowrap}" in P.CSS and "min-height:24px" in P.CSS
+
+
+def test_no_user_facing_ingen_risikonivaa_left():
+    """AnalBot 14.12: manglende risikonivå heter «ikke vurdert» overalt, også på Flyt-siden."""
+    from signaltool.config import ROOT
+    bad = []
+    for sub in ("signaltool", "site"):
+        for p in (ROOT / sub).rglob("*"):
+            if p.is_file() and p.suffix in (".py", ".js", ".html", ".css") and "Ingen risikonivå" in p.read_text(errors="ignore"):
+                bad.append(str(p.relative_to(ROOT)))
+    assert bad == [], bad
+    for f in ("signaltool/flyt_static/flyt.js", "site/flyt.js"):
+        assert "'Risiko: ikke vurdert'" in (ROOT / f).read_text()
+
+
+def test_no_leading_separators_inn_ut_bench_own_blocks(ctx):
+    P.reset(); P.register_sources({}, {"SPY": {"2026-09-28": 100.0, "2026-10-09": 101.0}})
+    d = P.compute("BBB", [("2026-09-28", 52.0), ("2026-10-09", 49.4)], [{"inn": "2026-09-28", "ut": "2026-10-12", "first": True}], "USD", ctx, NOW)
+    h = P.card_html(d)
+    assert "pos-sep" not in h and "· Ut" not in h and "· mot indeks" not in h and "· på lista" not in h
+    assert '<span class="pos-out">Ut 12.10' in h and '<span class="pos-d pos-bench">mot indeks' in h
+    assert ".pos-in,.pos-out{display:block}" in P.CSS
+
+
+def test_move_marker_below_price_line_label_on_price_line(tmp_path):
+    d = P.compute("2020.OL", [("2026-12-10", 8.07), ("2026-12-11", 16.33)], [], "NOK", P.load_ctx(tmp_path / "n.csv", tmp_path / "n.csv", tmp_path / "n.csv"), NOW)
+    h = P.card_html(d)
+    l1 = h.split("</p>")[0]
+    assert "Posisjon" in l1 and "pos-mv" not in l1
+    assert '<p class="pos-mv"' in h and h.index('class="pos-h"') < h.index('class="pos-mv"')

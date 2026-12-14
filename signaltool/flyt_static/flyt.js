@@ -1250,7 +1250,7 @@ function kursBlock(ticker) {
     const rk = e._risk || {};
     const lv = rk.level;
     const risk = document.createElement('p');
-    risk.innerHTML = lv ? `Risiko: <span class="rk">${esc(lv)}</span>` : 'Risiko: Ingen risikonivå';
+    risk.innerHTML = lv ? `Risiko: <span class="rk">${esc(lv)}</span>` : 'Risiko: ikke vurdert';
     wrap.appendChild(risk);
     const flags = [].concat(e.flags || [], e.cat_flags || [], e._flag ? [e._flag] : []);
     if (flags.length) {
