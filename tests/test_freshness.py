@@ -180,8 +180,8 @@ def test_ny_i_dag_replaces_whole_cell_and_sorts_empty():
 def test_rk_na_cell_tooltip():
     from signaltool import site_risk as RK
     c = RK.cell(None)
-    assert ">Ingen risikonivå</span>" in c and 'title="Ingen risikonivå"' in c and '<span class="tip">Ingen risikonivå</span>' in c
-    assert 'data-v=""' in c and "Ingen risikonivå" not in RK.cell({"level": "Lav"})
+    assert ">ikke vurdert</span>" in c and 'title="ikke vurdert"' in c and '<span class="tip">ikke vurdert</span>' in c
+    assert 'data-v=""' in c and "ikke vurdert" not in RK.cell({"level": "Lav"})
 
 
 def test_price_source_log_same_day_only(tmp_path):

@@ -56,7 +56,7 @@ def test_hidden_level_drops_evs_and_bestatt_everywhere_chip_cell_and_ticker_page
             # chip/cell/src er de samme funksjonene som før (byte-uendret)
             assert chip == f'<span class="rk rk-{RK.KEY[shown]}">Risiko: {shown}</span>', (tkr, chip)
             assert f'data-v="{RK.ORDER[shown]}"' in cell and f">{shown}</span>" in cell
-            assert "rk-na" not in cell and "Ingen risikonivå" not in cell
+            assert "rk-na" not in cell and "ikke vurdert" not in cell
             date = RK._dm((rk or {}).get("date"))
             assert src == f'<p class="rk-src">Beregnet fra kursdata · {date}</p>'
             assert evs_html in intro, tkr

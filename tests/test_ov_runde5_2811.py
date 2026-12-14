@@ -46,8 +46,8 @@ def _r5_snap():
         _tk("TTWO", "Take-Two Interactive", 2.8, "Lav"),
         _tk("EQVA.OL", "Eqva", 2.5, "Middels"),
     ])
-    # TSM har «Risiko: Ingen risikonivå» live; behold AnalBots tekst, men gi TSM et kjent nivå i fiksturen
-    # pluss de lange titlene. «Ingen risikonivå» eies av AnalBot og endres ikke her.
+    # TSM har «Risiko: ikke vurdert» live; behold AnalBots tekst, men gi TSM et kjent nivå i fiksturen
+    # pluss de lange titlene. «ikke vurdert» eies av AnalBot og endres ikke her.
     for e in snap["tickers"]:
         e["points"] = dict(_PTS.get(e["ticker"], {"theme_attention": 1.0}))
     return snap

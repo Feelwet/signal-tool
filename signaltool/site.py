@@ -47,6 +47,7 @@ from . import rowfresh as RF
 from . import kjede as KJ
 from . import flyt_page as FY
 from . import flyt_build as FB
+from . import posisjon as POS
 from . import nav0612 as NAV6
 
 SITE = ROOT / "site"
@@ -1003,7 +1004,7 @@ def overview_html(snap: dict, bad=()) -> str:
 
 def full_css() -> str:
     """Hele style.css slik build() skriver den (også brukt av målingstestene)."""
-    css = (CSS + RTAB_CSS + NK.CSS + "\n" + PC.CSS + "\n" + MINE.CSS + DC.CSS + SN.CSS + RK.CSS + CG.CSS + SS.CSS + FRZ_CSS + STAR_CSS + SCORE_CSS + CHIP_CSS + ES.CSS + RF.CSS + SC.CSS + X.CSS_EXTRA + L.CSS + EV.CSS + OV.CSS + TL.CSS + NM.CSS + ".card.stale{border-left:4px solid var(--down)}\n"
+    css = (CSS + RTAB_CSS + NK.CSS + "\n" + PC.CSS + "\n" + MINE.CSS + DC.CSS + SN.CSS + RK.CSS + CG.CSS + SS.CSS + FRZ_CSS + STAR_CSS + SCORE_CSS + CHIP_CSS + ES.CSS + RF.CSS + SC.CSS + POS.CSS + X.CSS_EXTRA + L.CSS + EV.CSS + OV.CSS + TL.CSS + NM.CSS + ".card.stale{border-left:4px solid var(--down)}\n"
                                    ".fold-sum{font-weight:400;font-size:.8em;color:var(--mut)}\n"
                                    ".xscroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.vis-alle{margin:6px 0 10px}.vis-alle summary{cursor:pointer;color:var(--acc);min-height:32px}\n"
                                    "@media(max-width:699px){main,.card{min-width:0;max-width:100%}.card{overflow-wrap:anywhere}pre{white-space:pre-wrap}svg{max-width:100%}}\n")
@@ -1093,6 +1094,7 @@ def build(snap: dict) -> Path:
     from .theme_maps import log_rows as _tema_rows
     tema = [r for r in _tema_rows(snap) if r["ticker"] not in {e["ticker"] for e in tickers}]
     pxs = PC.download([e["ticker"] for e in tickers] + [r["ticker"] for r in tema])
+    POS.reset(); POS.register_sources(pxs, _index_closes())   # Posisjon-kortet bruker seriene som allerede er lastet ned
     for e in tickers:
         e["_px"], e["_px_date"] = pxs.get(e["ticker"]), PC._CACHE.get("date")
         if e["_px"]:
@@ -1191,12 +1193,14 @@ def theme_page(t, catmap=None, snap=None):
 def tema_ticker_page(e):
     """Side for temakart-ticker (fremoverlogg-kategori «tema»): ikke kandidat, ingen Kjøp/Hold/Følg-vurdering."""
     s = e.get("_since")
-    line = SN.line(s, '<span class="cat">Tema</span>') if s else ""
+    line = '<p class="since mut"><span class="cat">Tema</span></p>'   # UxBot 14.12: bare brikken; Posisjon-kortet er eneste kilde for innkurs/%
+    _per = CHG.ticker_periods(e["ticker"])
     return (f"""{TKP_CSS}{NM.header(e['ticker'], None, star=MINE.star(e['ticker']))}
 {FY.jump(e['ticker'], pre='../')}
 {KJ.jump_html(e['ticker'])}
 {line}
-{PC.html(e["ticker"], e.get("_px"), SN.dot_date(s), e.get("_px_date"), CHG.ticker_periods(e["ticker"]))}
+{POS.row_html(e["ticker"], e.get("_px"), _per, _cur(e))}
+{PC.html(e["ticker"], e.get("_px"), SN.dot_date(s), e.get("_px_date"), _per)}
 {KJ.section_html(e['ticker'])}
 {NK.html(e["_nk"])}
 <div class="card"><p class="mut" style="margin:0">Med i et temakart, ikke på kandidatlista. Ingen kategori (Kjøp/Hold/Følg) i dag. Se <a href="../temaer.html">temaene</a>.</p></div>""")
@@ -1213,13 +1217,16 @@ def ticker_page(e, tmap):
     _rk = e.get("_risk") if isinstance(e.get("_risk"), dict) else None
     evs_risk = (f'<span class="evs-unit">{ES.for_key("risk", short=True)}</span>'
                 if RK.shown_level(_rk, e["ticker"]) is not None else "")
+    _per = CHG.ticker_periods(e["ticker"])
     return f"""{TKP_CSS}{NM.header(e['ticker'], e.get('name'), star=MINE.star(e['ticker']), after=DC.low_chip(e) if e.get("unranked") else score_badge(e['score'], 4, 2, muted=True) + score_info())}
 {FY.jump(e['ticker'], pre='../')}
 <p class="n6-tkdata">{DC.chip(e)}</p>
 {KJ.jump_html(e['ticker'])}
-{SN.line_rk(e.get("_since"), SC.chip(e) + RK.chip(e.get("_risk"), ticker=e["ticker"]) + RK.info_btn() + evs_risk, e.get("_ret")).replace('class="since mut rk-line"', 'class="since mut rk-line has-sec"', 1)}{RK.tip()}{SN.tip_html(e.get("_since"), e.get("_ret")) if e.get("_ret") and e["_ret"].get("r") is not None and not e["_ret"].get("new") else ""}{RK.src(e.get("_risk"), ticker=e["ticker"])}{SC.SRC}{e.get("_srcline") or ""}{SS.fb_line(e)}{RF.line(e)}{RK.status()}
+{SN.line_rk(None, SC.chip(e) + RK.chip(e.get("_risk"), ticker=e["ticker"]) + RK.date_after(e.get("_risk"), e["ticker"]) + RK.info_btn() + evs_risk, None).replace('class="since mut rk-line"', 'class="since mut rk-line has-sec"', 1)}{RK.tip()}{SS.fb_line(e)}{RF.line(e)}
+{POS.row_html(e["ticker"], e.get("_px"), _per, _cur(e))}
 {X.pead_exp_html(e)}
-{PC.html(e["ticker"], e.get("_px"), SN.dot_date(e.get("_since"), e.get("_ret")), e.get("_px_date"), CHG.ticker_periods(e["ticker"]))}
+{PC.html(e["ticker"], e.get("_px"), SN.dot_date(e.get("_since"), e.get("_ret")), e.get("_px_date"), _per)}
+<div class="src-grey">{RK.src(e.get("_risk"), ticker=e["ticker"])}{SC.SRC}{e.get("_srcline") or ""}{RK.status()}</div>
 {KJ.section_html(e['ticker'])}
 {NK.html(e["_nk"])}
 {AN.line_html(e.get("_analyst"), st.get("close"))}
