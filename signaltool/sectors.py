@@ -283,6 +283,8 @@ CSS = """<style>
 .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.tscroll table{min-width:640px}
 .tscroll td:first-child,.tscroll th:first-child{position:sticky;left:0;background:var(--card,#151a24);z-index:1}
 </style>"""
+from .sector_index import CSS as _SIDX_CSS
+CSS = CSS.replace("</style>", _SIDX_CSS + "</style>")
 INFO_JS = ""  # felles TIP_JS i site.page
 FILTER_JS = """<script>document.querySelectorAll('.flt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 document.querySelectorAll('tr[data-st]').forEach(r=>r.style.display=(b.dataset.f==='all'||r.dataset.st===b.dataset.f)?'':'none')})</script>"""
@@ -492,14 +494,21 @@ def sector_html(key: str, fund: dict | None = None) -> str:
 
 def index_html(fund: dict | None = None) -> str:
     fund = fund if fund is not None else load()
+    from . import sector_index as SI
+    idx = SI.load()
     cards = []
     for k, S in SECTORS.items():
         c = counts(k, fund)
         flag = f' <span class="sb miss">For få (n={c["n"]})</span>' if c["n"] < 5 else ""   # ordet FLAG vises aldri (plan 29.10)
         drv = "".join(f"<li>{_E(x['name'])}</li>" for x in S["drivers"])
-        cards.append(f'<a class="scard" id="{k}" href="tema/{S["file"]}.html"><h3 style="margin:0 0 6px">{_E(S["name"])}</h3><ul class="mut">{drv}</ul>'
+        # 14.12: Indeks-blokk (sektor_index) rett under sektornavnet. Kortet er <div> fordi indeksraden har egen lenke (ikke nøstede <a>);
+        # navn, drivere og resten lenker til sektorsiden som før (a.scard-l med strukket flate).
+        from . import sector_index as SI
+        u = f'tema/{S["file"]}.html'
+        cards.append(f'<div class="scard" id="{k}"><h3 style="margin:0 0 6px"><a class="scard-l" href="{u}">{_E(S["name"])}</a></h3>{SI.block(k, idx)}'
+                     f'<a class="scard-l" href="{u}" tabindex="-1" aria-hidden="true"><ul class="mut">{drv}</ul>'
                      '<div>' + " ".join(_badge(st, f" {c[st]}") for st in ("CLEAR", "FAIL", "MISSING")) + '</div>'
-                     '<div class="src">' + (flag.strip() or f'n={c["n"]}') + '</div></a>')
+                     '<div class="src">' + (flag.strip() or f'n={c["n"]}') + '</div></a></div>')
     stale = " · <b>⏱ Utdatert</b>" if fund_stale(fund.get("asof")) else ""
     from .site_intro import html as intro_html
     from .ux2 import meta as _meta
