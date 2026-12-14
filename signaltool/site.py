@@ -1003,6 +1003,9 @@ def overview_html(snap: dict, bad=()) -> str:
     return "".join(b)
 
 
+SPACE_BG = (Path(__file__).resolve().parent / "space_bg.css").read_text(encoding="utf-8")
+
+
 def full_css() -> str:
     """Hele style.css slik build() skriver den (også brukt av målingstestene)."""
     css = (CSS + RTAB_CSS + NK.CSS + "\n" + PC.CSS + "\n" + MINE.CSS + DC.CSS + SN.CSS + RK.CSS + CG.CSS + SS.CSS + FRZ_CSS + STAR_CSS + SCORE_CSS + CHIP_CSS + ES.CSS + RF.CSS + SC.CSS + POS.CSS + X.CSS_EXTRA + L.CSS + EV.CSS + OV.CSS + TL.CSS + NM.CSS + ".card.stale{border-left:4px solid var(--down)}\n"
@@ -1010,6 +1013,7 @@ def full_css() -> str:
                                    ".xscroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.vis-alle{margin:6px 0 10px}.vis-alle summary{cursor:pointer;color:var(--acc);min-height:32px}\n"
                                    "@media(max-width:699px){main,.card{min-width:0;max-width:100%}.card{overflow-wrap:anywhere}pre{white-space:pre-wrap}svg{max-width:100%}}\n")
     css += PWA.CSS + UX2.CSS + TB.CSS + FY.LINK_CSS + TR.CSS + US.CSS + CHG.CSS + U390.CSS + TT.CSS + NP.PAGE_CSS + TL.CSS + MIN12.CSS + NAV6.CSS + G6.CSS   # U390 sist av mobilradene (≤ 599 px); TT etter; Nyheter; Tickere-filter sist så spesifikasjonen vinner over ux2
+    css += SPACE_BG   # stjernebakgrunn (UxBot SPACE-MOCK) helt sist, etter alle andre regler
     return css
 
 
