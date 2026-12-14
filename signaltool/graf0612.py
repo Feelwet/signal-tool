@@ -196,9 +196,42 @@ PF_LABEL = {"hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll (
 PF_SHORT = {"hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll (tilfeldig)", "indeks": PF_CMP_SHORT, "rules_v1": "rules_v1"}
 PF_TECH = {"hoy_risiko_v1": "hoy_risiko_v1", "kontroll_tilfeldig_v1": "kontroll_tilfeldig_v1", "indeks": "bench_index", "rules_v1": "rules_v1"}
 PF_DASH = {"solid": "", "dash": ' stroke-dasharray="7 5"', "dot": ' stroke-dasharray="1.5 4"'}
-PF_INK = {"solid": "#cbd5e1", "dash": "#cbd5e1", "dot": GREY}
+PF_INK = {"solid": "#60a5fa", "dash": "#c084fc", "dot": "#94a3b8"}   # UxBot 14.12: ingen rød/grønn på linjene
+PF_BASE = 1_000_000.0   # startverdi (kr); grå stiplet grunnlinje, % = NAV/1 000 000 − 1
+PF_UP, PF_DN, PF_ZERO = "#4ade80", "#f87171", "#94a3b8"
 PF_NOTE = ("Papirporteføljer, ikke ekte penger. {nd} handelsdager, ingen test av om reglene treffer. Kontroll = tilfeldige kjøp. "
            "Etter kurtasje/spread 0,2 % per vei (0,5 % illikvide). Sluttkurs per {per} · kjørt {kj}")
+
+
+def pct_signed(v) -> tuple[str, str]:
+    """(tekst, klasse): fortegn alltid (+/−), 0,0 % og «–» er grå. Avrundet til én desimal før fortegnet velges."""
+    if v is None:
+        return "–", "pf6-z"
+    r = round(float(v), 1)
+    if r == 0:
+        return "0,0\u00a0%", "pf6-z"
+    return f"{r:+.1f}".replace(".", ",").replace("-", "\u2212") + "\u00a0%", ("pf6-up" if r > 0 else "pf6-dn")
+
+
+def pct_of_kr(kr) -> float | None:
+    """% fra NAV-raden: NAV/1 000 000 − 1 (i prosent)."""
+    return None if kr is None else 100 * (float(kr) / PF_BASE - 1)
+
+
+def kr_mill(v: float) -> str:
+    """Aksemerke: «1,04 mill.»"""
+    return f"{v / 1e6:.2f}".replace(".", ",") + " mill."
+
+
+def kr_axis(lo: float, hi: float) -> list[float]:
+    """4 merker med jevn avstand (10 000 / 20 000 / 50 000 … kr, avrundet nedover) som dekker lo…hi; to desimaler i «mill.» skiller alle merker."""
+    for step in (10_000, 20_000, 50_000, 100_000, 200_000, 500_000, 1_000_000, 2_000_000):
+        t0 = math.floor(lo / step) * step
+        if t0 + 3 * step >= hi:
+            return [float(t0 + i * step) for i in range(4)]
+    step = 5_000_000
+    t0 = math.floor(lo / step) * step
+    return [float(t0 + i * step) for i in range(4)]
 
 
 def _nav(book: str, logs: Path) -> list[dict]:
@@ -416,7 +449,8 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
     bi = _cut(_norm(hb_ok, "bench_index", start), end) if end else _norm(hb_ok, "bench_index", start)
     kb = _cut(_norm(kb_ok, "bench_index", start), end) if end else _norm(kb_ok, "bench_index", start)
     igaps = gaps_of([d for d, _, _ in bi])
-    idx = {"stil": "dot", "serie": [{"dato": d, "norm": v} for d, v, _ in bi], "slutt_norm": bi[-1][1] if bi else None,
+    idx = {"stil": "dot", "serie": [{"dato": d, "norm": v, "nav_kr": round(raw * 10_000, 2)} for d, v, raw in bi],   # Sammenligning i kr = bench_index × 10 000 fra samme dags rad
+           "slutt_norm": bi[-1][1] if bi else None,
            "siden_start_pct": round(bi[-1][1] - 100, 2) if bi else None,
            "storste_fall_pct": fall_of([v for _, v, _ in bi], igaps), "hull": igaps,
            "fall_mangler": ", ".join(_dm(d) for d in igaps),
@@ -478,41 +512,48 @@ def portfolio_svg(pd_: dict) -> str:
     d0, d1 = date.fromisoformat(dates[0]), date.fromisoformat(dates[-1])
     span = max(1, (d1 - d0).days)
     X = lambda d: 1000 * (date.fromisoformat(d) - d0).days / span
-    vals = [p["norm"] for _, b in lines for p in b["serie"]]
-    lo, hi = min(vals + [100.0]), max(vals + [100.0])
-    pad = max(0.5, (hi - lo) * 0.08)
-    lo, hi = lo - pad, hi + pad
+    kvals = [p["nav_kr"] for _, b in lines for p in b["serie"] if p.get("nav_kr") is not None] + [PF_BASE]
+    ticks = kr_axis(min(kvals), max(kvals))
+    stp = ticks[1] - ticks[0]
+    lo, hi = ticks[0] - stp / 4, ticks[-1] + stp / 4
     Y = lambda v: 100 - 100 * (v - lo) / (hi - lo)
-    grid = [lo + pad, (lo + hi) / 2, hi - pad]
-    inner = "".join(f'<line class="pf6-grid" x1="0" x2="1000" y1="{Y(g):.2f}" y2="{Y(g):.2f}" stroke="#2a3441" stroke-width="1" vector-effect="non-scaling-stroke"/>' for g in grid)
+    inner = "".join(f'<line class="pf6-grid" x1="0" x2="1000" y1="{Y(g):.2f}" y2="{Y(g):.2f}" stroke="#2a3441" stroke-width="1" vector-effect="non-scaling-stroke"/>' for g in ticks)
+    inner += (f'<line class="pf6-base" x1="0" x2="1000" y1="{Y(PF_BASE):.2f}" y2="{Y(PF_BASE):.2f}" stroke="#64748b" stroke-width="1" '
+              'stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>')
     ends = []
     for k, b in lines:
-        for seg in _segments(b["serie"], pd_.get("handelsdager_liste")):   # hull på åpne dager: linjen avbrytes (ingen markør, ingen fylling)
-            pts = " ".join(f'{X(p["dato"]):.1f},{Y(p["norm"]):.2f}' for p in seg)
+        ser = [p for p in b["serie"] if p.get("nav_kr") is not None]      # tom NAV: ingen punkt (linjen brytes, aldri tegnet gjennom)
+        for seg in _segments(ser, pd_.get("handelsdager_liste")):
+            pts = " ".join(f'{X(p["dato"]):.1f},{Y(p["nav_kr"]):.2f}' for p in seg)
             inner += (f'<polyline class="pf6-l" data-k="{E(k)}" points="{pts}" stroke="{PF_INK[b["stil"]]}" stroke-width="2"'
                       f'{PF_DASH[b["stil"]]} fill="none" vector-effect="non-scaling-stroke"/>')
-        ends.append([Y(b["serie"][-1]["norm"]), k, b["serie"][-1]["norm"]])
+        if ser:
+            ends.append([Y(ser[-1]["nav_kr"]), k, ser[-1]["nav_kr"], b["stil"]])
     ends.sort()
     for i in range(1, len(ends)):
-        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 14)
-    labs = "".join(f'<span class="pf6-y" style="top:{Y(g):.2f}%">{_nb(g)}</span>' for g in grid)
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 10)
+    labs = "".join(f'<span class="pf6-y" style="top:{Y(g):.2f}%">{kr_mill(g)}</span>' for g in ticks)
     def xtick(n, d, i, tot):
         first = " pf6-x-first" if i == 0 else ""
         return f'<span class="pf6-x pf6-x{n}{first}" style="left:{X(d) / 10:.2f}%">{_dm(d)}</span>'
-    # aksemerker og pekerdata bare på datoer som er komplette for alle linjer (rader med tom nav hoppes over; linjene er rette mellom komplette punkter)
+    # aksemerker og pekerdata bare på datoer som er komplette for alle linjer (rader med tom NAV hoppes over)
     axis = [d for d in dates if all(any(p["dato"] == d for p in b["serie"]) for _, b in lines)] or dates
     t4, t6 = _ticks(axis, 4), _ticks(axis, 6)
     labs += "".join(xtick(4, d, i, 4) for i, d in enumerate(t4))
     labs += "".join(xtick(6, d, i, 6) for i, d in enumerate(t6))
-    ends_html = "".join(
-        f'<span class="pf6-end" style="top:{y:.1f}%" title="{E(PF_LABEL.get(k, k))}">{E(PF_SHORT.get(k, PF_LABEL.get(k, k)))} {_nb(v)}</span>'
-        for y, k, v in ends)
+    def end_lab(y, k, kr, stil):
+        t, c = pct_signed(pct_of_kr(kr))
+        return (f'<span class="pf6-end" style="top:{y:.1f}%" title="{E(PF_LABEL.get(k, k))}">'
+                f'<i class="pf6-dot" style="background:{PF_INK[stil]}"></i><b class="{c}">{t}</b></span>')
+    ends_html = "".join(end_lab(*e) for e in ends)
+    def at(b, d, f):
+        return next((p.get(f) for p in b["serie"] if p["dato"] == d), None)
     data = {"x": [X(d) / 10 for d in axis], "d": [_dm(d) for d in axis],
             "l": [{"k": k, "n": PF_LABEL.get(k, k),
-                   "v": [next((p["norm"] for p in b["serie"] if p["dato"] == d), None) for d in axis],
-                   "kr": [next((p.get("nav_kr") for p in b["serie"] if p["dato"] == d), None) for d in axis]} for k, b in lines]}
+                   "kr": [at(b, d, "nav_kr") for d in axis],
+                   "p": [pct_of_kr(at(b, d, "nav_kr")) for d in axis]} for k, b in lines]}
     svg = (f'<svg class="pf6-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">{inner}</svg>')
-    return (f'<div class="pf6-chart"><div class="pf6-plot" role="img" aria-label="Normalisert verdi fra 29.10 (100)" data-pf=\'{E(json.dumps(data, separators=(",", ":")))}\'>'
+    return (f'<div class="pf6-chart"><div class="pf6-plot" role="img" aria-label="Verdi i kr fra 29.10 (start 1 000 000 kr)" data-pf=\'{E(json.dumps(data, separators=(",", ":")))}\'>'
             f'{svg}{labs}<div class="pf6-vl" hidden></div><div class="pf6-box" hidden></div></div>'
             f'<div class="pf6-ends">{ends_html}</div></div>')
 
@@ -533,16 +574,27 @@ def _navn_html(key: str) -> str:
             f'<span class="pf6-ln-short" title="{full}">{short}</span>')
 
 
-def pf_legend() -> str:
-    """Forklaringsrad over grafen: Høy risiko (hel), Kontroll (tilfeldig) (stiplet), Sammenligning (prikket)."""
+def pf_legend(pd_: dict | None = None) -> str:
+    """Forklaringsrad over grafen: linjestil + «● Høy risiko +1,2 %» (% fra samme NAV-rad som grafen, sist komplette dato)."""
     items = (("hoy_risiko_v1", "solid"), ("kontroll_tilfeldig_v1", "dash"), ("indeks", "dot"))
-    li = "".join(f'<li>{_leg_sw(k)}{_navn_html(n) if n == "indeks" else f"<span>{E(PF_LABEL[n])}</span>"}</li>' for n, k in items)
+    def pct_html(n):
+        if not pd_:
+            return ""
+        b = pd_["indeks"] if n == "indeks" else pd_["bøker"].get(n)
+        ser = [p for p in (b or {}).get("serie", []) if p.get("nav_kr") is not None]
+        if not ser:
+            return ""
+        t, c = pct_signed(pct_of_kr(ser[-1]["nav_kr"]))
+        return f' <b class="pf6-lp {c}">{t}</b>'
+    li = "".join(f'<li style="--c:{PF_INK[k]}">{_leg_sw(k)}'
+                 f'{_navn_html(n) if n == "indeks" else f"<span>{E(PF_LABEL[n])}</span>"}{pct_html(n)}</li>' for n, k in items)
     return f'<ul class="pf6-leg" aria-label="Forklaring">{li}</ul>'
 
 
 def portfolio_html(pd_: dict, kjort: str) -> str:
-    def pc(v):
-        return "–" if v is None else f"{_nb(v)} %"
+    def pc(v, col=True):
+        t, c = pct_signed(v)
+        return f'<span class="{c}">{t}</span>' if col else t
 
     def fall_td(fall, mangler):
         if mangler and fall is None:
@@ -577,18 +629,18 @@ def portfolio_html(pd_: dict, kjort: str) -> str:
     note_html = E(note).replace(nd_txt, f'<span class="pf6-nd" title="{E(nd_tip)}">{nd_txt}</span>', 1)   # datoene og antallet fra dataene
     rules_note = f'rules_v1: {r["handler"]} handler siden {_dm(pd_["start"])}'
     return (f'<section class="pf6" aria-label="Papirporteføljer"><h1>Papirporteføljer</h1>'
-            f'<figure class="pf6-fig">{pf_legend()}{portfolio_svg(pd_)}</figure>'
+            f'<figure class="pf6-fig">{pf_legend(pd_)}{portfolio_svg(pd_)}</figure>'
             f'<p class="pf6-note">{note_html}</p><p class="pf6-note pf6-rn">{E(rules_note)}</p>'
             '<div class="pf6-tw"><table class="pf6-t"><thead><tr><th>Portefølje</th><th>Verdi</th><th>Siden start</th>'
             f'<th>Største fall</th><th class="pf6-ap">Åpne</th><th>Handler</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
 
 
 PF_JS = r"""<script>(()=>{const p=document.querySelector('.pf6-plot');if(!p)return;let D;try{D=JSON.parse(p.dataset.pf)}catch(e){return}
-const vl=p.querySelector('.pf6-vl'),bx=p.querySelector('.pf6-box');const f=v=>v==null?'–':v.toFixed(1).replace('.',',');
+const vl=p.querySelector('.pf6-vl'),bx=p.querySelector('.pf6-box');const pc=v=>{if(v==null)return'–';const r=Math.round(v*10)/10;return r===0?'0,0\u00a0%':(r>0?'+':'\u2212')+Math.abs(r).toFixed(1).replace('.',',')+'\u00a0%'};
 const kr=v=>v==null?'':Math.round(v).toLocaleString('nb-NO')+' kr';
 function show(cx){const r=p.getBoundingClientRect();const x=100*(cx-r.left)/r.width;let i=0,b=1e9;D.x.forEach((v,j)=>{const d=Math.abs(v-x);if(d<b){b=d;i=j}});
-vl.hidden=false;vl.style.left=D.x[i]+'%';bx.hidden=false;bx.innerHTML='<b>'+D.d[i]+'</b>'+D.l.map(l=>'<span>'+(l.n||l.k)+': '+f(l.v[i])+'</span>').join('');
-bx.title=D.l.filter(l=>l.kr[i]!=null).map(l=>(l.n||l.k)+': '+kr(l.kr[i])).join('\n');bx.style.left=(D.x[i]>55?'auto':'calc('+D.x[i]+'% + 8px)');bx.style.right=(D.x[i]>55?'calc('+(100-D.x[i])+'% + 8px)':'auto')}
+vl.hidden=false;vl.style.left=D.x[i]+'%';bx.hidden=false;bx.innerHTML='<b>'+D.d[i]+'</b>'+D.l.map(l=>'<span>'+(l.n||l.k)+': '+(l.kr[i]==null?'–':kr(l.kr[i])+' ('+pc(l.p[i])+')')+'</span>').join('');
+bx.style.left=(D.x[i]>55?'auto':'calc('+D.x[i]+'% + 8px)');bx.style.right=(D.x[i]>55?'calc('+(100-D.x[i])+'% + 8px)':'auto')}
 p.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')show(e.clientX)});p.addEventListener('click',e=>show(e.clientX));
 p.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){vl.hidden=true;bx.hidden=true}});
 const hide=()=>{vl.hidden=true;bx.hidden=true};
@@ -669,14 +721,17 @@ a.chg-out{{margin:-4px 0 8px}}
 .pf6-sw{{display:block;flex:0 0 24px;overflow:hidden}}
 polyline.pf6-l,.pf6-grid,.pf6-sw line{{stroke-linecap:butt;stroke-linejoin:miter}}
 .pf6-chart{{display:flex;align-items:stretch;min-width:0}}
-.pf6-plot{{position:relative;height:200px;margin:0 44px 18px 0;flex:1 1 auto;min-width:0;touch-action:pan-y;cursor:crosshair}}
+.pf6-plot{{position:relative;height:200px;margin:0 0 18px 56px;flex:1 1 auto;min-width:0;touch-action:pan-y;cursor:crosshair}}
 .pf6-svg{{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}}
-.pf6-y{{position:absolute;right:-44px;transform:translateY(-50%);font-size:12px;line-height:14px;color:{GREY}}}
+.pf6-y{{position:absolute;left:-56px;width:50px;text-align:right;transform:translateY(-50%);font-size:12px;line-height:14px;color:{GREY};white-space:nowrap}}
 .pf6-x{{position:absolute;top:calc(100% + 3px);transform:translateX(-50%);font-size:12px;line-height:14px;color:{GREY};white-space:nowrap}}
 .pf6-x-first{{transform:none;left:16px!important}}   /* første merke minst 16 px fra kanten */
 .pf6-x6{{display:none}}
 .pf6-ends{{display:none}}
-.pf6-end{{position:absolute;left:0;transform:translateY(-50%);font-size:12px;line-height:14px;color:#cbd5e1;white-space:nowrap}}
+.pf6-end{{position:absolute;left:0;transform:translateY(-50%);display:flex;align-items:center;white-space:nowrap}}.pf6-end b{{font-size:13px;line-height:18px;font-weight:700}}
+.pf6-dot{{display:inline-block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-right:6px}}.pf6-leg li::before{{content:'';flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--c)}}
+.pf6-lp{{font-size:13px;line-height:18px;font-weight:700}}
+.pf6-t td[title^="Mangler"]{{color:#94a3b8}}.pf6-up{{color:#4ade80}}.pf6-dn{{color:#f87171}}.pf6-z{{color:#94a3b8}}
 .pf6-vl{{position:absolute;top:0;bottom:0;width:0;border-left:1px solid {GREY};pointer-events:none}}
 .pf6-box{{position:absolute;top:4px;z-index:2;flex-direction:column;gap:2px;padding:6px 8px;border:1px solid #3b4757;border-radius:6px;background:#1c2430;font-size:12px;line-height:16px;color:#e6edf3;white-space:nowrap}}
 .pf6-box:not([hidden]){{display:flex}}
@@ -685,13 +740,13 @@ polyline.pf6-l,.pf6-grid,.pf6-sw line{{stroke-linecap:butt;stroke-linejoin:miter
 .pf6-tw{{overflow-x:auto;max-width:840px;margin-top:8px}}.pf6-t{{width:100%;border-collapse:collapse;font-size:13px}}
 .pf6-t th,.pf6-t td{{min-height:44px;height:auto;box-sizing:border-box;padding:4px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid #2a3441}}
 .pf6-t th:first-child,.pf6-t td:first-child{{text-align:left;white-space:normal;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal;line-height:16px;max-height:32px;text-overflow:clip}}
-@media(max-width:768px){{.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:4px 3px;white-space:normal;line-height:16px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}.pf6-tw{{margin-left:-16px;margin-right:-16px;width:calc(100% + 32px);max-width:none;overflow-x:hidden}}.pf6-t{{table-layout:fixed;width:100%}}.pf6-t th.pf6-ap,.pf6-t td.pf6-ap{{width:0;padding:0;border:0}}.pf6-t th:first-child,.pf6-t td:first-child{{width:170px;max-width:170px;overflow:visible;text-overflow:clip}}.pf6-t th:nth-child(2),.pf6-t td:nth-child(2){{width:76px;white-space:nowrap}}.pf6-t th:nth-child(3),.pf6-t td:nth-child(3){{width:43px}}.pf6-t th:nth-child(4),.pf6-t td:nth-child(4){{width:48px}}.pf6-t th:last-child,.pf6-t td:last-child{{width:53px;white-space:normal}}
+@media(max-width:768px){{.pf6-plot{{margin-right:16px}}.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:4px 3px;white-space:normal;line-height:16px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}.pf6-tw{{margin-left:-16px;margin-right:-16px;width:calc(100% + 32px);max-width:none;overflow-x:hidden}}.pf6-t{{table-layout:fixed;width:100%}}.pf6-t th.pf6-ap,.pf6-t td.pf6-ap{{width:0;padding:0;border:0}}.pf6-t th:first-child,.pf6-t td:first-child{{width:170px;max-width:170px;overflow:visible;text-overflow:clip}}.pf6-t th:nth-child(2),.pf6-t td:nth-child(2){{width:76px;white-space:nowrap}}.pf6-t th:nth-child(3),.pf6-t td:nth-child(3){{width:43px}}.pf6-t th:nth-child(4),.pf6-t td:nth-child(4){{width:48px}}.pf6-t th:last-child,.pf6-t td:last-child{{width:53px;white-space:normal}}
 .pf6-t th.pf6-ap,.pf6-t th:nth-child(5),.pf6-t td.pf6-ap{{display:none}}
-.pf6-ln-full{{display:none}}.pf6-ln-short{{display:inline}}.pf6-leg{{gap:4px 4px;flex-wrap:nowrap}}.pf6-leg li{{gap:4px}}
+.pf6-ln-full{{display:none}}.pf6-ln-short{{display:inline}}.pf6-leg{{gap:0 12px;flex-wrap:wrap}}.pf6-leg li{{gap:4px}}
 body.pg-other .tb-h a{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
 .pf-h1 a[href="#regler"],footer a[href*="treffrate"]{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
 }}
-@media(min-width:769px){{.pf6-plot{{height:320px}}.pf6-x4{{display:none}}.pf6-x6{{display:block}}
+@media(min-width:769px){{.pf6-plot{{height:320px;margin-left:72px}}.pf6-y{{left:-72px;width:66px}}.pf6-lp{{display:none}}.pf6-x4{{display:none}}.pf6-x6{{display:block}}
 .pf6-ends{{display:block;position:relative;flex:0 0 118px;margin-left:14px;margin-bottom:18px}}  /* navn utenfor plottet, ≥ 14 px */
 .tb-h a[href^="#regler"],footer a[href*="treffrate"]{{display:inline-flex;align-items:center;min-height:24px;box-sizing:border-box;padding:3px 8px;margin-top:-3px;margin-bottom:-3px}}
 }}

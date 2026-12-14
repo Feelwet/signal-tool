@@ -204,7 +204,7 @@ def test_p12_sammenligning_overalt_ingen_indeks_som_visningsnavn():
         + re.escape(G.PF_CMP_SHORT) + r'</span>', h, re.S)
     assert (f'<td title="bench_index"><span class="pf6-ln-full">{G.E(G.PF_CMP)}</span>'
             f'<span class="pf6-ln-short" title="{G.E(G.PF_CMP)}">{G.PF_CMP_SHORT}</span></td>') in h
-    assert re.search(r'class="pf6-end"[^>]*title="' + re.escape(G.E(G.PF_CMP)) + r'">' + re.escape(G.PF_CMP_SHORT) + r' ', h)
+    assert re.search(r'class="pf6-end"[^>]*title="' + re.escape(G.E(G.PF_CMP)) + r'"><i class="pf6-dot"', h)   # 14.12: farget prikk + %, ikke navn
 
 
 def test_p15_kortform_390_fullt_navn_1280():
@@ -216,9 +216,9 @@ def test_p15_kortform_390_fullt_navn_1280():
     mob, _, desk = rest.partition("@media(min-width:769px){")
     assert ".pf6-ln-short{display:none}" in base and ".pf6-ln-full{display:none}" not in base
     assert ".pf6-ln-full{display:none}" in mob and ".pf6-ln-short{display:inline}" in mob
-    assert "flex-wrap:nowrap" in mob
+    assert "flex-wrap:wrap" in mob          # 14.12: legenden har % og bryter til to rader ved 390
     assert ".pf6-ln-short{display:none}" not in desk
-    assert re.search(r'class="pf6-end"[^>]*title="' + re.escape(full) + r'">' + re.escape(short) + r' ', h)
+    assert re.search(r'class="pf6-end"[^>]*title="' + re.escape(full) + r'"><i class="pf6-dot"', h)
 
 
 
