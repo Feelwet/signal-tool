@@ -77,7 +77,7 @@ def test_risk_box_equals_table_per_level():
     lav, mid, hoy = map(int, m.groups())
     assert (lav, mid, hoy) == (chips["lav"], chips["middels"], chips["hoy"])
     na = int(re.search(r'(\d+) uten risikonivå', box).group(1))
-    assert na == chips["na"] == 2   # X.OL (in_universe=0, viste «Ingen risikonivå» men ble telt som Høy før) og D.OL
+    assert na == chips["na"] == 2   # X.OL (in_universe=0, viste «ikke vurdert» men ble telt som Høy før) og D.OL
     src = Path(OV.__file__).read_text()
     assert 'RK.level_counts(tk)' in src and '.get("level") == k' not in src
 

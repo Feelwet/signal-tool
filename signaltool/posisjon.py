@@ -35,8 +35,27 @@ def _dm(d) -> str:
     return f"{d[8:10]}.{d[5:7]}" if len(d) >= 10 else "–"
 
 
+def _dmy(d) -> str:
+    d = str(d or "")
+    return f"{d[8:10]}.{d[5:7]}.{d[:4]}" if len(d) >= 10 else "–"
+
+
 def _px(v: float, cur: str = "") -> str:
     return f"{v:,.2f}".replace(",", " ").replace(".", ",") + (f" {cur}" if cur else "")
+
+
+CUR_BY_SUFFIX = {".OL": "NOK", ".CO": "DKK", ".DE": "EUR", ".PA": "EUR", ".AS": "EUR", ".MI": "EUR", ".HE": "EUR",
+                 ".BR": "EUR", ".LS": "EUR", ".ST": "SEK", ".L": "GBp", ".TO": "CAD", ".AX": "AUD"}
+
+
+def currency_for(ticker: str, cur: str = "") -> str:
+    """Valuta fra kursdataene; mangler den (f.eks. temakart-tickere uten decision), utledes den fra børsgruppen (suffiks). Uten suffiks = USA (USD)."""
+    cur = (cur or "").strip()
+    if cur:
+        return cur
+    if "." not in ticker:
+        return "USD"
+    return CUR_BY_SUFFIX.get("." + ticker.rsplit(".", 1)[1], "")
 
 
 def _pct(x: float) -> tuple[str, str]:
@@ -161,6 +180,36 @@ def why_out(ticker: str, ut: str, c: dict) -> dict:
     return {"chips": [], "none": f"ingen utgangsrad i loggen for {_dm(ut)}"}
 
 
+# ------------------------------------------------------------------------------------------------ ≥40 % på én dag
+MOVE_FILE = ROOT / "site_config" / "kursbevegelse_kilder.csv"   # valgfri offentlig kilde per ticker/dato: ticker,date,url
+MOVE_TEXT = "≥40 % på én dag, ikke kryssjekket"
+
+
+def load_move_sources(path=None) -> dict:
+    p = path or MOVE_FILE
+    if not p.exists():
+        return {}
+    with p.open(newline="") as f:
+        return {(r["ticker"], r["date"][:10]): r["url"] for r in csv.DictReader(f)
+                if r.get("ticker") and r.get("date") and str(r.get("url") or "").startswith("https://")}
+
+
+def one_day_move(ticker: str, series, last_px, last_d, path=None) -> dict | None:
+    """Generisk regel: siste lukkede sluttkurs mot forrige sluttkurs i Yahoo-serien. |endring| >= 40 % -> merke. Ellers None."""
+    if last_px is None or not last_d:
+        return None
+    closes = [(d, v) for d, v in sorted(series or [], key=lambda x: x[0]) if v is not None and v == v and d <= last_d]
+    if len(closes) < 2 or closes[-1][0] != last_d:
+        return None
+    prev_d, prev = closes[-2]
+    if not prev:
+        return None
+    chg = last_px / prev - 1
+    if abs(chg) < JUMP - 1e-9:
+        return None
+    return {"chg": chg, "prev_date": prev_d, "date": last_d, "url": load_move_sources(path).get((ticker, last_d))}
+
+
 # ------------------------------------------------------------------------------------------------ priser og avkastning
 def _close(ser: dict, d: str | None):
     v = ser.get(d) if d else None
@@ -168,8 +217,13 @@ def _close(ser: dict, d: str | None):
 
 
 def out_price_date(ticker: str, ut: str, c: dict) -> str | None:
+    """price_date kjøringen på Ut-dagen brukte for børsgruppen. Mer enn én ulik price_date i gruppen den dagen: None (velger ikke, viser «–»)."""
     cnt = c["pd_by"].get((ut, _mkt(ticker)))
-    return cnt.most_common(1)[0][0] if cnt else None
+    return next(iter(cnt)) if cnt and len(cnt) == 1 else None
+
+
+def out_ambiguous(ticker: str, ut: str, c: dict) -> bool:
+    return len(c["pd_by"].get((ut, _mkt(ticker))) or ()) > 1
 
 
 def compute(ticker: str, series, periods: list[dict], cur: str = "", c: dict | None = None, now=None) -> dict:
@@ -177,7 +231,9 @@ def compute(ticker: str, series, periods: list[dict], cur: str = "", c: dict | N
     c = c or ctx()
     ser = {d: v for d, v in (series or []) if v is not None}
     last_px, last_d = CB.last(series or [], ticker, now)
+    cur = currency_for(ticker, cur)
     out = {"ticker": ticker, "cur": cur, "now": (last_px, last_d) if last_px is not None else None}
+    out["move"] = one_day_move(ticker, series, last_px, last_d) if last_px is not None else None
     p = periods[-1] if periods else None
     out["period"] = p
     if not p:
@@ -197,7 +253,7 @@ def compute(ticker: str, series, periods: list[dict], cur: str = "", c: dict | N
     if ut:
         pd_out = out_price_date(ticker, ut, c)
         y_out = _close(ser, pd_out)
-        out["ut"] = {"date": ut, "px_date": pd_out, "price": y_out, "src": "yahoo" if y_out else None}
+        out["ut"] = {"date": ut, "px_date": pd_out, "price": y_out, "src": "yahoo" if y_out else None, "ambig": out_ambiguous(ticker, ut, c)}
         end_px, end_d, end_log = y_out, pd_out, None   # ingen loggkurs finnes for Ut-dagen -> ingen bekreftelse
     else:
         out["ut"] = None
@@ -214,7 +270,8 @@ def compute(ticker: str, series, periods: list[dict], cur: str = "", c: dict | N
     if out["inn"]["price"] is None:
         ret["why"] = "innkurs mangler (ingen sluttkurs for innkursdatoen i Yahoo eller loggen)"
     elif end_px is None:
-        ret["why"] = "sluttkurs ut mangler" if ut else "ingen lukket sluttkurs ennå"
+        ret["why"] = (("flere ulike kursdatoer i børsgruppen på Ut-dagen: utkurs ikke valgt" if out["ut"].get("ambig") else "sluttkurs ut mangler")
+                      if ut else "ingen lukket sluttkurs ennå")
     elif pd_in and end_d and pd_in >= end_d and not ut:
         ret["why"] = "venter på første sluttkurs etter inn"
     else:
@@ -251,6 +308,13 @@ def card_html(d: dict) -> str:
     now = d.get("now")
     if now:
         l1 = (f'<span class="pos-px">{E(_px(now[0], cur))}</span> <span class="pos-d">sluttkurs {E(_dm(now[1]))}</span>')
+        mv = d.get("move")
+        if mv:
+            tip = f"Siste sluttkurs endret seg {mv['chg'] * 100:+.0f} % fra forrige sluttkurs ({_dm(mv['prev_date'])}). Ikke kryssjekket mot annen kilde."
+            if mv.get("url"):
+                l1 += (f' <span class="pos-mv" title="{E(tip)}">{MOVE_TEXT} · <a href="{E(mv["url"])}" rel="noopener">kilde ↗</a></span>')
+            else:
+                l1 += f' <span class="pos-mv" title="{E(tip)}">{MOVE_TEXT}</span>'
     else:
         l1 = '<span class="pos-px pos-na" title="ingen lukket sluttkurs i Yahoo-serien">–</span>'
     rows = [f'<p class="pos-1">{l1}<span class="pos-h">Posisjon</span></p>']
@@ -264,15 +328,16 @@ def card_html(d: dict) -> str:
 
     def part(label, x):
         if x["price"] is None:
-            return f'{label} {E(_dm(x["date"]))} <span class="pos-na" title="sluttkurs mangler i Yahoo og loggen">til –</span>'
+            why = "flere ulike kursdatoer i børsgruppen på Ut-dagen: utkurs ikke valgt" if x.get("ambig") else "sluttkurs mangler i Yahoo og loggen"
+            return f'{label} {E(_dm(x["date"]))} <span class="pos-na" title="{why}">til –</span>'
         tt = ' title="kurs fra logg: Yahoo mangler datoen"' if x.get("src") == "logg" else ""
         return (f'{label} {E(_dm(x["date"]))} til <b{tt}>{E(_px(x["price"], cur))}</b> '
                 f'<span class="pos-d">({E("sluttkurs " + _dm(x["px_date"]) if x["px_date"] else "dato mangler")})</span>')
-    s2 = f'<span class="pos-in"{t_first}>{part(lead, inn)}</span>'
+    s2 = f'<span class="pos-in"{t_first}>{part(lead, inn).rstrip()}</span>'
     if ut:
-        s2 += f' · <span class="pos-out">{part("Ut", ut)}</span>'
+        s2 += f' <span class="pos-out"><span class="pos-sep">· </span>{part("Ut", ut)}</span>'
     else:
-        s2 += ' · <span class="pos-out">på lista nå</span>'
+        s2 += ' <span class="pos-out"><span class="pos-sep">· </span>på lista nå</span>'
     rows.append(f'<p class="pos-2">{s2}</p>')
     r = d["ret"]
     label = ("Avkastning inn–ut" if ut else ("siden loggstart" if inn.get("first") else "siden inn"))
@@ -285,7 +350,7 @@ def card_html(d: dict) -> str:
         s3 += ' <span class="pos-d">· åpen, ikke endelig</span>'
     if d.get("bench"):
         b = d["bench"]
-        s3 += f' <span class="pos-d">· mot indeks ({E(b["sym"])}) {E(_pp(b["ex"]))}</span>'
+        s3 += f' <span class="pos-d pos-bench">· mot indeks ({E(b["sym"])}) {E(_pp(b["ex"]))}</span>'
     rows.append(f'<p class="pos-3">{s3}</p>')
     rows.append(f'<p class="pos-w"><span class="pos-l">Hvorfor inn:</span> {_chips(d["why_in"])}</p>')
     if ut:
@@ -317,7 +382,7 @@ def load_next(path=None, today: str | None = None) -> dict:
 
 def next_report_html(ticker: str, data: dict | None = None) -> str:
     """«Neste rapport» (64 px). AnalBot 14.12: CLEAR bare for Oslo (.OL); USA skjult (ingenting rendres). Ingen EPS/estimater.
-    Linje 1 16 px fet «Planlagt <type> dd.mm»; linje 2 grå 12 px «fra finanskalender publisert dd.mm ↗» (lenke til Newsweb-meldingen, 44 px ved 390).
+    Linje 1 16 px fet «Planlagt <type> dd.mm»; linje 2 grå 12 px «fra finanskalender publisert dd.mm.åååå ↗» (lenke til Newsweb-meldingen, 44 px ved 390).
     Ingen dato: «–»."""
     if not ticker.endswith(".OL"):
         return ""
@@ -325,7 +390,7 @@ def next_report_html(ticker: str, data: dict | None = None) -> str:
         return ('<section class="card pos-next" aria-label="Neste rapport"><p class="pn-1"><span class="pos-na" '
                 'title="ingen fremtidig rapportdato i siste finanskalender">–</span></p></section>')
     l1 = f'<p class="pn-1">Planlagt {E(data.get("type") or "rapport")} {E(_dm(data["date"]))}</p>'
-    txt = "fra finanskalender" + (f' publisert {E(_dm(data["published"]))}' if data.get("published") else "")
+    txt = "fra finanskalender" + (f' publisert {E(_dmy(data["published"]))}' if data.get("published") else "")
     url = str(data.get("url") or "")
     l2 = (f'<a class="pn-2" href="{E(url)}" rel="noopener">{txt} ↗</a>' if url.startswith("https://newsweb.oslobors.no/")
           else f'<p class="pn-2">{txt}</p>')
@@ -362,8 +427,11 @@ main .src-grey{margin:6px 0 12px;font-size:12px;line-height:16px;color:#94a3b8}m
 main .src-grey p.src-line.src-bad{color:#fdba74}main .src-grey p::after{content:" · "}main .src-grey p:last-child::after{content:""}main .src-grey p.catdisc.rk-status{white-space:normal}
 main .card.pos-next{margin:0;padding:0 12px;height:64px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .pn-1{margin:0;font-size:16px;line-height:16px;font-weight:700}
-.pn-2{display:flex;align-items:center;min-height:20px;margin:0;font-size:12px;line-height:16px;color:#94a3b8}a.pn-2{text-decoration:none}
+.pn-2{display:flex;align-items:center;min-height:24px;margin:0;font-size:12px;line-height:16px;color:#94a3b8}a.pn-2{text-decoration:none}
 @media(max-width:599px){a.pn-2{min-height:44px}}
+.pos-bench{white-space:nowrap}.pos-out{white-space:nowrap}.pos-in{white-space:nowrap}
+@media(max-width:599px){.pos-1{flex-wrap:wrap}.pos-mv{flex-basis:100%}}
+.pos-mv{font-size:12px;line-height:16px;font-weight:400;color:#94a3b8}.pos-mv a{color:#94a3b8;text-decoration:underline}
 .pos-chip{display:inline-block;padding:1px 8px;border:1px solid #3b4757;border-radius:999px;background:#111821;color:#94a3b8;font-size:12px;line-height:16px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .pos-none{border-style:dashed}
 @media(max-width:599px){main .card.pos{padding:8px 12px}.pos-1{font-size:20px}}

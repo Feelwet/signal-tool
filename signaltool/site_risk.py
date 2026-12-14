@@ -16,7 +16,7 @@ def _dm(d: str | None) -> str:
     return f"{d[8:10]}.{d[5:7]}" if d else "–"
 
 
-NA_LABEL = "Ingen risikonivå"
+NA_LABEL = "ikke vurdert"   # UxBot/AnalBot 14.12 (før: «Ingen risikonivå»), grå uten farge
 
 
 def shown_level(r: dict | None, ticker: str | None = None) -> str | None:
@@ -86,7 +86,7 @@ def status() -> str:
     return f'<p class="catdisc rk-status">{E(RISK_LINE)}{i(STATUS, "Om risikonivået")}</p>'
 
 
-NA_TIP = "Ingen risikonivå"
+NA_TIP = "ikke vurdert"
 
 
 def cell(r: dict | None, score_html: str = "", ticker: str | None = None) -> str:

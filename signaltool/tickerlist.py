@@ -40,7 +40,7 @@ SEKTOR_NAV = (
     "Ukjent sektor",
 )
 UKJENT_SEKTOR = "Ukjent sektor"
-RISIKO_NAV = (("hoy", "Høy"), ("middels", "Middels"), ("lav", "Lav"), ("ingen", "Ingen risikonivå"))
+RISIKO_NAV = (("hoy", "Høy"), ("middels", "Middels"), ("lav", "Lav"), ("ingen", "ikke vurdert"))
 BORS_NAV = (
     ("oslo", "Oslo"), ("usa", "USA"), ("tyskland", "Tyskland"),
     ("danmark", "Danmark"), ("sverige", "Sverige"), ("storbritannia", "Storbritannia"),
@@ -488,7 +488,7 @@ const table=document.getElementById('tf-table');
 const flagBox=document.getElementById('tf-flag');
 const mineBtn=document.getElementById('tf-mine');
 const GROUPS=['risiko','sektor','bors','annet'];
-const LAB={hoy:'Høy',middels:'Middels',lav:'Lav',ingen:'Ingen risikonivå',
+const LAB={hoy:'Høy',middels:'Middels',lav:'Lav',ingen:'ikke vurdert',
   oslo:'Oslo',usa:'USA',tyskland:'Tyskland',danmark:'Danmark',sverige:'Sverige',
   storbritannia:'Storbritannia',japan:'Japan',taiwan:'Taiwan','ukjent-bors':'Ukjent børs',
   energi:'Energi',ravarer:'Råvarer',industri:'Industri','syklisk-forbruk':'Syklisk forbruk',

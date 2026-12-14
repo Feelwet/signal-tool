@@ -70,16 +70,16 @@ def test_listed_tickers_is_ranked_candidates_drops_etf_and_tvangsinnlosning():
 
 
 def test_list_tsm_still_ingen_risikonivaa():
-    """Lista følger shown_level: TSM har Middels i loggen men in_universe=0 → «Ingen risikonivå»."""
+    """Lista følger shown_level: TSM har Middels i loggen men in_universe=0 → «ikke vurdert»."""
     s = _snap()
     tsm = next(e for e in s["tickers"] if e["ticker"] == "TSM")
     assert RK.shown_level(tsm["_risk"], "TSM") is None
     chip = RK.chip(tsm["_risk"], ticker="TSM")
-    assert "Risiko: Ingen risikonivå" in chip
+    assert "Risiko: ikke vurdert" in chip
     assert "Risiko: Middels" not in chip
     table = OV.candidates_table_html(s)
     row = [r for r in table.split("<tr ") if "TSM" in r][0]
-    assert "Ingen risikonivå" in row
+    assert "ikke vurdert" in row
     assert "Risiko: Middels" not in row
 
 
@@ -156,8 +156,8 @@ def test_ticker_page_uses_shown_level_hides_level_outside_universe():
         h = S.ticker_page(_for_page(e), {})
         if shown is None:
             n_hidden += 1
-            assert "Risiko: Ingen risikonivå" in list_chip, tkr
-            assert "Risiko: Ingen risikonivå" in h, tkr
+            assert "Risiko: ikke vurdert" in list_chip, tkr
+            assert "Risiko: ikke vurdert" in h, tkr
             for lab in ("Middels", "Høy", "Lav"):
                 assert f"Risiko: {lab}" not in h, (tkr, lab)
             assert RK.NA_LABEL in h
@@ -168,7 +168,7 @@ def test_ticker_page_uses_shown_level_hides_level_outside_universe():
             n_shown += 1
             assert f"Risiko: {shown}" in list_chip, tkr
             assert f"Risiko: {shown}" in h, tkr
-            assert "Risiko: Ingen risikonivå" not in h, tkr
+            assert "Risiko: ikke vurdert" not in h, tkr
             date = RK._dm((rk or {}).get("date"))
             expect = f'<p class="rk-src">Beregnet fra kursdata · {date}</p>'
             assert expect in h, (tkr, h[h.find("rk-src")-20:h.find("rk-src")+80] if "rk-src" in h else "no rk-src")

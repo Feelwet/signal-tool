@@ -160,7 +160,7 @@ def test_next_report_oslo_only(tmp_path):
     d = P.load_next(f, "2026-12-14")
     assert set(d) == {"EQNR.OL"}                                     # dato før i dag droppes
     h = P.next_report_html("EQNR.OL", d["EQNR.OL"])
-    assert "Planlagt kvartalsrapport 03.02" in h and 'href="https://newsweb.oslobors.no/message/1"' in h and "fra finanskalender publisert 28.11 ↗" in h
+    assert "Planlagt kvartalsrapport 03.02" in h and 'href="https://newsweb.oslobors.no/message/1"' in h and "fra finanskalender publisert 28.11.2026 ↗" in h
     assert "EPS" not in h and "forventet" not in h.lower()
     assert P.next_report_html("NVDA", d["EQNR.OL"]) == ""             # USA skjult
     assert ">–<" in P.next_report_html("OLD.OL", d.get("OLD.OL"))      # ingen dato -> «–»
@@ -188,3 +188,56 @@ def test_periods_three_latest_and_expander():
     vis, rest = h.split('<details class="lp-all">')
     assert vis.count("<li>") == 3 and "Inn 06.10" in vis and "Inn 01.10" not in vis
     assert "Alle perioder (6)" in rest and rest.count("<li>") == 6
+
+
+# --- v2 (AnalBot/UxBot 14.12) --------------------------------------------------------------------------------------------------
+def test_one_day_move_marker_generic_and_source(tmp_path):
+    f = tmp_path / "k.csv"
+    _w(f, ["ticker", "date", "url"], [["2020.OL", "2026-12-11", "https://newsweb.oslobors.no/message/683566"], ["BAD", "2026-12-11", "javascript:x"]])
+    up = P.one_day_move("2020.OL", [("2026-12-10", 8.07), ("2026-12-11", 16.33)], 16.33, "2026-12-11", f)
+    assert up and up["url"].endswith("/683566")
+    assert P.one_day_move("X", [("2026-12-10", 10.0), ("2026-12-11", 6.0)], 6.0, "2026-12-11", f)["url"] is None      # fall, alle tickere
+    assert P.one_day_move("X", [("2026-12-10", 10.0), ("2026-12-11", 13.9)], 13.9, "2026-12-11", f) is None          # 39 %
+    assert P.one_day_move("X", [("2026-12-10", 10.0), ("2026-12-11", 14.0)], 14.0, "2026-12-11", f) is not None      # 40 %
+    assert P.one_day_move("BAD", [("2026-12-10", 10.0), ("2026-12-11", 20.0)], 20.0, "2026-12-11", f)["url"] is None  # bare https
+    d = P.compute("2020.OL", [("2026-12-10", 8.07), ("2026-12-11", 16.33)], [], "NOK", P.load_ctx(tmp_path / "n.csv", tmp_path / "n.csv", tmp_path / "n.csv"), NOW)
+    d["move"] = up
+    h = P.card_html(d)
+    assert "≥40 % på én dag, ikke kryssjekket" in h and 'href="https://newsweb.oslobors.no/message/683566"' in h and "16,33 NOK" in h
+
+
+def test_public_move_source_file():
+    assert P.load_move_sources() == {("2020.OL", "2026-12-11"): "https://newsweb.oslobors.no/message/683566"}
+
+
+def test_ambiguous_price_date_on_exit_day_gives_dash(ctx):
+    ctx["pd_by"][("2026-10-12", "")] = __import__("collections").Counter({"2026-10-09": 5, "2026-10-08": 2})
+    assert P.out_price_date("BBB", "2026-10-12", ctx) is None and P.out_ambiguous("BBB", "2026-10-12", ctx)
+    d = P.compute("BBB", [("2026-09-28", 52.0), ("2026-10-09", 49.4), ("2026-10-08", 50.0)], [{"inn": "2026-09-28", "ut": "2026-10-12", "first": True}], "USD", ctx, NOW)
+    assert d["ut"]["price"] is None and d["ret"]["value"] is None and "flere ulike kursdatoer" in d["ret"]["why"]
+    h = P.card_html(d)
+    assert 'title="flere ulike kursdatoer i børsgruppen på Ut-dagen: utkurs ikke valgt">til –' in h
+
+
+def test_currency_derived_from_exchange_group():
+    assert P.currency_for("ELK.OL", "") == "NOK" and P.currency_for("NKT.CO", "") == "DKK" and P.currency_for("NVDA", "") == "USD"
+    assert P.currency_for("ELK.OL", "EUR") == "EUR" and P.currency_for("XYZ.ZZ", "") == ""
+    h = P.card_html(P.compute("ELK.OL", [("2026-12-11", 33.02)], [], "", P.load_ctx(), NOW))
+    assert "33,02 NOK" in h
+
+
+def test_next_report_published_has_year(tmp_path):
+    f = tmp_path / "n.csv"
+    _w(f, ["ticker", "report_date", "report_type", "url", "published"], [["EQNR.OL", "2027-02-03", "kvartalsrapport", "https://newsweb.oslobors.no/message/1", "2025-11-28"]])
+    h = P.next_report_html("EQNR.OL", P.load_next(f, "2026-12-14")["EQNR.OL"])
+    assert "fra finanskalender publisert 28.11.2025 ↗" in h
+
+
+def test_missing_risk_label_is_ikke_vurdert():
+    assert RK.NA_LABEL == "ikke vurdert" and "ikke vurdert" in RK.chip(None, ticker="AAPL") and "Ingen risikonivå" not in RK.chip(None)
+    from signaltool import tickerlist as TL
+    assert ("ingen", "ikke vurdert") in TL.RISIKO_NAV
+
+
+def test_bench_nowrap_and_link_min_height():
+    assert ".pos-bench{white-space:nowrap}" in P.CSS and "min-height:24px" in P.CSS

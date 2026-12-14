@@ -78,8 +78,8 @@ CSS = """
 .cg{list-style:none;margin:0;padding:0}.cg li{border-bottom:1px solid #21262d}
 .cg-row{display:flex;flex-direction:column;justify-content:center;min-height:40px;box-sizing:border-box;padding:2px 0;color:inherit;text-decoration:none}
 a.cg-row:hover .cg-1{text-decoration:underline}
-.cg-1{font-size:13px;line-height:18px}.cg-2{font-size:11px;line-height:15px;color:#8b949e}
+.cg-1{font-size:13px;line-height:18px}.cg-2{font-size:12px;line-height:16px;color:#8b949e}
 .cg-more summary{cursor:pointer;color:var(--acc);min-height:32px;line-height:32px}
-.cg-src{margin:6px 0 0;font-size:11px;line-height:15px;color:#8b949e}
+.cg-src{margin:6px 0 0;font-size:12px;line-height:16px;color:#8b949e}
 @media(min-width:600px){.cg-row{flex-direction:row;align-items:center;gap:10px;min-height:32px}.cg-2{white-space:nowrap}}
 """

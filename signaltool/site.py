@@ -1193,13 +1193,13 @@ def theme_page(t, catmap=None, snap=None):
 def tema_ticker_page(e):
     """Side for temakart-ticker (fremoverlogg-kategori «tema»): ikke kandidat, ingen Kjøp/Hold/Følg-vurdering."""
     s = e.get("_since")
-    line = SN.line(s, '<span class="cat">Tema</span>') if s else ""
+    line = '<p class="since mut"><span class="cat">Tema</span></p>'   # UxBot 14.12: bare brikken; Posisjon-kortet er eneste kilde for innkurs/%
     _per = CHG.ticker_periods(e["ticker"])
     return (f"""{TKP_CSS}{NM.header(e['ticker'], None, star=MINE.star(e['ticker']))}
 {FY.jump(e['ticker'], pre='../')}
 {KJ.jump_html(e['ticker'])}
 {line}
-{POS.row_html(e["ticker"], e.get("_px"), _per)}
+{POS.row_html(e["ticker"], e.get("_px"), _per, _cur(e))}
 {PC.html(e["ticker"], e.get("_px"), SN.dot_date(s), e.get("_px_date"), _per)}
 {KJ.section_html(e['ticker'])}
 {NK.html(e["_nk"])}
@@ -1222,8 +1222,8 @@ def ticker_page(e, tmap):
 {FY.jump(e['ticker'], pre='../')}
 <p class="n6-tkdata">{DC.chip(e)}</p>
 {KJ.jump_html(e['ticker'])}
-{SN.line_rk(e.get("_since"), SC.chip(e) + RK.chip(e.get("_risk"), ticker=e["ticker"]) + RK.date_after(e.get("_risk"), e["ticker"]) + RK.info_btn() + evs_risk, e.get("_ret")).replace('class="since mut rk-line"', 'class="since mut rk-line has-sec"', 1)}{RK.tip()}{SN.tip_html(e.get("_since"), e.get("_ret")) if e.get("_ret") and e["_ret"].get("r") is not None and not e["_ret"].get("new") else ""}{SS.fb_line(e)}{RF.line(e)}
-{POS.row_html(e["ticker"], e.get("_px"), _per, (e.get("decision") or {}).get("currency") or "")}
+{SN.line_rk(None, SC.chip(e) + RK.chip(e.get("_risk"), ticker=e["ticker"]) + RK.date_after(e.get("_risk"), e["ticker"]) + RK.info_btn() + evs_risk, None).replace('class="since mut rk-line"', 'class="since mut rk-line has-sec"', 1)}{RK.tip()}{SS.fb_line(e)}{RF.line(e)}
+{POS.row_html(e["ticker"], e.get("_px"), _per, _cur(e))}
 {X.pead_exp_html(e)}
 {PC.html(e["ticker"], e.get("_px"), SN.dot_date(e.get("_since"), e.get("_ret")), e.get("_px_date"), _per)}
 <div class="src-grey">{RK.src(e.get("_risk"), ticker=e["ticker"])}{SC.SRC}{e.get("_srcline") or ""}{RK.status()}</div>
