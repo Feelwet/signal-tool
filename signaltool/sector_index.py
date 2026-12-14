@@ -108,7 +108,7 @@ def _pct(v: float | None, lab: str) -> str:
         return f'<span class="sidx-p na">{lab} –</span>'
     p = round(v * 100, 1)
     cls = "z" if p == 0 else ("up" if p > 0 else "dn")
-    s = f"{p:+.1f}".replace(".", ",").replace("+0,0", "0,0").replace("-0,0", "0,0")
+    s = f"{p:+.1f}".replace(".", ",").replace("+0,0", "0,0").replace("-0,0", "0,0").replace("-", "\u2212")
     return f'<span class="sidx-p {cls}" title="{PX_TITLE}">{lab} {s} %</span>'
 
 
@@ -133,21 +133,31 @@ def _dash(country: str, title: str | None = None) -> str:
     return f'<div class="sidx-r sidx-none"{t}><span class="sidx-c">{country}</span><span class="sidx-d">–</span></div>'
 
 
+US_NONE_TITLE = "ingen amerikansk sektor-ETF godkjent for denne sektoren"
+
+
+def _row_title(m: dict | None) -> str:
+    if not m:
+        return PX_TITLE
+    d = _dm(m["date"])
+    return f"{PX_TITLE} · per {d} · Yahoo · sluttkurs {d}"
+
+
 def _us_row(key: str, doc: dict) -> str:
     sym = ETF.get(key)
     name = SHORT[key]
     if not sym:
-        return _dash("USA", "ingen amerikansk sektor-ETF godkjent for denne sektoren")
+        return _dash("USA", US_NONE_TITLE)
     m = metrics(closed(doc, sym))
     lab = f'{_E(name)} · {_E(sym)} (ETF)'
     if not m:
-        return (f'<a class="sidx-r" href="https://finance.yahoo.com/quote/{sym}" target="_blank" rel="noopener">'
+        return (f'<a class="sidx-r" href="https://finance.yahoo.com/quote/{sym}" target="_blank" rel="noopener" title="{_E(_row_title(None))}">'
                 f'<span class="sidx-l"><span class="sidx-n"><span class="sidx-c">USA</span>{lab}</span>'
                 f'<span class="sidx-s">Yahoo · sluttkurs –</span></span><span class="sidx-v">{_pct(None, "1M")}</span></a>')
     p1 = round(m["m1"] * 100, 1)
     up = None if p1 == 0 else p1 > 0
     return (f'<a class="sidx-r" href="https://finance.yahoo.com/quote/{sym}" target="_blank" rel="noopener" '
-            f'aria-label="{lab}, Yahoo-kurs (ny fane)">'
+            f'title="{_E(_row_title(m))}" aria-label="{lab}, Yahoo-kurs (ny fane)">'
             f'<span class="sidx-l"><span class="sidx-n"><span class="sidx-c">USA</span>{lab}</span>'
             f'<span class="sidx-s">Yahoo · sluttkurs {_dm(m["date"])}</span></span>'
             f'<span class="sidx-v">{_spark(m["spark"], up)}<span class="sidx-ps">{_pct(m["m1"], "1M")}{_pct(m["y1"], "1Å")}</span></span></a>')
@@ -158,14 +168,29 @@ def n_oslo(key: str) -> int:
     return len(SECTORS[key]["tickers"])
 
 
+def _no_line() -> str:
+    return f'<div class="sidx-sub" title="{_E(NO_TITLE)}">Norge –</div>'
+
+
+def _both_line(show_no: bool) -> str:
+    if not show_no:
+        return f'<div class="sidx-sub" title="{_E(US_NONE_TITLE)}">USA –</div>'
+    return (f'<div class="sidx-sub"><span title="{_E(US_NONE_TITLE)}">USA –</span> · '
+            f'<span title="{_E(NO_TITLE)}">Norge –</span></div>')
+
+
 def block(key: str, doc: dict | None = None) -> str:
     doc = load() if doc is None else doc
-    rows = _us_row(key, doc)
-    # Rommet 14.12 kl. 18:45: Norge-raden vises på alle 7 sektorer inntil videre. Skjul-logikken (< 5 Oslo-selskaper) beholdes,
+    # Rommet 14.12 kl. 18:45: Norge vises på alle 7 sektorer inntil videre. Skjul-logikken (< 5 Oslo-selskaper) beholdes,
     # men er slått av til selskapstallene for de norske indeksene er verifisert.
-    if not HIDE_NO_FEW or n_oslo(key) >= MIN_OSLO:
-        rows += _dash("Norge", NO_TITLE)
-    return f'<div class="sidx"><div class="sidx-h">Indeks</div><div class="sidx-rows">{rows}</div></div>'
+    show_no = not HIDE_NO_FEW or n_oslo(key) >= MIN_OSLO
+    if key in ETF:
+        # 14.12 runde 2: Norge «–» som grå 24 px linje under USA-raden (44 px)
+        rows = _us_row(key, doc) + (_no_line() if show_no else "")
+    else:
+        rows = _both_line(show_no)
+    # Overskriften «Indeks» er fjernet i runde 2 for å nå målhøyden (≈68 / ≈24 px vekst).
+    return f'<div class="sidx"><div class="sidx-rows">{rows}</div></div>' 
 
 
 CSS = """
@@ -177,8 +202,7 @@ div.scard:hover{border-color:#5b9cff}
 a.scard-l{color:inherit;text-decoration:none}
 a.scard-l::after{content:"";position:absolute;inset:0;border-radius:12px}
 a.scard-l:focus-visible::after{outline:2px solid #5b9cff}
-.sidx{position:relative;z-index:1;margin:0 0 6px}
-.sidx-h{font-size:12px;line-height:16px;color:#94a3b8;font-weight:600}
+.sidx{position:relative;z-index:1;margin:0}
 .sidx-r{display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;box-sizing:border-box;color:inherit;text-decoration:none;min-width:0}
 .sidx-l{display:flex;flex-direction:column;min-width:0}
 .sidx-n{font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -196,24 +220,12 @@ a.scard-l:focus-visible::after{outline:2px solid #5b9cff}
 a.sidx-r{position:relative}
 a.sidx-r::after{content:"";position:absolute;inset:0}
 a.sidx-r:hover .sidx-n{text-decoration:underline}
-@media(min-width:1024px){
-.sidx-rows{display:flex;align-items:center;height:44px;gap:16px}
-.sidx-rows .sidx-r{flex:1 1 0;height:44px}
-.sidx-c{display:inline}
-.sidx-s{display:none}
-.sidx-ps{flex-direction:row;gap:10px}
-/* 1280: kortet er 328 px (3 kolonner). Navnet kan brytes på to linjer, 1M/1Å stables, sparkline 48 px, Norge-delen bare så bred som innholdet. */
-.sidx-n{white-space:normal;line-height:16px}
-.sidx-l{flex:1 1 auto}
-.sidx-rows .sidx-r{flex:1 1 auto}
-.sidx-rows .sidx-none{flex:0 0 auto}
-.sidx-sp{width:48px}
-.sidx-v{gap:4px}
-.sidx-rows{gap:10px}
-.sidx-ps{flex-direction:column;gap:0}
-.sidx-p{font-size:14px;line-height:17px}
-.sidx-ps .sidx-p:nth-child(2){display:block}
-a.sidx-r .sidx-c{display:none}
-.sidx-sp{width:64px}
-}
+/* 14.12 runde 2: samme oppsett på 390 og 1280. USA-rad 44 px, Norge-linje 24 px under; uten US-ETF én 24 px linje. */
+.sidx-rows{display:block;height:auto}
+.sidx-sub{height:24px;line-height:24px;font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidx-sub span{color:#94a3b8}
+/* h3 har margin-bottom 6 px som i base kollapset med ul sin margin-top; blokken hindrer kollapsen, så den nulles her (ellers +6 px). */
+div.scard h3{margin-bottom:0!important}
+@media(min-width:1024px){.sidx-s{display:none}.sidx-l{flex:1 1 auto}.sidx-n{white-space:normal;line-height:16px}}
+@media(min-width:1024px){.sidx-ps{flex-direction:column;gap:0}.sidx-ps .sidx-p:nth-child(2){display:block}}
 """
