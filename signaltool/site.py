@@ -1119,6 +1119,11 @@ def build(snap: dict) -> Path:
     FY.write(SITE, snap)
     (SITE / "rode-flagg.html").write_text(L.redirect("tickere.html?filter=flagg", "Røde flagg Oslo"))
     (SITE / "oslo.html").write_text(page("Oslo Børs", MOD_CSS + fold_tables(sec("Oslo Børs", oslo_page, snap), 20, "Vis flere"), 0, snap))
+    try:  # 14.12: sektor-ETF-enes sluttkurser (Indeks-blokken på sektorkortene); feil stopper aldri bygget
+        from . import sector_index as _SIDX
+        _SIDX.refresh()
+    except Exception:
+        pass
     _f = SEC.load()  # sektorsidene viser når nøkkeltallene faktisk ble hentet, ikke snapshot-tid
     ssnap = {**snap, "generated": _f.get("fetched") or _f.get("asof") or snap.get("generated")}
     # UxBot/GSbot 28.11: varsellinja vises i HTML-en når sektordataene er > 8 dager gamle (runde 3: var 36 t) da siden ble bygd (ikke bare via JS)
