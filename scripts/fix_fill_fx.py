@@ -108,18 +108,18 @@ def correct_trades(book: str, rows: list[dict], nb: dict, changes: list, *, use_
     return
 
 
-def correct_nav(book: str, rows: list[dict], trades: list[dict], closes: dict, fxmap: dict, corr: dict, changes: list) -> None:
+def correct_nav(book: str, rows: list[dict], trades: list[dict], closes: dict, fxmap: dict, corr: dict, changes: list, start: str = FROM) -> None:
     fname = f"portfolio_{book}_nav.csv"
 
     def has_bench(r):
         return P._f(r.get("nav")) is not None and P._f(r.get("bench_index")) is not None and P._f(r.get("osebx")) and P._f(r.get("spx"))
     prev = None
     for r in rows:
-        if r["date"] < FROM and has_bench(r):
+        if r["date"] < start and has_bench(r):
             prev = r
     for r in rows:
         D = r["date"]
-        if D < FROM or P.HK.is_weekend(D) if hasattr(P, "HK") else D < FROM:
+        if D < start or P.HK.is_weekend(D) if hasattr(P, "HK") else D < start:
             continue
         st = P.state(P.fills_to(trades, D), corr)
         nav, pos, missing = P.mark_on(st, closes, D, None, fx=None, fxmap=fxmap, strict_fx=True)

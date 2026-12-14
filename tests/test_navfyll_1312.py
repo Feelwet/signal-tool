@@ -402,7 +402,7 @@ def test_bench_index_kjeden_i_alle_boeker_live():
 def test_bench_index_kjeden_negativ_og_rettet_hr_0812(tmp_path):
     assert bench_chain_mismatch(FROZEN_1412, "2026-12-11") == []
     hr = {r["date"]: r for r in _rows(FROZEN_1412 / "portfolio_hoy_risiko_v1_nav.csv")}
-    assert [hr[d]["bench_index"] for d in ("2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11")] == ["97.2488", "97.4245", "95.2968", "94.5924"]
+    assert [hr[d]["bench_index"] for d in ("2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11")] == ["97.2488", "97.4524", "95.3225", "94.6168"]
     d = _copy_logs(tmp_path / "logs")
     p = d / "portfolio_hoy_risiko_v1_nav.csv"
     p.write_bytes(p.read_bytes().replace(b",97.2488,", b",97.1438,", 1))                      # gammel (feil) kjede
@@ -620,3 +620,93 @@ def test_logmerge_godtar_fx_kilde_lagt_til_paa_slutten_men_ikke_endrede_rader(tm
     assert not LM.trades_continues(ours.read_bytes(), g)
     ours.write_bytes(b"a,b,annet\r\n1,2,\r\n")
     assert not LM.trades_continues(ours.read_bytes(), g)
+
+
+# ----------------------------------------------------------------- logmerge: rettede rader overstyrer origin fra gammel kode (AnalBot 14.12)
+def _merge_case(tmp_path, origin_ref: str, mutate=None):
+    import subprocess
+    base = tmp_path / origin_ref
+    ours, origin, work = base / "ours", base / "origin", base / "work"
+    _copy_logs(ours, LIVE)
+    shutil.copy(LIVE / "portfolio_fill_rettelser.csv", ours / "portfolio_fill_rettelser.csv")
+    origin.mkdir(parents=True)
+    for f in ("portfolio_hoy_risiko_v1_trades.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv", "portfolio_hoy_risiko_v1_nav.csv",
+              "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
+        origin.joinpath(f).write_bytes(subprocess.check_output(["git", "show", f"{origin_ref}:logs/{f}"], cwd=ROOT))
+    if mutate:
+        mutate(origin)
+    shutil.copytree(origin, work)
+    msgs = LM.resolve_books(ours, origin, work)
+    return ours, origin, work, msgs
+
+
+def _same(a: Path, b: Path, f: str) -> bool:
+    return (a / f).read_bytes() == (b / f).read_bytes()
+
+
+BOOKFILES = ("portfolio_hoy_risiko_v1_trades.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv", "portfolio_hoy_risiko_v1_nav.csv",
+             "portfolio_kontroll_tilfeldig_v1_nav.csv")
+
+
+def test_logmerge_rettede_rader_overstyrer_origin_fra_gammel_kode(tmp_path):
+    try:
+        subprocess.run(["git", "cat-file", "-e", "3bf2874^{commit}"], cwd=ROOT, check=True, capture_output=True)
+    except Exception:
+        pytest.skip("3bf2874 ikke tilgjengelig")
+    for ref in ("3bf2874", "5e2a4b2", "59cf622", "52596f2"):
+        try:
+            subprocess.run(["git", "cat-file", "-e", f"{ref}^{{commit}}"], cwd=ROOT, check=True, capture_output=True)
+        except Exception:
+            continue
+        ours, origin, work, msgs = _merge_case(tmp_path, ref)
+        for f in BOOKFILES:
+            assert _same(work, ours, f), (ref, f)                        # de rettede radene vinner
+        assert msgs and all("overstyrer origin" in m for m in msgs), (ref, msgs)
+
+
+def test_logmerge_overstyring_negativ_andre_origin_rader_bevares(tmp_path):
+    try:
+        subprocess.run(["git", "cat-file", "-e", "3bf2874^{commit}"], cwd=ROOT, check=True, capture_output=True)
+    except Exception:
+        pytest.skip("3bf2874 ikke tilgjengelig")
+
+    def change_other_nav(origin):
+        p = origin / "portfolio_kontroll_tilfeldig_v1_nav.csv"
+        b = p.read_bytes()
+        assert b"kontroll_tilfeldig_v1,2026-12-02,1004603.24" in b
+        p.write_bytes(b.replace(b"kontroll_tilfeldig_v1,2026-12-02,1004603.24", b"kontroll_tilfeldig_v1,2026-12-02,1004603.25", 1))
+
+    ours, origin, work, msgs = _merge_case(tmp_path, "3bf2874", change_other_nav)
+    for f in ("portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv"):
+        assert _same(work, origin, f), f                                 # en annen origin-rad er endret: origin beholdes for boka
+    assert any("origin beholdes" in m for m in msgs)
+
+    def change_logged_field_to_unknown(origin):
+        p = origin / "portfolio_hoy_risiko_v1_nav.csv"
+        b = p.read_bytes()
+        assert b",97.1438," in b
+        p.write_bytes(b.replace(b",97.1438,", b",97.9999,", 1))            # HR 08.12 bench_index: verken gammel eller ny verdi
+
+    ours, origin, work, msgs = _merge_case(tmp_path / "b", "3bf2874", change_logged_field_to_unknown)
+    for f in ("portfolio_hoy_risiko_v1_nav.csv", "portfolio_hoy_risiko_v1_trades.csv"):
+        assert _same(work, origin, f), f
+
+
+def test_logmerge_overstyring_beholder_nye_origin_rader(tmp_path):
+    try:
+        subprocess.run(["git", "cat-file", "-e", "3bf2874^{commit}"], cwd=ROOT, check=True, capture_output=True)
+    except Exception:
+        pytest.skip("3bf2874 ikke tilgjengelig")
+
+    def add_rows(origin):
+        p = origin / "portfolio_kontroll_tilfeldig_v1_nav.csv"
+        p.write_bytes(p.read_bytes() + b"kontroll_tilfeldig_v1,2026-12-14,,,149935.5,17,,,,,,,,,\r\n")
+        t = origin / "portfolio_kontroll_tilfeldig_v1_trades.csv"
+        t.write_bytes(t.read_bytes() + b"kontroll_tilfeldig_v1,order,2026-12-14-9999,2026-12-14,2026-12-14,AAPL,buy,x,2026-12-11,,USD,,,,,,,,,,,,,,,,\r\n")
+
+    ours, origin, work, msgs = _merge_case(tmp_path, "3bf2874", add_rows)
+    nav = (work / "portfolio_kontroll_tilfeldig_v1_nav.csv").read_bytes()
+    tr = (work / "portfolio_kontroll_tilfeldig_v1_trades.csv").read_bytes()
+    assert b"2026-12-14,,,149935.5" in nav and b"2026-12-14-9999" in tr           # origin-rader som bare finnes der beholdes
+    assert b"980336.78" in nav                                                    # rettet rad fra oss
+    assert b"384.8999938964844" in tr

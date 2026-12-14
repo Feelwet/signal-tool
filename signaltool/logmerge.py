@@ -101,6 +101,112 @@ def trades_continues(ours: bytes, origin: bytes) -> bool:
     return all(a.rsplit(",", 1)[0] == b for a, b in zip(o_rows, g_rows))
 
 
+CORR_LOG = "portfolio_fill_rettelser.csv"
+
+
+def _csv_rows(data: bytes):
+    import csv, io
+    rows = list(csv.reader(io.StringIO(data.decode("utf-8"), newline="")))
+    return (rows[0], rows[1:]) if rows else ([], [])
+
+
+def _align(header: list[str], rows: list[list[str]], want: list[str]) -> list[list[str]] | None:
+    """Rader med kolonnene `want` (manglende kolonner = tomme). None hvis header har kolonner som ikke finnes i `want`."""
+    if any(h not in want for h in header):
+        return None
+    idx = [want.index(h) for h in header]
+    out = []
+    for r in rows:
+        x = [""] * len(want)
+        for i, j in enumerate(idx):
+            if i < len(r):
+                x[j] = r[i]
+        out.append(x)
+    return out
+
+
+def apply_corrections(ours: bytes, origin: bytes, corr_rows: list[dict], fname: str, kind: str) -> bytes | None:
+    """Overstyring etter rettelsesloggen (AnalBot 14.12): hvis nattkjøringen med gammel kode har skrevet origin før vår rettelse,
+    skal de rettede radene (nav og trades 03.–11.12) vinne over origin-versjonen.
+    En origin-rad overstyres bare når ALLE disse holder:
+      - raden (nøkkel = order_id for trades, dato for nav) står i rettelsesloggen for denne fila,
+      - origin-radens verdier i de rettede feltene er nøyaktig de gamle verdiene («old») i rettelsesloggen,
+      - vår rad har nøyaktig de nye verdiene («new»),
+      - alle andre felt er like i origin og hos oss.
+    Alle andre origin-rader må være like våre (ellers ingen overstyring: None). Rader som bare finnes hos oss (nye) beholdes fra oss;
+    rader som bare finnes i origin beholdes fra origin. Resultatet har vår header (fx_kilde-kolonnen)."""
+    oh, orows = _csv_rows(ours)
+    gh, grows = _csv_rows(origin)
+    if not oh or not gh:
+        return None
+    g_al = _align(gh, grows, oh)
+    if g_al is None:
+        return None
+    key_i = oh.index("order_id") if kind == "trades" else oh.index("date")
+    ev_i = oh.index("event") if kind == "trades" and "event" in oh else None
+    log = {}
+    for c in corr_rows:
+        if c.get("file") == fname:
+            # kjede av rettelser: origin kan ha en hvilken som helst tidligere verdi («old»), vår rad skal ha siste «new»
+            prev = log.setdefault(c["key"], {}).get(c["field"])
+            log[c["key"]][c["field"]] = ((prev[0] if prev else set()) | {c["old"]}, c["new"])
+    if not log:
+        return None
+    kname = lambda r: (r[key_i], r[ev_i] if ev_i is not None else "")
+    omap = {kname(r): r for r in orows}
+    out, overridden = [], 0
+    seen = set()
+    for g in g_al:
+        k = kname(g)
+        seen.add(k)
+        o = omap.get(k)
+        if o is None:
+            out.append(g)                                   # bare i origin: beholdes
+            continue
+        if o == g:
+            out.append(o)
+            continue
+        fields = dict(log.get(k[0]) or {})
+        if ev_i is not None and k[1] != "fill":
+            return None
+        if kind == "nav" and "nav" in oh and g[oh.index("nav")] == "" and o[oh.index("nav")] != "":
+            fields = None                                   # ventende origin-rad (tom nav): vår fylte rad vinner, som continues() alt tillater
+        elif not fields:
+            return None
+        if fields is not None:
+            for i, col in enumerate(oh):
+                if col == "fx_kilde" and g[i] == "":
+                    continue                                # kolonnen fantes ikke i origin (lagt til 14.12)
+                if col in fields:
+                    old, new = fields[col]
+                    if (g[i] not in old and g[i] != o[i]) or o[i] != new:   # origin: en tidligere verdi, eller allerede vår (rettet) verdi
+                        return None
+                elif g[i] != o[i]:
+                    return None
+        out.append(o)
+        overridden += 1
+    if not overridden:
+        return None
+    import csv, io
+    lt = "\r\n" if b"\r\n" in ours else "\n"
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator=lt)
+    w.writerow(oh)
+    w.writerows(out + [r for r in orows if kname(r) not in seen])
+    return buf.getvalue().encode("utf-8")
+
+
+def _corr_rows(dirs) -> list[dict]:
+    import csv
+    from pathlib import Path
+    for d in dirs:
+        p = Path(d) / CORR_LOG
+        if p.exists():
+            with p.open(newline="") as f:
+                return list(csv.DictReader(f))
+    return []
+
+
 def _prefix_bytes(ours: bytes, origin: bytes) -> bool:
     return ours.startswith(origin)
 
@@ -113,6 +219,7 @@ def resolve_books(ours_dir, origin_dir, logs_dir) -> list[str]:
     from pathlib import Path
     ours_dir, origin_dir, logs_dir = Path(ours_dir), Path(origin_dir), Path(logs_dir)
     msgs = []
+    corr_rows = _corr_rows([ours_dir, logs_dir, origin_dir])
     for tname, nname in BOOK_PAIRS:
         tn, nn = Path(tname).name, Path(nname).name
         ot, gt, wt = ours_dir / tn, origin_dir / tn, logs_dir / tn
@@ -123,6 +230,17 @@ def resolve_books(ours_dir, origin_dir, logs_dir) -> list[str]:
             nav_ok = continues(on.read_bytes().decode("utf-8"), gn.read_bytes().decode("utf-8"), origin_trades=gtr)
         if ot.exists() and gt.exists():
             trades_ok = ot.read_bytes().startswith(gt.read_bytes()) or trades_continues(ot.read_bytes(), gt.read_bytes())
+        if not (nav_ok and trades_ok) and corr_rows and on.exists() and gn.exists() and ot.exists() and gt.exists():
+            # rettede rader (rettelsesloggen) vinner over origin-versjonen fra en kjøring med gammel kode; ellers beholdes origin
+            mt = apply_corrections(ot.read_bytes(), gt.read_bytes(), corr_rows, tn, "trades")
+            mn = apply_corrections(on.read_bytes(), gn.read_bytes(), corr_rows, nn, "nav")
+            t_same = ot.read_bytes() == gt.read_bytes() or gt.read_bytes().startswith(ot.read_bytes())
+            n_same = on.read_bytes() == gn.read_bytes()
+            if (mt is not None or trades_ok or t_same) and (mn is not None or nav_ok or n_same) and (mt is not None or mn is not None):
+                wt.write_bytes(mt if mt is not None else (ot.read_bytes() if trades_ok else gt.read_bytes()))
+                wn.write_bytes(mn if mn is not None else (on.read_bytes() if nav_ok else gn.read_bytes()))
+                msgs.append(f"{nn} + {tn}: rettede rader fra rettelsesloggen overstyrer origin")
+                continue
         if nav_ok and trades_ok:
             if on.exists():
                 wn.write_bytes(on.read_bytes())
