@@ -228,3 +228,29 @@ def test_trykkflate_og_overleggslenke(data):
     assert h.count('class="pp-ov"') > 0
     h2 = PP.section(data, set())                                   # ingen tickersider: ingen lenker
     assert 'class="pp-ov"' not in h2 and 'href="ticker/' not in h2
+
+
+# ---------------------------------------------------------------- rettelser v4 (14.12): to indeksrader i tabellen og 16 px kant ved 390
+def test_tabell_to_indeksrader_fra_egen_bench_index(pd_):
+    h = G.portfolio_html(pd_, "14.12 19:00")
+    tab = h[h.index('<table class="pf6-t">'):]
+    rows = re.findall(r'<tr class="pf6-ix"[^>]*>(.*?)</tr>', tab, re.S)
+    assert len(rows) == 2
+    names = [re.sub("<[^>]+>", "", r).split("|")[0] for r in rows]
+    assert "<td title=\"bench_index hoy_risiko_v1\">Høy risiko indeks</td>" in rows[0]
+    assert "<td title=\"bench_index kontroll_tilfeldig_v1\">Kontroll indeks</td>" in rows[1]
+    assert "Sammenligning" not in tab
+    nav = {b: {r["date"]: r for r in _rows(LOGS / f"portfolio_{b}_nav.csv")} for b in BOOKS}
+    end = pd_["sluttkurs_per"]
+    for row, b in zip(rows, BOOKS):
+        pct = 100 * (float(nav[b][end]["bench_index"]) * 10_000 / 1_000_000 - 1)
+        t, _ = G.pct_signed(pct)
+        assert t in re.sub("<[^>]+>", "", row)
+    assert pd_["indeks"]["kontroll"]["siden_start_pct"] == pytest.approx(
+        100 * (pd_["indeks"]["kontroll_bench_index"][-1]["nav_kr"] / 1_000_000 - 1), abs=0.01)
+
+
+def test_tabell_16px_kant_ved_390():
+    mob = G.CSS.split("@media(max-width:768px){", 1)[1]
+    assert ".pf6-t th:first-child,.pf6-t td:first-child{padding-left:16px}" in mob
+    assert ".pf6-t th:last-child,.pf6-t td:last-child{padding-right:16px}" in mob

@@ -449,13 +449,17 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
     bi = _cut(_norm(hb_ok, "bench_index", start), end) if end else _norm(hb_ok, "bench_index", start)
     kb = _cut(_norm(kb_ok, "bench_index", start), end) if end else _norm(kb_ok, "bench_index", start)
     igaps = gaps_of([d for d, _, _ in bi])
+    kgaps = gaps_of([d for d, _, _ in kb])
     idx = {"stil": "dot", "serie": [{"dato": d, "norm": v, "nav_kr": round(raw * 10_000, 2)} for d, v, raw in bi],   # Sammenligning i kr = bench_index × 10 000 fra samme dags rad
            "slutt_norm": bi[-1][1] if bi else None,
            "siden_start_pct": round(bi[-1][1] - 100, 2) if bi else None,
            "storste_fall_pct": fall_of([v for _, v, _ in bi], igaps), "hull": igaps,
            "fall_mangler": ", ".join(_dm(d) for d in igaps),
            "kilde": "bench_index i logs/portfolio_hoy_risiko_v1_nav.csv, renormalisert til 100 på 29.10",
-           "kontroll_bench_index": [{"dato": d, "norm": v, "nav_kr": round(raw * 10_000, 2)} for d, v, raw in kb]}   # Indeks (Kontroll) i kr = Kontrolls egen bench_index × 10 000
+           "kontroll_bench_index": [{"dato": d, "norm": v, "nav_kr": round(raw * 10_000, 2)} for d, v, raw in kb],
+           "kontroll": {"siden_start_pct": round(100 * (kb[-1][2] * 10_000 / PF_BASE - 1), 2) if kb else None,
+                        "storste_fall_pct": fall_of([v for _, v, _ in kb], kgaps), "hull": kgaps,
+                        "fall_mangler": ", ".join(_dm(d) for d in kgaps)}}   # Indeks (Kontroll) i kr = Kontrolls egen bench_index × 10 000
     rr = raws["rules_v1"]
     rs = _cut(_norm(rr, "nav", start), end) if end else _norm(rr, "nav", start)
     rlast = next((r for r in reversed(rr) if P._f(r.get("nav")) is not None and (r.get("date") or "") <= (end or "9999")), rr[-1] if rr else None)
@@ -653,7 +657,15 @@ def portfolio_html(pd_: dict, kjort: str) -> str:
     for k, b in pd_["bøker"].items():
         rows.append(row(k, b["verdi_kr"], b["siden_start_pct"], b["storste_fall_pct"], b["apne"], b["handler"], mangler=b.get("fall_mangler", "")))
     ix = pd_["indeks"]
-    rows.append(row("indeks", None, ix["siden_start_pct"], ix["storste_fall_pct"], None, None, "pf6-ix", mangler=ix.get("fall_mangler", "")))
+    # 14.12: to indeksrader, én per bok fra bokas egen bench_index (samme tekst som legenden)
+    kx = ix.get("kontroll")
+
+    def irow(label, siden, fall, mangler, tech):
+        return (f'<tr class="pf6-ix" title="{E(tech)}"><td title="{E(tech)}">{E(label)}</td><td>–</td>'
+                f'<td>{pc(siden)}</td>{fall_td(fall, mangler)}<td class="pf6-ap">–</td><td>–</td></tr>')
+    rows.append(irow(IDX_LABEL["indeks"], ix["siden_start_pct"], ix["storste_fall_pct"], ix.get("fall_mangler", ""), "bench_index hoy_risiko_v1"))
+    if kx is not None:
+        rows.append(irow(IDX_LABEL["indeks_kontroll"], kx["siden_start_pct"], kx["storste_fall_pct"], kx.get("fall_mangler", ""), "bench_index kontroll_tilfeldig_v1"))
     r = pd_["rules_v1"]
     rows.append(row("rules_v1", r["verdi_kr"], r["siden_start_pct"], r["storste_fall_pct"], r["apne"], r["handler"]))
     note = PF_NOTE.format(nd=pd_["handelsdager"] if pd_["handelsdager"] is not None else "~30",
@@ -775,7 +787,7 @@ polyline.pf6-l,.pf6-grid,.pf6-sw line{{stroke-linecap:butt;stroke-linejoin:miter
 .pf6-tw{{overflow-x:auto;max-width:840px;margin-top:8px}}.pf6-t{{width:100%;border-collapse:collapse;font-size:13px}}
 .pf6-t th,.pf6-t td{{min-height:44px;height:auto;box-sizing:border-box;padding:4px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid #2a3441}}
 .pf6-t th:first-child,.pf6-t td:first-child{{text-align:left;white-space:normal;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal;line-height:16px;max-height:32px;text-overflow:clip}}
-@media(max-width:768px){{.pf6-plot{{margin-right:16px}}.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:4px 3px;white-space:normal;line-height:16px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}.pf6-tw{{margin-left:-16px;margin-right:-16px;width:calc(100% + 32px);max-width:none;overflow-x:hidden}}.pf6-t{{table-layout:fixed;width:100%}}.pf6-t th.pf6-ap,.pf6-t td.pf6-ap{{width:0;padding:0;border:0}}.pf6-t th:first-child,.pf6-t td:first-child{{width:170px;max-width:170px;overflow:visible;text-overflow:clip}}.pf6-t th:nth-child(2),.pf6-t td:nth-child(2){{width:76px;white-space:nowrap}}.pf6-t th:nth-child(3),.pf6-t td:nth-child(3){{width:43px}}.pf6-t th:nth-child(4),.pf6-t td:nth-child(4){{width:48px}}.pf6-t th:last-child,.pf6-t td:last-child{{width:53px;white-space:normal}}
+@media(max-width:768px){{.pf6-plot{{margin-right:16px}}.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:4px 3px;white-space:normal;line-height:16px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}.pf6-tw{{margin-left:-16px;margin-right:-16px;width:calc(100% + 32px);max-width:none;overflow-x:hidden}}.pf6-t{{table-layout:fixed;width:100%}}.pf6-t th.pf6-ap,.pf6-t td.pf6-ap{{width:0;padding:0;border:0}}.pf6-t th:first-child,.pf6-t td:first-child{{width:170px;max-width:170px;overflow:visible;text-overflow:clip}}.pf6-t th:nth-child(2),.pf6-t td:nth-child(2){{width:76px;white-space:nowrap}}.pf6-t th:nth-child(3),.pf6-t td:nth-child(3){{width:43px}}.pf6-t th:nth-child(4),.pf6-t td:nth-child(4){{width:48px}}.pf6-t th:last-child,.pf6-t td:last-child{{width:53px;white-space:normal}}.pf6-t th:first-child,.pf6-t td:first-child{{padding-left:16px}}.pf6-t th:last-child,.pf6-t td:last-child{{padding-right:16px}}   /* 14.12: tabellen går kant i kant ved 390, teksten minst 16 px fra kanten */
 .pf6-t th.pf6-ap,.pf6-t th:nth-child(5),.pf6-t td.pf6-ap{{display:none}}
 .pf6-ln-full{{display:none}}.pf6-ln-short{{display:inline}}.pf6-leg{{gap:0 12px;flex-wrap:wrap}}.pf6-leg li{{gap:4px;min-height:20px;height:20px}}
 .pf6-legw{{display:block}}.pf6-leg-i{{margin-top:0}}.pf6-leg-i{{gap:0 6px}}.pf6-leg-i li{{gap:3px}}.pf6-leg-i .pf6-sw{{flex-basis:18px;width:18px}}

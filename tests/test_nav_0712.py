@@ -40,8 +40,7 @@ def test_p2_visningsnavn_apne_og_handler_fra_2910():
     h = G.portfolio_html(d, "28.11 15:19")
     assert re.search(r'<td title="hoy_risiko_v1">Høy risiko</td>', h)
     assert re.search(r'<td title="kontroll_tilfeldig_v1">Kontroll \(tilfeldig\)</td>', h)
-    assert (f'<td title="bench_index"><span class="pf6-ln-full">{G.E(G.PF_CMP)}</span>'
-            f'<span class="pf6-ln-short" title="{G.E(G.PF_CMP)}">{G.PF_CMP_SHORT}</span></td>') in h
+    assert '<td title="bench_index hoy_risiko_v1">Høy risiko indeks</td>' in h and '<td title="bench_index kontroll_tilfeldig_v1">Kontroll indeks</td>' in h
     assert re.search(r'<td title="rules_v1">rules_v1</td>', h)
     assert "overflow-wrap:anywhere" not in G.CSS.split(".pf6-t th,.pf6-t td{", 1)[1]
     assert "hyphens:none" in G.CSS
@@ -193,13 +192,12 @@ def test_p11_trykkflater_1280_polstring_uten_radhoyde():
 # ---------------------------------------------------------------- A–C: navn, merking
 def test_p12_sammenligning_overalt_ingen_indeks_som_visningsnavn():
     h = G.portfolio_html(G.portfolio_data(_logs_dir()), "28.11 15:19")
-    assert G.E(G.PF_CMP) in h and G.PF_CMP_SHORT in h
+    assert "Høy risiko indeks" in h and "Kontroll indeks" in h and G.E(G.PF_CMP) not in h   # 14.12: tabellen har to indeksrader
     assert "Indeks" not in h.replace("indeks", "")   # 14.12: legendens «… indeks» er de to indekslinjene
     # forklaringsrad, tabell, kortform + fullt navn i title på linjeslutt
     # 14.12: to indekslinjer i legenden, «Høy risiko indeks» og «Kontroll indeks», i egen rad
     assert '<span>Høy risiko indeks</span>' in h and '<span>Kontroll indeks</span>' in h and 'pf6-leg-i' in h
-    assert (f'<td title="bench_index"><span class="pf6-ln-full">{G.E(G.PF_CMP)}</span>'
-            f'<span class="pf6-ln-short" title="{G.E(G.PF_CMP)}">{G.PF_CMP_SHORT}</span></td>') in h
+    assert '<td title="bench_index hoy_risiko_v1">Høy risiko indeks</td>' in h and '<td title="bench_index kontroll_tilfeldig_v1">Kontroll indeks</td>' in h
     assert re.search(r'class="pf6-end pf6-end-ix"[^>]*title="Høy risiko indeks"><i class="pf6-dot"', h)   # 14.12: farget prikk + %, ikke navn
 
 
@@ -207,7 +205,7 @@ def test_p15_kortform_390_fullt_navn_1280():
     """390: forklaring og tabell viser «Sammenligning» med fullt navn i title. 1280: fullt navn, linjeslutt uendret."""
     h = G.portfolio_html(G.portfolio_data(_logs_dir()), "28.11 15:19")
     full, short = G.E(G.PF_CMP), G.PF_CMP_SHORT
-    assert f'<span class="pf6-ln-full">{full}</span><span class="pf6-ln-short" title="{full}">{short}</span>' in h
+    assert '<td title="bench_index hoy_risiko_v1">Høy risiko indeks</td>' in h and '<td title="bench_index kontroll_tilfeldig_v1">Kontroll indeks</td>' in h   # 14.12
     base, _, rest = G.CSS.partition("@media(max-width:768px){")
     mob, _, desk = rest.partition("@media(min-width:769px){")
     assert ".pf6-ln-short{display:none}" in base and ".pf6-ln-full{display:none}" not in base
@@ -750,7 +748,7 @@ def test_p32_graf_uten_hull_en_linje_og_med_hull_avbrutt_og_fall_strek(tmp_path)
     td = d2["handelsdager_liste"]
     assert td.index("2026-11-19") - td.index("2026-11-17") == 2                      # 18.11 er en åpen handelsdag
     assert [key for key, _ in polys].count("hoy_risiko_v1") == 1 and [key for key, _ in polys].count("indeks") == 1 and [key for key, _ in polys].count("indeks_kontroll") == 2   # Kontroll mangler 18.11: også indekslinjen brytes
-    assert '<td title="Mangler sluttkurs 18.11">–</td>' in h2 and h2.count("Mangler sluttkurs") == 1
+    assert '<td title="Mangler sluttkurs 18.11">–</td>' in h2 and h2.count("Mangler sluttkurs") == 2   # 14.12: Kontroll og Kontroll indeks (samme bok, samme hull)
     assert "pf6-mk" not in h2 and "<circle" not in h2 and "<polygon" not in h2 and "<path" not in h2.split("pf6-plot", 1)[1].split("pf6-ends", 1)[0]   # ingen markør/skravering
     # 18.11 er ikke et akse-/pekerpunkt (ikke komplett for alle linjer), og ingen null/None-verdier i linjene
     assert "18.11" not in re.findall(r'class="pf6-x[^>]*>(\d\d\.\d\d)<', h2)
