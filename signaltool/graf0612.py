@@ -455,7 +455,7 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
            "storste_fall_pct": fall_of([v for _, v, _ in bi], igaps), "hull": igaps,
            "fall_mangler": ", ".join(_dm(d) for d in igaps),
            "kilde": "bench_index i logs/portfolio_hoy_risiko_v1_nav.csv, renormalisert til 100 på 29.10",
-           "kontroll_bench_index": [{"dato": d, "norm": v} for d, v, _ in kb]}
+           "kontroll_bench_index": [{"dato": d, "norm": v, "nav_kr": round(raw * 10_000, 2)} for d, v, raw in kb]}   # Indeks (Kontroll) i kr = Kontrolls egen bench_index × 10 000
     rr = raws["rules_v1"]
     rs = _cut(_norm(rr, "nav", start), end) if end else _norm(rr, "nav", start)
     rlast = next((r for r in reversed(rr) if P._f(r.get("nav")) is not None and (r.get("date") or "") <= (end or "9999")), rr[-1] if rr else None)
@@ -504,8 +504,36 @@ def _ticks(dates: list[str], k: int) -> list[str]:
     return [dates[round(i * (len(dates) - 1) / (k - 1))] for i in range(k)]
 
 
+IDX_LABEL = {"indeks": "Høy risiko indeks", "indeks_kontroll": "Kontroll indeks"}
+IDX_INK = {"indeks": "#60a5fa", "indeks_kontroll": "#c084fc"}
+
+
+def _idx_lines(pd_: dict) -> list:
+    """To tynne prikkede indekslinjer, én per bok fra bokas egen bench_index (samme dags rad, × 10 000)."""
+    out = []
+    hr = [p for p in pd_["indeks"]["serie"] if p.get("nav_kr") is not None]
+    if hr:
+        out.append(("indeks", {"stil": "dot", "serie": hr}))
+    kb = [p for p in pd_["indeks"].get("kontroll_bench_index", []) if p.get("nav_kr") is not None]
+    if kb:
+        out.append(("indeks_kontroll", {"stil": "dot", "serie": kb}))
+    return out
+
+
+def _is_idx(k: str) -> bool:
+    return k in IDX_LABEL
+
+
+def _line_ink(k: str, b: dict) -> str:
+    return IDX_INK[k] if _is_idx(k) else PF_INK[b["stil"]]
+
+
+def _line_name(k: str) -> str:
+    return IDX_LABEL.get(k) or PF_LABEL.get(k, k)
+
+
 def portfolio_svg(pd_: dict) -> str:
-    lines = [(k, b) for k, b in pd_["bøker"].items() if b["serie"]] + ([("indeks", pd_["indeks"])] if pd_["indeks"]["serie"] else [])
+    lines = [(k, b) for k, b in pd_["bøker"].items() if b["serie"]] + _idx_lines(pd_)
     if not lines:
         return '<p class="pf6-miss">Ingen NAV-serie fra 29.10.</p>'
     dates = sorted({p["dato"] for _, b in lines for p in b["serie"]})
@@ -525,10 +553,10 @@ def portfolio_svg(pd_: dict) -> str:
         ser = [p for p in b["serie"] if p.get("nav_kr") is not None]      # tom NAV: ingen punkt (linjen brytes, aldri tegnet gjennom)
         for seg in _segments(ser, pd_.get("handelsdager_liste")):
             pts = " ".join(f'{X(p["dato"]):.1f},{Y(p["nav_kr"]):.2f}' for p in seg)
-            inner += (f'<polyline class="pf6-l" data-k="{E(k)}" points="{pts}" stroke="{PF_INK[b["stil"]]}" stroke-width="2"'
-                      f'{PF_DASH[b["stil"]]} fill="none" vector-effect="non-scaling-stroke"/>')
+            inner += (f'<polyline class="pf6-l" data-k="{E(k)}" points="{pts}" stroke="{_line_ink(k, b)}" stroke-width="{1.5 if _is_idx(k) else 2.5}"'
+                      f'{PF_DASH[b["stil"]]}{" stroke-opacity=\"0.6\"" if _is_idx(k) else ""} fill="none" vector-effect="non-scaling-stroke"/>')
         if ser:
-            ends.append([Y(ser[-1]["nav_kr"]), k, ser[-1]["nav_kr"], b["stil"]])
+            ends.append([Y(ser[-1]["nav_kr"]), k, ser[-1]["nav_kr"], _line_ink(k, b)])
     ends.sort()
     for i in range(1, len(ends)):
         ends[i][0] = max(ends[i][0], ends[i - 1][0] + 10)
@@ -543,13 +571,13 @@ def portfolio_svg(pd_: dict) -> str:
     labs += "".join(xtick(6, d, i, 6) for i, d in enumerate(t6))
     def end_lab(y, k, kr, stil):
         t, c = pct_signed(pct_of_kr(kr))
-        return (f'<span class="pf6-end" style="top:{y:.1f}%" title="{E(PF_LABEL.get(k, k))}">'
-                f'<i class="pf6-dot" style="background:{PF_INK[stil]}"></i><b class="{c}">{t}</b></span>')
+        return (f'<span class="pf6-end{" pf6-end-ix" if _is_idx(k) else ""}" style="top:{y:.1f}%" title="{E(_line_name(k))}">'
+                f'<i class="pf6-dot" style="background:{stil}"></i><b class="{c}">{t}</b></span>')
     ends_html = "".join(end_lab(*e) for e in ends)
     def at(b, d, f):
         return next((p.get(f) for p in b["serie"] if p["dato"] == d), None)
     data = {"x": [X(d) / 10 for d in axis], "d": [_dm(d) for d in axis],
-            "l": [{"k": k, "n": PF_LABEL.get(k, k),
+            "l": [{"k": k, "n": _line_name(k),
                    "kr": [at(b, d, "nav_kr") for d in axis],
                    "p": [pct_of_kr(at(b, d, "nav_kr")) for d in axis]} for k, b in lines]}
     svg = (f'<svg class="pf6-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">{inner}</svg>')
@@ -558,11 +586,13 @@ def portfolio_svg(pd_: dict) -> str:
             f'<div class="pf6-ends">{ends_html}</div></div>')
 
 
-def _leg_sw(kind: str) -> str:
+def _leg_sw(kind: str, ink: str | None = None) -> str:
     dash = {"solid": "", "dash": ' stroke-dasharray="7 5"', "dot": ' stroke-dasharray="1.5 4"'}[kind]
-    ink = PF_INK[kind]
-    return (f'<svg class="pf6-sw pf6-sw-{kind}" width="24" height="8" aria-hidden="true" overflow="hidden">'
-            f'<line x1="2" y1="4" x2="22" y2="4" stroke="{ink}" stroke-width="2"{dash}/></svg>')
+    ink = ink or PF_INK[kind]
+    w = 1.5 if ink and kind == "dot" else 2.5
+    cls = "dot pf6-sw-ix" if kind == "dot" else kind
+    return (f'<svg class="pf6-sw pf6-sw-{cls}" width="24" height="8" aria-hidden="true" overflow="hidden">'
+            f'<line x1="2" y1="4" x2="22" y2="4" stroke="{ink}" stroke-width="{w}"{" stroke-opacity=\"0.6\"" if kind == "dot" else ""}{dash}/></svg>')
 
 
 def _navn_html(key: str) -> str:
@@ -575,20 +605,24 @@ def _navn_html(key: str) -> str:
 
 
 def pf_legend(pd_: dict | None = None) -> str:
-    """Forklaringsrad over grafen: linjestil + «● Høy risiko +1,2 %» (% fra samme NAV-rad som grafen, sist komplette dato)."""
-    items = (("hoy_risiko_v1", "solid"), ("kontroll_tilfeldig_v1", "dash"), ("indeks", "dot"))
-    def pct_html(n):
-        if not pd_:
-            return ""
-        b = pd_["indeks"] if n == "indeks" else pd_["bøker"].get(n)
+    """Forklaringsrad over grafen: «● Høy risiko +1,2 %» (% fra samme NAV-rad som grafen, sist komplette dato), pluss de to indekslinjene."""
+    items = [("hoy_risiko_v1", "solid", pd_["bøker"].get("hoy_risiko_v1") if pd_ else None, PF_LABEL["hoy_risiko_v1"], None),
+             ("kontroll_tilfeldig_v1", "dash", pd_["bøker"].get("kontroll_tilfeldig_v1") if pd_ else None, PF_LABEL["kontroll_tilfeldig_v1"], None)]
+    for k, b in (_idx_lines(pd_) if pd_ else [("indeks", {}), ("indeks_kontroll", {})]):
+        items.append((k, "dot", b, IDX_LABEL[k], IDX_INK[k]))
+
+    def pct_html(b):
         ser = [p for p in (b or {}).get("serie", []) if p.get("nav_kr") is not None]
         if not ser:
             return ""
         t, c = pct_signed(pct_of_kr(ser[-1]["nav_kr"]))
         return f' <b class="pf6-lp {c}">{t}</b>'
-    li = "".join(f'<li style="--c:{PF_INK[k]}">{_leg_sw(k)}'
-                 f'{_navn_html(n) if n == "indeks" else f"<span>{E(PF_LABEL[n])}</span>"}{pct_html(n)}</li>' for n, k in items)
-    return f'<ul class="pf6-leg" aria-label="Forklaring">{li}</ul>'
+    books_li, idx_li = [], []
+    for n, k, b, lab, ink in items:
+        col = ink or PF_INK[k]
+        (idx_li if ink else books_li).append(f'<li style="--c:{col}">{_leg_sw(k, ink)}<span>{E(lab)}</span>{pct_html(b)}</li>')
+    return (f'<div class="pf6-legw"><ul class="pf6-leg pf6-leg-b" aria-label="Forklaring porteføljer">{"".join(books_li)}</ul>'
+            f'<ul class="pf6-leg pf6-leg-i" aria-label="Forklaring indekser">{"".join(idx_li)}</ul></div>')
 
 
 def portfolio_html(pd_: dict, kjort: str) -> str:
@@ -728,7 +762,8 @@ polyline.pf6-l,.pf6-grid,.pf6-sw line{{stroke-linecap:butt;stroke-linejoin:miter
 .pf6-x-first{{transform:none;left:16px!important}}   /* første merke minst 16 px fra kanten */
 .pf6-x6{{display:none}}
 .pf6-ends{{display:none}}
-.pf6-end{{position:absolute;left:0;transform:translateY(-50%);display:flex;align-items:center;white-space:nowrap}}.pf6-end b{{font-size:13px;line-height:18px;font-weight:700}}
+.pf6-end{{position:absolute;left:0;transform:translateY(-50%);display:flex;align-items:center;white-space:nowrap}}.pf6-end b{{font-size:13px;line-height:18px;font-weight:700}}.pf6-end.pf6-end-ix b{{font-size:12px;font-weight:400}}
+.pf6-legw{{display:flex;flex-wrap:wrap;gap:0 16px}}
 .pf6-dot{{display:inline-block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-right:6px}}.pf6-leg li::before{{content:'';flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--c)}}
 .pf6-lp{{font-size:13px;line-height:18px;font-weight:700}}
 .pf6-t td[title^="Mangler"]{{color:#94a3b8}}.pf6-up{{color:#4ade80}}.pf6-dn{{color:#f87171}}.pf6-z{{color:#94a3b8}}
@@ -742,11 +777,12 @@ polyline.pf6-l,.pf6-grid,.pf6-sw line{{stroke-linecap:butt;stroke-linejoin:miter
 .pf6-t th:first-child,.pf6-t td:first-child{{text-align:left;white-space:normal;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal;line-height:16px;max-height:32px;text-overflow:clip}}
 @media(max-width:768px){{.pf6-plot{{margin-right:16px}}.pf6-t{{font-size:12px}}.pf6-t th,.pf6-t td{{padding:4px 3px;white-space:normal;line-height:16px;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}}.pf6-tw{{margin-left:-16px;margin-right:-16px;width:calc(100% + 32px);max-width:none;overflow-x:hidden}}.pf6-t{{table-layout:fixed;width:100%}}.pf6-t th.pf6-ap,.pf6-t td.pf6-ap{{width:0;padding:0;border:0}}.pf6-t th:first-child,.pf6-t td:first-child{{width:170px;max-width:170px;overflow:visible;text-overflow:clip}}.pf6-t th:nth-child(2),.pf6-t td:nth-child(2){{width:76px;white-space:nowrap}}.pf6-t th:nth-child(3),.pf6-t td:nth-child(3){{width:43px}}.pf6-t th:nth-child(4),.pf6-t td:nth-child(4){{width:48px}}.pf6-t th:last-child,.pf6-t td:last-child{{width:53px;white-space:normal}}
 .pf6-t th.pf6-ap,.pf6-t th:nth-child(5),.pf6-t td.pf6-ap{{display:none}}
-.pf6-ln-full{{display:none}}.pf6-ln-short{{display:inline}}.pf6-leg{{gap:0 12px;flex-wrap:wrap}}.pf6-leg li{{gap:4px}}
+.pf6-ln-full{{display:none}}.pf6-ln-short{{display:inline}}.pf6-leg{{gap:0 12px;flex-wrap:wrap}}.pf6-leg li{{gap:4px;min-height:20px;height:20px}}
+.pf6-legw{{display:block}}.pf6-leg-i{{margin-top:0}}.pf6-leg-i{{gap:0 6px}}.pf6-leg-i li{{gap:3px}}.pf6-leg-i .pf6-sw{{flex-basis:18px;width:18px}}
 body.pg-other .tb-h a{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
 .pf-h1 a[href="#regler"],footer a[href*="treffrate"]{{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 8px}}
 }}
-@media(min-width:769px){{.pf6-plot{{height:320px;margin-left:72px}}.pf6-y{{left:-72px;width:66px}}.pf6-lp{{display:none}}.pf6-x4{{display:none}}.pf6-x6{{display:block}}
+@media(min-width:769px){{.pf6-plot{{height:320px;margin-left:72px}}.pf6-legw .pf6-leg li{{min-height:32px}}.pf6-y{{left:-72px;width:66px}}.pf6-lp{{display:none}}.pf6-x4{{display:none}}.pf6-x6{{display:block}}
 .pf6-ends{{display:block;position:relative;flex:0 0 118px;margin-left:14px;margin-bottom:18px}}  /* navn utenfor plottet, ≥ 14 px */
 .tb-h a[href^="#regler"],footer a[href*="treffrate"]{{display:inline-flex;align-items:center;min-height:24px;box-sizing:border-box;padding:3px 8px;margin-top:-3px;margin-bottom:-3px}}
 }}

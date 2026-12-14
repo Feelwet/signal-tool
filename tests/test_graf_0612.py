@@ -101,14 +101,15 @@ def test_portefolje_html_graf_tekst_og_tabell(tmp_path):
     d = G.portfolio_data(_logs(tmp_path))
     h = G.portfolio_html(d, "03.11 21:00")
     # Kontroll mangler 30.10 (åpen handelsdag): linjen avbrytes, to løp. Ingen rett linje over hullet. rules_v1 er ikke en linje.
-    assert re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"', h) == ["hoy_risiko_v1", "kontroll_tilfeldig_v1", "kontroll_tilfeldig_v1", "indeks"]
+    assert re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"', h) == ["hoy_risiko_v1", "kontroll_tilfeldig_v1", "kontroll_tilfeldig_v1", "indeks", "indeks_kontroll", "indeks_kontroll"]   # 14.12: to indekslinjer, én per bok
     assert d["bøker"]["kontroll_tilfeldig_v1"]["storste_fall_pct"] is None and d["bøker"]["kontroll_tilfeldig_v1"]["fall_mangler"] == "30.10"
     assert '<td title="Mangler sluttkurs 30.10">–</td>' in h
     assert 'stroke-dasharray="1.5 4"' in h and 'stroke-dasharray="7 5"' in h
     assert "#22c55e" not in h and "#ef4444" not in h and "stroke-linecap" not in h
     assert "pf6-leg" in h and h.index("pf6-leg") < h.index("pf6-plot")
-    ends = re.findall(r'class="pf6-end"[^>]*><i class="pf6-dot" style="background:(#[0-9a-f]{6})"></i><b class="(pf6-\w+)">([^<]+)</b>', h)
-    assert {e[0] for e in ends} == {"#60a5fa", "#c084fc", "#94a3b8"} and all(re.fullmatch(r"[+\u2212]\d+,\d\u00a0%|0,0\u00a0%", e[2]) for e in ends)   # farget prikk + fortegn-% (vises bare ved 1280)
+    ends = re.findall(r'class="pf6-end[^"]*"[^>]*><i class="pf6-dot" style="background:(#[0-9a-f]{6})"></i><b class="(pf6-\w+)">([^<]+)</b>', h)
+    assert {e[0] for e in ends} == {"#60a5fa", "#c084fc"} and len(ends) == 4   # indekslinjene i bokas farge, ingen grå linje
+    assert all(re.fullmatch(r"[+\u2212]\d+,\d\u00a0%|0,0\u00a0%", e[2]) for e in ends)   # farget prikk + fortegn-% (vises bare ved 1280)
     # aksemerker bare på datoer som er komplette for alle linjer: 30.10 mangler for Kontroll, så 3 merker (ikke 4)
     assert len(re.findall(r'class="pf6-x pf6-x4', h)) == 3 and len(re.findall(r'class="pf6-y"', h)) == 4
     assert "30.10" not in re.findall(r'class="pf6-x[^>]*>(\d\d\.\d\d)<', h)

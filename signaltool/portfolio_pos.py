@@ -62,13 +62,15 @@ def corrections(logs: Path, key: str) -> dict[str, list[dict]]:
     return out
 
 
-def _chips(r: dict) -> list[str]:
-    """Bare loggfeltene: kjøp = signal_types + category, salg = reason (utgangsårsak). Ingenting fylles ut i ettertid."""
+def _chips(r: dict) -> list[tuple]:
+    """Bare loggfeltene: kjøp = signal_types + category (egne brikker), salg = reason (utgangsårsak). Ingenting fylles ut i ettertid.
+    Kjøp uten signal_types: (None, «type ikke logget») vises som «–»."""
     if r.get("side") == "sell":
-        return [r["reason"]] if r.get("reason") else []
-    ch = [x.strip() for x in re.split(r"[;,|]", r.get("signal_types") or "") if x.strip()]
+        return [(r["reason"], "")] if r.get("reason") else []
+    st = [x.strip() for x in re.split(r"[;,|]", r.get("signal_types") or "") if x.strip()]
+    ch = [(x, "") for x in st] if st else [(None, "type ikke logget")]
     if r.get("category"):
-        ch.append(r["category"])
+        ch.append((r["category"], ""))
     return ch
 
 
@@ -168,8 +170,17 @@ def _rett_chip(rett: list[dict]) -> str:
     return f'<span class="pp-chip pp-rett" title="{E(tip)} · {E(why)}">rettet {_dm(d)}</span>'
 
 
-def _chip(txt: str) -> str:
+def _chip(txt, title="") -> str:
+    if txt is None:
+        return f'<span class="pf6-z" title="{E(title)}">–</span>'
     return f'<span class="pp-chip">{E(txt)}</span>'
+
+
+def _chips_html(chips: list) -> str:
+    """Egne brikker skilt med « · »: «ose_contract · watch»."""
+    if not chips:
+        return '<span class="pf6-z" title="grunn ikke logget">–</span>'
+    return '<span class="pp-sep"> · </span>'.join(_chip(*c) if isinstance(c, tuple) else _chip(c) for c in chips)
 
 
 def _pos_table(d: dict, pages) -> str:
@@ -183,8 +194,8 @@ def _pos_table(d: dict, pages) -> str:
             return f'<td class="{cls}"><span class="pp-a">{inner}</span></td>'
         rows.append(
             '<tr class="pp-row">' + c(f"<b>{E(p['ticker'])}</b>", "pp-tk", True) + c(num(p["shares"], 2), "pp-x r")
-            + c(_dm(p["buy_date"]), "pp-x r") + c(f'{px(p["buy_price"])}<span class="pp-u"> {E(p["currency"])}</span>', "pp-x r")
-            + c(f'{px(p["close"])}<span class="pp-u"> {E(p["currency"])}</span>', "pp-x r")
+            + c(_dm(p["buy_date"]), "pp-x r") + c(f'<span>{px(p["buy_price"])}<span class="pp-u"> {E(p["currency"])}</span></span>', "pp-x r")
+            + c(f'<span>{px(p["close"])}<span class="pp-u"> {E(p["currency"])}</span></span>', "pp-x r")
             + c(nbsp_int(p["value"]), "r") + c(f'{_pct(p["pct"])}<span class="pp-sub">åpen</span>', "r") + c(f'{p["andel"]:.1f}'.replace(".", ",") + "\u00a0%", "r") + "</tr>")
     cash_andel = 100 * d["cash"] / d["nav"]
     rows.append('<tr class="pp-row pp-cash"><td class="pp-tk"><span class="pp-a">Kontanter</span></td><td class="pp-x r"><span class="pp-a">–</span></td>'
@@ -192,7 +203,7 @@ def _pos_table(d: dict, pages) -> str:
                 f'<td class="r"><span class="pp-a">{nbsp_int(d["cash"])}</span></td><td class="r"><span class="pp-a">–</span></td>'
                 f'<td class="r"><span class="pp-a">{cash_andel:.1f}'.replace(".", ",") + "\u00a0%</span></td></tr>")
     head = ('<thead><tr><th class="pp-tk">Ticker</th><th class="pp-x r">Antall</th><th class="pp-x r">Kjøpt</th><th class="pp-x r">Kjøpskurs</th><th class="pp-x r">Kurs nå</th>'
-            f'<th class="r">Verdi (kr)</th><th class="r" title="NOK, inkl. kostnader og valutaeffekt">Siden kjøp <span class="pp-hs">{RES_HDR}</span></th><th class="r">Andel</th></tr></thead>')
+            f'<th class="r">Verdi (kr)</th><th class="r" title="inkl. kjøpskostnad, før salgskostnad, i NOK med valutaeffekt">Siden kjøp %</th><th class="r">Andel</th></tr></thead>')
     cols = ('<colgroup><col class="c-tk"><col class="pp-x"><col class="pp-x"><col class="pp-x"><col class="pp-x"><col class="c-v"><col class="c-s"><col class="c-a"></colgroup>')
     return f'<div class="pp-tw"><table class="pp-t pp-pos">{cols}{head}<tbody>{"".join(rows)}</tbody></table></div>'
 
@@ -209,9 +220,10 @@ def _trade_mobile(rows, pages) -> str:
     for i, t in enumerate(rows):
         href = _link(t["ticker"], pages)
         tk = f'<a href="{E(href)}"><b>{E(t["ticker"])}</b></a>' if href else f"<b>{E(t['ticker'])}</b>"
-        chips = "".join(_chip(c) for c in t["chips"]) or '<span class="pf6-z" title="grunn ikke logget">–</span>'
-        out.append(f'<div class="pp-tr{" pp-more" if i >= LAST_N else ""}"><div class="pp-l1"><span class="pp-chip pp-side">{"Kjøp" if t["side"] == "buy" else "Salg"}</span>'
-                   f'{tk}<span class="pp-amt">{nbsp_int(t["amount"])}</span></div>'
+        chips = _chips_html(t['chips'])
+        tk2 = f'<a class="pp-ov" href="{E(href)}"><b>{E(t["ticker"])}</b></a>' if href else f"<b>{E(t['ticker'])}</b>"
+        out.append(f'<div class="pp-tr{" pp-more" if i >= LAST_N else ""}{" pp-linked" if href else ""}"><div class="pp-l1"><span class="pp-chip pp-side">{"Kjøp" if t["side"] == "buy" else "Salg"}</span>'
+                   f'{tk2}<span class="pp-amt">{nbsp_int(t["amount"])}</span></div>'
                    f'<div class="pp-l2">{_trade_line2(t)} · {chips}{" " + _rett_chip(t["rett"]) if t["rett"] else ""}</div></div>')
     return f'<div class="pp-tm">{"".join(out)}</div>'
 
@@ -221,14 +233,15 @@ def _trade_table(rows, pages) -> str:
     for i, t in enumerate(rows):
         href = _link(t["ticker"], pages)
         tk = f'<a href="{E(href)}"><b>{E(t["ticker"])}</b></a>' if href else f"<b>{E(t['ticker'])}</b>"
-        chips = "".join(_chip(c) for c in t["chips"]) or '<span class="pf6-z" title="grunn ikke logget">–</span>'
+        chips = _chips_html(t['chips'])
         res = "–" if t["side"] == "buy" else f'{_pct(t["pct"])}'
-        body.append(f'<tr class="{"pp-more" if i >= LAST_N else ""}"><td>{_dm(t["date"])}</td><td><span class="pp-chip pp-side">{"Kjøp" if t["side"] == "buy" else "Salg"}</span></td>'
-                    f'<td>{tk}</td><td class="r">{num(t["shares"], 2)}</td><td class="r">{px(t["price"])}<span class="pp-u"> {E(t["currency"])}</span></td>'
+        tkd = f'<a class="pp-ov" href="{E(href)}"><b>{E(t["ticker"])}</b></a>' if href else f"<b>{E(t['ticker'])}</b>"
+        body.append(f'<tr class="{"pp-more" if i >= LAST_N else ""}{" pp-linked" if href else ""}"><td>{_dm(t["date"])}</td><td><span class="pp-chip pp-side">{"Kjøp" if t["side"] == "buy" else "Salg"}</span></td>'
+                    f'<td>{tkd}</td><td class="r">{num(t["shares"], 2)}</td><td class="r">{px(t["price"])}<span class="pp-u"> {E(t["currency"])}</span></td>'
                     f'<td class="r">{nbsp_int(t["amount"])}</td><td class="r">{nbsp_int(t["cost"])}</td><td class="r">{res}</td>'
                     f'<td class="pp-gr">{chips}{" " + _rett_chip(t["rett"]) if t["rett"] else ""}</td></tr>')
     head = ('<thead><tr><th>Dato</th><th>Type</th><th>Ticker</th><th class="r">Antall</th><th class="r">Kurs</th><th class="r">Beløp (kr)</th>'
-            f'<th class="r">Kostnad (kr)</th><th class="r">Resultat <span class="pp-hs">{RES_HDR}</span></th><th>Grunn</th></tr></thead>')
+            f'<th class="r">Kostnad (kr)</th><th class="r" title="inkl. kostnader, NOK, fra pnl_nok">Resultat %</th><th>Grunn</th></tr></thead>')
     return f'<div class="pp-td"><table class="pp-t pp-tt">{head}<tbody>{"".join(body)}</tbody></table></div>'
 
 
@@ -248,7 +261,7 @@ CSS = """
 .pp-t .r{text-align:right}
 .pp-hs{display:block;font-weight:400}
 .pp-pos tr.pp-row td{height:48px}
-.pp-a{display:block;box-sizing:border-box;padding:6px;color:inherit;text-decoration:none;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-a{height:48px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;box-sizing:border-box;padding:6px;color:inherit;text-decoration:none;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pp-tk .pp-a{align-items:flex-start}
 a.pp-a:hover{background:#1c2430}a.pp-a:focus-visible{outline:2px solid #60a5fa;outline-offset:-2px}
 .pp-sub{display:block;font-size:12px;line-height:14px;color:#94a3b8}.pp-u{color:#94a3b8;font-size:12px}
 tr.pp-cash td,tr.pp-cash .pp-a{color:#94a3b8}
@@ -257,6 +270,13 @@ tr.pp-cash td,tr.pp-cash .pp-a{color:#94a3b8}
 .pp-more{display:none}.pp-panel.pp-allon .pp-tr.pp-more{display:block}.pp-panel.pp-allon tr.pp-more{display:table-row}
 .pp-all{display:block;height:44px;margin:8px 0 0;padding:0 14px;font:inherit;font-size:14px;color:#cbd5e1;background:#111821;border:1px solid #3b4757;border-radius:8px;cursor:pointer}
 .pp-tm .pp-tr{min-height:48px;box-sizing:border-box;padding:4px 0;border-bottom:1px solid #2a3441}
+.pp-tm .pp-tr.pp-linked,.pp-tt tr.pp-linked{position:relative}
+.pp-ov::after{content:'';position:absolute;inset:0}
+.pp-tm .pp-tr.pp-linked a.pp-ov,.pp-tt tr.pp-linked a.pp-ov{color:#e6edf3;text-decoration:none}
+.pp-tm .pp-tr.pp-linked:hover,.pp-tt tr.pp-linked:hover td{background:#1c2430}
+.pp-rett,.pp-tr .pp-rett{position:relative;z-index:1}
+a.pp-ov:focus-visible::after{outline:2px solid #60a5fa;outline-offset:-2px}
+.pp-sep{color:#94a3b8}
 .pp-l1{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px}.pp-l1 a{color:#e6edf3;text-decoration:none}.pp-l1 .pp-chip{margin:0}
 .pp-amt{margin-left:auto;font-variant-numeric:tabular-nums}
 .pp-l2{font-size:12px;line-height:18px;color:#94a3b8}.pp-l2 .pp-chip{margin-top:0}
@@ -289,10 +309,10 @@ def section(data: dict, pages: set | None = None) -> str:
             f'<div class="pp-panel" data-b="{k}"{"" if i == 0 else " hidden"}>'
             f'<h3>Åpne posisjoner ({len(d["positions"])})</h3>{_pos_table(d, pages)}'
             f'<h3>Handelshistorikk ({n})</h3><p class="pp-note">Nyeste først, de {LAST_N} siste. Bare utførte handler (kursdato og kurs fra loggen). '
-            f'«Resultat» er i kr inkl. kostnader og valutaeffekt: resultat ÷ (kjøpsbeløp + kostnad).</p>'
+            f'«Resultat %» er i NOK inkl. kostnader og valutaeffekt, fra pnl_nok: pnl_nok ÷ (kjøpsbeløp + kostnad).</p>'
             f'{_trade_mobile(d["trades"], pages)}{_trade_table(d["trades"], pages)}{more}</div>')
-    note = (f'Per sluttkurs {_dm(data["end"])}. Verdi = antall × sluttkurs × Norges Banks kurs. «Siden kjøp» og «Resultat» i kr inkl. kostnader og valuta, '
-            'ikke aksjens egen valuta (som tickersiden viser). «–» betyr at loggen ikke har tallet.')
+    note = (f'Per sluttkurs {_dm(data["end"])}. Verdi = antall × sluttkurs × Norges Banks kurs. «Siden kjøp %» og «Resultat %» er i NOK inkl. kostnader og valutaeffekt. '
+            '«Siden kjøp %»: inkl. kjøpskostnad, før salgskostnad. «Resultat %»: fra pnl_nok. Ikke aksjens egen valuta (som tickersiden viser). «–» betyr at loggen ikke har tallet.')
     return (f'<style>{CSS}</style><section class="pp" id="posisjoner" aria-label="Posisjoner og handler"><h2>Posisjoner og handler</h2>'
             f'<p class="pp-note">{note}</p><div class="pp-tog" role="group" aria-label="Velg portefølje">{btn}</div>{"".join(panels)}</section>'
             f'<noscript><style>.pp-panel[hidden]{{display:block}}</style></noscript>{JS}')

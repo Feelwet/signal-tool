@@ -17,10 +17,8 @@ def test_p1_forklaring_stiler_og_forste_xmerke():
     assert h.index("pf6-leg") < h.index("pf6-plot")
     items = re.findall(r'class="pf6-sw pf6-sw-(\w+)"[^>]*>.*?</svg><span>([^<]+)</span>', h, re.S)
     assert items == [("solid", "Høy risiko"), ("dash", "Kontroll (tilfeldig)")]
-    assert re.search(
-        r'class="pf6-sw pf6-sw-dot".*?</svg><span class="pf6-ln-full">' + re.escape(G.E(G.PF_CMP))
-        + r'</span><span class="pf6-ln-short" title="' + re.escape(G.E(G.PF_CMP)) + r'">'
-        + re.escape(G.PF_CMP_SHORT) + r'</span>', h, re.S)
+    # 14.12: to indekslinjer i legenden, «Høy risiko indeks» og «Kontroll indeks», i egen rad
+    assert '<span>Høy risiko indeks</span>' in h and '<span>Kontroll indeks</span>' in h and 'pf6-leg-i' in h
     # stiler også på selve linjene (Høy risiko hel, Kontroll stiplet, Sammenligning prikket)
     def dash(k):
         tag = re.search(rf'<polyline class="pf6-l" data-k="{k}"[^>]*>', h).group(0)
@@ -196,15 +194,13 @@ def test_p11_trykkflater_1280_polstring_uten_radhoyde():
 def test_p12_sammenligning_overalt_ingen_indeks_som_visningsnavn():
     h = G.portfolio_html(G.portfolio_data(_logs_dir()), "28.11 15:19")
     assert G.E(G.PF_CMP) in h and G.PF_CMP_SHORT in h
-    assert "Indeks" not in h
+    assert "Indeks" not in h.replace("indeks", "")   # 14.12: legendens «… indeks» er de to indekslinjene
     # forklaringsrad, tabell, kortform + fullt navn i title på linjeslutt
-    assert re.search(
-        r'class="pf6-sw pf6-sw-dot".*?</svg><span class="pf6-ln-full">' + re.escape(G.E(G.PF_CMP))
-        + r'</span><span class="pf6-ln-short" title="' + re.escape(G.E(G.PF_CMP)) + r'">'
-        + re.escape(G.PF_CMP_SHORT) + r'</span>', h, re.S)
+    # 14.12: to indekslinjer i legenden, «Høy risiko indeks» og «Kontroll indeks», i egen rad
+    assert '<span>Høy risiko indeks</span>' in h and '<span>Kontroll indeks</span>' in h and 'pf6-leg-i' in h
     assert (f'<td title="bench_index"><span class="pf6-ln-full">{G.E(G.PF_CMP)}</span>'
             f'<span class="pf6-ln-short" title="{G.E(G.PF_CMP)}">{G.PF_CMP_SHORT}</span></td>') in h
-    assert re.search(r'class="pf6-end"[^>]*title="' + re.escape(G.E(G.PF_CMP)) + r'"><i class="pf6-dot"', h)   # 14.12: farget prikk + %, ikke navn
+    assert re.search(r'class="pf6-end pf6-end-ix"[^>]*title="Høy risiko indeks"><i class="pf6-dot"', h)   # 14.12: farget prikk + %, ikke navn
 
 
 def test_p15_kortform_390_fullt_navn_1280():
@@ -218,7 +214,7 @@ def test_p15_kortform_390_fullt_navn_1280():
     assert ".pf6-ln-full{display:none}" in mob and ".pf6-ln-short{display:inline}" in mob
     assert "flex-wrap:wrap" in mob          # 14.12: legenden har % og bryter til to rader ved 390
     assert ".pf6-ln-short{display:none}" not in desk
-    assert re.search(r'class="pf6-end"[^>]*title="' + re.escape(full) + r'"><i class="pf6-dot"', h)
+    assert re.search(r'class="pf6-end pf6-end-ix"[^>]*title="Kontroll indeks"><i class="pf6-dot"', h)
 
 
 
@@ -739,7 +735,7 @@ def test_p32_graf_uten_hull_en_linje_og_med_hull_avbrutt_og_fall_strek(tmp_path)
     d = G.portfolio_data(_gap_logs(tmp_path / "a"))
     assert all(not b["hull"] and b["storste_fall_pct"] is not None for b in d["bøker"].values()) and not d["indeks"]["hull"]
     h = G.portfolio_html(d, "07.12 14:00")
-    assert re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"', h) == ["hoy_risiko_v1", "kontroll_tilfeldig_v1", "indeks"]
+    assert re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"', h) == ["hoy_risiko_v1", "kontroll_tilfeldig_v1", "indeks", "indeks_kontroll"]
     assert "Mangler sluttkurs" not in h
     # med hull: Kontroll mangler 18.11 (åpen handelsdag)
     (tmp_path / "b").mkdir()
@@ -753,7 +749,7 @@ def test_p32_graf_uten_hull_en_linje_og_med_hull_avbrutt_og_fall_strek(tmp_path)
     assert len(kp) == 2 and len(kp[0]) + len(kp[1]) == len(k["serie"]) == len(d["bøker"]["kontroll_tilfeldig_v1"]["serie"]) - 1
     td = d2["handelsdager_liste"]
     assert td.index("2026-11-19") - td.index("2026-11-17") == 2                      # 18.11 er en åpen handelsdag
-    assert [key for key, _ in polys].count("hoy_risiko_v1") == 1 and [key for key, _ in polys].count("indeks") == 1
+    assert [key for key, _ in polys].count("hoy_risiko_v1") == 1 and [key for key, _ in polys].count("indeks") == 1 and [key for key, _ in polys].count("indeks_kontroll") == 2   # Kontroll mangler 18.11: også indekslinjen brytes
     assert '<td title="Mangler sluttkurs 18.11">–</td>' in h2 and h2.count("Mangler sluttkurs") == 1
     assert "pf6-mk" not in h2 and "<circle" not in h2 and "<polygon" not in h2 and "<path" not in h2.split("pf6-plot", 1)[1].split("pf6-ends", 1)[0]   # ingen markør/skravering
     # 18.11 er ikke et akse-/pekerpunkt (ikke komplett for alle linjer), og ingen null/None-verdier i linjene

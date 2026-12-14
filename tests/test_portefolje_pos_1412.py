@@ -12,6 +12,8 @@ from signaltool import portfolio_pos as PP
 
 LOGS = Path(__file__).resolve().parent.parent / "logs"
 BOOKS = ("hoy_risiko_v1", "kontroll_tilfeldig_v1")
+SIDEN_T = 'title="inkl. kjøpskostnad, før salgskostnad, i NOK med valutaeffekt"'
+RES_T = 'title="inkl. kostnader, NOK, fra pnl_nok"' 
 
 
 def _rows(p):
@@ -155,8 +157,8 @@ def test_html_seksjon(data):
     assert "<h2>Posisjoner og handler</h2>" in h and 'class="pp-tog"' in h
     assert h.count('class="pp-b"') == 2 and "Høy risiko</button>" in h and "Kontroll</button>" in h
     assert ".pp-b{flex:1 1 50%;height:44px" in PP.CSS
-    assert "Resultat <span" in h and PP.RES_HDR == "(kr, inkl. kostnader)" and h.count(PP.RES_HDR) >= 4   # «Siden kjøp» og «Resultat» i begge bøker
-    assert "Vis alle (" in h and h.count('class="pp-tr pp-more"') > 0
+    assert h.count(">Resultat %</th>") == 2 and h.count(">Siden kjøp %</th>") == 2 and RES_T in h and SIDEN_T in h   # kolonnene viser %, overskriftene sier %
+    assert "Vis alle (" in h and h.count('pp-tr pp-more') > 0
     assert 'class="pp-chip pp-rett"' in h and "rettet 14.12" in h and "→" in h
     # Kjøp/Salg aldri rød/grønn
     assert 'class="pp-chip pp-side">Kjøp<' in h and 'class="pp-chip pp-side">Salg<' in h and not re.search(r'pf6-(up|dn)[^>]*>(Kjøp|Salg)<', h)
@@ -180,3 +182,49 @@ def test_grunn_bare_loggfelt(data):
         for t in d["trades"]:
             if t["side"] == "sell":
                 assert t["chips"] in (["20 handelsdager"], ["rødt flagg"]) or len(t["chips"]) <= 1
+
+
+# ---------------------------------------------------------------- rettelser 14.12 (AnalBot/UxBot)
+def test_grunn_brikker_skilt_og_type_ikke_logget(data):
+    h = PP.section(data, None)
+    assert "ose_contractwatch" not in h and "peadhold" not in h
+    assert '<span class="pp-chip">ose_contract</span><span class="pp-sep"> · </span><span class="pp-chip">watch</span>' in h
+    assert 'title="type ikke logget">–</span>' in h
+    for d in data["books"].values():
+        for t in d["trades"]:
+            if t["side"] == "buy":
+                assert all(isinstance(c, tuple) for c in t["chips"])
+
+
+def test_to_indekslinjer_fra_egen_bench_index(pd_):
+    h = G.portfolio_html(pd_, "14.12 18:00")
+    lines = re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"[^>]*stroke="(#[0-9a-f]+)" stroke-width="([\d.]+)"([^>]*)>', h)
+    by = {}
+    for k, c, w, rest in lines:
+        by.setdefault(k, []).append((c, w, rest))
+    assert set(by) == {"hoy_risiko_v1", "kontroll_tilfeldig_v1", "indeks", "indeks_kontroll"}
+    assert by["hoy_risiko_v1"][0][:2] == ("#60a5fa", "2.5") and by["kontroll_tilfeldig_v1"][0][:2] == ("#c084fc", "2.5")
+    for k, col in (("indeks", "#60a5fa"), ("indeks_kontroll", "#c084fc")):
+        c, w, rest = by[k][0]
+        assert (c, w) == (col, "1.5") and 'stroke-opacity="0.6"' in rest and 'stroke-dasharray="1.5 4"' in rest
+    assert "#94a3b8" not in {c for _, c, _, _ in lines}
+    nav = {b: {r["date"]: r for r in _rows(LOGS / f"portfolio_{b}_nav.csv")} for b in BOOKS}
+    for p in pd_["indeks"]["serie"]:
+        assert p["nav_kr"] == round(float(nav["hoy_risiko_v1"][p["dato"]]["bench_index"]) * 10_000, 2)
+    for p in pd_["indeks"]["kontroll_bench_index"]:
+        assert p["nav_kr"] == round(float(nav["kontroll_tilfeldig_v1"][p["dato"]]["bench_index"]) * 10_000, 2)
+
+
+def test_indeks_etikett_12px_normal_og_legend_to_rader():
+    assert ".pf6-end.pf6-end-ix b{font-size:12px;font-weight:400}" in G.CSS
+    assert ".pf6-legw{display:block}" in G.CSS and "height:20px" in G.CSS
+
+
+def test_trykkflate_og_overleggslenke(data):
+    assert ".pp-a{height:48px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center" in PP.CSS and ".pp-tk .pp-a{align-items:flex-start}" in PP.CSS   # 48 px celle, kolonne så «åpen» står under tallet
+    assert ".pp-ov::after{content:'';position:absolute;inset:0}" in PP.CSS
+    assert "span.pp-a:hover" not in PP.CSS
+    h = PP.section(data, None)
+    assert h.count('class="pp-ov"') > 0
+    h2 = PP.section(data, set())                                   # ingen tickersider: ingen lenker
+    assert 'class="pp-ov"' not in h2 and 'href="ticker/' not in h2
