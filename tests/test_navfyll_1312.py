@@ -409,6 +409,57 @@ def test_bench_index_kjeden_negativ_og_rettet_hr_0812(tmp_path):
     assert [x[:2] for x in bench_chain_mismatch(d, "2026-12-11")][:1] == [("hoy_risiko_v1", "2026-12-08")]
 
 
+# ----------------------------------------------------------------- bench-kjeden går via forrige rad i filen (GSbot 15.12, nightly 14.12 feilet)
+def _hr_1412_logs(tmp_path: Path) -> Path:
+    """Frosset logg (HR siste rad 11.12) + syntetiske sluttkurser for 14.12 (11.12-kurs, OSEBX +1 %, SPX -1 %; bare testdata)."""
+    d = _copy_logs(tmp_path / "logs")
+    for n in ("portfolio_closes_backfill.csv", "portfolio_fx_norgesbank.csv", "portfolio_corrections.csv", "portfolio_closes.csv", "portfolio_nav_flags.csv"):
+        shutil.copy(FROZEN_1412 / n, d / n)
+    cm = P.close_map(d / "portfolio_closes.csv")
+    add = [{"date": "2026-12-14", "ticker": t, "close": m["2026-12-11"] * (1.01 if t == "OSEBX.OL" else 0.99 if t == "^GSPC" else 1.0),
+            "price_date": "2026-12-14", "source": "yahoo"} for t, m in sorted(cm.items()) if "2026-12-11" in m]
+    P._append(d / "portfolio_closes.csv", P.C_COLS, add)
+    return d
+
+
+def _step_hr_1412(d: Path) -> None:
+    cm = P.close_map(d / "portfolio_closes.csv")
+    bench = {"osebx": cm["OSEBX.OL"]["2026-12-14"], "spx": cm["^GSPC"]["2026-12-14"], "fx_nb": {"2026-12-14": 10.0144},
+             "hist": {"OSEBX.OL": {"2026-12-14": cm["OSEBX.OL"]["2026-12-14"]}, "^GSPC": {"2026-12-14": cm["^GSPC"]["2026-12-14"]}}}
+    tp, npth = PB.paths("hoy_risiko_v1", d)
+    P.step({"date": "2026-12-14", "tickers": []}, 10.0144, bench, tp, npth, rules=PB.BOOKS["hoy_risiko_v1"], picks=[], why_buy="x",
+           cols=PB.B_COLS, logs=d, fx={}, closed={})
+
+
+def test_step_bench_kjeden_bruker_forrige_rad_i_filen_ogsaa_naar_den_ikke_er_kandidat(tmp_path):
+    """Nightly 14.12: 11.12 er komplett men ikke fyll-/tom-/dagens dato. Steget brukte 10.12 som forrige rad (94,2128) i stedet for 11.12."""
+    d = _hr_1412_logs(tmp_path)
+    p = d / "portfolio_hoy_risiko_v1_nav.csv"
+    rows = {r["date"]: r for r in _rows(p)}
+    assert "2026-12-14" not in rows and P.complete_row(rows["2026-12-11"]) and rows["2026-12-11"]["bench_index"] == "94.6168"
+    _step_hr_1412(d)
+    new = {r["date"]: r for r in _rows(p)}
+    assert P.complete_row(new["2026-12-14"])
+    r11, r14 = new["2026-12-11"], new["2026-12-14"]
+    want = P._next_bench(r11, {"osebx": P._f(r14["osebx"]), "spx": P._f(r14["spx"])}, 0.0, 0.0)
+    assert P._f(r14["bench_index"]) == want, (r14["bench_index"], want)
+    r10 = new["2026-12-10"]
+    assert want != P._next_bench(r10, {"osebx": P._f(r14["osebx"]), "spx": P._f(r14["spx"])}, 0.0, 0.0)     # testen skiller 11.12 fra 10.12
+    assert bench_chain_mismatch(d, "2026-12-14") == []
+    assert {k: v for k, v in new.items() if k != "2026-12-14"} == {r["date"]: r for r in _rows(FROZEN_1412 / "portfolio_hoy_risiko_v1_nav.csv")}   # tidligere rader uendret
+
+
+def test_bench_kjeden_feiler_hvis_tidligere_rad_endres_etter_at_senere_bench_er_regnet(tmp_path):
+    d = _hr_1412_logs(tmp_path)
+    _step_hr_1412(d)
+    assert bench_chain_mismatch(d, "2026-12-14") == []
+    p = d / "portfolio_hoy_risiko_v1_nav.csv"
+    raw = p.read_bytes()
+    assert b",94.6168," in raw
+    p.write_bytes(raw.replace(b",94.6168,", b",94.6225,", 1))                  # 11.12 regnet om etter at 14.12 var regnet
+    assert ("hoy_risiko_v1", "2026-12-14") in [x[:2] for x in bench_chain_mismatch(d, "2026-12-14")]       # senere rad står igjen med gammel bench
+
+
 # ----------------------------------------------------------------- fremtidige fyll bruker NB for price_date; manglende NB = ventende
 def _usd_fills(d: Path):
     out = []

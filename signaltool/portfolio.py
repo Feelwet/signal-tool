@@ -743,10 +743,16 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
     def _has_bench(r):
         return _f(r.get("nav")) is not None and _f(r.get("bench_index")) is not None and _f(r.get("osebx")) and _f(r.get("spx"))
 
-    prev_complete = None
-    for r in _read(nav_path):
-        if _has_bench(r) and r["date"] < (candidates[0] if candidates else today):
-            prev_complete = r
+    def _prev_in_file(D: str):
+        """Forrige komplette rad i *filen* (siste rad før D med nav, indeksnivåer og bench_index). 15.12: kjeden går alltid via forrige
+        rad i filen, ikke via forrige kandidatdato. Kandidatene er bare fyll-/tomme/dagens datoer; en komplett rad som ikke er kandidat
+        (HR 11.12) ble hoppet over, og 14.12 ble regnet fra 10.12 (94,2128) i stedet for 11.12 (94,2071)."""
+        prev = None
+        for r in _read(nav_path):
+            if _has_bench(r) and r["date"] < D:
+                prev = r
+        return prev
+
     for D in candidates:
         old = existing.get(D)
         st = state(fills_to(all_trades, D), corr)
@@ -754,8 +760,6 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
             same_cash = _f(old.get("cash")) is not None and abs((_f(old.get("cash")) or 0) - round(st["cash"], 2)) < 0.015
             same_n = int(_f(old.get("n_open")) or 0) == len(st["open"])
             if same_cash and same_n:
-                if _has_bench(old):
-                    prev_complete = old
                 continue
         nav, pos, missing = mark_on(st, closes, D, (usdnok or fxmap.get(D)) if legacy_fx else None, fx, fxmap, strict_fx=not legacy_fx)
         if missing or nav is None:
@@ -765,15 +769,13 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
         if legacy_bench and D == today:
             bm = {"osebx": bm["osebx"] or _f(legacy_bench.get("osebx")), "spx": bm["spx"] or _f(legacy_bench.get("spx"))}
         b_ose, b_spx = bm["osebx"], bm["spx"]
-        bi = _next_bench(prev_complete, {"osebx": b_ose, "spx": b_spx}, w_ose, w_us) if (b_ose and b_spx) else None
+        bi = _next_bench(_prev_in_file(D), {"osebx": b_ose, "spx": b_spx}, w_ose, w_us) if (b_ose and b_spx) else None
         usd = (_f((old or {}).get("usdnok")) or fxmap.get(D) or usdnok) if legacy_fx else fxmap.get(D)
         fxk = "" if legacy_fx else fx_kinds.get(D, "")
         row = {"rules_version": RULES_VERSION, "date": D, "nav": nav, "nav_v0": "" if D >= NAV_V0_UNTIL else (old or {}).get("nav_v0", ""),
                "cash": round(st["cash"], 2), "n_open": len(st["open"]), "usdnok": usd,
                "osebx": b_ose, "spx": b_spx, "w_ose": round(w_ose, 4), "w_us": round(w_us, 4), "bench_index": bi, "fx_kilde": fxk}
         _write_nav_row(nav_path, row)
-        if bi is not None:
-            prev_complete = row
         existing[D] = row
     # I dag (hverdag) uten komplett kurs: rad med tom nav og tom bench (ikke T−1). Markerer at kjøringen er gjort.
     if not HK.is_weekend(today) and _f((existing.get(today) or {}).get("nav")) is None:
