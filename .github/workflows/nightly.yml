@@ -51,8 +51,18 @@ jobs:
 
       # AnalBot 14.12: testene mot de faktiske loggene (merket live_logs) kjøres ETTER pipelinen (steget «Invarianter mot loggene»), ikke her:
       # ellers kunne et brudd i loggene stoppe nattjobben før den fikk rettet dem.
+      # AnalBot 15.12: prehook_local (2 tester som trenger lokal tilstand: c380e2f og /workspace/space-mock) velges bort bare her.
+      # Pre-push kjører dem. Antall per markør skrives ut før testene.
+      - name: Fravalgt per markør
+        run: |
+          echo "tester totalt: $(python -m pytest --collect-only -q 2>/dev/null | grep -E '^[0-9]+ tests? collected' | grep -oE '^[0-9]+')"
+          for m in live_logs prehook_local; do
+            n=$(python -m pytest --collect-only -q -m "$m" 2>/dev/null | grep -oE '^[0-9]+/[0-9]+ tests collected' | cut -d/ -f1)
+            echo "markør $m: $n tester (velges bort i Tests)"
+          done
+
       - name: Tests
-        run: python -m pytest -q -m "not live_logs"
+        run: python -m pytest -q -m "not live_logs and not prehook_local"
 
       # State between runs (GDELT daily aggregates, RSS/Reddit history = baselines, HTTP/Form 4 cache, snapshots)
       # lives in data/ and is carried over with actions/cache (never committed). Cache entries are immutable, so each

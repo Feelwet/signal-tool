@@ -1,5 +1,7 @@
 """Pre-push-unntaket (scripts/prepush_kjente_unntak.py): smalt, med negative tester. Ingen full suite."""
 import importlib.util
+
+import pytest
 from datetime import date
 from pathlib import Path
 
@@ -43,6 +45,7 @@ def test_positiv_ekte_data_invariant_a_er_bare_tom_1412_hr_og_kontroll():
     assert ok, why
 
 
+@pytest.mark.prehook_local
 def test_positiv_ekte_data_space_bg(tmp_path):
     """De to kjente feilene mot ekte data. Blokkerer hvis manglende regler ikke er nøyaktig SPACE-MENU-settet."""
     ok, msg = K.vurder(_junit(tmp_path, [INV, SPC]), 1, ROOT, today=DAG)
@@ -106,6 +109,7 @@ def _c380e2f_lagte_linjer() -> set[str]:
     return {l[1:] for l in r.stdout.splitlines() if l.startswith("+") and not l.startswith("+++")}
 
 
+@pytest.mark.prehook_local
 def test_space_bg_settet_er_noyaktig_linjene_c380e2f_legger_til():
     lagt = _c380e2f_lagte_linjer()
     assert len(lagt) == 21
@@ -116,3 +120,17 @@ def test_negativ_space_bg_en_space_scroll_linje_for_lite_blokkerer(tmp_path):
     assert SCROLL_LINJE in K.SPACE_BG_SETT
     ok, _ = _v(tmp_path, [SPC], space=(set(K.SPACE_BG_SETT) - {SCROLL_LINJE}, set(), True))
     assert not ok
+
+
+def test_prehook_local_star_pa_noyaktig_to_tester():
+    """AST-skann av tests/: markøren prehook_local skal stå på nøyaktig 2 tester, og bare de to avtalte."""
+    import ast
+    merket = []
+    for f in sorted((ROOT / "tests").rglob("test_*.py")):
+        for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for d in node.decorator_list:
+                    if ast.unparse(d) in ("pytest.mark.prehook_local", "prehook_local"):
+                        merket.append(f"{f.name}::{node.name}")
+    assert sorted(merket) == ["test_prepush_kjente_unntak.py::test_positiv_ekte_data_space_bg",
+                              "test_prepush_kjente_unntak.py::test_space_bg_settet_er_noyaktig_linjene_c380e2f_legger_til"], merket
