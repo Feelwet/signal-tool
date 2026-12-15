@@ -5,7 +5,7 @@ Push tillates bare hvis ALLE feilende tester er på lista under (full nodeid-lik
   - tests/test_navfyll_1312.py::test_invariant_a_live_ingen_tom_nav_uten_flagg
       hver avvikende rad må være bok hoy_risiko_v1 eller kontroll_tilfeldig_v1, dato 2026-12-14, og nav må være tom.
   - tests/test_space_bg_1412.py::test_space_bg_matches_mock_if_present
-      mengden regler som mangler i space_bg.css må være NØYAKTIG SPACE-MENU-settet (se SPACE_MENU_SETT).
+      mengden regler som mangler i space_bg.css må være NØYAKTIG settet av 21 linjer (SPACE-MENU + SPACE-SCROLL) (se SPACE_BG_SETT).
 Alt annet (annen feil, error, collection error, null tester, exit != 1) -> blokker som før.
 
 UTLØP: unntaket slår seg av etter 2026-12-17 (Europe/Oslo, hardkodet), og brukes ikke når testene består.
@@ -29,14 +29,30 @@ TILLATTE = (INVARIANT_A, SPACE_BG)
 TILLATTE_BOKER = ("hoy_risiko_v1", "kontroll_tilfeldig_v1")   # «Kontroll»
 TILLATT_DATO = "2026-12-14"
 
-# SPACE-MENU-settet: nøyaktig disse linjene (UxBot 14.12, t13u). Én regel mer eller mindre -> blokker.
-SPACE_MENU_SETT = frozenset({
-    "/* SPACE-MENU: meny helt gjennomsiktig over stjernene (UxBot 14.12, t13u) */",
-    ".side,header.top{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}",
-    ".side{border-right:1px solid rgba(255,255,255,.06)!important}",
-    "header.top{box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)!important}",
-    ".tabbar{background:rgba(8,12,26,.35)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top-color:rgba(255,255,255,.08)!important}",
-    ".side .tools button{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.10)!important}",
+# SPACE-BG-settet (AnalBot 15.12): nøyaktig de 21 linjene c380e2f legger til i space_bg.css
+# (6 SPACE-MENU + 15 SPACE-SCROLL). Hardkodet; kroken leser dem ikke fra git. Én regel mer eller mindre -> blokker.
+SPACE_BG_SETT = frozenset({
+    '/* SPACE-MENU: meny helt gjennomsiktig over stjernene (UxBot 14.12, t13u) */',
+    '.side,header.top{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
+    '.side{border-right:1px solid rgba(255,255,255,.06)!important}',
+    'header.top{box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)!important}',
+    '.tabbar{background:rgba(8,12,26,.35)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top-color:rgba(255,255,255,.08)!important}',
+    '.side .tools button{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.10)!important}',
+    '/* SPACE-SCROLL: skjul vanlig rullefelt, egen strek helt til venstre for menyen (UxBot 14.12, t13u) */',
+    'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}',
+    '.side{scrollbar-width:thin;scrollbar-color:rgba(150,170,255,.35) transparent}',
+    '.sb-track{position:fixed;left:0;top:0;bottom:0;width:12px;z-index:56;cursor:pointer;touch-action:none}',
+    '.sb-track[hidden]{display:none}',
+    '.sb-track::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;border-radius:1px;background:rgba(255,255,255,.08);pointer-events:none}',
+    '.sb-thumb{position:absolute;left:3px;width:4px;min-height:40px;border-radius:2px;background:rgba(150,170,255,.6);box-shadow:0 0 8px rgba(120,150,255,.45);transition:width .12s,left .12s,background .12s}',
+    '.sb-track:hover .sb-thumb,.sb-track.drag .sb-thumb{left:2px;width:6px;border-radius:3px;background:rgba(150,170,255,.85)}',
+    '@media (pointer:coarse){',
+    '.sb-track{width:3px;pointer-events:none;cursor:default;z-index:57}',
+    '.sb-track::before{left:0;width:3px}',
+    '.sb-thumb{left:0;width:3px;border-radius:0 2px 2px 0}',
+    '.sb-track:hover .sb-thumb{left:0;width:3px}',
+    '}',
+    '@media (prefers-reduced-motion:reduce){.sb-thumb{transition:none}}',
 })
 
 
@@ -132,9 +148,9 @@ def space_avvik(root: Path) -> tuple[set[str], set[str], bool]:
 def space_ok(mangler: set[str], ekstra: set[str], bare_innsetting: bool) -> tuple[bool, str]:
     if not bare_innsetting or ekstra:
         return False, "BLOCK har endrede eller ekstra linjer"
-    if mangler != set(SPACE_MENU_SETT):
-        mer = sorted(mangler - set(SPACE_MENU_SETT))
-        mindre = sorted(set(SPACE_MENU_SETT) - mangler)
+    if mangler != set(SPACE_BG_SETT):
+        mer = sorted(mangler - set(SPACE_BG_SETT))
+        mindre = sorted(set(SPACE_BG_SETT) - mangler)
         return False, f"manglende regler er ikke nøyaktig SPACE-MENU-settet (ekstra: {mer[:3]}, ikke manglende: {mindre[:3]})"
     return True, ""
 

@@ -10,7 +10,7 @@ spec.loader.exec_module(K)
 
 DAG = date(2026, 12, 15)
 INV_OK = [("hoy_risiko_v1", "2026-12-14", ""), ("kontroll_tilfeldig_v1", "2026-12-14", "")]
-SPACE_OK = (set(K.SPACE_MENU_SETT), set(), True)
+SPACE_OK = (set(K.SPACE_BG_SETT), set(), True)
 
 
 def _junit(tmp_path, cases):
@@ -75,12 +75,12 @@ def test_negativ_invariant_a_nav_ikke_tom_blokkerer(tmp_path):
 
 
 def test_negativ_space_bg_ekstra_regel_blokkerer(tmp_path):
-    ok, _ = _v(tmp_path, [SPC], space=(set(K.SPACE_MENU_SETT) | {".sb-track{position:fixed}"}, set(), True))
+    ok, _ = _v(tmp_path, [SPC], space=(set(K.SPACE_BG_SETT) | {".sb-track{position:fixed}"}, set(), True))
     assert not ok
 
 
 def test_negativ_space_bg_endret_linje_blokkerer(tmp_path):
-    ok, _ = _v(tmp_path, [SPC], space=(set(K.SPACE_MENU_SETT), {"x"}, False))
+    ok, _ = _v(tmp_path, [SPC], space=(set(K.SPACE_BG_SETT), {"x"}, False))
     assert not ok
 
 
@@ -94,3 +94,25 @@ def test_negativ_error_collection_error_og_null_tester_blokkerer(tmp_path):
     assert not _v(tmp_path, [INV, SPC], rc=2)[0]
     assert not _v(tmp_path, [INV, SPC], rc=5)[0]
     assert not _v(tmp_path, [])[0]
+
+
+SCROLL_LINJE = ".sb-track[hidden]{display:none}"
+
+
+def _c380e2f_lagte_linjer() -> set[str]:
+    import subprocess
+    r = subprocess.run(["git", "show", "c380e2f", "--", "signaltool/space_bg.css"], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, f"c380e2f finnes ikke eller kan ikke leses: {r.stderr.strip()}"   # feiler, hoppes ikke over
+    return {l[1:] for l in r.stdout.splitlines() if l.startswith("+") and not l.startswith("+++")}
+
+
+def test_space_bg_settet_er_noyaktig_linjene_c380e2f_legger_til():
+    lagt = _c380e2f_lagte_linjer()
+    assert len(lagt) == 21
+    assert set(K.SPACE_BG_SETT) == lagt
+
+
+def test_negativ_space_bg_en_space_scroll_linje_for_lite_blokkerer(tmp_path):
+    assert SCROLL_LINJE in K.SPACE_BG_SETT
+    ok, _ = _v(tmp_path, [SPC], space=(set(K.SPACE_BG_SETT) - {SCROLL_LINJE}, set(), True))
+    assert not ok
