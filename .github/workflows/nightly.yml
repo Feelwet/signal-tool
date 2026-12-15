@@ -62,7 +62,7 @@ jobs:
           done
 
       - name: Tests
-        run: python -m pytest -q -m "not live_logs and not prehook_local"
+        run: python -m pytest -q -rs -m "not live_logs and not prehook_local"
 
       # State between runs (GDELT daily aggregates, RSS/Reddit history = baselines, HTTP/Form 4 cache, snapshots)
       # lives in data/ and is carried over with actions/cache (never committed). Cache entries are immutable, so each
