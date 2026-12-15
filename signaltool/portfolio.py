@@ -769,7 +769,11 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
         if legacy_bench and D == today:
             bm = {"osebx": bm["osebx"] or _f(legacy_bench.get("osebx")), "spx": bm["spx"] or _f(legacy_bench.get("spx"))}
         b_ose, b_spx = bm["osebx"], bm["spx"]
-        bi = _next_bench(_prev_in_file(D), {"osebx": b_ose, "spx": b_spx}, w_ose, w_us) if (b_ose and b_spx) else None
+        prev_bench = _prev_in_file(D)
+        bi = _next_bench(prev_bench, {"osebx": b_ose, "spx": b_spx}, w_ose, w_us) if (b_ose and b_spx) else None
+        if b_ose and b_spx:   # bare logging, ingen endring i regnestykket (AnalBot 15.12: les valgt prev per bok i nightly-loggen)
+            print(f"bench_kjede {RULES_VERSION} {D}: prev={(prev_bench or {}).get('date') or '-'} "
+                  f"prev_bench_index={(prev_bench or {}).get('bench_index') or '-'} -> bench_index={bi}", flush=True)
         usd = (_f((old or {}).get("usdnok")) or fxmap.get(D) or usdnok) if legacy_fx else fxmap.get(D)
         fxk = "" if legacy_fx else fx_kinds.get(D, "")
         row = {"rules_version": RULES_VERSION, "date": D, "nav": nav, "nav_v0": "" if D >= NAV_V0_UNTIL else (old or {}).get("nav_v0", ""),
