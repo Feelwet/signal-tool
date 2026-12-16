@@ -1,54 +1,767 @@
 {
- "hentet": "2026-12-15T11:47:09+0100",
- "dato": "2026-12-15",
+ "hentet": "2026-12-16T02:29:48+0100",
+ "dato": "2026-12-16",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (5525) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (7380) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "ok (6898 i 95d-uttrekket)",
-  "Norges Bank": "ok (5)"
+  "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
    "tema": "tariffs_trade",
-   "antall": 114
+   "antall": 94
   },
   {
    "tema": "conflict_defense",
-   "antall": 102
+   "antall": 70
   },
   {
    "tema": "mideast_energy",
-   "antall": 51
+   "antall": 17
   },
   {
    "tema": "risk_off_haven",
-   "antall": 16
+   "antall": 7
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 15
-  },
-  {
-   "tema": "rare_earths_semis",
-   "antall": 14
+   "antall": 7
   },
   {
    "tema": "food_agri",
    "antall": 5
   },
   {
-   "tema": "elections_political",
+   "tema": "rare_earths_semis",
+   "antall": 5
+  },
+  {
+   "tema": "nordic_arctic",
    "antall": 2
   },
   {
    "tema": "sentralbanker",
    "antall": 2
+  },
+  {
+   "tema": "elections_political",
+   "antall": 1
   }
  ],
  "saker": [
+  {
+   "tittel": "Trump touts India trade deal, claims USD 500B spending pledge as Goyal says",
+   "url": "http://www.batonrougepost.com/news/279506223/trump-touts-india-trade-deal-claims-usd-500b-spending-pledge-as-goyal-says-not-legally-binding",
+   "kilde": "GDELT",
+   "domene": "batonrougepost.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Trump and Modi advance US-India trade deal",
+   "url": "https://americanbazaaronline.com/2026/12/15/trump-and-modi-advance-us-india-trade-deal-494607/",
+   "kilde": "GDELT",
+   "domene": "americanbazaaronline.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "'Unbelievable people': Trump says at G20 dinner exposing divisions over Russia and Ukraine",
+   "url": "https://americanbazaaronline.com/2026/12/15/unbelievable-people-trump-says-at-g20-dinner-exposing-divisions-over-russia-and-ukraine-494611/",
+   "kilde": "GDELT",
+   "domene": "americanbazaaronline.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Russian export ban threatens fuel hike in Georgia",
+   "url": "https://dfwatch.net/russian-export-ban-threatens-fuel-hike-in-georgia-68104/",
+   "kilde": "GDELT",
+   "domene": "dfwatch.net",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "export ban"
+   ]
+  },
+  {
+   "tittel": "AI Companies Say Russia-Origin Operation Used Fake Jobs to Recruit Men for Russia's War in Ukraine",
+   "url": "https://econotimes.com/AI-Companies-Say-Russia-Origin-Operation-Used-Fake-Jobs-to-Recruit-Men-for-Russia-s-War-in-Ukraine-1787127",
+   "kilde": "GDELT",
+   "domene": "econotimes.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Von der Leyen Urges Putin to End Ukraine War at G20 Summit",
+   "url": "https://econotimes.com/Von-der-Leyen-Urges-Putin-to-End-Ukraine-War-at-G20-Summit-1787137",
+   "kilde": "GDELT",
+   "domene": "econotimes.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "U.S. Export Controls Threaten Trump-Xi Trade Talks at G-20 Summit",
+   "url": "https://foreignpolicy.com/2026/12/15/trump-xi-g20-summit-trade-truce-export-controls-nvidia-soybeans/",
+   "kilde": "GDELT",
+   "domene": "foreignpolicy.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "House again fails to advance crucial defense spending bill",
+   "url": "https://kxly920.com/2026/12/15/house-again-fails-to-advance-crucial-defense-spending-bill/",
+   "kilde": "GDELT",
+   "domene": "kxly920.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "defense spending"
+   ]
+  },
+  {
+   "tittel": "Trump Urges Zelensky To Face Election Amid Ukraine War",
+   "url": "https://talkradio1059.iheart.com/content/2026-12-15-trump-urges-zelensky-to-face-election-amid-ukraine-war/",
+   "kilde": "GDELT",
+   "domene": "iheart.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "Russia and Ukraine exchange 500 prisoners in first stage of 3,404-person swap",
+   "url": "https://wtov9.com/news/nation-world/russia-and-ukraine-exchange-500-prisoners-in-first-stage-of-3404-person-swap-zelenskyy-putin",
+   "kilde": "GDELT",
+   "domene": "wtov9.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Arab News | Trump deepens Zelensky rift as Ukraine war hijacks G20 summit",
+   "url": "https://www.arabnews.com/world/trump-deepens-zelensky-rift-as-ukraine-war-hijacks-g20-summit-3016637",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "India-US trade deal: What do Delhi and Washington gain from the $500bn pact?",
+   "url": "https://www.bbc.com/news/articles/cmge3ld1vvxdo",
+   "kilde": "GDELT",
+   "domene": "bbc.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Hundreds of prisoners of war exchanged by Russia and Ukraine",
+   "url": "https://www.herefordtimes.com/news/national/26821794.hundreds-prisoners-war-exchanged-russia-ukraine/",
+   "kilde": "GDELT",
+   "domene": "herefordtimes.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Zelensky offers to step aside if Russia stops the war",
+   "url": "https://www.inquisitr.com/zelensky-step-aside-russia-war-ceasefire/",
+   "kilde": "GDELT",
+   "domene": "inquisitr.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Ukraine: At least seven killed in Russian missile attack on Kyiv",
+   "url": "https://www.israelnationalnews.com/flashes/700536",
+   "kilde": "GDELT",
+   "domene": "israelnationalnews.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy offers to step aside if Russia ends war, Trump urges elections",
+   "url": "https://www.israelnationalnews.com/flashes/700537",
+   "kilde": "GDELT",
+   "domene": "israelnationalnews.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Board of Peace says Israel agreed to Gaza plan under Benjamin Netanyahu",
+   "url": "https://www.jpost.com/israel-news/article-918346",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "U.K. investigates leaked memo saying Trump's 'friendship' with Putin is blocking Ukraine peace – NBC Connecticut",
+   "url": "https://www.nbcconnecticut.com/news/politics/uk-leaked-memo-trump-friendship-putin-blocking-ukraine-peace/3806186/",
+   "kilde": "GDELT",
+   "domene": "nbcconnecticut.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Philippines seeks talks with Russia over Filipinos recruited to fight in Ukraine",
+   "url": "https://www.philstar.com/headlines/2026/12/16/2577208/philippines-seeks-talks-russia-over-filipinos-recruited-fight-ukraine",
+   "kilde": "GDELT",
+   "domene": "philstar.com",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Trump Says Putin Wants Ukraine Deal More Than Zelenskyy As G20 Summit Ends In Division",
+   "url": "https://www.rferl.org/a/trump-putin-ukraine-deal-zelenskyy-g20-summit/33920774.html",
+   "kilde": "GDELT",
+   "domene": "rferl.org",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Australia-EU trade deal finalised after G20 talks",
+   "url": "https://www.southernhighlandnews.com.au/story/9410085/australia-eu-trade-deal-finalised-after-g20-talks/",
+   "kilde": "GDELT",
+   "domene": "southernhighlandnews.com.au",
+   "publisert": "2026-12-16T01:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "BJP slams Rahul on US trade deal",
+   "url": "https://dailypioneer.com/india/bjp-slams-rahul-on-us-trade-deal",
+   "kilde": "GDELT",
+   "domene": "dailypioneer.com",
+   "publisert": "2026-12-16T00:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "It's a Well-Rounded Trade Deal with the Oval Office",
+   "url": "https://economictimes.indiatimes.com/et-front/its-a-well-rounded-trade-deal-with-the-oval-office/articleshow/136771518.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-16T00:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "India-US interim BTA: It's a well-rounded trade deal with the Oval Office",
+   "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/india-us-interim-bta-its-a-well-rounded-trade-deal-with-the-oval-office/articleshow/136770291.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-16T00:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Gold price can fall further on the back of US Fed rate hikes - Edward Nana Yaw Koranteng warns",
+   "url": "https://thebftonline.com/article/gold-price-can-fall-further-on-the-back-of-us-fed-rate-hikes-edward-nana-yaw-koranteng",
+   "kilde": "GDELT",
+   "domene": "thebftonline.com",
+   "publisert": "2026-12-16T00:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "International Business: India and US agree to trade deal",
+   "url": "https://www.gdnonline.com:443/Details/1416003",
+   "kilde": "GDELT",
+   "domene": "gdnonline.com",
+   "publisert": "2026-12-16T00:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Missouri governor declares state of emergency over AI-driven cybersecurity threats",
+   "url": "https://www.kbia.org/missouri-news/2026-12-15/missouri-governor-declares-state-of-emergency-over-ai-driven-cybersecurity-threats",
+   "kilde": "GDELT",
+   "domene": "kbia.org",
+   "publisert": "2026-12-16T00:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Canadian Stocks Slide Amid Delay In Canada-U.S. Trade Deal, More Rate Hike Concerns",
+   "url": "https://www.rttnews.com/story.aspx?Id=3723483",
+   "kilde": "GDELT",
+   "domene": "rttnews.com",
+   "publisert": "2026-12-16T00:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Beijing Lifts Dual-Use Export Ban on German Semiconductor Supplier",
+   "url": "https://www.theepochtimes.com/china/beijing-lifts-dual-use-export-ban-on-german-semiconductor-supplier-6137432",
+   "kilde": "GDELT",
+   "domene": "theepochtimes.com",
+   "publisert": "2026-12-16T00:45:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "export ban"
+   ]
+  },
+  {
+   "tittel": "US envoys Kushner, Witkoff decline to call Russia's Ukraine invasion illegal, say their role is to mediate",
+   "url": "http://www.mexicostar.com/news/279506085/us-envoys-kushner-witkoff-decline-to-call-russia-ukraine-invasion-illegal-say-their-role-is-to-mediate",
+   "kilde": "GDELT",
+   "domene": "mexicostar.com",
+   "publisert": "2026-12-16T00:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Russia and Ukraine say they've exchanged 500 prisoners from each side in the first stage of a swap",
+   "url": "https://abc30.com/story/russia-ukraine-say-exchanged-500-prisoners-each-side-first-stage-swap/20166290/",
+   "kilde": "GDELT",
+   "domene": "abc30.com",
+   "publisert": "2026-12-16T00:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Malawi Opens First Rare Earths Mine",
+   "url": "https://africa.com/top-10-news/malawi-opens-first-rare-earths-mine",
+   "kilde": "GDELT",
+   "domene": "africa.com",
+   "publisert": "2026-12-16T00:30:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Exclusive: Panama Canal Sells Out Long-Term Slots Through Early April as Drought Risks Mount",
+   "url": "https://gcaptain.com/exclusive-panama-canal-sells-out-long-term-slots-through-early-april-as-drought-risks-mount/",
+   "kilde": "GDELT",
+   "domene": "gcaptain.com",
+   "publisert": "2026-12-16T00:30:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "panama canal"
+   ]
+  },
+  {
+   "tittel": "ADAPTIVE INDOMITABLE UKRAINE Setting a Trap for the Russians … the Emerging Dobropiliya-Kostiantynivka Crucible",
+   "url": "https://www.dailykos.com/stories/2026/12/15/800142300/community/adaptive-indomitable-ukraine-is-setting-a-huge-trap/",
+   "kilde": "GDELT",
+   "domene": "dailykos.com",
+   "publisert": "2026-12-16T00:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Pulse Canada welcomes trade deal with India",
+   "url": "https://www.gx94radio.com/2026/12/15/pulse-canada-welcomes-trade-deal-with-india/",
+   "kilde": "GDELT",
+   "domene": "gx94radio.com",
+   "publisert": "2026-12-16T00:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Zelensky says he won't seek re-election if Russia agrees to end war",
+   "url": "https://www.hindustantimes.com/world-news/ukrainian-president-zelensky-willing-to-step-down-if-russia-agrees-to-end-war-says-he-will-not-seek-reelection-101797373053798.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2026-12-16T00:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Russian Missile Strike Kills at Least 7 in Kyiv Hours After Record POW Return",
+   "url": "https://www.kyivpost.com/post/93060",
+   "kilde": "GDELT",
+   "domene": "kyivpost.com",
+   "publisert": "2026-12-16T00:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "WATCH: Aftermath of Deadly Russian Missile Strike on Kyiv",
+   "url": "https://www.kyivpost.com/post/93064",
+   "kilde": "GDELT",
+   "domene": "kyivpost.com",
+   "publisert": "2026-12-16T00:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "Telecom Italia, Buyers Of Sparkle Subsea Cable Unit",
+   "url": "https://www.marinetechnologynews.com/news/telecom-italia-buyers-sparkle-668169",
+   "kilde": "GDELT",
+   "domene": "marinetechnologynews.com",
+   "publisert": "2026-12-16T00:30:00Z",
+   "tema": "nordic_arctic",
+   "temaer": [
+    "nordic_arctic"
+   ],
+   "matchede_ord": [
+    "subsea cable"
+   ]
+  },
+  {
+   "tittel": "Anthony Albanese confirms Australia-EU trade deal will be signed by March",
+   "url": "https://www.sbs.com.au/news/article/albanese-confirms-australia-eu-trade-deal-signed-by-march/nnsl3bn1h",
+   "kilde": "GDELT",
+   "domene": "sbs.com.au",
+   "publisert": "2026-12-16T00:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "PM could be protected from no-confidence motions for 18…",
+   "url": "https://fijisun.com.fj:443/news/nation/pm-could-be-protected-from-no-confidence-motions-for-18-months",
+   "kilde": "GDELT",
+   "domene": "fijisun.com.fj",
+   "publisert": "2026-12-16T00:00:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "no-confidence"
+   ]
+  },
+  {
+   "tittel": "India-US interim trade deal could boost aerospace, auto supply-chain ambitions",
+   "url": "https://www.deccanherald.com/business/india-us-interim-trade-deal-could-boost-aerospace-auto-supply-chain-ambitions-4255752",
+   "kilde": "GDELT",
+   "domene": "deccanherald.com",
+   "publisert": "2026-12-16T00:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "The More Israel Controls Gaza, the Stronger Hamas Becomes",
+   "url": "https://www.haaretz.com/opinion/2026-12-16/ty-article-opinion/.premium/the-more-israel-controls-gaza-the-stronger-hamas-becomes/000001a2-7ad1-de8a-abe2-7ad101e90000",
+   "kilde": "GDELT",
+   "domene": "haaretz.com",
+   "publisert": "2026-12-16T00:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Missouri state of emergency issued to defend against cyberattacks",
+   "url": "https://www.kmbc.com/article/missouri-state-emergency-declared-cyberattacks/74712311",
+   "kilde": "GDELT",
+   "domene": "kmbc.com",
+   "publisert": "2026-12-16T00:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Iran raps US envoy for threatening Hezbollah, its supporters and meddling in Lebanon's internal affairs",
+   "url": "https://www.presstv.co.uk/Detail/2026/12/15/783287/iran-raps-us-envoy-for-threatening-hezbollah-its-supporters-and-meddling-in-lebanons-internal-affair",
+   "kilde": "GDELT",
+   "domene": "presstv.co.uk",
+   "publisert": "2026-12-16T00:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "No Time to Lose: The China Trade Truce, Rare Earths, and AI",
+   "url": "https://www.theepochtimes.com/opinion/no-time-to-lose-the-china-trade-truce-rare-earths-and-ai-6137045",
+   "kilde": "GDELT",
+   "domene": "theepochtimes.com",
+   "publisert": "2026-12-16T00:00:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Winter scenery at Baltic Sea's coastline",
+   "url": "http://www.bignewsnetwork.com/news/279506201/winter-scenery-at-baltic-sea-coastline",
+   "kilde": "GDELT",
+   "domene": "bignewsnetwork.com",
+   "publisert": "2026-12-15T23:45:00Z",
+   "tema": "nordic_arctic",
+   "temaer": [
+    "nordic_arctic"
+   ],
+   "matchede_ord": [
+    "baltic sea"
+   ]
+  },
+  {
+   "tittel": "India eyes Canada for increased crude diversification as trade deal set to deepen energy ties",
+   "url": "https://www.hellenicshippingnews.com/india-eyes-canada-for-increased-crude-diversification-as-trade-deal-set-to-deepen-energy-ties/",
+   "kilde": "GDELT",
+   "domene": "hellenicshippingnews.com",
+   "publisert": "2026-12-15T23:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "US signs trade deals with Vietnam and India at G20",
+   "url": "https://www.myjoyonline.com/us-signs-trade-deals-with-vietnam-and-india-at-g20/",
+   "kilde": "GDELT",
+   "domene": "myjoyonline.com",
+   "publisert": "2026-12-15T23:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
   {
    "tittel": "Congress wanted free trade deal with China: Piyush Goyal attacks Rahul Gandhi's criticism of India-US deal",
    "url": "http://www.arabherald.com/news/279504713/congress-wanted-free-trade-deal-with-china-piyush-goyal-attacks-rahul-gandhi-criticism-of-india-us-deal",
@@ -134,36 +847,6 @@
    ]
   },
   {
-   "tittel": "'PM was all set to commit India to RCEP': Congress counters Piyush Goyal over China trade deal charge",
-   "url": "https://timesofindia.indiatimes.com/india/pm-was-all-set-to-commit-india-to-rcep-congress-counters-piyush-goyal-over-china-trade-deal-charge/articleshow/136753587.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Putin Ukraine Peace Deal: Putin tells G20 Russia is ready for Ukraine peace deal; Europe says he can end war today",
-   "url": "https://timesofindia.indiatimes.com/world/europe/putin-tells-g20-russia-is-ready-for-ukraine-peace-deal-europe-says-he-can-end-war-today/articleshow/136752460.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia",
-    "putin"
-   ]
-  },
-  {
    "tittel": "Oil little changed on surplus concerns, even as Saudi Arabia cuts output",
    "url": "https://tribune.com.pk/story/2645691/oil-little-changed-on-surplus-concerns-even-as-saudi-arabia-cuts-output",
    "kilde": "GDELT",
@@ -175,110 +858,6 @@
    ],
    "matchede_ord": [
     "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Ukraine, Russia to hold largest-ever prisoner swap over next two days",
-   "url": "https://whbl.com/2026/12/15/ukraine-russia-to-hold-largest-ever-prisoner-swap-over-next-two-days/",
-   "kilde": "GDELT",
-   "domene": "whbl.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Putin shakes G20 in Miami: Zelensky is illegitimate, Donbass belongs to Russia, and Burnham sparks clash",
-   "url": "https://www.bankingnews.gr/diethni/articles/917166/putin-shakes-g20-in-miami-zelensky-is-illegitimate-donbass-belongs-to-russia-and-burnham-sparks-clash",
-   "kilde": "GDELT",
-   "domene": "bankingnews.gr",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "russia",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "India US trade deal: How OYO's nearly 2,200 American hotels could benefit from deeper trade ties",
-   "url": "https://www.businesstoday.in/latest/corporate/story/india-us-trade-deal-how-oyos-nearly-2200-american-hotels-could-benefit-from-deeper-trade-ties-573443-2026-12-15",
-   "kilde": "GDELT",
-   "domene": "businesstoday.in",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "'Pivotal moment': Kumar Mangalam Birla says India US trade deal will boost India's global competitiveness",
-   "url": "https://www.businesstoday.in/latest/economy/story/pivotal-moment-kumar-mangalam-birla-says-india-us-trade-deal-will-boost-indias-global-competitiveness-573445-2026-12-15",
-   "kilde": "GDELT",
-   "domene": "businesstoday.in",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Putin tells G-20 Russia open to Ukraine peace amid European outcry",
-   "url": "https://www.dailysabah.com/world/americas/putin-tells-g-20-russia-open-to-ukraine-peace-amid-european-outcry",
-   "kilde": "GDELT",
-   "domene": "dailysabah.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "India, US announce interim trade deal",
-   "url": "https://www.forbesindia.com/business/geopolitics/india-us-announce-interim-trade-deal-article/3001623",
-   "kilde": "GDELT",
-   "domene": "forbesindia.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Western Leaders Press Putin To End Ukraine War At Trump-hosted G20",
-   "url": "https://www.i24news.tv/en/news/international/artc-western-leaders-press-putin-to-end-ukraine-war-at-trump-hosted-g20",
-   "kilde": "GDELT",
-   "domene": "i24news.tv",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "putin"
    ]
   },
   {
@@ -296,223 +875,6 @@
    ]
   },
   {
-   "tittel": "Millions No More: Russian Regions Slash Bonuses for Ukraine War Recruits",
-   "url": "https://www.kyivpost.com/post/92985",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Rupee may trade at Rs 91.50-93.50 in December as US trade deal, softer oil and FPI inflows support recovery",
-   "url": "https://www.moneycontrol.com/news/business/banks/rupee-may-trade-at-rs-91-50-93-50-in-december-as-us-trade-deal-softer-oil-and-fpi-inflows-support-recovery-14104429.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Moneycontrol Pro Panorama | A year of trade deals",
-   "url": "https://www.moneycontrol.com/news/business/economy/moneycontrol-pro-panorama-a-year-of-trade-deals-14104271.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Textile exporters see US orders returning as interim trade deal ends tariff uncertainty",
-   "url": "https://www.moneycontrol.com/news/business/textile-exporters-see-us-orders-returning-as-interim-trade-deal-ends-tariff-uncertainty-14104215.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal",
-    "tariff"
-   ]
-  },
-  {
-   "tittel": "'If the gentleman does not understand...': Piyush Goyal hits back at Rahul Gandhi over allegations on India-US interim trade deal",
-   "url": "https://www.moneycontrol.com/news/india/if-the-gentleman-does-not-understand-piyush-goyal-hits-back-at-rahul-gandhi-over-allegations-on-india-us-interim-trade-deal-14104397.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "India-US trade deal: Seafood exporters welcome tariff certainty, seek clarity on advantageous duties",
-   "url": "https://www.moneycontrol.com/news/trade/india-us/india-us-trade-deal-seafood-exporters-welcome-tariff-certainty-seek-clarity-on-advantageous-duties-14104396.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal",
-    "tariff"
-   ]
-  },
-  {
-   "tittel": "India-US interim trade deal's focus on chips, data centre equipment could bolster domestic AI push: Nasscom",
-   "url": "https://www.moneycontrol.com/technology/india-us-interim-trade-deal-s-focus-on-chips-data-centre-equipment-could-bolster-domestic-ai-push-nasscom-article-14104430.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Russia, Ukraine set for largest POW exchange since war began, Russian delegation arrives in Belarus",
-   "url": "https://www.moneycontrol.com/world/russia-ukraine-set-for-largest-pow-exchange-since-war-began-russian-delegation-arrives-in-belarus-article-14104385.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "India-US trade deal protects India's apple growers: Piyush Goyal",
-   "url": "https://www.prokerala.com/news/articles/a1849191.html",
-   "kilde": "GDELT",
-   "domene": "prokerala.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "'Complete ignorance, lack of understanding': Piyush Goyal hits back at Rahul Gandhi over India-US trade deal(IANS Exclusive)",
-   "url": "https://www.prokerala.com/news/articles/a1849197.html",
-   "kilde": "GDELT",
-   "domene": "prokerala.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "India-US trade deal marks major milestone for farmers, MSMEs and youths, says CM Fadnavis",
-   "url": "https://www.prokerala.com/news/articles/a1849199.html",
-   "kilde": "GDELT",
-   "domene": "prokerala.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "'Only the headline, not fine print': Congress poses four 'fundamental' questions on Indo-US trade deal",
-   "url": "https://www.prokerala.com/news/articles/a1849208.html",
-   "kilde": "GDELT",
-   "domene": "prokerala.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "'Need somebody who's not arrogant': Piyush Goyal on debating trade deal with Rahul Gandhi(IANS Exclusive)",
-   "url": "https://www.prokerala.com/news/articles/a1849210.html",
-   "kilde": "GDELT",
-   "domene": "prokerala.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Russia announces 3 holiday ceasefires in Ukraine if Kyiv agrees",
-   "url": "https://www.times-standard.com/2026/12/14/russia-holiday-ceasefires-ukraine/",
-   "kilde": "GDELT",
-   "domene": "times-standard.com",
-   "publisert": "2026-12-15T10:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Putin tells the G20 that Russia is open to peace with Ukraine, but European leaders hit back hard",
-   "url": "http://www.goskagit.com/news/nation/putin-tells-the-g20-that-russia-is-open-to-peace-with-ukraine-but-european-leaders/article_66c87ec4-8baf-5b7d-a825-99b16e66413a.html",
-   "kilde": "GDELT",
-   "domene": "goskagit.com",
-   "publisert": "2026-12-15T10:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia",
-    "putin"
-   ]
-  },
-  {
    "tittel": "Ecuador declares 60-day state of emergency in 7 provinces",
    "url": "http://www.venezuelastar.com/news/279504384/ecuador-declares-60-day-state-of-emergency-in-7-provinces",
    "kilde": "GDELT",
@@ -524,82 +886,6 @@
    ],
    "matchede_ord": [
     "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Trump criticizes Ukraine and defends Putin at G20 summit opening",
-   "url": "https://bnn-news.com/world/trump-criticizes-ukraine-and-defends-putin-at-g20-summit-opening-jpqhtn5",
-   "kilde": "GDELT",
-   "domene": "bnn-news.com",
-   "publisert": "2026-12-15T10:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "\"There is no winner,\" Putin offered a choice - Something terrible is coming in 3 days to Ukraine",
-   "url": "https://www.bankingnews.gr/diethni/articles/917156/there-is-no-winner-putin-offered-a-choice-something-terrible-is-coming-in-3-days-to-ukraine-dirty-game-by-the-netherlands",
-   "kilde": "GDELT",
-   "domene": "bankingnews.gr",
-   "publisert": "2026-12-15T10:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Does Britain still back Ukraine joining NATO? Burnham faces questions after saying Russia should not fear 'strategic defeat'",
-   "url": "https://www.dailymail.com/news/article-16370405/Does-Britain-Ukraine-joining-NATO-Burnham-Russia.html",
-   "kilde": "GDELT",
-   "domene": "dailymail.com",
-   "publisert": "2026-12-15T10:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia",
-    "nato"
-   ]
-  },
-  {
-   "tittel": "Russian delegation arrives in Belarus to exchange prisoners of war with Ukraine",
-   "url": "https://www.newindianexpress.com/world/2026/Dec/15/russian-delegation-arrives-in-belarus-to-exchange-prisoners-of-war-with-ukraine",
-   "kilde": "GDELT",
-   "domene": "newindianexpress.com",
-   "publisert": "2026-12-15T10:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Baba Vanga's Putin prediction: Will Russia get a new leader in 2027?",
-   "url": "https://www.thenews.com.pk/latest/1427775-baba-vangas-putin-prediction-will-russia-get-a-new-leader-in-2027",
-   "kilde": "GDELT",
-   "domene": "thenews.com.pk",
-   "publisert": "2026-12-15T10:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "putin"
    ]
   },
   {
@@ -661,67 +947,6 @@
    ]
   },
   {
-   "tittel": "'Russia is ready for peace talks': Putin tells G20",
-   "url": "https://thesun.ng/russia-is-ready-for-peace-talks-putin-tells-g20/",
-   "kilde": "GDELT",
-   "domene": "thesun.ng",
-   "publisert": "2026-12-15T09:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Putin's puppet lashes out at Andy Burnham as he confronts Russia - 'utterly incoherent'",
-   "url": "https://www.aol.co.uk/articles/putins-puppet-lashes-andy-burnham-085000000.html",
-   "kilde": "GDELT",
-   "domene": "aol.co.uk",
-   "publisert": "2026-12-15T09:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "From Russia Ukraine war to trade deals: 5 big takeaways from Trump's G20 Summit in Florida",
-   "url": "https://www.businesstoday.in/world/us/story/from-russia-ukraine-war-to-trade-deals-5-big-takeaways-from-trumps-g20-summit-in-florida-573437-2026-12-15",
-   "kilde": "GDELT",
-   "domene": "businesstoday.in",
-   "publisert": "2026-12-15T09:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense",
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Trump says Turkey made a deal to get rid of Russian S-400 missile defenses",
-   "url": "https://www.defensenews.com/air/2026/12/15/trump-says-turkey-made-a-deal-to-get-rid-of-russian-s-400-missile-defenses/",
-   "kilde": "GDELT",
-   "domene": "defensenews.com",
-   "publisert": "2026-12-15T09:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "missile"
-   ]
-  },
-  {
    "tittel": "Saudi Arabia expected to host G20 summit in 2030",
    "url": "https://www.middle-east-online.com/en/saudi-arabia-expected-host-g20-summit-2030",
    "kilde": "GDELT",
@@ -733,36 +958,6 @@
    ],
    "matchede_ord": [
     "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "G20 Exposes Competing Approaches To Ending Russia's War In Ukraine",
-   "url": "http://www.europesun.com/news/279504522/g20-exposes-competing-approaches-to-ending-russia-war-in-ukraine",
-   "kilde": "GDELT",
-   "domene": "europesun.com",
-   "publisert": "2026-12-15T09:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Russian delegation arrives in Belarus for POW exchange with Ukraine",
-   "url": "http://www.wdtimes.com/news/national/russian-delegation-arrives-in-belarus-for-pow-exchange-with-ukraine/article_5cb5fef4-e227-55d0-aa09-dcb114684b47.html",
-   "kilde": "GDELT",
-   "domene": "wdtimes.com",
-   "publisert": "2026-12-15T09:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
    ]
   },
   {
@@ -1032,540 +1227,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "India expects first rare earth magnet plant to meet domestic industry demand in 3-4 years: H D Kumaraswamy",
-   "url": "http://www.indiagazette.com/news/279503474/india-expects-first-rare-earth-magnet-plant-to-meet-domestic-industry-demand-in-3-4-years-h-d-kumaraswamy",
-   "kilde": "GDELT",
-   "domene": "indiagazette.com",
-   "publisert": "2026-12-14T21:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Malawi opens major rare earths mine",
-   "url": "https://malawi24.com/2026/12/14/malawi-opens-major-rare-earths-mine/",
-   "kilde": "GDELT",
-   "domene": "malawi24.com",
-   "publisert": "2026-12-14T21:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Malawi launches rare-earth mine with hopes of economic boost: Kangankunde begins production",
-   "url": "https://www.nyasatimes.com/malawi-launches-rare-earth-mine-with-hopes-of-economic-boost-kangankunde-begins-production/",
-   "kilde": "GDELT",
-   "domene": "nyasatimes.com",
-   "publisert": "2026-12-14T21:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Trump-led Board of Peace, Israel to discuss Gaza force deployment",
-   "url": "https://article.wn.com/view/2026/12/14/Trumpled_Board_of_Peace_Israel_to_discuss_Gaza_force_deploym/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-12-14T21:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "State of emergency declared in Dare and Hyde after storms batter N.C. 12",
-   "url": "https://wlos.com/news/local/state-of-emergency-declared-in-dare-and-hyde-after-storms-batter-nc-12",
-   "kilde": "GDELT",
-   "domene": "wlos.com",
-   "publisert": "2026-12-14T21:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia finalises $24 billion deal with US to purchase 48 F-35 fighter jets",
-   "url": "https://www.hindustantimes.com/world-news/us-news/saudi-arabia-finalises-24-billion-deal-with-us-to-purchase-48-f-35-fighter-jets-101797279380692.html",
-   "kilde": "GDELT",
-   "domene": "hindustantimes.com",
-   "publisert": "2026-12-14T21:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Mining rare earth metals with Phoenix Tailings - NH Business Review",
-   "url": "https://www.nhbr.com/mining-rare-earth-metals-with-phoenix-tailings/",
-   "kilde": "GDELT",
-   "domene": "nhbr.com",
-   "publisert": "2026-12-14T21:15:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Canada's inflation cools as oil prices fall",
-   "url": "https://edmontonjournal.com/news/canada-inflation-cools-oil-prices-fall/",
-   "kilde": "GDELT",
-   "domene": "edmontonjournal.com",
-   "publisert": "2026-12-14T21:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
-   ]
-  },
-  {
-   "tittel": "From Nuclear Weapons to Renewable Energy: A Bipartisan Opportunity for the New US Congress",
-   "url": "https://www.pressenza.com/2026/12/from-nuclear-weapons-to-renewable-energy-a-bipartisan-opportunity-for-the-new-us-congress/",
-   "kilde": "GDELT",
-   "domene": "pressenza.com",
-   "publisert": "2026-12-14T21:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "G20 summit: Putin says Trump, Xi agreed nuclear war must never happen",
-   "url": "https://www.samaa.tv/2087362174-g20-summit-putin-says-trump-xi-agreed-nuclear-war-must-never-happen",
-   "kilde": "GDELT",
-   "domene": "samaa.tv",
-   "publisert": "2026-12-14T21:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear war"
-   ]
-  },
-  {
-   "tittel": "Saudi crown prince urges reopening of Strait of Hormuz at G20 summit",
-   "url": "https://www.samaa.tv/2087362175-saudi-crown-prince-urges-reopening-of-strait-of-hormuz-at-g20-summit",
-   "kilde": "GDELT",
-   "domene": "samaa.tv",
-   "publisert": "2026-12-14T21:00:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Global Oil Prices Rise After Hitting Four-Month Lows Last Week",
-   "url": "https://pakobserver.net/global-oil-prices-rise-after-hitting-four-month-lows-last-week/",
-   "kilde": "GDELT",
-   "domene": "pakobserver.net",
-   "publisert": "2026-12-14T20:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia cuts oil production amid regional tensions",
-   "url": "https://pakobserver.net/saudi-arabia-cuts-oil-production-amid-regional-tensions/",
-   "kilde": "GDELT",
-   "domene": "pakobserver.net",
-   "publisert": "2026-12-14T20:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "OPEC can deal with instability from conflict in Iran and Yemen: Al Ghais",
-   "url": "https://www.aljazeera.com/news/2026/12/14/opec-can-deal-with-instability-from-conflict-in-iran-and-yemen-al-ghais",
-   "kilde": "GDELT",
-   "domene": "aljazeera.com",
-   "publisert": "2026-12-14T20:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "opec"
-   ]
-  },
-  {
-   "tittel": "Why USA Rare Earth Stock Is in Free Fall Today",
-   "url": "https://www.fool.com/investing/2026/12/14/why-usa-rare-earth-stock-is-in-free-fall-today/?source=iedfolrf0000001",
-   "kilde": "GDELT",
-   "domene": "fool.com",
-   "publisert": "2026-12-14T20:45:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "IRGC Spokesman Mocks CENTCOM Over Denial of Ships Hitting Sea Mines in Strait of Hormuz",
-   "url": "https://www.islamicinvitationturkey.com/irgc-spokesman-mocks-centcom-over-denial-of-ships-hitting-sea-mines-in-strait-of-hormuz/",
-   "kilde": "GDELT",
-   "domene": "islamicinvitationturkey.com",
-   "publisert": "2026-12-14T20:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Israeli government approves extension of \"state of emergency in prisons\"",
-   "url": "https://english.wafa.ps/Pages/Details/177834",
-   "kilde": "GDELT",
-   "domene": "english.wafa.ps",
-   "publisert": "2026-12-14T20:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Opposition MPs Lodge International Complaint Against Speaker Wickramaratne Over No-Confidence Motion Obstruction",
-   "url": "https://www.lankanewspapers.com/2026/12/14/opposition-mps-lodge-international-complaint-against-speaker-wickramaratne-over-no-confidence-motion-obstruction",
-   "kilde": "GDELT",
-   "domene": "lankanewspapers.com",
-   "publisert": "2026-12-14T20:30:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "no-confidence"
-   ]
-  },
-  {
-   "tittel": "India's Midwest Energy to Boost Domestic Rare Earth Output",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Indias-Midwest-Energy-to-Boost-Domestic-Rare-Earth-Output.html",
-   "kilde": "GDELT",
-   "domene": "oilprice.com",
-   "publisert": "2026-12-14T20:00:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "'Most Challenging Decade Since The Second World War': PM Modi Calls For Human-Centric Growth At G20 Summit In Miami",
-   "url": "https://www.freepressjournal.in/world/most-challenging-decade-since-the-second-world-war-pm-modi-calls-for-human-centric-growth-at-g20-summit-in-miami",
-   "kilde": "GDELT",
-   "domene": "freepressjournal.in",
-   "publisert": "2026-12-14T19:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "world war"
-   ]
-  },
-  {
-   "tittel": "Gold price can fall further on back of US Fed rate hikes – Former MIIF CEO warns – Ghanamma.com",
-   "url": "https://www.ghanamma.com/2026/12/14/gold-price-can-fall-further-on-back-of-us-fed-rate-hikes-former-miif-ceo-warns/",
-   "kilde": "GDELT",
-   "domene": "ghanamma.com",
-   "publisert": "2026-12-14T19:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "State of Emergency declared: Pukapuka-Nassau residents move to cyclone shelters",
-   "url": "https://www.cookislandsnews.com/internal/national/outer-islands/weather/state-of-emergency-declared-pukapuka-nassau-residents-move-to-cyclone-shelters/",
-   "kilde": "GDELT",
-   "domene": "cookislandsnews.com",
-   "publisert": "2026-12-14T19:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Two Indian sailors missing after vessel attacked in Strait of Hormuz",
-   "url": "http://www.sierraleonetimes.com/news/279503348/two-indian-sailors-missing-after-vessel-attacked-in-strait-of-hormuz",
-   "kilde": "GDELT",
-   "domene": "sierraleonetimes.com",
-   "publisert": "2026-12-14T19:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Saudi crown prince calls for restoring freedom of navigation through Strait of Hormuz at G20 summit",
-   "url": "https://aa.com.tr/en/politics/saudi-crown-prince-calls-for-restoring-freedom-of-navigation-through-strait-of-hormuz-at-g20-summit/4158798",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-14T19:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "U.S.-Iran fighting intensifies in Strait of Hormuz",
-   "url": "https://theweek.com/politics/u-s-iran-fighting-intensifies-in-strait-of-hormuz",
-   "kilde": "GDELT",
-   "domene": "theweek.com",
-   "publisert": "2026-12-14T19:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "India opens first commercial-scale rare earth magnet plant - World",
-   "url": "https://www.dawn.com/news/2051205/india-opens-first-commercial-scale-rare-earth-magnet-plant",
-   "kilde": "GDELT",
-   "domene": "dawn.com",
-   "publisert": "2026-12-14T19:15:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "French PM survives new no-confidence votes in budget marathon – Ghanamma.com",
-   "url": "https://www.ghanamma.com/2026/12/14/french-pm-survives-new-no-confidence-votes-in-budget-marathon/",
-   "kilde": "GDELT",
-   "domene": "ghanamma.com",
-   "publisert": "2026-12-14T19:15:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "no-confidence"
-   ]
-  },
-  {
-   "tittel": "Gold price can fall further on back of US Fed rate hikes – Former MIIF CEO warns",
-   "url": "https://www.myjoyonline.com/gold-price-can-fall-further-on-back-of-us-fed-rate-hikes-former-miif-ceo-warns/",
-   "kilde": "GDELT",
-   "domene": "myjoyonline.com",
-   "publisert": "2026-12-14T19:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Donald Trump tells G20 leaders US will not allow Iran to obtain nuclear weapon",
-   "url": "http://www.jpost.com/international/article-918180",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-12-14T19:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "Our View: Rural veterinary shortage is a hidden food crisis",
-   "url": "http://www.leadertelegram.com/opinion/editorials/our-view-rural-veterinary-shortage-is-a-hidden-food-crisis/article_7e3f5f76-64df-4ad9-a96e-396c3b24cc05.html",
-   "kilde": "GDELT",
-   "domene": "leadertelegram.com",
-   "publisert": "2026-12-14T19:00:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "food crisis"
-   ]
-  },
-  {
-   "tittel": "Gold price falls on dollar strength, higher energy prices stir hawkish Fed bets",
-   "url": "https://www.mining.com/web/gold-price-falls-on-dollar-strength-higher-energy-prices-stir-hawkish-fed-bets/",
-   "kilde": "GDELT",
-   "domene": "mining.com",
-   "publisert": "2026-12-14T19:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Midwest Energy plans to add 5,000 tons of rare earth magnet capacity by 2029",
-   "url": "https://www.mining.com/web/midwest-energy-plans-to-add-5000-tons-of-rare-earth-magnet-capacity-by-2029/",
-   "kilde": "GDELT",
-   "domene": "mining.com",
-   "publisert": "2026-12-14T19:00:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "NUCLEAR WARNING: President Trump Vows Iran Will Never Have Nuclear Weapon, Calls Them \"Too Big, Too Destructive\" – The Yeshiva World",
-   "url": "https://www.theyeshivaworld.com/news/liveblogs/live-blog/2636830/nuclear-warning-president-trump-vows-iran-will-never-have-nuclear-weapon-calls-them-too-big-too-destructive.html",
-   "kilde": "GDELT",
-   "domene": "theyeshivaworld.com",
-   "publisert": "2026-12-14T19:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "We hope for fair and lasting peace in Black Sea region as soon as possible (PM Niculescu)",
-   "url": "https://www.stiripesurse.ro/we-hope-for-fair-and-lasting-peace-in-black-sea-region-as-soon-as-possible-pm-niculescu_3944644",
-   "kilde": "GDELT",
-   "domene": "stiripesurse.ro",
-   "publisert": "2026-12-14T18:45:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "Midwest Energy sets up rare earth permanent magnet manufacturing facility in Hyderabad",
-   "url": "https://www.thehindubusinessline.com/companies/midwest-energysets-up-rare-earth-permanent-magnet-manufacturing-facility-in-hyderabad/article71813539.ece",
-   "kilde": "GDELT",
-   "domene": "thehindubusinessline.com",
-   "publisert": "2026-12-14T18:45:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Midwest Energy Inaugurates Rare Earth Permanent Magnet Manufacturing Facility in Hyderabad",
-   "url": "https://www.equitybulls.com/news/380636/midwest-energy-inaugurates-rare-earth-permanent-magnet",
-   "kilde": "GDELT",
-   "domene": "equitybulls.com",
-   "publisert": "2026-12-14T18:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "MCX gold prices in India fall for third day, down  ₹2,000 per 10 grams. Is  ₹1.23 lakh the next crucial support?",
-   "url": "https://www.livemint.com/market/commodities/mcx-gold-prices-in-india-fall-for-third-day-down-rs-2-000-per-10-grams-is-rs-1-23-lakh-the-next-crucial-support-11797265282980.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2026-12-14T18:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Avalon pegs Nechalacho rare earths value at $2.4B",
-   "url": "https://www.northernminer.com/news/avalon-pegs-nechalacho-rare-earths-value-at-2-4b/1003903449/",
-   "kilde": "GDELT",
-   "domene": "northernminer.com",
-   "publisert": "2026-12-14T18:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
    ]
   },
   {
