@@ -1,54 +1,54 @@
 {
- "hentet": "2026-12-19T15:34:57+0100",
+ "hentet": "2026-12-19T19:45:08+0100",
  "dato": "2026-12-19",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (5600) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (5743) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
-  "Federal Reserve": "FAILED: 404 Client Error: Not Found for url: https://www.federalreserve.gov/feeds/press_all.xml",
+  "Federal Reserve": "ok (20)",
   "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 78
+   "antall": 82
   },
   {
    "tema": "conflict_defense",
-   "antall": 61
-  },
-  {
-   "tema": "tariffs_trade",
-   "antall": 24
+   "antall": 55
   },
   {
    "tema": "food_agri",
-   "antall": 13
+   "antall": 27
+  },
+  {
+   "tema": "tariffs_trade",
+   "antall": 21
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 12
+   "antall": 13
+  },
+  {
+   "tema": "elections_political",
+   "antall": 7
   },
   {
    "tema": "sentralbanker",
    "antall": 7
   },
   {
-   "tema": "elections_political",
-   "antall": 6
-  },
-  {
    "tema": "risk_off_haven",
-   "antall": 6
+   "antall": 5
   },
   {
    "tema": "rare_earths_semis",
-   "antall": 3
+   "antall": 2
   },
   {
    "tema": "sanctions_energy",
-   "antall": 3
+   "antall": 2
   },
   {
    "tema": "nordic_arctic",
@@ -56,6 +56,779 @@
   }
  ],
  "saker": [
+  {
+   "tittel": "Two Indian seafarers safe after Panama-flagged tanker targeted in drone attack in Black Sea: Sonowal",
+   "url": "http://www.britainnews.net/news/279513339/two-indian-seafarers-safe-after-panama-flagged-tanker-targeted-in-drone-attack-in-black-sea-sonowal",
+   "kilde": "GDELT",
+   "domene": "britainnews.net",
+   "publisert": "2026-12-19T18:45:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Air Defense: Ukraine Sends Russian Missiles to Peru",
+   "url": "http://www.strategypage.com/htmw/htada/articles/20261219103902.aspx",
+   "kilde": "GDELT",
+   "domene": "strategypage.com",
+   "publisert": "2026-12-19T18:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defense",
+    "ukraine",
+    "russian",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "2 more oil tankers rocked by explosions in eastern Strait of Hormuz: Iran",
+   "url": "https://aa.com.tr/en/middle-east/2-more-oil-tankers-rocked-by-explosions-in-eastern-strait-of-hormuz-iran/4164737",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-19T18:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "From genocide to trade: Is Israel selling Gaza's rubble to Europe?",
+   "url": "https://aa.com.tr/en/middle-east/from-genocide-to-trade-is-israel-selling-gaza-s-rubble-to-europe/4164732",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-19T18:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Houthis claim attacks on 3 power stations in southwestern Saudi Arabia",
+   "url": "https://aa.com.tr/en/middle-east/houthis-claim-attacks-on-3-power-stations-in-southwestern-saudi-arabia/4164681",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-19T18:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Romania Accuses Russia of Attacking Ships in the Black Sea - Jowhar News Leader",
+   "url": "https://jowhar.com/romania-accuses-russia-of-attacking-ships-in-the-black-sea/",
+   "kilde": "GDELT",
+   "domene": "jowhar.com",
+   "publisert": "2026-12-19T18:45:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Israeli military to remain in Gaza 'a very long time': Eisenkot",
+   "url": "https://kaieteurnewsonline.com/2026/12/19/israeli-military-to-remain-in-gaza-a-very-long-time-eisenkot/",
+   "kilde": "GDELT",
+   "domene": "kaieteurnewsonline.com",
+   "publisert": "2026-12-19T18:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Yemeni military strikes power stations, military camps in Saudi Arabia's Jizan region",
+   "url": "https://www.presstv.co.uk/Detail/2026/12/19/783573/yemeni-armed-forces-pound-3-power-stations-in-saudi-arabias-jizan-region",
+   "kilde": "GDELT",
+   "domene": "presstv.co.uk",
+   "publisert": "2026-12-19T18:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Two more violating oil tankers strike mines, catch fire in Strait of Hormuz: IRGC Navy",
+   "url": "https://www.presstv.co.uk/Detail/2026/12/19/783584/two-more-oil-tankers-violating-irans-regulations-suffer-explosions-in-strait-of-hormuz-irgc-navy",
+   "kilde": "GDELT",
+   "domene": "presstv.co.uk",
+   "publisert": "2026-12-19T18:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Romanian president blames Russia for drone attacks on 3 ships in Black Sea",
+   "url": "https://www.wral.com/news/ap/1f1bd-romanian-president-blames-russia-for-drone-attacks-against-3-ships-in-black-sea/",
+   "kilde": "GDELT",
+   "domene": "wral.com",
+   "publisert": "2026-12-19T18:45:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Romanian president blames Russia for drone attacks against 3 ships in Black Sea",
+   "url": "https://abcnews.com/International/wireStory/romanian-president-blames-russia-drone-attacks-3-ships-139059914",
+   "kilde": "GDELT",
+   "domene": "abcnews.com",
+   "publisert": "2026-12-19T18:30:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Romania's Nicusor Dan blames Russia for Black Sea drone strikes on ships",
+   "url": "https://www.foxnews.com/world/romanian-president-blames-russia-black-sea-drone-strikes-warns-wider-war-europe",
+   "kilde": "GDELT",
+   "domene": "foxnews.com",
+   "publisert": "2026-12-19T18:30:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Houthis say they hit power stations in Saudi Arabia's Jazan region",
+   "url": "https://www.jpost.com/middle-east/article-918696",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-12-19T18:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Israel to not leave Gaza anytime soon: Eisenkot",
+   "url": "https://www.taipeitimes.com/News/front/archives/2026/12/20/2003869777",
+   "kilde": "GDELT",
+   "domene": "taipeitimes.com",
+   "publisert": "2026-12-19T18:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Ukraine hits Crimea bridge to Russia",
+   "url": "https://www.taipeitimes.com/News/world/archives/2026/12/20/2003869797",
+   "kilde": "GDELT",
+   "domene": "taipeitimes.com",
+   "publisert": "2026-12-19T18:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "'A few days of peace': Zelensky puts Putin under pressure with extraordinary political offer - London Business News",
+   "url": "https://londonlovesbusiness.com/a-few-days-of-peace-zelensky-puts-putin-under-pressure-with-extraordinary-political-offer/",
+   "kilde": "GDELT",
+   "domene": "londonlovesbusiness.com",
+   "publisert": "2026-12-19T18:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Putin's military manoeuvres raise alarm over NATO's vulnerable Suwałki corridor - London Business News",
+   "url": "https://londonlovesbusiness.com/putins-military-manoeuvres-raise-alarm-over-natos-vulnerable-suwalki-corridor/",
+   "kilde": "GDELT",
+   "domene": "londonlovesbusiness.com",
+   "publisert": "2026-12-19T18:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "putin",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Ukraine advises Russians in Crimea to evacuate as Putin's Kerch Bridge damage raises alarm - London Business News",
+   "url": "https://londonlovesbusiness.com/ukraine-advises-russians-in-crimea-to-evacuate-as-putins-kerch-bridge-damage-raises-alarm/",
+   "kilde": "GDELT",
+   "domene": "londonlovesbusiness.com",
+   "publisert": "2026-12-19T18:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Israel kills several members of Gaza family in strike: hospital",
+   "url": "https://thebangladeshtoday.com/international/2026/12/19/40632",
+   "kilde": "GDELT",
+   "domene": "thebangladeshtoday.com",
+   "publisert": "2026-12-19T18:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israeli strike in Gaza kills 2",
+   "url": "https://www.bostonglobe.com/2026/12/19/business/israeli-strike-in-gaza/",
+   "kilde": "GDELT",
+   "domene": "bostonglobe.com",
+   "publisert": "2026-12-19T18:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Romania accuses Russia over Black Sea drone attacks on ships",
+   "url": "https://www.dw.com/en/romania-says-russia-is-targeting-ships-in-black-sea-drone-attacks/a-80266664",
+   "kilde": "GDELT",
+   "domene": "dw.com",
+   "publisert": "2026-12-19T18:15:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Israeli strikes kill 3 in Gaza as army reinforces troops in West Bank",
+   "url": "https://www.mercurynews.com/2026/12/19/israeli-strikes-kill-3-in-gaza-as-army-reinforces-troops-in-west-bank-and-other-mideast-news/",
+   "kilde": "GDELT",
+   "domene": "mercurynews.com",
+   "publisert": "2026-12-19T18:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "UAE strongly condemns Houthi group's targeting of power plant in Jazan region in Saudi Arabia",
+   "url": "http://www.kenyastar.com/news/279513188/uae-strongly-condemns-houthi-group-targeting-of-power-plant-in-jazan-region-in-saudi-arabia",
+   "kilde": "GDELT",
+   "domene": "kenyastar.com",
+   "publisert": "2026-12-19T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Yemen's Houthis claim second attack on power station, strikes on military camps in Saudi Arabia's Jazan",
+   "url": "http://www.kenyastar.com/news/279513412/yemen-houthis-claim-second-attack-on-power-station-strikes-on-military-camps-in-saudi-arabia-jazan",
+   "kilde": "GDELT",
+   "domene": "kenyastar.com",
+   "publisert": "2026-12-19T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Houthis claim strikes on military facilities and power plants in Saudi Arabia",
+   "url": "https://news.az/news/houthis-claim-strikes-on-military-facilities-and-power-plants-in-saudi-arabia",
+   "kilde": "GDELT",
+   "domene": "news.az",
+   "publisert": "2026-12-19T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Romania's president accuses Russia of Black Sea drone strikes on ships",
+   "url": "https://news.az/news/romania-s-president-accuses-russia-of-black-sea-drone-strikes-on-ships",
+   "kilde": "GDELT",
+   "domene": "news.az",
+   "publisert": "2026-12-19T18:00:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Russia claims it shot down 582 Ukrainian drones in 24 hours",
+   "url": "https://news.az/news/russia-claims-it-shot-down-582-ukrainian-drones-in-24-hours",
+   "kilde": "GDELT",
+   "domene": "news.az",
+   "publisert": "2026-12-19T18:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Arab states, regional bodies condemn Houthi attack on power station in Saudi Arabia",
+   "url": "https://sana.sy/en/middle-east/2369858/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2026-12-19T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Two oil tankers explode in Strait of Hormuz, Iran warns ships against using 'unauthorised' routes",
+   "url": "https://www.ibtimes.co.in/two-oil-tankers-explode-strait-hormuz-iran-warns-ships-against-using-unauthorised-routes-909288",
+   "kilde": "GDELT",
+   "domene": "ibtimes.co.in",
+   "publisert": "2026-12-19T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Four tankers on fire in Strait of Hormuz after explosions, Iran state media says",
+   "url": "https://www.irishtimes.com/world/middle-east/2026/12/19/four-tankers-on-fire-in-strait-of-hormuz-after-explosions-iran-state-media-says/",
+   "kilde": "GDELT",
+   "domene": "irishtimes.com",
+   "publisert": "2026-12-19T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Two Indians safely evacuated as Panama-flagged tanker attacked in Black Sea",
+   "url": "https://www.newindianexpress.com/india/2026/Dec/19/two-indians-safely-evacuated-as-panama-flagged-tanker-attacked-in-black-sea",
+   "kilde": "GDELT",
+   "domene": "newindianexpress.com",
+   "publisert": "2026-12-19T18:00:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Israeli strikes kill 3 in Gaza as army reinforces troops in West Bank, and other Mideast news",
+   "url": "http://www.dailyadvance.com/news/national/israeli-strikes-kill-3-in-gaza-as-army-reinforces-troops-in-west-bank-and-other/article_731238f5-38d2-5e55-83ab-e027d166c2f3.html",
+   "kilde": "GDELT",
+   "domene": "dailyadvance.com",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Russian drones struck three merchant ships in Black Sea, Romanian president says",
+   "url": "http://www.jpost.com/international/article-918697",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Yemen's Houthis say they hit power stations in Saudi Arabia's Jazan region",
+   "url": "https://arynews.tv/yemens-houthis-say-they-hit-power-stations-in-saudi-arabias-jazan-region",
+   "kilde": "GDELT",
+   "domene": "arynews.tv",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Romania shoots down drone over Black Sea",
+   "url": "https://en.apa.az/europe/romania-shoots-down-drone-over-black-sea-543261",
+   "kilde": "GDELT",
+   "domene": "en.apa.az",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy: Japan to provide Ukraine with additional $3.5 billion in financial aid",
+   "url": "https://en.apa.az/europe/zelenskyy-japan-to-provide-ukraine-with-additional-35-billion-in-financial-aid-543241",
+   "kilde": "GDELT",
+   "domene": "en.apa.az",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "DAN HODGES: Will he or won't he? Question of whether to call a snap election is more urgent than ever for Burnham",
+   "url": "https://www.dailymail.com/opinion/uk/article-16382177/DAN-HODGES-snap-election-urgent-Burnham.html",
+   "kilde": "GDELT",
+   "domene": "dailymail.com",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "snap election",
+    "election"
+   ]
+  },
+  {
+   "tittel": "Russia Attacks Mobile Air Defense Group in Zaporizhzhia With Auto-Homing Drone",
+   "url": "https://www.kyivpost.com/post/93452",
+   "kilde": "GDELT",
+   "domene": "kyivpost.com",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defense",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Ukraine Strikes Russian Shahed Drone Launch Base in Primorsko-Akhtarsk",
+   "url": "https://www.kyivpost.com/post/93464",
+   "kilde": "GDELT",
+   "domene": "kyivpost.com",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Concrete Over Coral: Antelope Reef and the Limits of Law in the South China Sea -By Baryanto, SH, LLM",
+   "url": "https://www.opinionnigeria.com/concrete-over-coral-antelope-reef-and-the-limits-of-law-in-the-south-china-sea-by-baryanto-sh-llm/",
+   "kilde": "GDELT",
+   "domene": "opinionnigeria.com",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "south china sea"
+   ]
+  },
+  {
+   "tittel": "ForMin Neculaescu: We must keep the Black Sea safe and open",
+   "url": "https://www.stiripesurse.ro/formin-neculaescu-we-must-keep-the-black-sea-safe-and-open_3946041",
+   "kilde": "GDELT",
+   "domene": "stiripesurse.ro",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Ministry of Foreign Affairs condemns attacks on commercial vessels in Black Sea: This is new, irresponsible escalation",
+   "url": "https://www.stiripesurse.ro/ministry-of-foreign-affairs-condemns-attacks-on-commercial-vessels-in-black-sea-this-is-new-irresponsible-escalation_3946026",
+   "kilde": "GDELT",
+   "domene": "stiripesurse.ro",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Nato fighter jets scrambled to shoot down drone in Romania as Putin accused of reckless new escalation over ship blitz",
+   "url": "https://www.the-sun.com/news/17467157/nato-jets-scrambled-after-drone-attack-putin-escalation/",
+   "kilde": "GDELT",
+   "domene": "the-sun.com",
+   "publisert": "2026-12-19T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "putin",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Romanian president blames Russia for drone strikes on ships in Black Sea",
+   "url": "https://cyprus-mail.com/2026/12/19/romanian-president-blames-russia-for-drone-strikes-on-ships-in-black-sea",
+   "kilde": "GDELT",
+   "domene": "cyprus-mail.com",
+   "publisert": "2026-12-19T17:30:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Oil Prices Surge as Risk Shifts from Production to Maritime Logistics",
+   "url": "https://pravdareport.com/news/business/177706-oil-prices-maritime-logistics-risk/",
+   "kilde": "GDELT",
+   "domene": "pravdareport.com",
+   "publisert": "2026-12-19T17:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Romanian President: There is no doubt that the drones attacking ships in Black Sea are Russian",
+   "url": "https://sofiaglobe.com/2026/12/19/romanian-president-there-is-no-doubt-that-the-drones-attacking-ships-in-black-sea-are-russian/",
+   "kilde": "GDELT",
+   "domene": "sofiaglobe.com",
+   "publisert": "2026-12-19T17:30:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Hormuz Crisis Triggered by Iran War Threatens Developing Economies With $57B Debt Bomb",
+   "url": "https://sputnikglobe.com/20261219/hormuz-crisis-triggered-by-iran-war-threatens-developing-economies-with-57b-debt-bomb-1125274960.html",
+   "kilde": "GDELT",
+   "domene": "sputnikglobe.com",
+   "publisert": "2026-12-19T17:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Russian stuff blowing up: Ukraine strikes Russian helicopter plant in Rostov",
+   "url": "https://www.dailykos.com/stories/2026/12/19/800144325/community/russian-stuff-blowing-up/",
+   "kilde": "GDELT",
+   "domene": "dailykos.com",
+   "publisert": "2026-12-19T17:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "All 15 Indian Nationals Safe: Shipping Minister On Oil Tanker Attack In Strait Of Hormuz",
+   "url": "https://idrw.org/all-15-indian-nationals-safe-shipping-minister-on-oil-tanker-attack-in-strait-of-hormuz/",
+   "kilde": "GDELT",
+   "domene": "idrw.org",
+   "publisert": "2026-12-19T17:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Drone Hits Panama-Flagged Tanker In Black Sea, Indian Seafarers Evacuated To Romania: Sonowal",
+   "url": "https://www.dailyexcelsior.com/drone-hits-panama-flagged-tanker-in-black-sea-indian-seafarers-evacuated-to-romania-sonowal/",
+   "kilde": "GDELT",
+   "domene": "dailyexcelsior.com",
+   "publisert": "2026-12-19T17:15:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Romania blames Russia after drones hit 3 Black Sea ships",
+   "url": "https://www.inquisitr.com/romania-blames-russia-black-sea-drone-strikes/",
+   "kilde": "GDELT",
+   "domene": "inquisitr.com",
+   "publisert": "2026-12-19T17:15:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Fire hits French defense giant Safran involved in Ukraine's Freyja missile shield",
+   "url": "https://www.bankingnews.gr/diethni/articles/918162/fire-hits-french-defense-giant-safran-involved-in-ukraines-freyja-missile-shield%20title=",
+   "kilde": "GDELT",
+   "domene": "bankingnews.gr",
+   "publisert": "2026-12-19T17:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "Russia lures SE Asian workers into Ukraine war with fake job offers",
+   "url": "https://www.dailysabah.com/world/asia-pacific/russia-lures-se-asian-workers-into-ukraine-war-with-fake-job-offers",
+   "kilde": "GDELT",
+   "domene": "dailysabah.com",
+   "publisert": "2026-12-19T17:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
   {
    "tittel": "Lakshadweep Faces Food Crisis as Cargo Restrictions Halt Essential Supplies",
    "url": "https://dailypioneer.com/india/cargo-curbs-trigger-food-shortage-in-lakshadweep-vessel-owners-plan-strike-from-monday",
@@ -85,53 +858,6 @@
    ]
   },
   {
-   "tittel": "2 Oil Tankers Explode In Strait Of Hormuz, Iran Warns Ships Against Using 'Unauthorised' Routes",
-   "url": "https://www.freepressjournal.in/world/2-oil-tankers-explode-in-strait-of-hormuz-iran-warns-ships-against-using-unauthorised-routes",
-   "kilde": "GDELT",
-   "domene": "freepressjournal.in",
-   "publisert": "2026-12-19T14:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Iran offers year-end amnesty to vessels that violated Strait of Hormuz rules",
-   "url": "https://www.presstv.co.uk/Detail/2026/12/19/783530/iran-offers-hormuz-transit-amnesty-while-maintaining-strict-control-over-strategic-waterway%20class=column-beyond-headlines-h-p",
-   "kilde": "GDELT",
-   "domene": "presstv.co.uk",
-   "publisert": "2026-12-19T14:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Two Palestinians killed in Israeli airstrike on home in central Gaza",
-   "url": "https://www.presstv.co.uk/Detail/2026/12/19/783544/two-palestinians-killed-in-israeli-airstrike-on-home-in-central-gaza",
-   "kilde": "GDELT",
-   "domene": "presstv.co.uk",
-   "publisert": "2026-12-19T14:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Letter: Why spend money on building more nuclear weapons?",
    "url": "https://www.sltrib.com/opinion/letters/2026/12/19/letter-why-spend-money-building/",
    "kilde": "GDELT",
@@ -143,50 +869,6 @@
    ],
    "matchede_ord": [
     "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "4 Palestinians killed by Israeli fire in Gaza, Hamas criticizes Eisenkot's remarks on ceasefire",
-   "url": "http://eng.chinamil.com.cn/2025xb/W/N/16506902.html",
-   "kilde": "GDELT",
-   "domene": "chinamil.com.cn",
-   "publisert": "2026-12-19T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Qatar strongly condemns Houthi Group attack on electrical load distribution station in Saudi Arabia's Jazan region",
-   "url": "http://thepeninsulaqatar.com/article/19/12/2026/qatar-strongly-condemns-houthi-group-attack-on-electrical-load-distribution-station-in-saudi-arabias-jazan-region",
-   "kilde": "GDELT",
-   "domene": "thepeninsulaqatar.com",
-   "publisert": "2026-12-19T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Israel kills three members of Gaza family in strike: hospital",
-   "url": "https://arynews.tv/israel-kills-several-members-gaza-family-strike-hospital",
-   "kilde": "GDELT",
-   "domene": "arynews.tv",
-   "publisert": "2026-12-19T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
    ]
   },
   {
@@ -219,36 +901,6 @@
    ]
   },
   {
-   "tittel": "London exhibition documents Israeli soldiers' boasting about Gaza's destruction through selfies",
-   "url": "https://english.wafa.ps/Pages/Details/177944",
-   "kilde": "GDELT",
-   "domene": "english.wafa.ps",
-   "publisert": "2026-12-19T14:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Nearly 74,933 Palestinians killed in Israel's genocidal war on Gaza",
-   "url": "https://english.wafa.ps/Pages/Details/177949",
-   "kilde": "GDELT",
-   "domene": "english.wafa.ps",
-   "publisert": "2026-12-19T14:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Arab News | Romania accuses Russia over Black Sea drone attacks on ships",
    "url": "https://www.arabnews.com/world/romania-accuses-russia-over-black-sea-drone-attacks-on-ships-3017074",
    "kilde": "GDELT",
@@ -275,21 +927,6 @@
    "matchede_ord": [
     "ukraine",
     "russia"
-   ]
-  },
-  {
-   "tittel": "Israeli strike kills 2 in Gaza as army ramps up forces in West Bank, and other Mideast news",
-   "url": "https://www.newsday.com/news/nation/ideast-d67718",
-   "kilde": "GDELT",
-   "domene": "newsday.com",
-   "publisert": "2026-12-19T14:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -338,20 +975,6 @@
    ]
   },
   {
-   "tittel": "Qatar condemns continued Houthi attacks on Saudi Arabia",
-   "url": "https://www.qatar-tribune.com/article/270487/latest-news/qatar-condemns-continued-houthi-attacks-on-saudi-arabia",
-   "kilde": "GDELT",
-   "domene": "qatar-tribune.com",
-   "publisert": "2026-12-19T13:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "Russian Families Say Police, Military Recruiters Abducting Men To Fight In Ukraine",
    "url": "https://www.rferl.org/a/russia-ukraine-war-military-recruitment-primorye-region/33920321.html",
    "kilde": "GDELT",
@@ -364,36 +987,6 @@
    "matchede_ord": [
     "ukraine",
     "russian"
-   ]
-  },
-  {
-   "tittel": "Iran says 2 tankers explode after hitting mines in Hormuz Strait-Xinhua",
-   "url": "https://english.news.cn/20261219/06a6cd78c0744d73ba7b101de75e9974/c.html",
-   "kilde": "GDELT",
-   "domene": "english.news.cn",
-   "publisert": "2026-12-19T13:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Eisenkot says Israel won't leave Gaza for 'foreseeable future'",
-   "url": "https://mobile.naharnet.com/stories/en/324534-eisenkot-says-israel-won-t-leave-gaza-for-foreseeable-future",
-   "kilde": "GDELT",
-   "domene": "naharnet.com",
-   "publisert": "2026-12-19T13:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
    ]
   },
   {
@@ -412,82 +1005,6 @@
    ]
   },
   {
-   "tittel": "One killed and seven injured after Russia hits central Ukraine with ballistic missiles and jet-powered drones",
-   "url": "https://www.euronews.com/2026/12/19/one-killed-and-seven-injured-after-russia-hits-central-ukraine-with-ballistic-missiles-and",
-   "kilde": "GDELT",
-   "domene": "euronews.com",
-   "publisert": "2026-12-19T13:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "missile",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Russian Artillery Kills Woman in Kherson, Drone Strike Injures Girl in Kharkiv",
-   "url": "https://www.kyivpost.com/post/93455",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2026-12-19T13:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "artillery",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Iran's expanding strikes threaten oil shipments as Hormuz security crisis deepens",
-   "url": "https://www.dailyexcelsior.com/irans-expanding-strikes-threaten-oil-shipments-as-hormuz-security-crisis-deepens/",
-   "kilde": "GDELT",
-   "domene": "dailyexcelsior.com",
-   "publisert": "2026-12-19T13:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Russian drones have turned this Ukrainian city into  a kill zone for its few remaining residents",
-   "url": "https://www.dailyexcelsior.com/russian-drones-have-turned-this-ukrainian-city-into-a-kill-zone-for-its-few-remaining-residents/",
-   "kilde": "GDELT",
-   "domene": "dailyexcelsior.com",
-   "publisert": "2026-12-19T13:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Russian occupiers change law in Ukrainian province to allow child marriage",
-   "url": "https://www.dailymail.com/news/article-16381859/Russian-occupiers-law-Ukrainian-province-child-marriage.html",
-   "kilde": "GDELT",
-   "domene": "dailymail.com",
-   "publisert": "2026-12-19T13:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russian"
-   ]
-  },
-  {
    "tittel": "A 'second chance': Infant safe haven group celebrates 500th baby box",
    "url": "https://www.ewtnnews.com/world/us/a-second-chance-infant-safe-haven-group-celebrates-500th-baby-box",
    "kilde": "GDELT",
@@ -499,36 +1016,6 @@
    ],
    "matchede_ord": [
     "safe haven"
-   ]
-  },
-  {
-   "tittel": "Six Palestinians killed in Gaza in 48 hours of Israeli attacks",
-   "url": "https://www.siasat.com/six-palestinians-killed-in-gaza-in-48-hours-of-israeli-attacks-3604365/",
-   "kilde": "GDELT",
-   "domene": "siasat.com",
-   "publisert": "2026-12-19T13:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Israeli strike kills 2 in Gaza, and other Mideast news",
-   "url": "https://www.wgauradio.com/news/world/israeli-strike-kills/JKFLX76Y7IYTTKXJDFPD4JVLMU/",
-   "kilde": "GDELT",
-   "domene": "wgauradio.com",
-   "publisert": "2026-12-19T13:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -546,21 +1033,6 @@
    ]
   },
   {
-   "tittel": "Japan to provide Ukraine with $3.5 bln in additional financial support via World Bank mechanisms – Zelenskyy",
-   "url": "https://en.interfax.com.ua/news/economic/1255069.html",
-   "kilde": "GDELT",
-   "domene": "interfax.com.ua",
-   "publisert": "2026-12-19T13:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine"
-   ]
-  },
-  {
    "tittel": "India's trade deals open new opportunities for textile sector, but cost reforms needed: Industry",
    "url": "https://ianslive.in/indias-trade-deals-open-new-opportunities-for-textile-sector-but-cost-reforms-needed-industry--20261219172108",
    "kilde": "GDELT",
@@ -572,64 +1044,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "Defending Europe: NATO, Russia, and the Rise of the Far Right",
-   "url": "https://time.com/article/2026/12/19/defending-europe-nato-russia-and-the-rise-of-the-far-right/",
-   "kilde": "GDELT",
-   "domene": "time.com",
-   "publisert": "2026-12-19T13:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "nato"
-   ]
-  },
-  {
-   "tittel": "Iran says two tankers explode after hitting mines in Hormuz Strait",
-   "url": "https://www.prokerala.com/news/articles/a1851060.html",
-   "kilde": "GDELT",
-   "domene": "prokerala.com",
-   "publisert": "2026-12-19T13:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Romania condemns latest drone attacks on commercial ships in its Black Sea waters",
-   "url": "https://sofiaglobe.com/2026/12/19/romania-condemns-latest-attacks-on-commercial-ships-in-black-sea/",
-   "kilde": "GDELT",
-   "domene": "sofiaglobe.com",
-   "publisert": "2026-12-19T12:45:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "UAE strongly condemns Houthi targeting of power plant in Saudi Arabia",
-   "url": "https://www.emirates247.com/uae/uae-strongly-condemns-houthi-targeting-of-power-plant-in-saudi-arabia/8984",
-   "kilde": "GDELT",
-   "domene": "emirates247.com",
-   "publisert": "2026-12-19T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -647,66 +1061,6 @@
    ]
   },
   {
-   "tittel": "Ukraine targets Crimea's Kerch Bridge again as Zelenskyy urges longer ceasefire",
-   "url": "https://www.wsbradio.com/news/world/ukraine-strikes/C7UU4YWMMU2BZJBRT2A527URNU/",
-   "kilde": "GDELT",
-   "domene": "wsbradio.com",
-   "publisert": "2026-12-19T12:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine"
-   ]
-  },
-  {
-   "tittel": "One killed, several injured in Russian attack on Ukraine's Cherkasy",
-   "url": "https://news.az/news/one-killed-several-injured-in-russian-attack-on-ukraine-s-cherkasy",
-   "kilde": "GDELT",
-   "domene": "news.az",
-   "publisert": "2026-12-19T08:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Ukraine forces reportedly target Russia's Ilsky oil refinery",
-   "url": "https://news.az/news/ukraine-forces-reportedly-target-russia-s-ilsky-oil-refinery",
-   "kilde": "GDELT",
-   "domene": "news.az",
-   "publisert": "2026-12-19T08:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Russian state-backed blockbuster glorifies tsar praised by Putin for war of conquest",
-   "url": "https://wtvbam.com/2026/12/19/russian-state-backed-blockbuster-glorifies-tsar-praised-by-putin-for-war-of-conquest/",
-   "kilde": "GDELT",
-   "domene": "wtvbam.com",
-   "publisert": "2026-12-19T08:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "putin"
-   ]
-  },
-  {
    "tittel": "How India's Trade Deals Hattrick Will Create $150 Billion Export Boom and 40 Lakh Jobs? Who Benefits the Most?",
    "url": "https://www.jagranjosh.com/general-knowledge/how-indias-trade-deals-hattrick-will-create-150-billion-export-boom-and-40-lakh-jobs-who-benefits-the-most-1820015008-1",
    "kilde": "GDELT",
@@ -721,36 +1075,6 @@
    ]
   },
   {
-   "tittel": "Russian drones have turned this Ukrainian city into a kill zone for its few remaining residents",
-   "url": "http://www.reflector.com/news/national/russian-drones-have-turned-this-ukrainian-city-into-a-kill-zone-for-its-few-remaining/article_c425efb1-a4bd-55a1-a615-9e4ea1d24c6a.html",
-   "kilde": "GDELT",
-   "domene": "reflector.com",
-   "publisert": "2026-12-19T08:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Russia warns of Nato war by 2030; sets six priorities, boosts nuclear and drone forces",
-   "url": "https://timesofindia.indiatimes.com/defence/international/russia-warns-of-nato-war-by-2030-sets-six-priorities-boosts-nuclear-and-drone-forces/articleshow/136871426.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-19T08:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "nato"
-   ]
-  },
-  {
    "tittel": "India's three trade deals to unlock USD 150 billion export opportunities, create 40 lakh jobs: CTI",
    "url": "http://www.bignewsnetwork.com/news/279512783/india-three-trade-deals-to-unlock-usd-150-billion-export-opportunities-create-40-lakh-jobs-cti",
    "kilde": "GDELT",
@@ -762,79 +1086,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "Danger alerts briefly issued in Saudi Arabia's Jazan, Najran provinces",
-   "url": "https://aa.com.tr/en/middle-east/danger-alerts-briefly-issued-in-saudi-arabia-s-jazan-najran-provinces/4164387",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-19T07:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Israeli airstrike kills Palestinian couple, daughter in central Gaza",
-   "url": "https://aa.com.tr/en/middle-east/israeli-airstrike-kills-palestinian-couple-daughter-in-central-gaza/4164386",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-19T07:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Russia, Ukraine overnight strikes kill 1, injure 16",
-   "url": "https://aa.com.tr/en/russia-ukraine-war/russia-ukraine-overnight-strikes-kill-1-injure-16/4164388",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-19T07:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Iran says two oil tankers caught fire after hitting naval mines in Hormuz Strait",
-   "url": "https://www.mid-day.com/news/world-news/article/iran-says-two-oil-tankers-caught-fire-after-hitting-naval-mines-in-strait-of-hormuz-23664711",
-   "kilde": "GDELT",
-   "domene": "mid-day.com",
-   "publisert": "2026-12-19T07:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Romanian authorities battle tanker fire in Black Sea",
-   "url": "https://cedarnews.net/newstasks/1304984/romanian-battle-tanker-authorities-fire-black-sea/",
-   "kilde": "GDELT",
-   "domene": "cedarnews.net",
-   "publisert": "2026-12-19T07:15:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
    ]
   },
   {
@@ -909,21 +1160,6 @@
    ]
   },
   {
-   "tittel": "Pakistan and seven partners call for safe shipping and Black Sea grain ceasefire",
-   "url": "https://www.pakistantimes.com/pakistan-r4-e4-berlin-statement-black-sea-grain-december-2026-20140/",
-   "kilde": "GDELT",
-   "domene": "pakistantimes.com",
-   "publisert": "2026-12-19T02:30:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea",
-    "grain"
-   ]
-  },
-  {
    "tittel": "Trump threatens to pull US troops from South Korea if no trade deal is reached",
    "url": "https://www.koreatimes.co.kr/southkorea/politics/20261219/trump-threatens-to-pull-us-troops-from-south-korea-if-no-trade-deal-is-reached",
    "kilde": "GDELT",
@@ -964,20 +1200,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "World News: Three Black Sea ships hit",
-   "url": "https://www.gdnonline.com:443/Details/1416278",
-   "kilde": "GDELT",
-   "domene": "gdnonline.com",
-   "publisert": "2026-12-19T01:00:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
    ]
   },
   {
@@ -1108,20 +1330,6 @@
    ]
   },
   {
-   "tittel": "Captain missing after tanker catches fire in Black Sea",
-   "url": "https://en.apa.az/europe/captain-missing-after-tanker-catches-fire-in-black-sea-543165",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-12-18T22:45:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
    "tittel": "Nvidia reportedly calls on customers to help comply with export controls",
    "url": "https://ktxs.com/news/nation-world/nvidia-reportedly-calls-on-customers-to-help-comply-with-export-controls-howard-lutnick-data-centers",
    "kilde": "GDELT",
@@ -1133,20 +1341,6 @@
    ],
    "matchede_ord": [
     "export control"
-   ]
-  },
-  {
-   "tittel": "Arab News | Three Black Sea ships struck by drones, Romania says",
-   "url": "https://www.arabnews.com/world/three-black-sea-ships-struck-by-drones-romania-says-3017012",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-12-18T22:45:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
    ]
   },
   {
@@ -1203,20 +1397,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "Three Black Sea ships struck by drones, Romania says",
-   "url": "https://www.internazionale.it/ultime-notizie-reuters/2026/12/18/romania-searching-for-missing-captain-of-cargo-ship",
-   "kilde": "GDELT",
-   "domene": "internazionale.it",
-   "publisert": "2026-12-18T22:00:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
    ]
   },
   {
@@ -1359,91 +1539,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "IMC Rare Earths Insights: Nearly Two Billion Tonnes and a Greater Understanding of What IMC Can Recover",
-   "url": "http://www.tennesseedaily.com/news/279511728/imc-rare-earths-insights-nearly-two-billion-tonnes-and-a-greater-understanding-of-what-imc-can-recover",
-   "kilde": "GDELT",
-   "domene": "tennesseedaily.com",
-   "publisert": "2026-12-18T18:15:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Ukrainian President: Holiday ceasefire should also cover Black Sea",
-   "url": "https://en.apa.az/europe/ukrainian-president-holiday-ceasefire-should-also-cover-black-sea-543135",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-12-18T18:15:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "3G Capital, Co-Founded by Billionaire Jorge Paulo Lemann, Tripled Its Taiwan Semiconductor Stake and Bought Amazon, Nu Holdings and Coupang",
-   "url": "https://www.aol.com/articles/3g-capital-co-founded-billionaire-173747000.html",
-   "kilde": "GDELT",
-   "domene": "aol.com",
-   "publisert": "2026-12-18T18:15:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "semiconductor",
-    "taiwan"
-   ]
-  },
-  {
-   "tittel": "Zelensky says he discussed peace efforts and Black Sea shipping with India's Modi",
-   "url": "https://www.independent.co.uk/news/world/europe/ukraine-zelensky-peace-india-modi-russia-black-sea-b3105020.html",
-   "kilde": "GDELT",
-   "domene": "independent.co.uk",
-   "publisert": "2026-12-18T18:15:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "European Parliament urges EU, Australia to support Taiwan Strait stability",
-   "url": "https://www.taipeitimes.com/News/taiwan/archives/2026/12/19/2003869743",
-   "kilde": "GDELT",
-   "domene": "taipeitimes.com",
-   "publisert": "2026-12-18T18:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "taiwan strait"
-   ]
-  },
-  {
-   "tittel": "Make 2027 the year Britain backs geothermal, says National Geothermal Centre amid 10-year plan and 26 percent price cap jump",
-   "url": "https://www.renewableenergymagazine.com/geothermal/make-2027-the-year-britain-backs-geothermal-20261218",
-   "kilde": "GDELT",
-   "domene": "renewableenergymagazine.com",
-   "publisert": "2026-12-18T17:45:00Z",
-   "tema": "sanctions_energy",
-   "temaer": [
-    "sanctions_energy"
-   ],
-   "matchede_ord": [
-    "price cap"
    ]
   },
   {
