@@ -1,34 +1,34 @@
 {
- "hentet": "2026-12-19T23:30:03+0100",
- "dato": "2026-12-19",
+ "hentet": "2026-12-20T02:23:29+0100",
+ "dato": "2026-12-20",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (4423) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (3864) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
-  "Federal Reserve": "FAILED: 404 Client Error: Not Found for url: https://www.federalreserve.gov/feeds/press_all.xml",
+  "Federal Reserve": "ok (20)",
   "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 80
+   "antall": 79
   },
   {
    "tema": "conflict_defense",
-   "antall": 50
+   "antall": 47
   },
   {
    "tema": "food_agri",
    "antall": 29
   },
   {
-   "tema": "tariffs_trade",
+   "tema": "shipping_chokepoints",
    "antall": 16
   },
   {
-   "tema": "shipping_chokepoints",
-   "antall": 15
+   "tema": "tariffs_trade",
+   "antall": 12
   },
   {
    "tema": "sentralbanker",
@@ -39,19 +39,260 @@
    "antall": 6
   },
   {
-   "tema": "elections_political",
-   "antall": 3
-  },
-  {
    "tema": "rare_earths_semis",
    "antall": 3
   },
   {
-   "tema": "sanctions_energy",
+   "tema": "elections_political",
    "antall": 2
   }
  ],
  "saker": [
+  {
+   "tittel": "Saudi strikes on Sanaa leave 10 dead as Houthis warn of attacks on Red Sea ports",
+   "url": "https://www.geo.tv/latest/695767-houthis-say-saudi-strikes-kill-10-in-sanaa-as-yemen-conflict-escalates",
+   "kilde": "GDELT",
+   "domene": "geo.tv",
+   "publisert": "2026-12-20T01:30:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "red sea",
+    "houthi"
+   ]
+  },
+  {
+   "tittel": "russian aggresion:  Romanian president blames Russia for drone attacks on ships in Black Sea",
+   "url": "https://www.theage.com.au/world/europe/romanian-f-16-shoots-down-russian-drone-over-black-sea-20261220-p61ns6.html",
+   "kilde": "GDELT",
+   "domene": "theage.com.au",
+   "publisert": "2026-12-20T01:30:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "State Department Proposes Lift on Export Controls for Certain Space-Related Tech",
+   "url": "https://www.theepochtimes.com/science/state-department-proposes-lift-on-export-controls-for-certain-space-related-tech-6139107",
+   "kilde": "GDELT",
+   "domene": "theepochtimes.com",
+   "publisert": "2026-12-20T01:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Ukraine: A Rival for Zelensky? Zaluzhny Resigns as Ambassador to London—Is He Challenging the President? • Vivere San Benedetto",
+   "url": "https://www.viveresanbenedetto.it/altrigiornali/7/235432-2026",
+   "kilde": "GDELT",
+   "domene": "viveresanbenedetto.it",
+   "publisert": "2026-12-20T01:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "Iraq Woos Big Oil. Will OPEC Crack?",
+   "url": "https://www.zerohedge.com/news/2026-12-19/iraq-woos-big-oil-will-opec-crack",
+   "kilde": "GDELT",
+   "domene": "zerohedge.com",
+   "publisert": "2026-12-20T01:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iraq",
+    "opec"
+   ]
+  },
+  {
+   "tittel": "Surat Diamond Industry expects major boost following India-US trade deal",
+   "url": "http://www.torontotelegraph.com/news/279504608/surat-diamond-industry-expects-major-boost-following-india-us-trade-deal",
+   "kilde": "GDELT",
+   "domene": "torontotelegraph.com",
+   "publisert": "2026-12-20T01:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Iran war live: Tehran warns US of 'greater' risks if fighting resumes | US-Israel war on Iran News",
+   "url": "https://www.aljazeera.com/news/liveblog/2026/12/20/iran-war-live-tehran-warns-us-of-greater-risks-if-fighting-resumes?update=5261508",
+   "kilde": "GDELT",
+   "domene": "aljazeera.com",
+   "publisert": "2026-12-20T01:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Romanian president blames Russia for drone attacks on 3 ships in Black Sea",
+   "url": "https://www.news4jax.com/news/2026/12/19/romanian-president-blames-russia-for-drone-attacks-on-3-ships-in-black-sea/",
+   "kilde": "GDELT",
+   "domene": "news4jax.com",
+   "publisert": "2026-12-20T01:15:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Russian shelling kills two in Ukraine's Zaporizhzhia, governor says",
+   "url": "https://whbl.com/2026/12/19/russian-shelling-kills-two-in-ukraines-zaporizhzhia-governor-says/",
+   "kilde": "GDELT",
+   "domene": "whbl.com",
+   "publisert": "2026-12-20T00:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "The Media Line: Houthis Claim Strikes on Military Camps and Power Stations in Saudi Arabia's Jazan Region",
+   "url": "https://ksevradio.com/the-media-line-houthis-claim-strikes-on-military-camps-and-power-stations-in-saudi-arabias-jazan-region/",
+   "kilde": "GDELT",
+   "domene": "ksevradio.com",
+   "publisert": "2026-12-20T00:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Romania accuses Russia of drones attacks on commercial ships in Black Sea",
+   "url": "https://www.cinaradio.com/2026/12/19/romania-accuses-russia-of-drones-attacks-on-commercial-ships-in-black-sea/",
+   "kilde": "GDELT",
+   "domene": "cinaradio.com",
+   "publisert": "2026-12-20T00:30:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Romania blames Russia for drone attacks against Black Sea vessels",
+   "url": "https://www.latimes.com/world-nation/story/2026-12-19/romania-blames-russia-for-drone-attacks-against-black-sea-vessels",
+   "kilde": "GDELT",
+   "domene": "latimes.com",
+   "publisert": "2026-12-20T00:15:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Edi Rama, Who Picked a Fight with Whom? Iran with Albania, or You with Iran on Israel's Behalf?",
+   "url": "http://fax.al/news/49367813/edi-rama-who-picked-a-fight-with-whom-iran-with-albania-or-you-with-iran-on-israel-s-behalf",
+   "kilde": "GDELT",
+   "domene": "fax.al",
+   "publisert": "2026-12-19T23:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "US chip export controls need multiple safeguards, CSIS director says",
+   "url": "https://econotimes.com/US-chip-export-controls-need-multiple-safeguards-CSIS-director-says-1788155",
+   "kilde": "GDELT",
+   "domene": "econotimes.com",
+   "publisert": "2026-12-19T23:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Need a Job?  The Panama Canal is Looking for Workers: These are the Open Positions and Jobs it Needs to Fill.",
+   "url": "https://newsroompanama.com/2026/12/19/need-a-job-the-panama-canal-is-looking-for-workers-these-are-the-open-positions-and-jobs-it-needs-to-fill/",
+   "kilde": "GDELT",
+   "domene": "newsroompanama.com",
+   "publisert": "2026-12-19T23:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "panama canal"
+   ]
+  },
+  {
+   "tittel": "Is Taiwan Semiconductor Stock a Buy After It Picked Texas for a New Chip Plant?",
+   "url": "https://www.fool.com/investing/2026/12/19/is-taiwan-semiconductor-stock-a-buy-after-it-picked-texas-for-a-new-chip-plant/",
+   "kilde": "GDELT",
+   "domene": "fool.com",
+   "publisert": "2026-12-19T23:45:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "semiconductor",
+    "taiwan"
+   ]
+  },
+  {
+   "tittel": "Ethiopia's Red Sea Ambitions: Dr. AZ Habtewold on Regional Tensions – Ethiopian News, Politics & In-Depth Analysis",
+   "url": "https://zehabesha.com/ethiopias-red-sea-ambitions-dr-az-habtewold-on-regional-tensions/",
+   "kilde": "GDELT",
+   "domene": "zehabesha.com",
+   "publisert": "2026-12-19T23:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "red sea"
+   ]
+  },
   {
    "tittel": "India's trade deals with US, EU and Canada could boost labour-intensive sectors: CII Odisha Vice Chairman",
    "url": "http://www.kenyastar.com/news/279513598/india-trade-deals-with-us-eu-and-canada-could-boost-labour-intensive-sectors-cii-odisha-vice-chairman",
@@ -263,20 +504,6 @@
    ]
   },
   {
-   "tittel": "Romanian president blames Russia for drone attacks on 3 ships in Black Sea",
-   "url": "https://www.wsls.com/news/2026/12/19/romanian-president-blames-russia-for-drone-attacks-on-3-ships-in-black-sea/",
-   "kilde": "GDELT",
-   "domene": "wsls.com",
-   "publisert": "2026-12-19T21:45:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
    "tittel": "NATO specialists are directly involved in planning strikes on Russian targets....",
    "url": "https://yourdemocracy.net/drupal/node/62274",
    "kilde": "GDELT",
@@ -406,21 +633,6 @@
    "matchede_ord": [
     "russia",
     "nato"
-   ]
-  },
-  {
-   "tittel": "Is Taiwan Semiconductor Stock a Buy After It Picked Texas for a New Chip Plant?",
-   "url": "https://www.aol.com/articles/taiwan-semiconductor-stock-buy-picked-203302000.html",
-   "kilde": "GDELT",
-   "domene": "aol.com",
-   "publisert": "2026-12-19T21:15:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "semiconductor",
-    "taiwan"
    ]
   },
   {
@@ -627,51 +839,6 @@
    ]
   },
   {
-   "tittel": "2 more oil tankers rocked by explosions in eastern Strait of Hormuz: Iran",
-   "url": "https://aa.com.tr/en/middle-east/2-more-oil-tankers-rocked-by-explosions-in-eastern-strait-of-hormuz-iran/4164737",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-19T18:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "From genocide to trade: Is Israel selling Gaza's rubble to Europe?",
-   "url": "https://aa.com.tr/en/middle-east/from-genocide-to-trade-is-israel-selling-gaza-s-rubble-to-europe/4164732",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-19T18:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Houthis claim attacks on 3 power stations in southwestern Saudi Arabia",
-   "url": "https://aa.com.tr/en/middle-east/houthis-claim-attacks-on-3-power-stations-in-southwestern-saudi-arabia/4164681",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-19T18:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "Romania Accuses Russia of Attacking Ships in the Black Sea - Jowhar News Leader",
    "url": "https://jowhar.com/romania-accuses-russia-of-attacking-ships-in-the-black-sea/",
    "kilde": "GDELT",
@@ -683,21 +850,6 @@
    ],
    "matchede_ord": [
     "black sea"
-   ]
-  },
-  {
-   "tittel": "Israeli military to remain in Gaza 'a very long time': Eisenkot",
-   "url": "https://kaieteurnewsonline.com/2026/12/19/israeli-military-to-remain-in-gaza-a-very-long-time-eisenkot/",
-   "kilde": "GDELT",
-   "domene": "kaieteurnewsonline.com",
-   "publisert": "2026-12-19T18:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -977,21 +1129,6 @@
    ]
   },
   {
-   "tittel": "Nato fighter jets scrambled to shoot down drone in Romania as Putin accused of reckless new escalation over ship blitz",
-   "url": "https://www.the-sun.com/news/17467157/nato-jets-scrambled-after-drone-attack-putin-escalation/",
-   "kilde": "GDELT",
-   "domene": "the-sun.com",
-   "publisert": "2026-12-19T17:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "putin",
-    "nato"
-   ]
-  },
-  {
    "tittel": "Romanian president blames Russia for drone strikes on ships in Black Sea",
    "url": "https://cyprus-mail.com/2026/12/19/romanian-president-blames-russia-for-drone-strikes-on-ships-in-black-sea",
    "kilde": "GDELT",
@@ -1020,21 +1157,6 @@
    ]
   },
   {
-   "tittel": "Russian stuff blowing up: Ukraine strikes Russian helicopter plant in Rostov",
-   "url": "https://www.dailykos.com/stories/2026/12/19/800144325/community/russian-stuff-blowing-up/",
-   "kilde": "GDELT",
-   "domene": "dailykos.com",
-   "publisert": "2026-12-19T17:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
    "tittel": "All 15 Indian Nationals Safe: Shipping Minister On Oil Tanker Attack In Strait Of Hormuz",
    "url": "https://idrw.org/all-15-indian-nationals-safe-shipping-minister-on-oil-tanker-attack-in-strait-of-hormuz/",
    "kilde": "GDELT",
@@ -1046,48 +1168,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Drone Hits Panama-Flagged Tanker In Black Sea, Indian Seafarers Evacuated To Romania: Sonowal",
-   "url": "https://www.dailyexcelsior.com/drone-hits-panama-flagged-tanker-in-black-sea-indian-seafarers-evacuated-to-romania-sonowal/",
-   "kilde": "GDELT",
-   "domene": "dailyexcelsior.com",
-   "publisert": "2026-12-19T17:15:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "Romania blames Russia after drones hit 3 Black Sea ships",
-   "url": "https://www.inquisitr.com/romania-blames-russia-black-sea-drone-strikes/",
-   "kilde": "GDELT",
-   "domene": "inquisitr.com",
-   "publisert": "2026-12-19T17:15:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "Lakshadweep Faces Food Crisis as Cargo Restrictions Halt Essential Supplies",
-   "url": "https://dailypioneer.com/india/cargo-curbs-trigger-food-shortage-in-lakshadweep-vessel-owners-plan-strike-from-monday",
-   "kilde": "GDELT",
-   "domene": "dailypioneer.com",
-   "publisert": "2026-12-19T14:30:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "food crisis"
    ]
   },
   {
@@ -1271,176 +1351,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "Trade deals with US, EU and Canada to give Indian exporters tariff edge over China: Goyal",
-   "url": "http://www.shanghaisun.com/news/279512148/trade-deals-with-us-eu-and-canada-to-give-indian-exporters-tariff-edge-over-china-goyal",
-   "kilde": "GDELT",
-   "domene": "shanghaisun.com",
-   "publisert": "2026-12-19T01:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal",
-    "tariff"
-   ]
-  },
-  {
-   "tittel": "'India's trade deals with Canada, US and EU grant preferential access to nearly half the world', says Piyush Goyal",
-   "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/latest-india-united-states-canada-eu-trade-deals-grant-preferential-access-to-nearly-half-the-world-says-piyush-goyal-import-tariffs-on-indian-goods/articleshow/136860263.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-19T01:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Competitive industry central to unlocking trade deals' potential",
-   "url": "https://www.hindustantimes.com/opinion/competitive-industry-central-to-unlocking-trade-deals-potential-101797623187753.html",
-   "kilde": "GDELT",
-   "domene": "hindustantimes.com",
-   "publisert": "2026-12-19T01:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Trump threatens to pull troops from South Korea unless they reach trade deal",
-   "url": "https://www.wmur.com/article/trump-threat-pull-troops-south-korea-unless-reach-deal-trade/74747390",
-   "kilde": "GDELT",
-   "domene": "wmur.com",
-   "publisert": "2026-12-19T01:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "France adopts 2027 social security budget after gov't survives no-confidence votes-Xinhua",
-   "url": "https://english.news.cn/20261219/4ac173783a7143ce8ec352c2853e92ce/c.html",
-   "kilde": "GDELT",
-   "domene": "english.news.cn",
-   "publisert": "2026-12-19T00:45:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "no-confidence"
-   ]
-  },
-  {
-   "tittel": "The Red Sea vs AMAALA: why choosing the wrong coastline ruined the entire purpose of a journey",
-   "url": "https://pravdareport.com/news/travel/177718-saudi-red-sea-vs-amaala-comparison/",
-   "kilde": "GDELT",
-   "domene": "pravdareport.com",
-   "publisert": "2026-12-19T00:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "red sea"
-   ]
-  },
-  {
-   "tittel": "Carney says he will be working on U.S. trade deal over the holidays",
-   "url": "https://www.cinaradio.com/2026/12/18/carney-says-he-will-be-working-on-u-s-trade-deal-over-the-holidays/",
-   "kilde": "GDELT",
-   "domene": "cinaradio.com",
-   "publisert": "2026-12-19T00:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "EU targets Russian tankers and shadow fleet in new adopted package | Hellenic Shipping News Worldwide",
-   "url": "https://www.hellenicshippingnews.com/eu-targets-russian-tankers-and-shadow-fleet-in-new-adopted-package/",
-   "kilde": "GDELT",
-   "domene": "hellenicshippingnews.com",
-   "publisert": "2026-12-18T23:00:00Z",
-   "tema": "sanctions_energy",
-   "temaer": [
-    "sanctions_energy"
-   ],
-   "matchede_ord": [
-    "shadow fleet"
-   ]
-  },
-  {
-   "tittel": "OFAC Sanctions the Greek Shipbrokers Who Arranged Charters for Already-Listed Tankers",
-   "url": "https://www.hellenicshippingnews.com/ofac-sanctions-the-greek-shipbrokers-who-arranged-charters-for-already-listed-tankers/",
-   "kilde": "GDELT",
-   "domene": "hellenicshippingnews.com",
-   "publisert": "2026-12-18T23:00:00Z",
-   "tema": "sanctions_energy",
-   "temaer": [
-    "sanctions_energy"
-   ],
-   "matchede_ord": [
-    "sanction",
-    "ofac"
-   ]
-  },
-  {
-   "tittel": "VHBS New ConTex Container Ship Time Charter Assessment Index Week 51 | Hellenic Shipping News Worldwide",
-   "url": "https://www.hellenicshippingnews.com/vhbs-new-contex-container-ship-time-charter-assessment-index-week-51-3/",
-   "kilde": "GDELT",
-   "domene": "hellenicshippingnews.com",
-   "publisert": "2026-12-18T23:00:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "container ship"
-   ]
-  },
-  {
-   "tittel": "Trump threatens to pull troops from South Korea unless trade deal reached",
-   "url": "https://www.impartialreporter.com/news/national/26831907.trump-threatens-pull-troops-south-korea-unless-trade-deal-reached/",
-   "kilde": "GDELT",
-   "domene": "impartialreporter.com",
-   "publisert": "2026-12-18T23:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Nvidia reportedly calls on customers to help comply with export controls",
-   "url": "https://ktxs.com/news/nation-world/nvidia-reportedly-calls-on-customers-to-help-comply-with-export-controls-howard-lutnick-data-centers",
-   "kilde": "GDELT",
-   "domene": "ktxs.com",
-   "publisert": "2026-12-18T22:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
    ]
   },
   {
