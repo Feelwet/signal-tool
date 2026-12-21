@@ -44,7 +44,7 @@ def test_section_no_charts_no_nav_numbers_0211(tmp_path):
     assert "<svg" not in h and "polyline" not in h                               # ingen grafer
     for bad in ("99,96", "99,93", "100,03", "Portefølje", "Referanse 1", "102,00", "104,00", "98,00", "TECH.OL"):
         assert bad not in txt                                                    # ingen NAV-/referansetall, ingen gs_with_tech
-    assert txt.count("0 av 30") == 6 and txt.count("0 av 30 lukkede handler, resultater sier ingenting før 30 lukkede.") == 3
+    assert txt.count("0 av 30") == 8 and txt.count("0 av 30 lukkede handler, resultater sier ingenting før 30 lukkede.") == 4
     assert "Kjøringer" in txt and " 3 " in txt and " 2 " in txt                   # antall kjøringer fra NAV-loggene
     assert txt.count(" 35 ") == 2 and "Kjøp i dag" in txt                        # univers fra candidates / dagens Kjøp (1)
     assert "Mangler kjøring 31.10" in txt and "fylles ikke inn" in txt
@@ -82,7 +82,7 @@ def test_rules_boxes_read_from_config(tmp_path):
     assert f"topp {H['top_n']}" in txt and f"Salg etter {H['hold_trading_days']} handelsdager" in txt
     assert "5 % av kontoverdien" in txt and "maks 20 posisjoner" in txt and "0,2 % hver vei, 0,5 %" in txt
     assert "Salgsordre kanselleres aldri" in txt
-    assert txt.count("Mangler sluttkurs for en åpen posisjon, står den som «uten kurs» og selges første dag kursen finnes, til den kursen. Innkurs brukes aldri som verdi.") == 2
+    assert txt.count("Mangler sluttkurs for en åpen posisjon, står den som «uten kurs» og selges første dag kursen finnes, til den kursen. Innkurs brukes aldri som verdi.") == 3
     assert "Start: 29.10.2026" in txt and "Start: 100 på 01.10.2026" in txt
     assert "1 av 3 dager bygger på lister fra før rangeringsfeltet" in txt          # står i regelboksen
     assert "vises til sammenligning" not in txt and "gs_with_tech" not in r
@@ -103,6 +103,6 @@ def test_no_price_rule_verbatim_in_all_three_boxes():
     h = PP.html(snap)
     rx = "Mangler sluttkurs for en åpen posisjon, står den som «uten kurs» og selges første dag kursen finnes, til den kursen. Innkurs brukes aldri som verdi."
     import html as H
-    assert H.unescape(h).count(rx) == 3
+    assert H.unescape(h).count(rx) == 4
     for x in PP.RULES_TEXT:                                                     # rules_v1-punktene uendret
         assert H.escape(x) in h

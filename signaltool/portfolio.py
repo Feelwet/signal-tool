@@ -382,12 +382,12 @@ def usdnok_on(logs: Path) -> dict:
     if daily:
         return daily
     out = {}
-    for name in ("portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
+    for name in ("portfolio_signal_stoploss_v1_nav.csv", "portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
         for r in _read(logs / name):
             u = _f(r.get("usdnok"))
             if u and r.get("date"):
                 out[r["date"]] = u
-    for name in ("portfolio_hoy_risiko_v1_trades.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv", "portfolio_trades.csv"):
+    for name in ("portfolio_signal_stoploss_v1_trades.csv", "portfolio_hoy_risiko_v1_trades.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv", "portfolio_trades.csv"):
         for r in _read(logs / name):
             if r.get("event") == "fill" and (r.get("currency") or "") == "USD":
                 u, d = _f(r.get("fx")), r.get("price_date")
@@ -638,21 +638,29 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
                     row.update(annotate(e))
                     row["bench_signal"] = (bench or {}).get("spx" if is_us(t) else "osebx")
                 return row
+            closes_stop = close_map(cpath, by) if RULES.get("trailing_stop_loss") is not None else None
             for t, p in s["open"].items():
                 if (t, "sell") in pend_t:
                     continue
                 e = by.get(t)
-                _, pdt = _px(e)
+                px, pdt = _px(e)
                 why = None
                 if e is None and not RULES["sell_on_folg_or_lower"]:
                     pdt = today                                               # ute av lista: holdetid telles mot kjøringsdatoen
                 if RULES["sell_on_folg_or_lower"] and (e is None or e.get("category") not in ("kjop", "hold")):
                     why = "under Hold"
-                elif not _px(e)[0]:
+                elif not px:
                     why = NO_PRICE                                            # ingen kurs i dag: selges første dag det finnes kurs
                 elif (e or {}).get("cat_flags"):   # e er None når tickeren har falt ut av lista (bok 2/3); før 02.11 krasjet det her
                     why = "rødt flagg"
-                elif pdt and int(np.busday_count(p["date"], pdt)) >= RULES["hold_trading_days"]:
+                elif RULES.get("stop_loss") is not None and p.get("price") and px <= p["price"] * (1 + RULES["stop_loss"]) + 1e-12:
+                    why = "stop loss −10 % fra kjøp"
+                if why is None and px and RULES.get("trailing_stop_loss") is not None and p.get("price"):
+                    peak = max([p["price"], *[c for d, c in ((closes_stop or {}).get(t) or {}).items()
+                                              if c and (not p.get("date") or d >= p["date"]) and (not pdt or d <= pdt)]])
+                    if px <= peak * (1 + RULES["trailing_stop_loss"]) + 1e-12:
+                        why = "stop loss −12 % fra topp"
+                if why is None and pdt and int(np.busday_count(p["date"], pdt)) >= RULES["hold_trading_days"]:
                     why = f"{RULES['hold_trading_days']} handelsdager"
                 if why:
                     new.append(order(t, "sell", why, e or {"stats": {}}))

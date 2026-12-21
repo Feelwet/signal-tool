@@ -61,8 +61,8 @@ def counters(logs: Path = LOGS) -> dict:
     from . import portfolio as P
     from . import portfolio_books as B
     out = {"gs_days": len(G.read(logs / G.OUT.name)), "gs_need": G.MIN_DAYS_PUBLIC, "books": []}
-    for book, tp in [("Kjøp-regler", logs / P.TRADES.name)] + [({"hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll"}[b],
-                                                             B.paths(b, logs)[0]) for b in B.BOOKS]:
+    for book, tp in [("Kjøp-regler", logs / P.TRADES.name)] + [(lbl, B.paths(b, logs)[0])
+                     for b, lbl in (("hoy_risiko_v1", "Høy risiko"), ("kontroll_tilfeldig_v1", "Kontroll"))]:
         out["books"].append((book, len(P.state(P._read(tp))["closed"])))
     out["need"] = P.RULES["min_closed_for_returns"]
     return out

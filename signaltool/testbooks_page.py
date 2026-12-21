@@ -21,7 +21,18 @@ NO_PRICE_RULE = "Mangler sluttkurs for en åpen posisjon, står den som «uten k
 KNOWN_GAPS = {("kontroll_tilfeldig_v1", "2026-10-31"): "programfeil (posisjon utenfor lista), rettet 02.11",
               ("kontroll_tilfeldig_v1", "2026-11-01"): "programfeil (posisjon utenfor lista), rettet 02.11",
               ("kontroll_tilfeldig_v1", "2026-11-02"): "programfeil (posisjon utenfor lista), rettet 02.11"}
-BOOK_TITLES = {"rules_v1": "Signal-boka", "hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll: tilfeldige kjøp"}
+BOOK_TITLES = {
+    "rules_v1": "Signal-boka",
+    "signal_stoploss_v1": "Signal-boka med stop loss",
+    "hoy_risiko_v1": "Høy risiko",
+    "kontroll_tilfeldig_v1": "Kontroll: tilfeldige kjøp",
+}
+BOOK_SUBTITLES = {
+    "rules_v1": "Standard · ingen stop loss",
+    "signal_stoploss_v1": "Selger ved −12 % fra topp eller −10 % fra kjøp (kun risikostyring)",
+    "hoy_risiko_v1": "Topp 10 etter score · 20 handelsdager",
+    "kontroll_tilfeldig_v1": "Tilfeldig utvalg fra samme univers · sammenligning",
+}
 
 CSS = """
 .tb-sec{margin:0 0 14px}.tb-sec>h2{margin:0 0 4px;font-size:18px}.tb-sec>.tb-lead{margin:0 0 10px;font-size:13px;line-height:18px;color:#cbd5e1}
@@ -31,7 +42,8 @@ CSS = """
 .tb-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.tb-h b{font-size:16px}.tb-h code{font-size:12px;color:#94a3b8}.tb-h a{margin-left:auto;font-size:12px}
 .tb-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
 .tb-k>div{background:#111821;border-radius:6px;padding:8px;min-width:0}.tb-k .l{display:block;font-size:12px;line-height:16px;text-transform:uppercase;color:#cbd5e1}
-.tb-k .v{display:block;font-size:20px;line-height:24px;font-weight:600;overflow-wrap:anywhere}.tb-k .s{display:block;font-size:11px;line-height:14px;color:#94a3b8}
+.tb-sub{margin:4px 0 0;font-size:12px;line-height:16px;color:#cbd5e1}
+.tb-k .v{display:block;font-size:20px;line-height:24px;font-weight:600;overflow-wrap:anywhere}.tb-k .s{display:block;font-size:12px;line-height:16px;color:#94a3b8}
 .tb-u{margin:6px 0 0;font-size:12px;line-height:16px;color:#cbd5e1}
 .tb-rules ul{margin:0 0 8px;padding-left:18px}.tb-rules li{margin:0 0 4px}
 @media(max-width:599px){.tb-k .v{font-size:16px;line-height:20px}.tb-k>div{padding:6px}}
@@ -57,7 +69,7 @@ def book_data(book: str, logs: Path = LOGS, snap: dict | None = None) -> dict:
     tp, npth = (logs / "portfolio_trades.csv", logs / "portfolio_nav.csv") if book == "rules_v1" else B.paths(book, logs)
     navs, trades = P.run_rows(npth), P._read(tp)       # utledede dager (kilde=utledet) er ikke kjøringer
     s = P.state(trades)
-    if book == "rules_v1":   # universet for bok 1 = tickere i Kjøp i dagens liste
+    if book in ("rules_v1", "signal_stoploss_v1"):   # universet = tickere i Kjøp i dagens liste
         udate = (snap or {}).get("date")
         un = sum(1 for e in (snap or {}).get("tickers", []) if e.get("category") == RULES["buy_category"]) if snap else None
     else:
@@ -75,7 +87,9 @@ def no_run_dates(d: dict, today: str | None = None) -> list[str]:
     from datetime import date
     today = today or date.today().isoformat()
     own = set(d["dates"])
-    return [x for x in B.NO_RUN_DATES if x < today and x not in own and (not d["start"] or x > d["start"])]
+    if not d["start"]:
+        return []
+    return [x for x in B.NO_RUN_DATES if x < today and x not in own and x > d["start"]]
 
 
 def cash_line(book: str = "rules_v1", logs: Path = LOGS) -> str:
@@ -103,7 +117,7 @@ def book_card(d: dict, all_dates: list[str], today: str | None = None, logs: Pat
     un = "–" if d["universe_n"] is None else str(d["universe_n"])
     k = (f'<div class="tb-k"><div><span class="l">Kjøringer</span><span class="v">{len(d["dates"])}</span><span class="s">fra {E(_dt(d["start"]))}</span></div>'
          f'<div><span class="l">Handler</span><span class="v">{d["closed"]} av {MIN_CLOSED}</span><span class="s">lukkede · {d["open"]} åpne</span></div>'
-         f'<div><span class="l">Univers</span><span class="v">{E(un)}</span><span class="s">{"Kjøp i dag" if book == "rules_v1" else "aksjer"}'
+         f'<div><span class="l">Univers</span><span class="v">{E(un)}</span><span class="s">{"Kjøp i dag" if book in ("rules_v1", "signal_stoploss_v1") else "aksjer"}'
          f'{" " + E(_dt(d["universe_date"])[:5]) if d["universe_date"] else ""}</span></div></div>')
     u = [f"Få dager med data. {d['closed']} av {MIN_CLOSED} lukkede handler, resultater sier ingenting før {MIN_CLOSED} lukkede."]
     if book == "rules_v1" and not d["fills"]:
@@ -121,8 +135,11 @@ def book_card(d: dict, all_dates: list[str], today: str | None = None, logs: Pat
         u.append(f"Ingen kjøring {', '.join(_dt(g)[:5] for g in nr)} ({B.NO_RUN_WHY}). Dagene fylles ikke inn i etterkant.")
     if d["no_price"]:
         u.append(f"Uten kurs siste kjøring: {', '.join(d['no_price'])}. Selges første dag det finnes kurs.")
+    sub = BOOK_SUBTITLES.get(book)
+    sub_h = f'<p class="tb-sub">{E(sub)}</p>' if sub else ""
     return (f'<div class="tb-card" id="tb-{E(book)}"><div class="tb-h"><b>{E(BOOK_TITLES.get(book, book))}</b>'
-            f'<a href="#{"regler" if book == "rules_v1" else "regler-" + E(book)}">Regler</a></div>{cash_line(book, logs) if logs and book == "rules_v1" else ""}{k}'
+            f'<a href="#{"regler" if book == "rules_v1" else "regler-" + E(book)}">Regler</a></div>{sub_h}'
+            f'{cash_line(book, logs) if logs and book == "rules_v1" else ""}{k}'
             + "".join(f'<p class="tb-u">{E(x)}</p>' for x in u) + "</div>")
 
 
@@ -140,6 +157,24 @@ def _pct(x: float) -> str:
 def rules_items(book: str, start: str | None) -> list[str]:
     """Regeltekst lest fra konfigurasjonen (portfolio_books.BOOKS). Endrer ingen regler."""
     R = B.BOOKS[book]
+    if book == "signal_stoploss_v1":
+        sl = _pct(abs(R["stop_loss"]))
+        tsl = _pct(abs(R["trailing_stop_loss"]))
+        return [
+            "Kjøper nøyaktig de samme aksjene som Signal-boka (kun kategorien Kjøp), til sluttkurs dagen etter signalet.",
+            f"Hver posisjon er {_pct(R['position_pct'])} av kontoverdien når den kjøpes, maks {R['max_positions']} posisjoner. "
+            + ("Det kjøpes ikke mer i en posisjon som allerede eies. " if not R["add_to_position"] else "")
+            + f"Kontanter gir {_pct(R['cash_rate'])} rente.",
+            f"Salg skjer på neste sluttkurs ved sluttkurs −{sl} eller lavere fra kjøpskurs (fast gulv), "
+            f"sluttkurs −{tsl} eller lavere fra høyeste sluttkurs etter kjøp (glidende stop loss), "
+            f"rødt flagg, kategorifall til Følg eller lavere, eller maks {R['hold_trading_days']} handelsdager.",
+            "Risikostyring for å begrense enkelttap (halverte største enkelttap i historisk test), ikke dokumentert høyere avkastning.",
+            NO_PRICE_RULE,
+            f"Kostnad {_pct(R['cost_each_way'])} hver vei, {_pct(R['cost_each_way_illiquid'])} for lite omsatte aksjer. "
+            "Utenlandske aksjer regnes om til NOK med dagskurs.",
+            f"Kjøpsordre uten kurs i {R['order_expiry_runs']} kjøringer kanselleres. Salgsordre kanselleres aldri.",
+            f"Resultater og grafer vises først fra {R['min_closed_for_returns']} lukkede handler. Start: {_dt(start)}.",
+        ]
     if book == "hoy_risiko_v1":
         buy = (f"Hver kjøring velges topp {R['top_n']} etter score blant Følg og Hold der 20-dagers avkastning er over 0. "
                "Tema er ute. Kjøp skjer til sluttkurs dagen etter signalet.")
@@ -185,7 +220,7 @@ def _fold(fid: str, title: str, code: str, items: list[str]) -> str:
 
 def rules_html(logs: Path = LOGS, gs_path: Path = G.OUT) -> str:
     out = []
-    for book in ("hoy_risiko_v1", "kontroll_tilfeldig_v1"):
+    for book in ("signal_stoploss_v1", "hoy_risiko_v1", "kontroll_tilfeldig_v1"):
         d = book_data(book, logs)
         out.append(_fold(f"regler-{book}", f"Regler {BOOK_TITLES[book]}", book, rules_items(book, d["start"])))
     rs = G.read(gs_path)
@@ -195,9 +230,9 @@ def rules_html(logs: Path = LOGS, gs_path: Path = G.OUT) -> str:
 
 
 def section_html(logs: Path = LOGS, gs_path: Path = G.OUT, snap: dict | None = None) -> str:
-    data = [book_data(b, logs, snap) for b in ("rules_v1", "hoy_risiko_v1", "kontroll_tilfeldig_v1")]
+    data = [book_data(b, logs, snap) for b in ("rules_v1", "signal_stoploss_v1", "hoy_risiko_v1", "kontroll_tilfeldig_v1")]
     all_dates = sorted({x for d in data for x in d["dates"]})
-    cards = [book_card(d, all_dates, logs=logs) for d in data if d["dates"]] + [gs_card(gs_path)]
+    cards = [book_card(d, all_dates, logs=logs) for d in data if d["dates"] or d["book"] == "signal_stoploss_v1"] + [gs_card(gs_path)]
     return (f'<style>{CSS}</style><section class="tb-sec" id="testportefoljer"><h2>Testporteføljer (under måling)</h2>'
             '<p class="tb-lead">Papirporteføljer med fiktive 1 000 000 kr. Ingen resultater vises før 30 lukkede handler per portefølje. '
             'Ikke investeringsråd.</p>'

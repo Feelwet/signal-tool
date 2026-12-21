@@ -27,7 +27,9 @@ HOY = {**RULES, "version": "hoy_risiko_v1", "experimental": True, "buy_category"
        "hold_trading_days": 20, "sell_on_folg_or_lower": False}
 KONTROLL = {**HOY, "version": "kontroll_tilfeldig_v1", "experimental": True,
             "selection": "tilfeldig fra hoy_risiko_v1-universet (Følg/Hold, score, 20d > 0), samme antall samme dag, seed per dato"}
-BOOKS = {"hoy_risiko_v1": HOY, "kontroll_tilfeldig_v1": KONTROLL}
+SIGNAL_STOPLOSS = {**RULES, "version": "signal_stoploss_v1", "experimental": True,
+                   "hold_trading_days": 252, "stop_loss": -0.10, "trailing_stop_loss": -0.12}
+BOOKS = {"signal_stoploss_v1": SIGNAL_STOPLOSS, "hoy_risiko_v1": HOY, "kontroll_tilfeldig_v1": KONTROLL}
 # Bok 2/3: samme kolonner som portfolio_trades.csv + begrunnelse på kjøpsrader (AnalBot 29.10). Tomt felt = ikke tilgjengelig.
 # bench_signal = indeksnivå ved signal (ordre), bench_entry = indeksnivå ved inngang (fill, samme kjøring som sluttkursen).
 WHY_COLS = ["score", "signal_types", "risk_level", "risk_date", "sector", "category", "ret_20d", "bench", "bench_signal", "bench_entry"]
@@ -117,14 +119,19 @@ def run(snap: dict, status: dict, usd, bench, logs: Path = LOGS, px_extra: dict 
     why_fn = annotator(risk_levels())
     apply_manual_fills(logs)   # AnalBot 16.11: idempotent, før stegene (ellers fyller steget 0099 på dagens kurs)
     out = {}
-    for book, picks, why, sd in (("hoy_risiko_v1", hoy, "topp10 20d>0", ""), ("kontroll_tilfeldig_v1", ctl, f"tilfeldig seed={seed}", seed)):
+    from . import handelskalender as HK
+    run_specs = (
+        ("hoy_risiko_v1", hoy, "topp10 20d>0", "", B_COLS, why_fn, True),
+        ("kontroll_tilfeldig_v1", ctl, f"tilfeldig seed={seed}", seed, B_COLS, why_fn, True),
+        ("signal_stoploss_v1", None, "Kjøp", "", P.T_COLS, None, False),
+    )
+    for book, picks, why, sd, cols, ann, log_cands in run_specs:
         tp, npth = paths(book, logs)
         ran = any(r["date"] == day for r in P._read(npth))
         s = P.step(snap, usd, bench, tp, npth, rules=BOOKS[book], picks=picks, why_buy=why,
-                   cols=B_COLS, annotate=why_fn, px_extra=px_extra, logs=logs, fx=fx, closed=closed)   # samme lukkede barer som bok 1
+                   cols=cols, annotate=ann, px_extra=px_extra, logs=logs, fx=fx, closed=closed)   # samme lukkede barer som bok 1
         # 16.11: kandidatraden bare når steget faktisk skrev NAV (ellers vises et univers uten kjøring).
-        from . import handelskalender as HK
-        if not ran and (any(r["date"] == day for r in P._read(npth)) or HK.is_weekend(day)):   # helg: ingen NAV-rad; _log_cands dedupliserer
+        if log_cands and not ran and (any(r["date"] == day for r in P._read(npth)) or HK.is_weekend(day)):   # helg: ingen NAV-rad; _log_cands dedupliserer
             # Samme filter som trekket (qualifies / 20d strengt > 0); 0.0 telles ikke.
             logged = [e for e in picks if qualifies(e)]
             _log_cands(logs / CANDS.name, {"date": day, "book_id": book, "seed": sd,
@@ -132,12 +139,18 @@ def run(snap: dict, status: dict, usd, bench, logs: Path = LOGS, px_extra: dict 
                                            "n": len(logged),
                                            "tickers": "|".join(e["ticker"] for e in logged)})
         out[book] = s
-        status[f"Papirbok {book}"] = (f"ok ({len(picks)} kandidater i dag, {len(s['open'])} åpne, {len(s['pending'])} ventende, "
-                                      f"{len(s['closed'])} lukket)" + (" – allerede kjørt i dag" if ran else ""))
-        log.info("papirbok %s %s: %d kandidater [%s]%s", book, day, len(picks), ",".join(e["ticker"] for e in picks),
-                 f" seed={seed}" if sd != "" else "")
-        print(f"Papirbok {book} {day}: {len(picks)} kandidater [{','.join(e['ticker'] for e in picks)}]"
-              + (f" seed={seed}" if sd != "" else "") + (" (allerede kjørt i dag)" if ran else ""), flush=True)
+        if picks is not None:
+            status[f"Papirbok {book}"] = (f"ok ({len(picks)} kandidater i dag, {len(s['open'])} åpne, {len(s['pending'])} ventende, "
+                                          f"{len(s['closed'])} lukket)" + (" – allerede kjørt i dag" if ran else ""))
+            log.info("papirbok %s %s: %d kandidater [%s]%s", book, day, len(picks), ",".join(e["ticker"] for e in picks),
+                     f" seed={seed}" if sd != "" else "")
+            print(f"Papirbok {book} {day}: {len(picks)} kandidater [{','.join(e['ticker'] for e in picks)}]"
+                  + (f" seed={seed}" if sd != "" else "") + (" (allerede kjørt i dag)" if ran else ""), flush=True)
+        else:
+            status[f"Papirbok {book}"] = (f"ok ({len(s['open'])} åpne, {len(s['pending'])} ventende, "
+                                          f"{len(s['closed'])} lukket)" + (" – allerede kjørt i dag" if ran else ""))
+            log.info("papirbok %s %s: %d åpne, %d ventende, %d lukket%s", book, day, len(s["open"]), len(s["pending"]),
+                     len(s["closed"]), " (allerede kjørt i dag)" if ran else "")
     log_late_fills(logs)
     return out
 
@@ -269,7 +282,7 @@ def apply_manual_fills(logs: Path = LOGS) -> list[dict]:
             have_dev.add((b, m["order_id"], "sen_fylling"))
     hull = []
     for logged, oid, missed in NO_RUN_GAPS:
-        for bk in ["rules_v1", *BOOKS]:
+        for bk in ("rules_v1", "hoy_risiko_v1", "kontroll_tilfeldig_v1"):
             hull.append({"date": logged, "book_id": bk, "kind": "ingen_kjoring", "order_id": oid, "ticker": "",
                          "side": "", "order_run": "", "fill_run": "", "missed_runs": "|".join(missed),
                          "n_missed": len(missed),

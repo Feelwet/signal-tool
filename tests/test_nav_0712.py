@@ -921,7 +921,7 @@ def _sim_push(w, o):
     import subprocess, sys, shutil
     rejected, old_rule_rejects = [], []
     for f in sorted(w.glob("portfolio_*.csv")):
-        if f.name == "portfolio_candidates.csv":      # går via logmerge (union), ikke prefiksregelen
+        if f.name == "portfolio_candidates.csv" or not (o / f.name).exists():      # union eller ny bok-logg uten fil på origin ennå
             shutil.copy(f, o / f.name); continue
         r = subprocess.run([sys.executable, "-m", "signaltool.logmerge", "--continues", str(f), str(o / f.name)])
         if not f.read_bytes().startswith((o / f.name).read_bytes()):
