@@ -1,0 +1,65 @@
+name: US rapportdato-logg (30 aksjer)
+
+on:
+  schedule:
+    # Hverdager kl. 23:00 CET (22:00 UTC i vintertid), til og med 15.03.2027.
+    - cron: '0 22 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: us-earnings-dates
+  cancel-in-progress: false
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Europe/Oslo
+    steps:
+      - name: Sjekk sluttdato (15.03.2027)
+        id: window
+        run: |
+          today="$(date +%Y-%m-%d)"
+          if [[ "$today" > "2027-03-15" ]]; then
+            echo "active=false" >> "$GITHUB_OUTPUT"
+            echo "Etter sluttdato 2027-03-15 ($today) — hopper over."
+          else
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.active == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.window.outputs.active == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Installer avhengigheter
+        if: steps.window.outputs.active == 'true'
+        run: pip install --quiet pandas yfinance
+
+      - name: Logg US-rapportdatoer
+        if: steps.window.outputs.active == 'true'
+        run: python3 scripts/us_earnings/log_us_dates.py
+
+      - name: Commit og push logg
+        if: steps.window.outputs.active == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add scripts/us_earnings/us30_yahoo_dates_log.csv
+          if git diff --cached --quiet; then
+            echo "Ingen endring i loggen."
+            exit 0
+          fi
+          git commit -m "US rapportdato-logg: $(date '+%Y-%m-%d %H:%M') [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin master && git push origin HEAD:master && exit 0
+            sleep 5
+          done
+          exit 1
