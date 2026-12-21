@@ -315,11 +315,13 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
         # rot i oversikt er tom brødsmule
         page.screenshot(path=str(SHOTS / "r5_1280_reset.png"), full_page=False)
 
-        # R6 + R7 ved 1280: ticker utenfor universet (EQNR.OL) rett etter Mangler kursdata, uten rad/ramme; kildelenke ≥ 24 px
-        page.goto(f"{url}/flyt.html?fokus=EQNR.OL", wait_until="networkidle")
+        # R6 + R7 ved 1280: ticker utenfor universet rett etter Mangler kursdata, uten rad/ramme; kildelenke ≥ 24 px
+        uni_set = set(universe_tickers())
+        out_tk = next((n["ticker"] for n in noder if n.get("ticker") and n["ticker"] not in uni_set), "EQNR.OL")
+        page.goto(f"{url}/flyt.html?fokus={out_tk}", wait_until="networkidle")
         page.wait_for_timeout(400)
         r6 = page.evaluate(
-            """() => {
+            """(tk) => {
               const miss = document.querySelector('#flyt-panel .flyt-kurs .flyt-miss');
               const plain = document.querySelector('#flyt-panel .flyt-tk-plain');
               if (!miss || !plain) return {ok:false, miss:!!miss, plain:!!plain};
@@ -330,11 +332,12 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
                 ok: true,
                 text: miss.innerText.trim(),
                 sameParent: miss.contains(plain),
-                after: miss.innerText.includes('Mangler kursdata') && miss.innerText.includes('EQNR.OL'),
+                after: miss.innerText.includes('Mangler kursdata') && miss.innerText.includes(tk),
                 display: s.display, border: s.borderTopWidth, minH: s.minHeight,
                 h: r.height, bg: s.backgroundColor,
               };
-            }"""
+            }""",
+            out_tk,
         )
         assert r6.get("ok") and r6.get("after") and r6.get("sameParent"), r6
         assert r6["display"] in ("inline", "inline-block", "inline-flex"), r6

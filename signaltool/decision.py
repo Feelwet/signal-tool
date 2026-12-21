@@ -284,9 +284,12 @@ def compute(snap: dict, max_info=80) -> dict:
         if t not in sector_of and YF_SECTOR.get(inf.get("sector")) and not t.endswith(".OL"):
             sector_of[t] = YF_SECTOR[inf["sector"]]
     todo = [t for t in tickers[:max_info] if is_equity(t)]
+    orig_n = len(todo)
     wait = RETRY_BASE_S
+    small_fail_retries = 0
     while True:
         failed = []
+        last_err: dict[str, str] = {}
         for t in todo:
             _pace()
             try:
@@ -294,11 +297,19 @@ def compute(snap: dict, max_info=80) -> dict:
             except Exception as ex:
                 infos.pop(t, None)
                 failed.append(t)
+                last_err[t] = str(ex)
                 log.info("info %s: %s", t, ex)
         # AnalBot 25.10: eksponentiell backoff innen et vindu (standard 45 min per kjøring) før > 50 %-vakten slår til
+        # AnalBot 21.12: maks 2 retry-forsøk når <= 2 tickere feiler etter at >= 50 % av opprinnelig batch allerede er hentet
         left = _RUN.setdefault("deadline", time.monotonic() + RETRY_WINDOW_S) - time.monotonic()
         if not failed or _RUN["fail"] or left <= 0:
             break
+        if len(failed) <= 2 and orig_n > 0 and len(infos) * 2 >= orig_n:
+            if small_fail_retries >= 2:
+                for t in failed:
+                    log.warning("Yahoo-fundamentaldata: dropper %s etter 2 retry-forsøk (%s)", t, last_err.get(t, ""))
+                break
+            small_fail_retries += 1
         nap = min(wait, left) * random.uniform(0.85, 1.15)
         log.warning("Yahoo-fundamentaldata: %d/%d feilet, nytt forsøk om %.0f s (%.0f s igjen av vinduet)", len(failed), len(todo), nap, left)
         time.sleep(max(0.0, nap))

@@ -172,6 +172,26 @@ def test_co_de_dst():
     assert day_closed("2026-10-26", "RHM.DE", dt.datetime(2026, 10, 26, 17, 0, tzinfo=UTC))
 
 
+def test_close_table_has_lse_with_official_link():
+    from signaltool import displayprices as DP
+    assert DP.exchange_close("BA.L") == ("Europe/London", 16, 35)
+    src = Path("signaltool/displayprices.py").read_text().split("CLOSE = {")[0]
+    assert "https://www.londonstockexchange.com/equities-trading/business-days" in src
+
+
+def test_lse_dst():
+    """London (.L) 16:35 + 30 min = 17:05 UK-tid = 18:05 Oslo-tid både sommer (BST/CEST) og vinter (GMT/CET)."""
+    from signaltool.laering_fwd import day_closed
+    for d, z in (("2026-10-23", "sommer"), ("2026-10-26", "vinter"), ("2027-03-26", "vinter"), ("2027-03-29", "sommer")):
+        y, m, dd = map(int, d.split("-"))
+        assert not day_closed(d, "BA.L", _at(y, m, dd, 18, 4)) and day_closed(d, "BA.L", _at(y, m, dd, 18, 5)), (d, z)
+    # I UTC flytter grensen seg mellom BST (UTC+1) og GMT (UTC+0)
+    assert not day_closed("2026-10-23", "BA.L", dt.datetime(2026, 10, 23, 16, 4, tzinfo=UTC))   # BST: 17:05 = 16:05 UTC
+    assert day_closed("2026-10-23", "BA.L", dt.datetime(2026, 10, 23, 16, 5, tzinfo=UTC))
+    assert not day_closed("2026-10-26", "BA.L", dt.datetime(2026, 10, 26, 17, 4, tzinfo=UTC))   # GMT: 17:05 = 17:05 UTC
+    assert day_closed("2026-10-26", "BA.L", dt.datetime(2026, 10, 26, 17, 5, tzinfo=UTC))
+
+
 def test_site_fills_entry_from_yahoo_and_skips_logged_checks():
     src = Path("signaltool/site.py").read_text()
     assert "SN.yahoo_entry(sin[t], t, _px.get(t))" in src

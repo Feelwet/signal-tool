@@ -137,15 +137,16 @@ def test_expected_r20_close_not_from_learn_raw_log():
 def test_unknown_exchange_empty_flag():
     s = _ser("2026-10-23", 30)
     now = datetime(2026, 10, 25, 21, 24, 47, tzinfo=timezone.utc)
+    # AnalBot CLEAR 21.12: .L (LSE) er lagt inn i CLOSE; .ST (Stockholm) er fortsatt ukjent børs
     val, flag = compute("BA.L", s, now)
-    assert val == "" and flag == "ukjent børs"
+    assert flag == "" and val == f"{_exp(s, '2026-10-23'):.6f}"
     val2, flag2 = compute("SAAB-B.ST", s, now)
     assert val2 == "" and flag2 == "ukjent børs"
 
 
 def test_share_class_usa_after_market_suffix_change():
     """Etter market()/bors_of (suffiks alene): BRK.B og MOG.A er fortsatt USA med US-stengetid.
-    .L og .ST er kjente suffiksbørser i market(), men r20_close har ingen stengetid (ukjent børs).
+    .L har stengetid i CLOSE (AnalBot CLEAR 21.12), mens .ST fortsatt er ukjent børs i r20_close.
     """
     from signaltool.bors import bors_of
     from signaltool.risk import market
@@ -155,10 +156,10 @@ def test_share_class_usa_after_market_suffix_change():
     assert exchange_close("MOG.A") == CLOSE[""]
     assert yahoo_alias("BRK.B") == "BRK-B" and yahoo_alias("MOG.A") == "MOG-A"
     assert market("BA.L") == "Storbritannia" and market("SAAB-B.ST") == "Sverige"
-    assert exchange_close("BA.L") is None and exchange_close("SAAB-B.ST") is None
+    assert exchange_close("BA.L") == CLOSE[".L"] and exchange_close("SAAB-B.ST") is None
     now = datetime(2026, 10, 25, 21, 24, 47, tzinfo=timezone.utc)
     s = _ser("2026-10-23", 30)
-    assert compute("BA.L", s, now) == ("", "ukjent børs")
+    assert compute("BA.L", s, now) == (f"{_exp(s, '2026-10-23'):.6f}", "")
     assert compute("SAAB-B.ST", s, now) == ("", "ukjent børs")
     val, flag = compute("BRK.B", s, now)
     assert flag == "" and val == f"{_exp(s, '2026-10-23'):.6f}"

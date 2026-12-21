@@ -69,9 +69,11 @@ def stats(close) -> dict | None:
 #   NYSE (USA, uten suffiks; Nasdaq har samme stengetid 16:00 ET): https://www.nyse.com/trade/hours-calendars
 #   Nasdaq København (.CO, aksjer 09:00–17:00 CET; sjekket med curl 11.11.2026): https://www.nasdaqomxnordic.com/tradinghours
 #   Xetra (.DE, «from 9 until 17:30 CET»; sjekket med curl 11.11.2026): https://www.cashmarket.deutsche-boerse.com/cash-en/trading/trading-calendar-and-trading-hours
+#   London Stock Exchange (.L, sluttauksjon 16:30–16:35 UK-tid; sjekket 21.12.2026): https://www.londonstockexchange.com/equities-trading/business-days
 CLOSE = {".T": ("Asia/Tokyo", 15, 30), ".TWO": ("Asia/Taipei", 13, 30), ".TW": ("Asia/Taipei", 13, 30),
          ".KS": ("Asia/Seoul", 15, 30), ".PA": ("Europe/Paris", 17, 35), ".OL": ("Europe/Oslo", 16, 25),
          ".CO": ("Europe/Copenhagen", 17, 0), ".DE": ("Europe/Berlin", 17, 30),
+         ".L": ("Europe/London", 16, 35),
          "": ("America/New_York", 16, 0)}
 BUFFER_MIN = 30
 
@@ -198,7 +200,3 @@ def load(p: Path | None = None) -> dict[str, dict]:
         return {k: v for k, v in (d.get("prices") or {}).items() if isinstance(v, dict)}
     except Exception:
         return {}
-
-
-if __name__ == "__main__":
-    print(refresh())
