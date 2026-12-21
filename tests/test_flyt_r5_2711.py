@@ -84,6 +84,18 @@ def fixture_preview(tmp_path_factory):
     httpd.shutdown()
 
 
+@pytest.fixture(scope="module")
+def out_of_universe_preview(tmp_path_factory):
+    """AnalBot CLEAR 21.12 (B4): isolert forhåndsvisning med garantert ikke-univers-ticker (uavhengig av live logs/)."""
+    from signaltool.flyt_page import write as write_flyt
+    dest = tmp_path_factory.mktemp("flyt-r5-out")
+    prepare_preview(dest, fixture=False)
+    write_flyt(dest, {"generated": "2026-11-27 13:00"}, universe=["IKKEIUNI.OL"], data_base="flyt", kurs_url="data.json")
+    httpd, url = _server(dest)
+    yield dest, url, "NHY.OL"
+    httpd.shutdown()
+
+
 def test_md5_unchanged():
     for fn, digest in {
         "noder.json": "8f55da02b198265636ff4ae1a4c77bbc",
@@ -186,7 +198,7 @@ def _overlap(page):
     )
 
 
-def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
+def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview, out_of_universe_preview):
     pytest.importorskip("playwright")
     from playwright.sync_api import sync_playwright
 
@@ -316,9 +328,8 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
         page.screenshot(path=str(SHOTS / "r5_1280_reset.png"), full_page=False)
 
         # R6 + R7 ved 1280: ticker utenfor universet rett etter Mangler kursdata, uten rad/ramme; kildelenke ≥ 24 px
-        uni_set = set(universe_tickers())
-        out_tk = next((n["ticker"] for n in noder if n.get("ticker") and n["ticker"] not in uni_set), "EQNR.OL")
-        page.goto(f"{url}/flyt.html?fokus={out_tk}", wait_until="networkidle")
+        _, out_url, out_tk = out_of_universe_preview
+        page.goto(f"{out_url}/flyt.html?fokus={out_tk}", wait_until="networkidle")
         page.wait_for_timeout(400)
         r6 = page.evaluate(
             """(tk) => {

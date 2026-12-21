@@ -57,6 +57,7 @@ def test_closed_exchange_zero_volume_not_flagged():
     assert r[2]["date"] == "2026-09-30" and r[2]["gs_index"] == pytest.approx(r[1]["gs_index"])  # 0 % da stengt
 
 
+@pytest.mark.live_logs
 def test_history_0510_to_1111_is_rebuild_and_prefix_unchanged():
     rs = G.read(ROOT / "logs/gs_index.csv")
     by = {r["date"]: r for r in rs}
@@ -72,6 +73,7 @@ def test_history_0510_to_1111_is_rebuild_and_prefix_unchanged():
     assert rs[-1]["date"] == "2026-11-11"  # nye dager kjedes av nattkjøringen, ikke skrevet inn her
 
 
+@pytest.mark.live_logs
 def test_gs_history_recalc_logged_once_with_1110_values():
     flags = [json.loads(l) for l in (ROOT / "logs/dq_flags.jsonl").read_text().splitlines()
              if l and json.loads(l).get("type") == "gs_history_recalc"]
@@ -83,6 +85,7 @@ def test_gs_history_recalc_logged_once_with_1110_values():
     assert (f["benchmark"], f["rebuilt_benchmark"]) == ("100.3439", "100.3439")
 
 
+@pytest.mark.live_logs
 def test_gs_history_recalc_adj_close_1111():
     flags = [json.loads(l) for l in (ROOT / "logs/dq_flags.jsonl").read_text().splitlines()
              if l and json.loads(l).get("type") == "gs_history_recalc"]
@@ -111,6 +114,7 @@ def test_chain_from_new_1111_level(tmp_path):
     assert fl[0]["type"] == "gs_chain" and fl[0]["level"] == "98.7188"
 
 
+@pytest.mark.live_logs
 def test_zal_0510_thin_volume_in_log_and_tech_jumps_kept():
     with open(ROOT / "logs/gs_invalid.csv", newline="") as f:
         rows = list(csv.DictReader(f))

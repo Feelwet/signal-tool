@@ -1,5 +1,6 @@
 """Flyt runde 2 (28.11): YoY-utfall (AnalBot 17:25 pkt 1) og telling av «Selskapsdata for n av N» (pkt 2)."""
 from __future__ import annotations
+import pytest
 
 import csv
 import json
@@ -85,6 +86,7 @@ def _uavhengig_selskap(noder, kanter, uni):
     return ut
 
 
+@pytest.mark.live_logs
 def test_selskapsdata_teller_som_k_i_nattens_univers_uten_nhy():
     noder, kanter = _noder(), _kanter()
     uni = universe_tickers()

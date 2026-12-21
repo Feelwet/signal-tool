@@ -70,10 +70,17 @@ def stats(close) -> dict | None:
 #   Nasdaq København (.CO, aksjer 09:00–17:00 CET; sjekket med curl 11.11.2026): https://www.nasdaqomxnordic.com/tradinghours
 #   Xetra (.DE, «from 9 until 17:30 CET»; sjekket med curl 11.11.2026): https://www.cashmarket.deutsche-boerse.com/cash-en/trading/trading-calendar-and-trading-hours
 #   London Stock Exchange (.L, sluttauksjon 16:30–16:35 UK-tid; sjekket 21.12.2026): https://www.londonstockexchange.com/equities-trading/business-days
+#   Nasdaq Stockholm (.ST, 09:00–17:30 CET inkl. sluttauksjon) og Nasdaq Helsinki (.HE, 10:00–18:30 EET inkl. sluttauksjon; sjekket 21.12.2026, HTTP 200): https://www.fese.eu/app/uploads/2024/07/trading-hours-2026.pdf
+#   Euronext Milan / Borsa Italiana (.MI, sluttauksjon 17:30–17:35 CET) og Euronext Amsterdam (.AS, sluttauksjon 17:30–17:35 CET; sjekket 21.12.2026, HTTP 200): https://www.euronext.com/en/trading/trading-hours-holidays og https://www.borsaitaliana.it/azioni/mercati/negoziazioni/negoziazioni/negoziazioni.en.htm
+#   Toronto Stock Exchange (.TO, 09:30–16:00 ET inkl. MOC-auksjon; sjekket 21.12.2026, HTTP 200): https://www.tsx.com/en/trading/calendars-and-trading-hours/trading-hours
+#   ASX (.AX, Closing Single Price Auction 16:10–16:11 Sydney-tid; sjekket 21.12.2026, HTTP 200): https://www.asx.com.au/markets/market-resources/trading-hours-calendar/cash-market-trading-hours
 CLOSE = {".T": ("Asia/Tokyo", 15, 30), ".TWO": ("Asia/Taipei", 13, 30), ".TW": ("Asia/Taipei", 13, 30),
          ".KS": ("Asia/Seoul", 15, 30), ".PA": ("Europe/Paris", 17, 35), ".OL": ("Europe/Oslo", 16, 25),
          ".CO": ("Europe/Copenhagen", 17, 0), ".DE": ("Europe/Berlin", 17, 30),
-         ".L": ("Europe/London", 16, 35),
+         ".L": ("Europe/London", 16, 35), ".ST": ("Europe/Stockholm", 17, 30),
+         ".HE": ("Europe/Helsinki", 18, 30), ".MI": ("Europe/Rome", 17, 35),
+         ".AS": ("Europe/Amsterdam", 17, 35), ".TO": ("America/Toronto", 16, 0),
+         ".AX": ("Australia/Sydney", 16, 11),
          "": ("America/New_York", 16, 0)}
 BUFFER_MIN = 30
 

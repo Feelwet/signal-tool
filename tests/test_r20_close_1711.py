@@ -4,6 +4,7 @@ r20 i logs/learn_raw.csv skal være byte-identisk med origin/master. Forventet r
 regnes fra en uavhengig kursramme i testen, ikke fra samme logg.
 """
 from __future__ import annotations
+import pytest
 
 import csv
 import inspect
@@ -96,6 +97,7 @@ def test_brk_b_and_mog_a_mapped():
     assert not CB.ok("MOG.A", "2026-10-23", fri_early)
 
 
+@pytest.mark.live_logs
 def test_r20_byte_identical_to_origin_master():
     """r20 (og alle andre opprinnelige felt) er byte-identiske med origin/master. r20_close er ny kolonne."""
     try:
@@ -105,9 +107,11 @@ def test_r20_byte_identical_to_origin_master():
     except subprocess.CalledProcessError as ex:
         raise AssertionError("origin/master:logs/learn_raw.csv er ikke tilgjengelig") from ex
     new = (REPO / "logs/learn_raw.csv").read_text()
-    old_rows = list(csv.DictReader(old.splitlines()))
-    new_rows = list(csv.DictReader(new.splitlines()))
-    assert len(old_rows) == len(new_rows)
+    # AnalBot CLEAR 21.12 (B3): lås byte-identitet mot origin/master til fryst historikk (<= 2026-11-17)
+    old_rows = [r for r in csv.DictReader(old.splitlines()) if (r.get("date") or "") <= "2026-11-17"]
+    all_new = list(csv.DictReader(new.splitlines()))
+    new_rows = [r for r in all_new if (r.get("date") or "") <= "2026-11-17"]
+    assert old_rows and len(old_rows) == len(new_rows)
     orig = list(old_rows[0].keys())
     assert "r20" in orig
     old_r20 = "\n".join(r["r20"] for r in old_rows)
@@ -117,7 +121,7 @@ def test_r20_byte_identical_to_origin_master():
     for a, b in zip(old_rows, new_rows):
         for k in orig:
             assert a[k] == b[k], f"{a['date']} {a['ticker']} {k}"
-    assert "r20_close" in new_rows[0] and "r20_close_flag" in new_rows[0]
+    assert "r20_close" in all_new[0] and "r20_close_flag" in all_new[0]
 
 
 def test_expected_r20_close_not_from_learn_raw_log():
@@ -137,16 +141,18 @@ def test_expected_r20_close_not_from_learn_raw_log():
 def test_unknown_exchange_empty_flag():
     s = _ser("2026-10-23", 30)
     now = datetime(2026, 10, 25, 21, 24, 47, tzinfo=timezone.utc)
-    # AnalBot CLEAR 21.12: .L (LSE) er lagt inn i CLOSE; .ST (Stockholm) er fortsatt ukjent børs
+    # AnalBot CLEAR 21.12 (B1): .L og .ST er lagt inn i CLOSE; fiktiv FOO.ZZ er ukjent børs
     val, flag = compute("BA.L", s, now)
     assert flag == "" and val == f"{_exp(s, '2026-10-23'):.6f}"
-    val2, flag2 = compute("SAAB-B.ST", s, now)
+    val_st, flag_st = compute("SAAB-B.ST", s, now)
+    assert flag_st == "" and val_st == f"{_exp(s, '2026-10-23'):.6f}"
+    val2, flag2 = compute("FOO.ZZ", s, now)
     assert val2 == "" and flag2 == "ukjent børs"
 
 
 def test_share_class_usa_after_market_suffix_change():
     """Etter market()/bors_of (suffiks alene): BRK.B og MOG.A er fortsatt USA med US-stengetid.
-    .L har stengetid i CLOSE (AnalBot CLEAR 21.12), mens .ST fortsatt er ukjent børs i r20_close.
+    .L og .ST har stengetid i CLOSE (AnalBot CLEAR 21.12), mens fiktiv FOO.ZZ er ukjent børs i r20_close.
     """
     from signaltool.bors import bors_of
     from signaltool.risk import market
@@ -156,10 +162,12 @@ def test_share_class_usa_after_market_suffix_change():
     assert exchange_close("MOG.A") == CLOSE[""]
     assert yahoo_alias("BRK.B") == "BRK-B" and yahoo_alias("MOG.A") == "MOG-A"
     assert market("BA.L") == "Storbritannia" and market("SAAB-B.ST") == "Sverige"
-    assert exchange_close("BA.L") == CLOSE[".L"] and exchange_close("SAAB-B.ST") is None
+    assert exchange_close("BA.L") == CLOSE[".L"] and exchange_close("SAAB-B.ST") == CLOSE[".ST"]
+    assert exchange_close("FOO.ZZ") is None
     now = datetime(2026, 10, 25, 21, 24, 47, tzinfo=timezone.utc)
     s = _ser("2026-10-23", 30)
     assert compute("BA.L", s, now) == (f"{_exp(s, '2026-10-23'):.6f}", "")
-    assert compute("SAAB-B.ST", s, now) == ("", "ukjent børs")
+    assert compute("SAAB-B.ST", s, now) == (f"{_exp(s, '2026-10-23'):.6f}", "")
+    assert compute("FOO.ZZ", s, now) == ("", "ukjent børs")
     val, flag = compute("BRK.B", s, now)
     assert flag == "" and val == f"{_exp(s, '2026-10-23'):.6f}"

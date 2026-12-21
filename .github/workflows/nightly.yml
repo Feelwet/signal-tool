@@ -75,7 +75,7 @@ jobs:
           done
 
       - name: Tests
-        run: python -m pytest -q -rs -m "not live_logs and not prehook_local"
+        run: python -m pytest -q -rs -m "not live_logs and not prehook_local" -n auto --dist loadfile
 
       # State between runs (GDELT daily aggregates, RSS/Reddit history = baselines, HTTP/Form 4 cache, snapshots)
       # lives in data/ and is carried over with actions/cache (never committed). Cache entries are immutable, so each
@@ -144,15 +144,6 @@ jobs:
           find data/snapshots -name '20*.json' -mtime +90 -delete 2>/dev/null || true
           du -sh data || true
 
-      # Lagre bare når state ble hentet og pipelinen faktisk kjørte. 25.10: en kansellert kjøring (før restore) lagret
-      # en tom data/ (180 byte), neste kjøring hentet den via restore-keys -> S&P 500-lista og Yahoo-cachen var borte.
-      - name: Save state cache
-        if: always() && steps.restore_state.outcome == 'success' && (steps.run.outcome == 'success' || steps.run.outcome == 'failure')
-        uses: actions/cache/save@v4
-        with:
-          path: data
-          key: signal-state-${{ github.run_id }}
-
       - name: Keep report with the site
         run: |
           mkdir -p site/rapport && cp reports/latest.md site/rapport/latest.md 2>/dev/null || true
@@ -167,7 +158,16 @@ jobs:
       # Sanity check before deploy (index.html exists, reasonable size, key sections present). If it fails, this job fails:
       # no artifact is uploaded, the deploy job does not run and the previous GitHub Pages version stays live.
       - name: Sanity check site before deploy
+        id: check_site
         run: python -m signaltool check-site
+
+      # Lagre state-cache først etter grønn pipeline, invarianter og check-site, og aldri på site_only/fast (driftsrevisjon 21.12).
+      - name: Save state cache
+        if: steps.restore_state.outcome == 'success' && steps.run.outcome == 'success' && inputs.site_only != true && inputs.fast != true
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: signal-state-${{ github.run_id }}
 
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -177,7 +177,7 @@ jobs:
       # no commit if unchanged; "[skip ci]" as an extra guard against loops. Rebase + retry in case master moved.
       - name: Commit forward log
         id: logpush
-        if: ${{ always() && inputs.site_only != true && steps.invariants.outcome != 'failure' }}   # brudd i invariantene stopper commit (AnalBot 14.12)
+        if: ${{ inputs.site_only != true && steps.run.outcome == 'success' && steps.invariants.outcome == 'success' && steps.invariants.outcome != 'failure' && steps.check_site.outcome == 'success' }}   # brudd i pipeline/invarianter/check-site stopper commit
         continue-on-error: true   # a failed push must not block the Pages deploy (shows as an error annotation)
         run: |
           test -s logs/categories.csv || { echo "no forward log to commit"; exit 0; }

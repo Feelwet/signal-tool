@@ -765,6 +765,7 @@ def test_p33_utledede_dager_er_ikke_kjoringer_pa_testsidene():
     assert len(_nav_rows("portfolio_hoy_risiko_v1_nav.csv")) == 28           # 23 kjøringer + 5 utledede
 
 
+@pytest.mark.live_logs
 def test_p34_alle_fills_price_date_strengt_etter_ordrens_signal_price_date():
     """Fast regel for alle bøker: fillens price_date er strengt etter ordrens price_date (sluttkursen signalet bygger på; er den tom,
     signaldatoen). Hver fill har en ordre."""
@@ -974,6 +975,7 @@ def test_p39b_gammelt_format_mot_nytt_origin_avvises_uten_rullering():
     assert not continues(old, new) and not continues(new, old)
 
 
+@pytest.mark.live_logs
 def test_p40_nightly_yml_bruker_continues_og_arkiverer_fx():
     from pathlib import Path
     y = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "nightly.yml").read_text()

@@ -1,4 +1,5 @@
 """AnalBot 11.11: innkurspunktet og avkastningen i Siden-raden følger listeperiodene (gjeldende periode)."""
+import pytest
 import csv
 import datetime as dt
 from pathlib import Path
@@ -16,6 +17,7 @@ def _bdays(a="2026-09-01", b="2026-11-30"):
     return out
 
 
+@pytest.mark.live_logs
 def test_dot_equals_entry_price_date_for_all_tickers_on_list():
     rows, per = SN.load(), C.periods(C.by_date())
     today = max(r["date"] for r in rows)
@@ -190,6 +192,77 @@ def test_lse_dst():
     assert day_closed("2026-10-23", "BA.L", dt.datetime(2026, 10, 23, 16, 5, tzinfo=UTC))
     assert not day_closed("2026-10-26", "BA.L", dt.datetime(2026, 10, 26, 17, 4, tzinfo=UTC))   # GMT: 17:05 = 17:05 UTC
     assert day_closed("2026-10-26", "BA.L", dt.datetime(2026, 10, 26, 17, 5, tzinfo=UTC))
+
+
+
+def test_close_table_has_b1_exchanges_with_official_links():
+    from signaltool import bors as B, displayprices as DP
+    assert DP.exchange_close("SAAB-B.ST") == ("Europe/Stockholm", 17, 30)
+    assert DP.exchange_close("NOKIA.HE") == ("Europe/Helsinki", 18, 30)
+    assert DP.exchange_close("LDO.MI") == ("Europe/Rome", 17, 35)
+    assert DP.exchange_close("ASML.AS") == ("Europe/Amsterdam", 17, 35)
+    assert DP.exchange_close("RY.TO") == ("America/Toronto", 16, 0)
+    assert DP.exchange_close("BHP.AX") == ("Australia/Sydney", 16, 11)
+    assert DP.exchange_close("FOO.ZZ") is None
+    assert B.RANKED == frozenset({"Oslo", "USA"})
+    for tk, land in (
+        ("SAAB-B.ST", "Sverige"), ("NOKIA.HE", "Finland"), ("LDO.MI", "Italia"),
+        ("ASML.AS", "Nederland"), ("RY.TO", "Canada"), ("BHP.AX", "Australia"),
+        ("AIR.PA", "Frankrike"), ("005930.KS", "Sør-Korea"),
+    ):
+        assert B.bors_of(tk) == land
+    src = Path("signaltool/displayprices.py").read_text().split("CLOSE = {")[0]
+    for url in (
+        "https://www.fese.eu/app/uploads/2024/07/trading-hours-2026.pdf",
+        "https://www.euronext.com/en/trading/trading-hours-holidays",
+        "https://www.borsaitaliana.it/azioni/mercati/negoziazioni/negoziazioni/negoziazioni.en.htm",
+        "https://www.tsx.com/en/trading/calendars-and-trading-hours/trading-hours",
+        "https://www.asx.com.au/markets/market-resources/trading-hours-calendar/cash-market-trading-hours",
+    ):
+        assert url in src
+
+
+def test_b1_exchanges_dst():
+    """DST-overganger (sommer/vinter) for .ST, .HE, .MI, .AS, .TO og .AX."""
+    from signaltool.laering_fwd import day_closed
+    # Europa (.ST, .HE, .MI, .AS) bytter samtidig som Oslo
+    for d, z in (("2026-10-23", "sommer"), ("2026-10-26", "vinter"), ("2027-03-26", "vinter"), ("2027-03-29", "sommer")):
+        y, m, dd = map(int, d.split("-"))
+        for tk in ("SAAB-B.ST", "NOKIA.HE"):
+            assert not day_closed(d, tk, _at(y, m, dd, 17, 59)) and day_closed(d, tk, _at(y, m, dd, 18, 0)), (tk, d, z)
+        for tk in ("LDO.MI", "ASML.AS"):
+            assert not day_closed(d, tk, _at(y, m, dd, 18, 4)) and day_closed(d, tk, _at(y, m, dd, 18, 5)), (tk, d, z)
+    # UTC-skifte for Europa
+    assert day_closed("2026-10-23", "SAAB-B.ST", dt.datetime(2026, 10, 23, 16, 0, tzinfo=UTC))
+    assert not day_closed("2026-10-26", "SAAB-B.ST", dt.datetime(2026, 10, 26, 16, 59, tzinfo=UTC))
+    assert day_closed("2026-10-26", "SAAB-B.ST", dt.datetime(2026, 10, 26, 17, 0, tzinfo=UTC))
+    assert day_closed("2026-10-23", "NOKIA.HE", dt.datetime(2026, 10, 23, 16, 0, tzinfo=UTC))
+    assert not day_closed("2026-10-26", "NOKIA.HE", dt.datetime(2026, 10, 26, 16, 59, tzinfo=UTC))
+    assert day_closed("2026-10-26", "NOKIA.HE", dt.datetime(2026, 10, 26, 17, 0, tzinfo=UTC))
+    assert day_closed("2026-10-23", "LDO.MI", dt.datetime(2026, 10, 23, 16, 5, tzinfo=UTC))
+    assert not day_closed("2026-10-26", "LDO.MI", dt.datetime(2026, 10, 26, 17, 4, tzinfo=UTC))
+    assert day_closed("2026-10-26", "LDO.MI", dt.datetime(2026, 10, 26, 17, 5, tzinfo=UTC))
+    assert day_closed("2026-10-23", "ASML.AS", dt.datetime(2026, 10, 23, 16, 5, tzinfo=UTC))
+    assert not day_closed("2026-10-26", "ASML.AS", dt.datetime(2026, 10, 26, 17, 4, tzinfo=UTC))
+    assert day_closed("2026-10-26", "ASML.AS", dt.datetime(2026, 10, 26, 17, 5, tzinfo=UTC))
+    # Toronto (.TO): 16:00 + 30 = 16:30 ET (EDT UTC-4 -> 20:30 UTC; EST UTC-5 -> 21:30 UTC)
+    assert not day_closed("2026-10-30", "RY.TO", dt.datetime(2026, 10, 30, 20, 29, tzinfo=UTC))
+    assert day_closed("2026-10-30", "RY.TO", dt.datetime(2026, 10, 30, 20, 30, tzinfo=UTC))
+    assert not day_closed("2026-11-02", "RY.TO", dt.datetime(2026, 11, 2, 21, 29, tzinfo=UTC))
+    assert day_closed("2026-11-02", "RY.TO", dt.datetime(2026, 11, 2, 21, 30, tzinfo=UTC))
+    assert not day_closed("2027-03-12", "RY.TO", dt.datetime(2027, 3, 12, 21, 29, tzinfo=UTC))
+    assert day_closed("2027-03-12", "RY.TO", dt.datetime(2027, 3, 12, 21, 30, tzinfo=UTC))
+    assert not day_closed("2027-03-15", "RY.TO", dt.datetime(2027, 3, 15, 20, 29, tzinfo=UTC))
+    assert day_closed("2027-03-15", "RY.TO", dt.datetime(2027, 3, 15, 20, 30, tzinfo=UTC))
+    # ASX (.AX): 16:11 + 30 = 16:41 Sydney (AEDT UTC+11 -> 05:41 UTC; AEST UTC+10 -> 06:41 UTC)
+    assert not day_closed("2026-10-23", "BHP.AX", dt.datetime(2026, 10, 23, 5, 40, tzinfo=UTC))
+    assert day_closed("2026-10-23", "BHP.AX", dt.datetime(2026, 10, 23, 5, 41, tzinfo=UTC))
+    assert not day_closed("2026-07-15", "BHP.AX", dt.datetime(2026, 7, 15, 6, 40, tzinfo=UTC))
+    assert day_closed("2026-07-15", "BHP.AX", dt.datetime(2026, 7, 15, 6, 41, tzinfo=UTC))
+    assert not day_closed("2027-04-02", "BHP.AX", dt.datetime(2027, 4, 2, 5, 40, tzinfo=UTC))
+    assert day_closed("2027-04-02", "BHP.AX", dt.datetime(2027, 4, 2, 5, 41, tzinfo=UTC))
+    assert not day_closed("2027-04-05", "BHP.AX", dt.datetime(2027, 4, 5, 6, 40, tzinfo=UTC))
+    assert day_closed("2027-04-05", "BHP.AX", dt.datetime(2027, 4, 5, 6, 41, tzinfo=UTC))
 
 
 def test_site_fills_entry_from_yahoo_and_skips_logged_checks():

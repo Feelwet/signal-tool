@@ -1,5 +1,6 @@
 """AnalBot 11.11: papirbøkene, GS-indeksen, learn_raw og siste kurs i Siden-avkastningen bruker bare LUKKEDE barer
 (stengetid + 30 min i børsens tidssone). Ventende fill til neste kjøring; ingen retting bakover; intradag-fills logget."""
+import pytest
 import csv
 import datetime as dt
 from pathlib import Path
@@ -151,6 +152,7 @@ def test_gs_index_drops_intraday_logged_prices():
     assert "CB.series(v, k) for k, v in _yf(list(IDX.values())" in src and "rows = closed_logged(rows)" in src
 
 
+@pytest.mark.live_logs
 def test_intraday_fills_log():
     from signaltool.close_valid import is_close
     p = Path("logs/intraday_fills.csv")

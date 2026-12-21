@@ -43,6 +43,7 @@ def _real_sets():
 
 
 # ---------------------------------------------------------------- stripe
+@pytest.mark.live_logs
 def test_strip_counts_are_set_differences_of_real_log():
     prev, last, a, b = _real_sets()
     h = C.strip_html(None)
@@ -261,6 +262,7 @@ def test_periods_all_runs_and_json(tmp_path):
     assert j["periods"] == ps and j["first"] == "2026-09-27"
 
 
+@pytest.mark.live_logs
 def test_real_periods_consistent_with_strip():
     prev, last, a, b = _real_sets()
     ps = C.periods(C.by_date())

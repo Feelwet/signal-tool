@@ -102,6 +102,7 @@ def test_append_only_rows_never_change(tmp_path):
     assert (tmp_path / "t.csv").read_text().startswith(before)
 
 
+@pytest.mark.live_logs
 def test_committed_log_rows_unchanged():
     """Handelsloggen er append-only. (NAV-loggene: nav_v0 og helgearkiv testes i test_nav_0712.py::test_p18.)"""
     p = ROOT / "logs" / "portfolio_trades.csv"

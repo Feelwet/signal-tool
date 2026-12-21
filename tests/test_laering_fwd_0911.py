@@ -1,4 +1,5 @@
 """Mandagsrapporten: flaggkolonnen fra data (ikke pandas' Flags-attributt) og bare komplette vinduer (AnalBot 09.11)."""
+import pytest
 from datetime import datetime, timezone
 from pathlib import Path
 import pandas as pd
@@ -17,6 +18,7 @@ def test_flags_read_from_column_not_pandas_attribute():
     assert L.row_flags(pd.Series({'ticker': 'X'})) == '' and L.row_flags({'flags': ['a', 'b']}) == 'a|b'
 
 
+@pytest.mark.live_logs
 def test_flags_come_from_real_forward_log():
     p = Path('logs/categories.csv')
     df = pd.read_csv(p, dtype=str).head(400)

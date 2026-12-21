@@ -9,24 +9,35 @@ if ! command -v python3 >/dev/null; then
   exit 1
 fi
 
-rc=0
+JOBS="${PREPUSH_JOBS:-4}"
+HAS_XDIST=0
+if python3 -c "import xdist" >/dev/null 2>&1; then
+  HAS_XDIST=1
+fi
+
 while read -r local_ref local_sha remote_ref remote_sha; do
   if [[ -z "${local_sha:-}" || "$local_sha" =~ ^0+$ ]]; then
     continue
   fi
   wt="$(mktemp -d /tmp/st-prepush.XXXXXX)"
-  echo "pre-push: pytest for ${local_ref} ${local_sha:0:12} i rent worktree"
-  if ! git worktree add --detach "$wt" "$local_sha" >/tmp/st-prepush-wt.log 2>&1; then
+  wt_log="${wt}-wt.log"
+  echo "pre-push: pytest for ${local_ref} ${local_sha:0:12} i rent worktree (xdist=${HAS_XDIST}, jobs=${JOBS})"
+  if ! git worktree add --detach "$wt" "$local_sha" >"$wt_log" 2>&1; then
     echo "pre-push: kunne ikke lage worktree for $local_sha" >&2
-    cat /tmp/st-prepush-wt.log >&2
-    rm -rf "$wt"
+    cat "$wt_log" >&2
+    rm -rf "$wt" "$wt_log"
     exit 1
   fi
   set +e
-  (cd "$wt" && python3 -m pytest -q -m "not live_logs")
+  if [[ "$HAS_XDIST" -eq 1 ]]; then
+    (cd "$wt" && python3 -m pytest -q -m "not live_logs" -n "$JOBS" --dist loadfile)
+  else
+    (cd "$wt" && python3 -m pytest -q -m "not live_logs")
+  fi
   prc=$?
   set -e
   git worktree remove --force "$wt" >/dev/null 2>&1 || rm -rf "$wt"
+  rm -f "$wt_log"
   if [[ $prc -ne 0 ]]; then
     echo "pre-push: suiten feilet (exit $prc) for $local_sha — push avbrutt" >&2
     exit "$prc"

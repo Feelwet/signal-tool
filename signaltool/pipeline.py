@@ -205,6 +205,31 @@ def insider_buys(rows, nwi=None) -> int:
     return n
 
 
+def _has_full_snapshot(path: Path, date: str) -> bool:
+    if not path.exists():
+        return False
+    try:
+        prev = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    return str(prev.get("date") or "") == str(date) and prev.get("fast") is False
+
+
+def _save_snapshots(snap: dict, snap_dir: Path = SNAP_DIR) -> bool:
+    """Skriv {date}.json og latest.json. Når fast=True, aldri overskriv dagens fulle snapshot (fast=False)."""
+    date = str(snap.get("date") or "")
+    day_path = snap_dir / f"{date}.json"
+    latest_path = snap_dir / "latest.json"
+    if snap.get("fast") and (_has_full_snapshot(day_path, date) or _has_full_snapshot(latest_path, date)):
+        log.warning("fast=True: beholder eksisterende fullt snapshot for %s (overskriver ikke latest.json)", date)
+        return False
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(snap, indent=1, default=str)
+    day_path.write_text(payload, encoding="utf-8")
+    latest_path.write_text(payload, encoding="utf-8")
+    return True
+
+
 def run(fast: bool = False) -> dict:
     t0 = time.time()
     status: dict[str, str] = {}
@@ -716,8 +741,15 @@ def run(fast: bool = False) -> dict:
     except Exception as ex:
         log.warning("source status log failed: %s", ex)
     snap["runtime_s"] = round(time.time() - t0)
-    (SNAP_DIR / f"{snap['date']}.json").write_text(json.dumps(snap, indent=1, default=str))
-    (SNAP_DIR / "latest.json").write_text(json.dumps(snap, indent=1, default=str))
+    if _has_full_snapshot(SNAP_DIR / f"{snap['date']}.json", str(snap.get("date") or "")) and snap.get("fast") or (
+        snap.get("fast") and _has_full_snapshot(SNAP_DIR / "latest.json", str(snap.get("date") or ""))
+    ):
+        log.warning("fast=True: beholder eksisterende fullt snapshot for %s (overskriver ikke latest.json)", snap.get("date"))
+    else:
+        SNAP_DIR.mkdir(parents=True, exist_ok=True)
+        _payload = json.dumps(snap, indent=1, default=str)
+        (SNAP_DIR / f"{snap['date']}.json").write_text(_payload, encoding="utf-8")
+        (SNAP_DIR / "latest.json").write_text(_payload, encoding="utf-8")
     # Rammer holdes bare i minnet til site.build i samme prosess; de skrives ikke til snapshot-JSON.
     if isinstance(mdata, dict):
         snap["_frames"] = mdata

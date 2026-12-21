@@ -981,6 +981,7 @@ def sync_logs_from_origin(logs: Path = LOGS, show=None) -> dict:
 
 def run(snap: dict, status: dict) -> None:
     px_extra, fx = {}, {}
+    usd, bench = None, {}
     try:
         sy = sync_logs_from_origin()
         print(f"Papirbøker: logger fra origin {sy}", flush=True)

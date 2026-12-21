@@ -31,6 +31,7 @@ def data(pd_):
     return PP.build_data(pd_, LOGS)
 
 
+@pytest.mark.live_logs
 def test_invariant_live_posisjoner_pluss_kontanter_lik_nav(data):
     assert set(data["books"]) == set(BOOKS)
     for k, d in data["books"].items():
@@ -38,6 +39,7 @@ def test_invariant_live_posisjoner_pluss_kontanter_lik_nav(data):
         assert abs(d["cash"] - d["cash_nav_rad"]) <= 1.0                       # kontanter fra fills = kontanter i NAV-raden
 
 
+@pytest.mark.live_logs
 def test_invariant_negativ_nav_forskjovet_feiler_bygget(tmp_path, pd_):
     logs = tmp_path / "logs"
     shutil.copytree(LOGS, logs, ignore=shutil.ignore_patterns("archive"))
@@ -68,6 +70,7 @@ def test_kr_akse_fire_merker_og_format():
     assert len(t) == 4 and t[0] <= 976_817.91 and t[-1] >= 1_036_383.04 and len({G.kr_mill(x) for x in t}) == 4
 
 
+@pytest.mark.live_logs
 def test_graf_kr_venstre_akse_baselinje_og_ingen_hoyreakse(pd_):
     h = G.portfolio_html(pd_, "14.12 18:00")
     assert len(re.findall(r'class="pf6-y"', h)) == 4 and "mill.</span>" in h
@@ -79,6 +82,7 @@ def test_graf_kr_venstre_akse_baselinje_og_ingen_hoyreakse(pd_):
     assert poly and set(poly) <= {"#60a5fa", "#c084fc", "#94a3b8"}            # ingen rød/grønn på linjene
 
 
+@pytest.mark.live_logs
 def test_sammenligning_kr_er_bench_index_ganger_10000_fra_samme_rad(pd_):
     nav = {r["date"]: r for r in _rows(LOGS / "portfolio_hoy_risiko_v1_nav.csv")}
     ser = pd_["indeks"]["serie"]
@@ -87,6 +91,7 @@ def test_sammenligning_kr_er_bench_index_ganger_10000_fra_samme_rad(pd_):
         assert p["nav_kr"] == round(float(nav[p["dato"]]["bench_index"]) * 10_000, 2)
 
 
+@pytest.mark.live_logs
 def test_prosent_er_nav_over_en_million_minus_en_fra_samme_rad(pd_):
     for k in BOOKS:
         nav = {r["date"]: r for r in _rows(LOGS / f"portfolio_{k}_nav.csv")}
@@ -98,6 +103,7 @@ def test_prosent_er_nav_over_en_million_minus_en_fra_samme_rad(pd_):
     assert G.pct_signed(-2.04) == ("\u22122,0\u00a0%", "pf6-dn") and G.pct_signed(None) == ("–", "pf6-z")
 
 
+@pytest.mark.live_logs
 def test_tom_nav_gir_ingen_punkt_i_serien(pd_):
     for k in BOOKS:
         tom = {r["date"] for r in _rows(LOGS / f"portfolio_{k}_nav.csv") if not r["nav"]}
@@ -105,6 +111,7 @@ def test_tom_nav_gir_ingen_punkt_i_serien(pd_):
         assert not tom & {p["dato"] for p in pd_["indeks"]["serie"]}
 
 
+@pytest.mark.live_logs
 def test_tabell_siden_start_og_storste_fall_farget_med_fortegn(pd_):
     h = G.portfolio_html(pd_, "14.12 18:00")
     tab = h[h.index("<tbody>"):]
@@ -113,6 +120,7 @@ def test_tabell_siden_start_og_storste_fall_farget_med_fortegn(pd_):
 
 
 # ---------------------------------------------------------------- posisjoner og handler
+@pytest.mark.live_logs
 def test_handler_bare_fills_nyeste_forst_og_antall(data):
     for k, d in data["books"].items():
         fills = [r for r in _rows(LOGS / f"portfolio_{k}_trades.csv") if r["event"] == "fill" and r["price_date"] <= d["end"] and r["price_date"] >= G.PF_START]
@@ -121,6 +129,7 @@ def test_handler_bare_fills_nyeste_forst_og_antall(data):
         assert ds == sorted(ds, reverse=True)
 
 
+@pytest.mark.live_logs
 def test_salg_resultat_er_pnl_nok_delt_paa_kjopsbelop_pluss_kostnad(data):
     for k, d in data["books"].items():
         fills = [r for r in _rows(LOGS / f"portfolio_{k}_trades.csv") if r["event"] == "fill" and r["price_date"] <= d["end"]]
@@ -139,6 +148,7 @@ def test_salg_resultat_er_pnl_nok_delt_paa_kjopsbelop_pluss_kostnad(data):
         assert n > 0
 
 
+@pytest.mark.live_logs
 def test_rettede_rader_alle_fx_rettelser_og_forsinkede_fyll(data):
     rett = [r for r in _rows(LOGS / "portfolio_fill_rettelser.csv") if r["file"].endswith("_trades.csv")]
     keys = {(r["book"], r["key"]) for r in rett}
@@ -152,6 +162,7 @@ def test_rettede_rader_alle_fx_rettelser_og_forsinkede_fyll(data):
             assert t["ticker"] in ("KOG.OL", "DFENS.OL") and t["date"] == r["new"]
 
 
+@pytest.mark.live_logs
 def test_html_seksjon(data):
     h = PP.section(data, None)
     assert "<h2>Posisjoner og handler</h2>" in h and 'class="pp-tog"' in h
@@ -168,6 +179,7 @@ def test_html_seksjon(data):
         assert rows[-1] == '<tr class="pp-row pp-cash"' and rows.count('<tr class="pp-row pp-cash"') == 1
 
 
+@pytest.mark.live_logs
 def test_posisjoner_sortert_paa_verdi_og_rad_lenker(data):
     for d in data["books"].values():
         v = [p["value"] for p in d["positions"]]
@@ -177,6 +189,7 @@ def test_posisjoner_sortert_paa_verdi_og_rad_lenker(data):
     assert 'href="ticker/AFG_OL.html"' in h and 'href="ticker/DLTR.html"' not in h               # lenker bare til sider som finnes
 
 
+@pytest.mark.live_logs
 def test_grunn_bare_loggfelt(data):
     for d in data["books"].values():
         for t in d["trades"]:
@@ -185,6 +198,7 @@ def test_grunn_bare_loggfelt(data):
 
 
 # ---------------------------------------------------------------- rettelser 14.12 (AnalBot/UxBot)
+@pytest.mark.live_logs
 def test_grunn_brikker_skilt_og_type_ikke_logget(data):
     h = PP.section(data, None)
     assert "ose_contractwatch" not in h and "peadhold" not in h
@@ -196,6 +210,7 @@ def test_grunn_brikker_skilt_og_type_ikke_logget(data):
                 assert all(isinstance(c, tuple) for c in t["chips"])
 
 
+@pytest.mark.live_logs
 def test_to_indekslinjer_fra_egen_bench_index(pd_):
     h = G.portfolio_html(pd_, "14.12 18:00")
     lines = re.findall(r'<polyline class="pf6-l" data-k="([^"]+)"[^>]*stroke="(#[0-9a-f]+)" stroke-width="([\d.]+)"([^>]*)>', h)
@@ -220,6 +235,7 @@ def test_indeks_etikett_12px_normal_og_legend_to_rader():
     assert ".pf6-legw{display:block}" in G.CSS and "height:20px" in G.CSS
 
 
+@pytest.mark.live_logs
 def test_trykkflate_og_overleggslenke(data):
     assert ".pp-a{height:48px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center" in PP.CSS and ".pp-tk .pp-a{align-items:flex-start}" in PP.CSS   # 48 px celle, kolonne så «åpen» står under tallet
     assert ".pp-ov::after{content:'';position:absolute;inset:0}" in PP.CSS
@@ -231,6 +247,7 @@ def test_trykkflate_og_overleggslenke(data):
 
 
 # ---------------------------------------------------------------- rettelser v4 (14.12): to indeksrader i tabellen og 16 px kant ved 390
+@pytest.mark.live_logs
 def test_tabell_to_indeksrader_fra_egen_bench_index(pd_):
     h = G.portfolio_html(pd_, "14.12 19:00")
     tab = h[h.index('<table class="pf6-t">'):]

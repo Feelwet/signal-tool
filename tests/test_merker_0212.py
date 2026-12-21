@@ -307,6 +307,7 @@ def test_empty_likv_equals_empty_close_on_synthetic_universe():
     assert info["mangler_kurs"] == 2 and info["mangler_adv20"] == 2
 
 
+@pytest.mark.live_logs
 def test_empty_likv_equals_empty_close_in_committed_log():
     """Verifiser på den faktiske loggen: per dato er tom likv == tom close (3.12: 8, ikke 22)."""
     p = ROOT / "logs" / "merker_logg.csv"

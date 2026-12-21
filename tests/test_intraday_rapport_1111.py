@@ -1,4 +1,5 @@
 """AnalBot 11.11: bokrapportens linje om intradag-fills og forberedt «med/uten» (skjult til 30 lukkede handler)."""
+import pytest
 import csv
 from pathlib import Path
 
@@ -16,6 +17,7 @@ def _w(path, cols, rows):
         w.writerows(rows)
 
 
+@pytest.mark.live_logs
 def test_line_from_real_log_not_hardcoded():
     rows = list(csv.DictReader(LOG.open()))
     st = I.stats(LOG)
@@ -76,6 +78,7 @@ def test_drop_open_position_with_intraday_buy():
     assert [r["order_id"] for r in I._drop_intraday(tr, {"b1"})] == ["b2"]
 
 
+@pytest.mark.live_logs
 def test_scana_row_32_waits_for_closed_bar_then_fills(tmp_path):
     import datetime as dt
     from zoneinfo import ZoneInfo

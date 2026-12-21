@@ -1,4 +1,5 @@
 """AnalBot 28.11 runde 3 (4): ukentlig henting, driverdatoer fra kilden, 8-dagers varsel, frossen liste urørt."""
+import pytest
 import hashlib, json
 from datetime import date
 from pathlib import Path
@@ -10,12 +11,14 @@ FORWARD = ROOT / "logs" / "sector_forward.json"
 FORWARD_MD5 = "f325984b61fce56ed668d4ef71fd178a"
 
 
+@pytest.mark.live_logs
 def test_frossen_liste_urort():
     assert hashlib.md5(FORWARD.read_bytes()).hexdigest() == FORWARD_MD5
     doc = json.loads(FORWARD.read_text())
     assert doc["frozen"] == "2026-10-24" and doc["clear"]
 
 
+@pytest.mark.live_logs
 def test_fetch_all_rorer_ikke_frysingen(tmp_path, monkeypatch):
     before = FORWARD.read_bytes()
     monkeypatch.setattr(S, "fetch_one", lambda t: {"ticker": t, "name": t})

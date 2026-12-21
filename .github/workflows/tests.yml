@@ -21,4 +21,4 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Full pytest-suite
-        run: python3 -m pytest -q
+        run: python3 -m pytest -q -n auto --dist loadfile

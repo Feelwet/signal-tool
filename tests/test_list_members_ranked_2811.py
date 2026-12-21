@@ -1,6 +1,7 @@
 """AnalBot 20:09: write_members skriver ranked_candidates(); historikk før 28.11 er låst;
 ETF (quoteType) og tvangsinnløsning er ikke i list_members."""
 from __future__ import annotations
+import pytest
 
 import csv
 import hashlib
@@ -65,6 +66,7 @@ def test_write_members_drops_etf_and_tvangsinnlosning_and_keeps_older_dates(tmp_
     assert {r["ticker"] for r in rows if r["date"] == CUTOFF} == {"VAR.OL"}
 
 
+@pytest.mark.live_logs
 def test_list_members_historical_rows_before_28_11_locked():
     rows = list(csv.DictReader(MEMBERS.open()))
     blob = _pre_blob(rows)
@@ -72,6 +74,7 @@ def test_list_members_historical_rows_before_28_11_locked():
     assert all((r.get("date") or "") >= "2026-11-11" for r in rows if (r.get("date") or "") < CUTOFF)
 
 
+@pytest.mark.live_logs
 def test_live_list_members_last_date_has_no_etf_or_tvangsinnlosning():
     rows = list(csv.DictReader(MEMBERS.open()))
     last = max(r["date"] for r in rows)

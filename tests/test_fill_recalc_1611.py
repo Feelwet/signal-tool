@@ -45,6 +45,7 @@ def test_twenty_eight_fills_match_yahoo_close_tech_untouched():
     assert tech["2026-10-30-0018"]["price"] == "2.0" and tech["2026-10-30-0018"]["pnl_nok"] == "4286.92"
 
 
+@pytest.mark.live_logs
 def test_intraday_fills_audit_trail_unchanged():
     p = ROOT / "logs/intraday_fills.csv"
     assert hashlib.sha256(p.read_bytes()).hexdigest() == INTRA_HASH
@@ -53,6 +54,7 @@ def test_intraday_fills_audit_trail_unchanged():
     assert intra[("hoy_risiko_v1", "2026-10-29-0001")]["fill_price"] == "350.5"
 
 
+@pytest.mark.live_logs
 @needs_diff
 def test_fill_recalc_close_logged_for_rewritten_and_follow_on_sales():
     dev = [r for r in _read(ROOT / "logs/portfolio_deviations.csv") if r.get("kind") == "fill_recalc_close"]
@@ -110,6 +112,7 @@ def test_sell_shares_and_pnl_follow_buy_and_counts_unchanged():
         assert len(s["open"]) == buys - sells, (book, len(s["open"]), buys, sells)
 
 
+@pytest.mark.live_logs
 def test_visible_book_card_counters_unchanged():
     """Invarianter (ikke hardkodet dato): kjøringer = unike NAV-datoer; universradene
     følger qualifies() (20d strengt > 0, ikke-tom score, ikke Tema); trukket univers

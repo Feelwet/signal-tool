@@ -1,8 +1,10 @@
 """UxBot 27.11: cellen «DD.MM» avledes fra loggens sammenhengende rekke, uten hardkodet dato."""
+import pytest
 from signaltool import ov_changes as C
 from signaltool import overview as OV
 
 
+@pytest.mark.live_logs
 def test_since_date_comes_from_the_log_streak():
     by = C.by_date()
     dmap, since = C.days_ctx()

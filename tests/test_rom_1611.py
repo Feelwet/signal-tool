@@ -1,5 +1,6 @@
 """AnalBot 16.11: SCANA-salget 2026-11-11-0099 på sluttkurs 12.11 (manuell, idempotent), hull 12.–16.11 som «ingen kjøring»,
 «mot indeks siden dd.mm» = indeksparets faktiske startdato, «Data x/7» skjult strengt bare ved fullt."""
+import pytest
 import csv
 import shutil
 from pathlib import Path
@@ -53,6 +54,7 @@ def test_scana_sell_filled_on_close_1211_once(tmp_path):
     assert [(logs / f).read_bytes() for f in FILES] == snap
 
 
+@pytest.mark.live_logs
 def test_committed_logs_already_have_the_fill():
     rows = P._read(ROOT / "logs" / FILES[0])
     f = [r for r in rows if r["event"] == "fill" and r["order_id"] == "2026-11-11-0099"]
@@ -77,6 +79,7 @@ def test_books_show_ingen_kjoring_only_for_past_days_without_run():
     assert "Mangler kjøring" not in h
 
 
+@pytest.mark.live_logs
 def test_committed_logs_mark_19_to_22_as_no_run_without_backfill():
     """19.–22.11 er hull i avviksloggen; ingen NAV, fills eller innkurs er fylt inn bakover."""
     dev = list(csv.DictReader(open(ROOT / "logs/portfolio_deviations.csv")))
