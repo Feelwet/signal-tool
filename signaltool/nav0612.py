@@ -264,7 +264,7 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
  body.pg-tickere .tf-wrap .tf-top{{height:44px;overflow:hidden}}
  {_R}{{grid-template-columns:minmax(0,1fr) auto auto auto 44px!important;grid-template-rows:20px 20px auto!important;grid-template-areas:"nm tk rk fl st" "sg sg sg pt st" "l2 l2 l2 l2 st"!important;column-gap:4px!important;row-gap:2px!important;padding:6px 0 6px 10px!important;min-height:0!important;height:auto!important;max-height:112px}}
  {_R}>td.n6-5,{_R}>td.n6-20,{_R}>td.n6-fe{{display:none!important}}
- {_R}>td.sg-c{{display:block!important;white-space:nowrap!important;overflow:visible!important}}{_R}>td.sg-c .sg-l2{{display:none!important}}
+ {_R}>td.sg-c{{display:block!important;white-space:nowrap!important;overflow:visible!important}}{_R}>td.sg-c .sg-l2{{display:none!important}}{_R}>td.sg-c .sg-l1{{font-size:12px;line-height:20px}}
  {_R}>td.n6-tk{{font-size:12px!important}}
  {_R}>td:not(.mcol):not(.n6-l2){{height:20px!important;line-height:20px!important;align-self:center}}
  {_R}>td.n6-l2{{height:auto!important;line-height:18px!important;white-space:normal!important;overflow:visible!important}}
@@ -288,6 +288,7 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
  .n6-ch .n6-i{{position:absolute!important;left:66px;top:-1px;margin:0!important}}
  {_R}{{grid-template-rows:minmax(47px,auto)!important;grid-template-areas:"nm tk rk fl sg r5 r20 fe pt st"!important;height:auto!important;min-height:48px!important;max-height:64px!important;padding:0 0 0 12px!important;row-gap:0!important;align-items:center}}
  {_R}>td.n6-l2{{display:none!important}}
+ {_R}>td.sg-c{{min-width:210px;white-space:normal!important;overflow:visible!important}}
  {_R}>td.n6-5,{_R}>td.n6-20{{text-align:right;font-size:13px}}
  {_R} .pill{{font-size:12px!important;max-width:100%!important;overflow:hidden!important;text-overflow:clip!important;white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:20px!important;max-height:40px!important;height:auto!important;box-sizing:border-box;hyphens:none;-webkit-hyphens:none}}
 }}
@@ -295,8 +296,6 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 {_R}>td.sg-c .sg-l1{{display:block;white-space:nowrap;font-size:13px;line-height:18px;color:#e6edf3}}
 {_R}>td.sg-c .sg-l2{{display:block;font-size:12px;line-height:16px;color:var(--muted,#94a3b8);white-space:nowrap}}
 {_R}>td.sg-c .sig-more{{white-space:nowrap;margin-left:4px;font-size:12px;font-weight:500;color:var(--muted,#94a3b8)}}
-@media(max-width:768px){{{_R}>td.sg-c .sg-l1{{font-size:12px;line-height:20px}}}}
-@media(min-width:769px){{{_R}>td.sg-c{{min-width:210px;white-space:normal!important;overflow:visible!important}}}}
 @media(max-width:768px){{
  .n6-ch .n6-i,.n6-ch button.n6-i{{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}}
  .n6-ch .n6-i::before,.n6-ch button.n6-i::before{{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}}
