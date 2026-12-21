@@ -56,7 +56,7 @@ def test_build_wires_mine_without_touching_counts(tmp_path, monkeypatch):
     site.build(snap)
     out = tmp_path / "site"
     idx, tl = (out / "index.html").read_text(), (out / "tickere.html").read_text()
-    assert 'id="mine-tile"' in idx and "window.ST_T=" in idx
+    assert "window.ST_T=" in idx
     assert tl.count('class="mstar"') == len(snap["tickers"])
     t = snap["tickers"][0]["ticker"]
     page = (out / "ticker" / f"{site.slug(t)}.html").read_text()

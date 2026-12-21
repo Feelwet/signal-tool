@@ -17,7 +17,7 @@ def test_top_bar_single_row_48px():
     assert "height:48px" in css and "width:40px;height:40px" in css
     assert "header.top .brand{font-weight:700;font-size:16px" in css
     assert "header.top .gen{color:#94a3b8;font-size:12px" in css
-    assert "header.top{display:none" not in css                  # vises også på PC
+    assert "@media(min-width:769px){header.top{display:none!important}" in css  # UxBot 21.12: skjult på PC, 44 px på mobil
 
 
 def test_filter_buttons_and_fade():

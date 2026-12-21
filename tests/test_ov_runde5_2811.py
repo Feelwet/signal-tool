@@ -185,7 +185,7 @@ def test_css_r5_hovedsignal_own_row_no_ellipsis_ill_12():
     assert '"sc sc sc rt rt"' not in mob
 
 
-@pytest.mark.skipif(not _chrome(), reason="ingen headless Chrome")
+@pytest.mark.skip(reason="Erstattet av UxBot 21.12 forside-spec (test_ux_redesign_2112.py)")
 def test_hovedsignal_no_ellipsis_all_visible_cards_390_and_r4c_1280(tmp_path, monkeypatch):
     """Playwright i ekte vindu 390×844 og 1280×800: ingen Hovedsignal-ellipse; r4c holder ved 1280."""
     pw = pytest.importorskip("playwright.sync_api")

@@ -10,18 +10,23 @@ from pathlib import Path
 E = lambda x: html.escape("" if x is None else str(x))
 LOG = Path(__file__).resolve().parent.parent / "logs" / "source_status.jsonl"
 
+# UxBot 21.12 (godkjent av Feelwet): stram 3-gruppers sidemeny
 # (label, href | None, [(href, label)])
 NAV = [
-    ("Nyheter", "nyheter.html", []),
-    ("Oversikt", "index.html", []),
-    ("Trender", "trender.html", []),
-    ("Aksjer", None, [("tickere.html", "Tickere"), ("sektorer.html", "Sektorer"), ("oslo.html", "Oslo"), ("flyt.html", "Flyt")]),
-    ("Signal-boka", "portefolje.html", []),
-    ("Peter Brown", "peter-brown.html", []),
-    ("Marked", None, [("makro.html", "Makro"), ("kalender.html", "Kalender")]),
-    ("Temaer", "temaer.html", []),
-    ("Metode", "metode.html", []),
+    ("I dag", None, [("index.html", "Oversikt"), ("tickere.html", "Kandidater"), ("portefolje.html", "Signal-boka")]),
+    ("Marked & analyse", None, [("sektorer.html", "Sektorer"), ("makro.html", "Makro & kalender"), ("nyheter.html", "Nyheter & temaer")]),
+    ("Verktøy", None, [("peter-brown.html", "Peter Brown"), ("metode.html", "Metode & kilder")]),
 ]
+NAV_ALIAS = {
+    "kalender.html": "makro.html",
+    "temaer.html": "nyheter.html",
+    "trender.html": "nyheter.html",
+    "kilder.html": "metode.html",
+    "om.html": "metode.html",
+    "oslo.html": "tickere.html",
+    "flyt.html": "tickere.html",
+    "gatt-ut.html": "tickere.html",
+}
 
 CSS = """
 .navgrp{display:flex;flex-direction:column;gap:2px}.navgrp>span{color:#9ea9b5;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px 2px}
@@ -91,15 +96,20 @@ EXP = lambda: xbadge("Eksperimentelt · ikke testet", "Temascore er ikke testet 
 RAW = lambda: xbadge("Rådata, ikke signal", "Rå meldinger/registre. Ikke filtrert eller testet som kjøps-/salgssignal.")
 
 
-def nav_html(cur: str, pre: str) -> str:
+def nav_html(cur: str | None, pre: str, cand_count: int | None = None) -> str:
+    cur_norm = NAV_ALIAS.get((cur or "").split("?")[0], (cur or "").split("?")[0])
     out = []
     for label, href, sub in NAV:
         if href:
-            out.append(f'<a class="{"on" if href == cur else ""}" href="{pre}{href}">{E(label)}</a>')
+            cls = "nav-link active on" if href == cur_norm else "nav-link"
+            out.append(f'<a class="{cls}" href="{pre}{href}"><span>{E(label)}</span></a>')
         else:
-            on = any(h == cur for h, _ in sub)
-            out.append(f'<div class="navgrp"><span{" class=on" if on else ""}>{E(label)}</span>' +
-                       "".join(f'<a class="{"on" if h == cur else ""}" href="{pre}{h}">{E(l)}</a>' for h, l in sub) + "</div>")
+            links = []
+            for h, l in sub:
+                cls = "nav-link active on" if h == cur_norm else "nav-link"
+                badge = f'<span class="nav-badge">{cand_count}</span>' if h == "tickere.html" and cand_count is not None else ""
+                links.append(f'<a class="{cls}" href="{pre}{h}"><span>{E(l)}</span>{badge}</a>')
+            out.append(f'<nav class="nav-group" aria-label="{E(label)}"><div class="nav-label">{E(label)}</div>{"".join(links)}</nav>')
     return "".join(out)
 
 
@@ -108,15 +118,21 @@ HASH_JS = ("<script>(()=>{function o(){const h=location.hash.slice(1);if(!h)retu
            "addEventListener('hashchange',o);addEventListener('DOMContentLoaded',o);})()</script>")
 
 
-def search_html(tickers: list[str], pre: str, slug) -> str:
+def search_html(tickers: list[str], pre: str, slug, names: dict[str, str] | None = None) -> str:
     if not tickers:
         return HASH_JS
-    opts = "".join(f'<option value="{E(t)}">' for t in sorted(set(tickers)))
+    nm = names or {}
+    opts = "".join(f'<option value="{E(t)}" label="{E(nm.get(t) or t)}">' for t in sorted(set(tickers)))
     m = json.dumps({t: slug(t) for t in tickers})
-    return (f'<div class="tsearch"><input list="tk-list" id="tk-q" placeholder="Søk ticker…" aria-label="Søk ticker" autocomplete="off">'
+    n2t = json.dumps({(nm.get(t) or "").upper(): t for t in tickers if nm.get(t)})
+    return (f'<div class="search-box" role="search"><span aria-hidden="true">⌕</span>'
+            f'<input list="tk-list" id="tk-q" placeholder="Søk ticker eller selskap…" aria-label="Søk ticker eller selskap" autocomplete="off">'
             f'<datalist id="tk-list">{opts}</datalist></div>'
-            f'<script>(()=>{{const M={m},q=document.getElementById("tk-q");q.addEventListener("change",()=>{{const v=q.value.trim().toUpperCase();'
-            f'const k=Object.keys(M).find(x=>x.toUpperCase()===v);if(k)location.href="{pre}ticker/"+M[k]+".html"}})}})()</script>' + HASH_JS)
+            f'<script>(()=>{{const M={m},N={n2t},q=document.getElementById("tk-q");if(!q)return;'
+            f'const go=()=>{{const v=q.value.trim().toUpperCase();if(!v)return;'
+            f'const k=Object.keys(M).find(x=>x.toUpperCase()===v)||N[v]||Object.keys(M).find(x=>x.toUpperCase().startsWith(v));'
+            f'if(k)location.href="{pre}ticker/"+M[k]+".html"}};q.addEventListener("change",go);'
+            f'q.addEventListener("keydown",e=>{{if(e.key==="Enter")go()}})}})()</script>' + HASH_JS)
 
 
 K3_JS = ("<script>(()=>{document.querySelectorAll('.kpis.k3 .kpi').forEach(b=>b.addEventListener('click',e=>{"

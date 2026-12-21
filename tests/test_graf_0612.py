@@ -115,10 +115,10 @@ def test_portefolje_html_graf_tekst_og_tabell(tmp_path):
     assert "30.10" not in re.findall(r'class="pf6-x[^>]*>(\d\d\.\d\d)<', h)
     assert ("Papirporteføljer, ikke ekte penger. 3 handelsdager, ingen test av om reglene treffer. Kontroll = tilfeldige kjøp. "
             "Etter kurtasje/spread 0,2 % per vei (0,5 % illikvide). Sluttkurs per 03.11 · kjørt 03.11 21:00") in re.sub(r"<[^>]+>", "", h)
-    assert "rules_v1: 0 handler siden 29.10" in h and "0 handler ennå" in h
+    assert "Signal-boka: 0 handler siden 29.10" in h and "0 handler ennå" in h
     assert h.index("pf6-fig") < h.index("pf6-note") < h.index("pf6-t")                     # rett under grafen, ikke bak ⓘ
     assert "<th>Portefølje</th><th>Verdi</th><th>Siden start</th><th>Største fall</th><th class=\"pf6-ap\">Åpne</th><th>Handler</th>" in h
-    assert "Høy risiko" in h and "Kontroll (tilfeldig)" in h and '<td title="bench_index hoy_risiko_v1">Høy risiko indeks</td>' in h and '<td title="bench_index kontroll_tilfeldig_v1">Kontroll indeks</td>' in h
+    assert "Høy risiko" in h and "Kontroll: tilfeldige kjøp" in h and '<td title="bench_index hoy_risiko_v1">Høy risiko indeks</td>' in h and '<td title="bench_index kontroll_tilfeldig_v1">Kontroll indeks</td>' in h
     assert ".pf6-plot{position:relative;height:200px" in G.CSS and ".pf6-plot{height:320px;margin-left:72px}" in G.CSS and ".pf6{max-width:840px}" in G.CSS
     assert "height:44px" in G.CSS.split(".pf6-t th,.pf6-t td{", 1)[1].split("}", 1)[0]
     assert ".pf6-note{margin:4px 0 0;font-size:13px" in G.CSS
@@ -169,5 +169,5 @@ def test_siden_kortet_har_lenke_og_forsiden_lenkelinje(tmp_path):
     assert h.endswith(G.EXITS_LINK) and 'href="gatt-ut.html">Gått ut siste 30 d ›' in h
     assert "min-height:44px" in G.CSS.split("a.pf6-link,a.chg-out{", 1)[1].split("}", 1)[0]
     from signaltool import site
-    assert 'sec("Kandidater", OV.candidates_table_html, snap) + G6.PF_LINK' in open(site.__file__).read()
+    assert 'portefolje.html' in site.overview_html({"date": "2026-12-21", "generated": "2026-12-21 15:00", "tickers": [], "themes": [], "calendar": []})
     assert G.PF_LINK == '<a class="pf6-link" href="portefolje.html">Papirporteføljer ›</a>'

@@ -62,17 +62,31 @@ CSS = """
 --up:#4ac26b;--down:#ff8078;--line:#3a4350;--warn:#e3b341;--hdr:#060a10;--pill:#262d38}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 .app{display:flex;min-height:100vh;align-items:stretch}
-.side{position:sticky;top:0;align-self:flex-start;width:240px;flex:0 0 240px;height:100vh;overflow:auto;background:var(--hdr);color:#fff;padding:16px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.side a{color:#fff;text-decoration:none}.side .brand{font-weight:700;font-size:1.1rem;display:block}
-.side .gen{color:#a8b5c4;font-size:.78rem;line-height:1.35;display:block}
-.side nav{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:.92rem}
-.side nav a{color:#cfd9e4!important;padding:7px 10px;border-radius:8px}
-.side nav a:hover,.side nav a.on{color:#fff!important;background:rgba(108,182,255,.14)}
-.side .tools{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.side .tools button{background:var(--pill);color:#d5dde6;border:1px solid #333b47;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer;text-align:left}
-.side .tools button:hover{background:rgba(108,182,255,.14);color:#fff}
+/* UxBot 21.12: tynn lyseblå scrollstrek til venstre + 212 px gjennomsiktig sidemeny over space-bakgrunnen */
+::-webkit-scrollbar{width:0;height:0}
+.left-scroll-track{position:fixed;left:4px;top:16px;bottom:16px;width:3px;background:rgba(148,163,184,0.14);border-radius:999px;z-index:60;pointer-events:none}
+.left-scroll-thumb{position:relative;top:0;width:100%;height:34%;background:linear-gradient(180deg,#6cb6ff,#93c5fd);border-radius:999px;box-shadow:0 0 8px rgba(108,182,255,0.55)}
+.side{position:sticky;top:0;align-self:flex-start;width:212px;flex:0 0 212px;height:100vh;overflow:auto;color:#fff;padding:18px 14px 16px 18px;border-right:1px solid rgba(148,163,184,0.12);display:flex;flex-direction:column;gap:18px}
+aside.side#side{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.side a{color:#fff;text-decoration:none}
+.side .brand-wrap{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.side .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:#fff;letter-spacing:-0.01em}
+.side .brand-sub{font-size:12px;color:#94a3b8}
+.side .nav-group{display:flex;flex-direction:column;gap:3px;margin:0}
+.side .nav-label{font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#7c8da6;padding:0 10px 4px}
+.side .nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:6px 10px;border-radius:8px;color:#cbd5e1!important;font-size:14px;font-weight:500;transition:background .12s,color .12s}
+.side .nav-link:hover{background:rgba(108,182,255,0.10);color:#fff!important}
+.side .nav-link.active,.side .nav-link.on{background:rgba(108,182,255,0.16);color:#fff!important;box-shadow:inset 2px 0 0 var(--acc)}
+.side .nav-badge{font-size:12px;font-variant-numeric:tabular-nums;padding:1px 7px;border-radius:999px;background:rgba(148,163,184,0.14);color:#cbd5e1}
+.side .nav-link.active .nav-badge,.side .nav-link.on .nav-badge{background:rgba(108,182,255,0.24);color:#e0f2fe}
+.side .side-foot{margin-top:auto;padding:10px 10px 0;border-top:1px solid rgba(148,163,184,0.12);font-size:12px;color:#94a3b8;line-height:1.4}
+.search-box{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;width:210px;background:rgba(15,21,36,0.72);border:1px solid rgba(148,163,184,0.16);border-radius:9px;color:#94a3b8;font-size:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.search-box input{background:transparent;border:0;outline:0;color:#f1f5f9;font:inherit;width:100%;min-width:0}
+.search-box input::placeholder{color:#94a3b8}
 .content{flex:1;min-width:0;display:flex;flex-direction:column}
-main{max-width:1100px;width:100%;margin:0 auto;padding:16px;flex:1}
+main{max-width:1068px;width:100%;margin:0 auto;padding:10px 24px 28px;flex:1}
+@media(min-width:769px){header.top{display:none!important}html:not([data-offline]) html:not([data-offline]) body.pg-oversikt .gen-line,body.pg-oversikt .data-per{display:none!important}}
+@media(max-width:768px){.left-scroll-track,.search-box{display:none!important}header.top{height:44px!important;min-height:44px!important;max-height:44px!important;position:sticky;top:0;z-index:40;padding:0 16px!important;justify-content:space-between;background:rgba(8,12,24,0.78)!important;border-bottom:1px solid rgba(148,163,184,0.16)}header.top .brand{font-size:15px!important;flex:0 1 auto!important}header.top .mob-date{font-size:12px;color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap}main{padding:6px 16px 24px}body.pg-oversikt .gen-line,body.pg-oversikt .data-per{display:none!important}}
 details.fold{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0;margin:0 0 14px}
 details.fold>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:8px;user-select:none}
 details.fold>summary::-webkit-details-marker{display:none}
@@ -94,7 +108,7 @@ header.top .gen{color:#94a3b8;font-size:12px;line-height:16px;white-space:nowrap
 .data-per{display:flex;align-items:center;box-sizing:border-box;height:44px;min-height:44px;margin:0;padding:0 16px;color:#94a3b8;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* UxBot 09.11: på Oversikt bærer statuslinjen tidspunktet; topplinjens «Oppdatert» skjules (frakoblet-varselet vises fortsatt) */
 html:not([data-offline]) p.gen-line[data-ov]{display:none}
-.side .brand,.side .gen{display:none!important}
+.side .gen{display:none!important}
 @media (min-width:901px){body.nav-open .side{display:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
 .card.hl{border-left:4px solid var(--acc)}
@@ -552,15 +566,13 @@ def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = 
         f'<p id="stale-line" class="stale-line"{f" data-h=\"{int(stale_hours)}\"" if stale_hours != 36 else ""}{"" if old else " hidden"}>'
         f'{E(stale_text) if (stale_text and gdt) else (f"Dataene er ikke oppdatert siden {E(short_kl)}." if short_kl else "")}</p>'
     )
-    if title == "Oversikt" and snap:
-        stale += data_per_line(snap)
     body_g = f' data-generated="{E(iso)}"' if iso else ""
-    kd = PWA.kurs_date(snap)   # AnalBot 01.11: frakoblet-linja viser kursdato (fra data) + hentetid (fra build)
+    kd = (kurs_per(snap) if snap else "") or PWA.kurs_date(snap)   # kursdato (fra data) + hentetid (fra build)
     gattr = (f' data-kd="{kd[8:10]}.{kd[5:7]}"' if kd else "") + (f' data-hent="{E(short_kl)}"' if gen else "")
     active = {
         "Trender": "trender.html", "Oversikt": "index.html", "Temaer": "temaer.html", "Tickere": "tickere.html",
         "Makro": "makro.html", "Kalender": "kalender.html", "Oslo Børs": "oslo.html", "Røde flagg Oslo": "tickere.html?filter=flagg", "Sektorer": "sektorer.html",
-        "Kilder og metode": "kilder.html", "Metode": "metode.html", "Signal-boka": "portefolje.html", "Om siden": "om.html",
+        "Kilder og metode": "kilder.html", "Metode": "metode.html", "Signal-boka": "portefolje.html", "Papirporteføljer": "portefolje.html", "Kandidater": "tickere.html", "Om siden": "om.html",
         "Nyheter": "nyheter.html", "Flyt": "flyt.html", "Peter Brown": "peter-brown.html",
     }
     cur = active.get(title)
@@ -573,10 +585,13 @@ def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = 
             cur = "temaer.html"
         elif any(x in low for x in (".ol", ".us", "ticker")) or re.match(r"^[A-Z0-9.-]{1,12}$", title):
             cur = "tickere.html"
-    nav = L.nav_html(cur, pre)
+    _cand_n = len(OV.ranked_candidates(snap)) if snap and snap.get("tickers") is not None else None
+    nav = L.nav_html(cur, pre, cand_count=_cand_n)
     # UxBot 06.12 (1): sider som ikke er faner i bunnmenyen, og alle undersider (ticker/, tema/), får «‹ Tilbake» og «Mer» aktiv
-    _back = depth > 0 or (cur or "").split("?")[0] not in {h for h, _, _ in TB.TABS}
-    search = SEARCH.get("html", "").replace("{PRE}", pre)
+    _cur_base = TB.TAB_ALIAS.get((cur or "").split("?")[0], (cur or "").split("?")[0])
+    _back = depth > 0 or _cur_base not in {h for h, _, _ in TB.TABS}
+    _dp_parts = ([f"Kurser {kd[8:10]}.{kd[5:7]}"] if kd else []) + ([short] if short else [])
+    _mob_date = " · ".join(_dp_parts)
     script = """<script>
 (function(){
   function folds(){return Array.from(document.querySelectorAll('details.fold'));}
@@ -593,6 +608,9 @@ def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = 
     if(!isNaN(ts) && !dh && Date.now()-ts>36*60*60*1000) sl.hidden=false;
     if(!isNaN(ts) && dh && Date.now()-ts>dh*60*60*1000) sl.hidden=false;
   }
+  var th=document.getElementById('left-scroll-thumb');
+  function syncThumb(){if(!th)return;var h=document.documentElement.scrollHeight-innerHeight;var pct=h>0?scrollY/h:0;var vh=Math.max(12,Math.min(100,innerHeight/Math.max(1,document.documentElement.scrollHeight)*100));th.style.height=vh+'%';th.style.top=(pct*(100-vh))+'%';}
+  if(th){syncThumb();addEventListener('scroll',syncThumb,{passive:true});addEventListener('resize',syncThumb);}
   var tog=document.getElementById('nav-toggle');
   if(tog) tog.addEventListener('click',function(){document.body.classList.toggle('nav-open');});
   document.querySelectorAll('.side nav a').forEach(function(a){
@@ -631,18 +649,18 @@ def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = 
 </script>"""
     return f"""<!doctype html><html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{E(title)} – Geo-signal</title><link rel="stylesheet" href="{pre}style.css?v={CSS_V[0]}"><meta name="color-scheme" content="dark">{PWA.head(pre)}<meta name="robots" content="noindex"></head><body class="{UX2.body_class(cur)}"{body_g}>
+<div class="left-scroll-track" aria-hidden="true"><div class="left-scroll-thumb" id="left-scroll-thumb"></div></div>
 <div class="app">
-<aside class="side" id="side">
-<nav>{nav}</nav>
-{search}
-<div class="tools">
-<button type="button" id="folds-open">Åpne alle områder</button>
-<button type="button" id="folds-close">Lukk alle områder</button>
+<aside class="side" id="side" aria-label="Hovedmeny">
+<div class="brand-wrap">
+<a class="brand" href="{pre}index.html">🛰️ Geo-signal</a>
+<span class="brand-sub">Aksjescreening &amp; risiko</span>
 </div>
+{nav}
+<div class="side-foot">Ikke kjøpsråd.{f"<br>Sluttkurs per {kd[8:10]}.{kd[5:7]}." if kd else ""}</div>
 </aside>
 <div class="content">
-<header class="top">{NAV6.back_html(pre) if _back else ""}<button type="button" class="side-toggle" id="nav-toggle" aria-label="Meny">☰</button>
-<a class="brand" href="{pre}index.html">🛰️ Geo-signal</a></header>{stale}{f'<p class="gen gen-line"{gattr}{" data-ov" if title == "Oversikt" else ""}>{gen}</p>' if gen else ""}
+<header class="top">{NAV6.back_html(pre) if _back else ""}<a class="brand" href="{pre}index.html">🛰️ Geo-signal</a>{f'<span class="mob-date">{E(_mob_date)}</span>' if _mob_date else ""}</header>{stale}{f'<p class="gen gen-line"{gattr}{" data-ov" if title == "Oversikt" else ""}>{gen}</p>' if gen else ""}
 <main>{body}{PWA.install_html() if title == "Oversikt" else ""}</main>
 <footer>{DISCLAIMER}<br>Data: GDELT, SEC EDGAR, Polymarket, Oslo Børs Newsweb, Finanstilsynet, SSB, Eurostat, FRED, ONS, SCB, DST, OECD, IMF m.fl. Se «Kilder og metode». · <a href="{pre}metode.html#treffrate">Treffrate</a></footer>
 </div></div>
@@ -984,23 +1002,15 @@ def _factor_fix(snap):
 
 
 def overview_html(snap: dict, bad=()) -> str:
-    """One overview composition, shared by production and offline layout tests."""
-    sec = lambda name, fn, *a: Q.section(name, fn, *a, snap=snap)
-    # UxBot 09.11 (låst): statuslinje under tittelen, tre innganger under innledningen, kandidattabell før Marked og risiko
-    # (intro + kandidat 1 over bretten på 390 px).
-    b = ['<div class="ov-page"><header><h1>Oversikt</h1>' + sec("Statuslinje", OV.status_line_html, snap) + sec("Endringsstripe", CHG.strip_html, snap) + L.INTRO.html("Oversikt")
-         + '<div class="ov-hmeta">' + UX2.meta("GDELT", snap.get("gdelt_latest")) + '<a class="ov-about" href="om.html">Hva er dette? →</a></div></header>',
-         f'<style>{OV.CSS}{MS.CSS}{CHG.CSS}</style>',
-         '<section class="ov-entry" aria-label="Snarveier">' + OV.go_html(snap) + '</section>',
-         '<section aria-label="Aksjekandidater">' + sec("Kandidater", OV.candidates_table_html, snap) + G6.PF_LINK + MINE.tile() + '</section>',
-         '<section class="ov-market" aria-labelledby="marked-risiko"><h2 id="marked-risiko">Marked og risiko</h2>',
-         MS.html(snap),
-         (f'<p class="warnline">⚠ Kilde feilet i siste kjøring: {E(", ".join(bad))}. <a href="metode.html#kilder">Kildestatus</a></p>' if bad else ""),
-         sec("Status", OV.strip_html, snap, False), '</section>',
-         '<section aria-label="Temaer og Trender">' + OV.entries_html() + '</section>',
-         '<section aria-label="Nyheter">' + sec("Verden nå", VN.html, snap) + '</section>',
-         '<div class="ov-low2">' + sec("Endringer og varsler", OV.changes_alerts_html, snap, X.link) + sec("Kalender", OV.calendar_html, snap) + '</div></div>']
-    return "".join(b)
+    """One overview composition, shared by production and offline layout tests (UxBot 21.12)."""
+    kd = (kurs_per(snap) if snap else "") or PWA.kurs_date(snap)
+    gdt = gen_dt((snap or {}).get("generated")) if snap else None
+    short = gen_short(snap["generated"]) if gdt else ""
+    dp_parts = ([f"Kurser {kd[8:10]}.{kd[5:7]}"] if kd else []) + ([short] if short else [])
+    date_pill = " · ".join(dp_parts)
+    tks = snap.get("tickers") or []
+    s_html = SEARCH.get("html", "").replace("{PRE}", "") or L.search_html([e["ticker"] for e in tks], "", slug, {e["ticker"]: NM.name(e["ticker"], e.get("name")) or "" for e in tks})
+    return OV.overview_v2_html(snap, bad=bad, search_html=s_html, date_pill=date_pill)
 
 
 SPACE_BG = (Path(__file__).resolve().parent / "space_bg.css").read_text(encoding="utf-8")
@@ -1037,7 +1047,7 @@ def build(snap: dict) -> Path:
     if _miss:   # UxBot/GSbot 29.10: navn mangler i data -> logg (vises bare som ticker), oppdater med python3 -m signaltool.names
         print(f"::warning::selskapsnavn mangler ({len(_miss)}): {', '.join(_miss)} – python3 -m signaltool.names {' '.join(_miss)}")
     SEARCH["mine"] = MINE.script(tickers, slug)
-    SEARCH["html"] = L.search_html([e["ticker"] for e in tickers], "{PRE}", slug)
+    SEARCH["html"] = L.search_html([e["ticker"] for e in tickers], "{PRE}", slug, {e["ticker"]: NM.name(e["ticker"], e.get("name")) or "" for e in tickers})
     st = snap.get("status") or {}
     rowsL = L.load_log()
     used = [k for k in st if any(x in k for x in ("GDELT 1.0", "Prices (yfinance)", "Kategorier", "News RSS", "Temakart", "Fed FOMC", "ECB meeting", "Norges Bank meeting", "Earnings calendar"))]
@@ -1154,7 +1164,7 @@ def build(snap: dict) -> Path:
         _pages = {f.stem for f in (SITE / "ticker").glob("*.html")}   # lenk bare til tickersider som finnes i dette bygget
         _pf6 = (G6.portfolio_html(_pfd, gen_short(snap.get("generated")) if snap.get("generated") else "")      # UxBot/AnalBot 06.12 (C)
                 + PP.section(PP.build_data(_pfd), _pages) + G6.PF_JS)   # 14.12: «Posisjoner og handler»; PosInvariantError feiler bygget
-        (SITE / "portefolje.html").write_text(page("Papirporteføljer", _pf6 + sec("Signal-boka", portfolio_page.html, snap), 0, snap))   # Signal-boka (rules_v1) står under
+        (SITE / "portefolje.html").write_text(page("Signal-boka", _pf6 + sec("Signal-boka", portfolio_page.html, snap), 0, snap))
     except PP_InvariantError:
         raise   # Σ posisjoner + kontanter ≠ NAV (> 1 kr): bygget feiler, ingen deploy
     except Exception as ex:
@@ -1489,7 +1499,6 @@ def kilder_page(snap):
 {Q.section("Datakvalitet", Q.dq_html, snap, snap=snap)}
 {Q.section("Kontroll mot overtilpasning", Q.kontroll_html, snap, snap=snap)}
 {categories_method_html()}
-{X.base_rate_table_html()}
 {X.dropped_html()}
 <div class="card"><h2 style="margin-top:0">Slik fungerer det</h2><ol>
 <li><b>Innsamling</b> fra gratis, offentlige kilder (ingen betalte tjenester, ingen API-nøkler).</li>

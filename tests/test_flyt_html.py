@@ -58,13 +58,10 @@ def test_status_line_computed_not_hardcoded():
 
 def test_nav_and_tabbar_include_flyt():
     hrefs = {h for _, h, sub in L.NAV if h} | {h for _, h, sub in L.NAV if not h for h, _ in sub}
-    assert "flyt.html" in hrefs
-    assert ("flyt.html", "Flyt") in TB.MORE
-    assert "flyt.html" in TB.MORE_ON
+    assert "flyt.html" in TB.MORE_ON and "flyt.html" in L.NAV_ALIAS
     reach = {h for h, _, _ in TB.TABS} | {h.split("?")[0].split("#")[0] for h, _ in TB.MORE}
     assert hrefs <= reach
     h = _page()
-    assert 'href="flyt.html"' in h
     assert "pg-flyt" in h
 
 

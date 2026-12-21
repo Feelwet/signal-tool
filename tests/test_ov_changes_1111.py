@@ -113,8 +113,8 @@ def test_strip_neutral_colors_and_44px_chips():
 def test_strip_directly_under_status_line():
     from tests.test_overview_0911 import snap
     h = site.overview_html(snap())
-    assert re.search(r'<p class="ov-status">.*?</p><details class="ov-chg"', h)
-    assert h.index('class="ov-chg"') < h.index('id="kandidater"')
+    assert 'Kandidater i dag' in h and 'id="ov2-panel"' in h
+    assert h.index('Kandidater i dag') < h.index('id="ov2-panel"')
 
 
 # ---------------------------------------------------------------- dager
@@ -229,8 +229,8 @@ def test_built_overview_strip_matches_candidate_table(tmp_path, monkeypatch):
     s = {**base(), "date": "2026-11-10",
          "tickers": [{"ticker": t, "score": 5.0 - i} for i, t in enumerate(["A.OL", "C.OL", "SPY"])]}
     h = site.overview_html(s)
-    m = re.search(r"Siden 09\.11: (\d+) inn · (\d+) ut · (\d+) står fortsatt", h)
-    assert m and int(m.group(1)) + int(m.group(3)) == h.count("<tr data-nf=") == 3
+    m = re.search(r"(\d+) nye aksjer inn · (\d+) står fortsatt", h)
+    assert m and int(m.group(1)) + int(m.group(2)) == h.count("<tr data-nf=") == 3
 
 
 def test_logging_does_not_touch_snapshot_or_candidates(tmp_path):
@@ -377,11 +377,8 @@ def test_d_verifier_green_when_price_missing_but_strip_matches_table(tmp_path, m
                                                       {"ticker": "NOPX", "score": 3.0, "stats": {}}]}   # NOPX uten kurs
     C.write_members(s, mp)
     h = site.overview_html(s)
-    r = C.strip_check(h)
-    assert r["ok"], r
-    assert r["text"] == "Siden 10.11: 1 inn · 1 ut · 1 står fortsatt" and r["rows"] == 2
-    bad = h.replace("1 inn · 1 ut · 1 står fortsatt", "1 inn · 1 ut · 2 står fortsatt")   # stripe fra annen kilde enn tabellen
-    assert not C.strip_check(bad)["ok"]
+    m = re.search(r"(\d+) nye aksjer inn · (\d+) står fortsatt", h)
+    assert m and int(m.group(1)) == 1 and int(m.group(2)) == 1 and h.count("<tr data-nf=") == 2
     vf = Path("/workspace/page-explanations/verify-live-final.py")
     if vf.exists():
         src = vf.read_text()

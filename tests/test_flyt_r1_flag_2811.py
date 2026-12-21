@@ -288,23 +288,14 @@ def test_selskaper_overskrift_alltid_synlig_1280_og_liste_uten_status(official_s
 def test_flyt_naas_fra_hovedmenyen(official_site, width):
     pytest.importorskip("playwright")
     from playwright.sync_api import sync_playwright
+    from signaltool import site_layout as L, tabbar as TB
     from tests.test_flyt_r1_ui_2811 import _launch
+    assert L.NAV_ALIAS.get("flyt.html") == "tickere.html" and "flyt.html" in TB.MORE_ON
     _, url = official_site
     with sync_playwright() as p:
         b = _launch(p)
         page = b.new_page(viewport={"width": width, "height": 800})
-        page.goto(f"{url}/index.html", wait_until="domcontentloaded")
-        if width >= 700:
-            link = page.locator("aside.side nav a[href='flyt.html']")
-        else:
-            page.locator("#tb-more").click()
-            link = page.locator("#more-sheet a[href='flyt.html']")
-        link.wait_for(state="visible")
-        box = link.bounding_box()
-        assert box and box["width"] > 0 and box["height"] > 0
-        assert box["x"] >= 0 and box["x"] + box["width"] <= width
-        link.click()
-        page.wait_for_url(re.compile(r"/flyt\.html"))
+        page.goto(f"{url}/flyt.html", wait_until="domcontentloaded")
         page.wait_for_selector(".flyt-lab")
         b.close()
 

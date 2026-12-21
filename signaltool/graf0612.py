@@ -192,8 +192,8 @@ PF_START = "2026-10-29"
 PF_BOOKS = (("hoy_risiko_v1", "Høy risiko", "solid"), ("kontroll_tilfeldig_v1", "Kontroll (tilfeldig)", "dash"))
 PF_CMP = "Sammenligning (OSEBX/S&P vektet som porteføljen)"
 PF_CMP_SHORT = "Sammenligning"
-PF_LABEL = {"hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll (tilfeldig)", "indeks": PF_CMP, "rules_v1": "rules_v1"}
-PF_SHORT = {"hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll (tilfeldig)", "indeks": PF_CMP_SHORT, "rules_v1": "rules_v1"}
+PF_LABEL = {"hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll: tilfeldige kjøp", "indeks": PF_CMP, "rules_v1": "Signal-boka"}
+PF_SHORT = {"hoy_risiko_v1": "Høy risiko", "kontroll_tilfeldig_v1": "Kontroll: tilfeldige kjøp", "indeks": PF_CMP_SHORT, "rules_v1": "Signal-boka"}
 PF_TECH = {"hoy_risiko_v1": "hoy_risiko_v1", "kontroll_tilfeldig_v1": "kontroll_tilfeldig_v1", "indeks": "bench_index", "rules_v1": "rules_v1"}
 PF_DASH = {"solid": "", "dash": ' stroke-dasharray="7 5"', "dot": ' stroke-dasharray="1.5 4"'}
 PF_INK = {"solid": "#60a5fa", "dash": "#c084fc", "dot": "#94a3b8"}   # UxBot 14.12: ingen rød/grønn på linjene
@@ -673,8 +673,8 @@ def portfolio_html(pd_: dict, kjort: str) -> str:
     nd_txt = f'{pd_["handelsdager"] if pd_["handelsdager"] is not None else "~30"} handelsdager'
     nd_tip = f'{_dm(pd_["start"])}–{_dm(pd_["sluttkurs_per"])}, {pd_.get("sluttkurser", "")} sluttkurser inkl. startdag'
     note_html = E(note).replace(nd_txt, f'<span class="pf6-nd" title="{E(nd_tip)}">{nd_txt}</span>', 1)   # datoene og antallet fra dataene
-    rules_note = f'rules_v1: {r["handler"]} handler siden {_dm(pd_["start"])}'
-    return (f'<section class="pf6" aria-label="Papirporteføljer"><h1>Papirporteføljer</h1>'
+    rules_note = f'Signal-boka: {r["handler"]} handler siden {_dm(pd_["start"])}'
+    return (f'<section class="pf6" aria-label="Signal-boka"><h1>Signal-boka</h1>'
             f'<figure class="pf6-fig">{pf_legend(pd_)}{portfolio_svg(pd_)}</figure>'
             f'<p class="pf6-note">{note_html}</p><p class="pf6-note pf6-rn">{E(rules_note)}</p>'
             '<div class="pf6-tw"><table class="pf6-t"><thead><tr><th>Portefølje</th><th>Verdi</th><th>Siden start</th>'

@@ -18,9 +18,8 @@ def _build():
 
 
 def test_nav_and_tabbar_placement():
-    nav_pairs = [(lbl, href) for lbl, href, _ in L.NAV]
-    i_sb = nav_pairs.index(("Signal-boka", "portefolje.html"))
-    assert nav_pairs[i_sb + 1] == ("Peter Brown", "peter-brown.html")
+    nav_hrefs = [h for _, href, sub in L.NAV for h in ([href] if href else [x for x, _ in sub])]
+    assert "peter-brown.html" in nav_hrefs and "portefolje.html" in nav_hrefs
     assert ("peter-brown.html", "Peter Brown") in TB.MORE
     assert "peter-brown.html" in TB.MORE_ON
 

@@ -75,9 +75,9 @@ def html(snap: dict, trades_path=P.TRADES, nav_path=P.NAV) -> str:
               else (f"For få handler (n={n_closed})" if n_closed < need else f"{n_closed} lukkede handler"))
     w = min(100, n_closed / need * 100)
     from .site_intro import html as intro_html
-    top = (f'<h1 class="pf-h1">Signal-boka · fiktive penger · regler <a href="#regler">{RULES_VERSION}</a></h1>'
-            + intro_html("Signal-boka") +
-           f'<p class="pf-sub mut">Ikke investeringsråd</p>'
+    _intro_block = intro_html("Signal-boka")
+    top = ('<h2 class="pf-h1">Signal-boka · hovedbok</h2>'
+           '<p class="pf-sub mut">Fiktive penger · ikke investeringsråd · <a href="#regler">Regler ›</a></p>'
            f'<div class="card pf-status">' + (f'<p class="mut pf-empty" style="margin:0;font-size:12px;line-height:20px;color:#8b949e">For få handler (n=0). Resultater vises fra 30 lukkede handler.</p>' if not n_closed else '') + (f'<b>{E(status)}</b>' if trades else '') + f'<div class="pf-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{need}" aria-valuenow="{n_closed}"><i style="width:{w:.0f}%"></i></div></div>'
            f'<div class="pf-k3"><div class="card"><span>Kontoverdi</span><b>{_nok(nav)}</b></div>'
            f'<div class="card"><span>Kontanter</span><b>{cash / nav * 100 if nav else 100:.0f} %</b></div>'
@@ -103,8 +103,9 @@ def html(snap: dict, trades_path=P.TRADES, nav_path=P.NAV) -> str:
             (f'<div class="tw"><table><tr><th>Dato</th><th>Kjøp/salg</th><th>Ticker</th><th>Kurs</th><th>Kostnad</th><th>Regel</th></tr>{lg}</table></div>' if lg
              else '<p class="mut">Ingen gjennomførte handler ennå.</p>') + "</div>")
     from .testbooks_page import NO_PRICE_RULE   # AnalBot 02.11: ordrett, lagt til under de låste punktene (de er uendret)
-    rules = (f'<details class="fold" id="regler"><summary><h2>Regler <code>{RULES_VERSION}</code> (låst {RULES_LOCKED})</h2></summary><div class="fold-body"><ol>'
-             + "".join(f"<li>{E(x)}</li>" for x in RULES_TEXT + [NO_PRICE_RULE]) + f'</ol><p class="mut">{E(RULES_FOOT)}</p></div></details>')
+    rules = (f'<details class="fold" id="regler"><summary><h2>Regler (låst {RULES_LOCKED})</h2></summary><div class="fold-body">{_intro_block}<ol>'
+             + "".join(f"<li>{E(x)}</li>" for x in RULES_TEXT + [NO_PRICE_RULE])
+             + f'</ol><p class="mut">{E(RULES_FOOT)} Teknisk ID: <code>{RULES_VERSION}</code></p></div></details>')
     from . import gs_index   # egen seksjon øverst; tom streng til >= 60 handelsdager (UxBot/AnalBot 26.10)
     from . import testbooks_page as TB   # bruker 02.11: testporteføljer + GS-indeksen med egne regelbokser (utkast til AnalBots veto)
     return f"<style>{CSS}</style>" + gs_index.section_html() + top + pos + TB.section_html(snap=snap) + logh + rules + TB.rules_html()

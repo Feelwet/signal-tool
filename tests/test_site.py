@@ -54,8 +54,8 @@ def test_category_badges_and_disclaimer(tmp_path, monkeypatch):
 
 def test_left_sidebar_layout():
     html = site.page("Oversikt", "<div class=\"card\"><h2>Test</h2><p>x</p></div>", 0, {"generated": "2026-10-05 12:00"})
-    assert 'class="side"' in html and 'id="folds-open"' in html and 'id="folds-close"' in html
-    assert 'class="on"' in html  # Oversikt marked active
+    assert 'class="side"' in html and 'id="folds-open"' not in html and 'id="folds-close"' not in html
+    assert 'nav-link active on' in html  # Oversikt marked active
     assert site.fold("Tittel", "<p>innhold</p>").startswith("<details class=\"fold\" open>")
 
 
@@ -65,10 +65,10 @@ def test_dashboard_overview(tmp_path, monkeypatch):
     monkeypatch.setattr(site, "SITE", tmp_path / "site")
     site.build(snap)
     idx = (tmp_path / "site" / "index.html").read_text()
-    assert "ov-strip-three" in idx and 'id="temascore"' not in idx and "ov-candidates" in idx and "Risikonivå" in idx
-    assert re.search(r'href="style\.css\?v=[0-9a-f]{10}"', idx) and "<style>" in idx and ".ov-strip{" in idx and '<a class="ov-tile"' not in idx
-    assert "donut" not in idx and "Hva bør jeg se på" not in idx and "Newsweb-kontrakter" not in idx and 'metode.html#treffrate' in idx
-    assert "temaer.html" in idx and "trender.html" in idx and "ticker/" in idx
+    assert "kpi-grid" in idx and "pulse" in idx and "Toppkandidater i dag" in idx and "Risikofordeling" in idx
+    assert re.search(r'href="style\.css\?v=[0-9a-f]{10}"', idx) and "<style>" in idx and ".ov2" in idx
+    assert "donut" not in idx and "Hva bør jeg se på" not in idx and 'metode.html#treffrate' in idx
+    assert "tickere.html" in idx and "portefolje.html" in idx and "ticker/" in idx
 
 
 def test_layout_staleness_and_watch_text():

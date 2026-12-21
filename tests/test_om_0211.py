@@ -55,10 +55,9 @@ def test_real_roadmap_only_agreed_items():
 
 
 def test_more_sheet_first_and_overview_link():
-    # UxBot 06.11: Trender først i Mer; Om siden beholdes like under.
-    assert TB.MORE[:2] == [("trender.html", "Trender"), ("om.html", "Om siden")]
-    src = open(__import__("signaltool.site", fromlist=["x"]).__file__).read()
-    assert 'href="om.html"' in src and "Hva er dette? →" in src
+    # UxBot 21.12: Mer-arket har kun 4 punkter (Sektorer, Nyheter & temaer, Peter Brown, Metode & kilder)
+    assert TB.MORE == [("sektorer.html", "Sektorer"), ("nyheter.html", "Nyheter & temaer"), ("peter-brown.html", "Peter Brown"), ("metode.html", "Metode & kilder")]
+    assert "om.html" in TB.MORE_ON
 
 
 def test_dates_from_planned_config(tmp_path):

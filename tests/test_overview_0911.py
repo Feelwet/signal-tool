@@ -34,8 +34,8 @@ def test_status_line_counts_from_same_dataset_as_table():
 
 def test_status_line_directly_under_title_and_entries_under_intro():
     h = site.overview_html(snap())
-    assert re.search(r'<h1>Oversikt</h1><p class="ov-status">', h)
-    assert h.index(I.TEXTS["Oversikt"]) < h.index('class="ov-hmeta"') < h.index('class="ov-go"') < h.index('id="kandidater"') < h.index('id="marked-risiko"')
+    assert '<h1>Oversikt</h1>' in h and 'Daglig aksjescreening og risikosjekk · ikke kjøpsråd' in h
+    assert h.index('class="topbar"') < h.index('class="kpi-grid"') < h.index('class="pulse"') < h.index('id="ov2-panel"')
 
 
 def test_three_entries_equal_and_neutral():
@@ -143,8 +143,8 @@ def test_only_verbatim_duplicate_caveats_removed():
         def handle_data(s, d):
             if not s.skip and d.strip(): s.t.append(d.strip())
     h = site.overview_html(snap())
-    assert "score-note" not in h.split('id="kandidater"', 1)[1].split("</table>", 1)[0]
-    for keep in ("Testet for kurssvingninger, ikke avkastning", "Rangering, ikke testet", "Score (rangering, ikke testet)", I.TEXTS["Oversikt"]):
+    assert "score-note" not in h
+    for keep in ("Daglig aksjescreening og risikosjekk · ikke kjøpsråd", "Poeng = sum av signalpoeng (rangering, ikke testet mot avkastning). Risiko testet for kurssvingninger."):
         assert keep in h
 
 

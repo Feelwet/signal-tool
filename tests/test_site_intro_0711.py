@@ -37,7 +37,7 @@ def test_portfolio_intro_not_matched_control_claim(tmp_path, monkeypatch):
     monkeypatch.setattr(testbooks_page, 'section_html', lambda **kw: '')
     monkeypatch.setattr(testbooks_page, 'rules_html', lambda: '')
     h=portfolio_page.html({}, tmp_path/'trades.csv', tmp_path/'nav.csv')
-    assert h.index('</h1>') < h.index(I.html("Signal-boka")) < h.index('class="card pf-status"')
+    assert h.index('id="regler"') < h.index(I.html("Signal-boka"))
     assert 'kontrollportefølje' not in I.TEXTS['Signal-boka']
     assert 'For få handler (n=0)' in h
 

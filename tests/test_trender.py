@@ -29,8 +29,8 @@ def test_no_invented_growth_shortages_or_returns():
 
 
 def test_navigation():
-    assert ('Trender','trender.html',[]) in site_layout.NAV
-    assert tabbar.MORE[0] == ('trender.html','Trender')
+    assert site_layout.NAV_ALIAS.get('trender.html') == 'nyheter.html'
+    assert 'trender.html' in tabbar.MORE_ON
     assert 'href="trender.html"' in T.teaser()
     assert 'aria-current=page' not in tabbar.html('trender.html','')
     assert 'tb-more on' in tabbar.html('trender.html','')

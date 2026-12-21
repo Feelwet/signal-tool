@@ -22,21 +22,15 @@ def sample():
 
 def test_overview_has_one_flag_summary_and_preserved_count_date_and_link():
     h=site.overview_html(sample())
-    # UxBot 09.11: «Røde flagg Oslo» er nå også en inngang (lenke); fortsatt bare ett flaggsammendrag
-    assert h.count('Røde flagg Oslo')==2 and h.count('Oslo-aksjer med 2+ flagg')==2   # flis + inngangens undertekst (UxBot 09.11), samme tall
-    assert '<a href="tickere.html?filter=flagg">Røde flagg Oslo<span class="gsub">' in h   # UxBot 09.11: undertekst også på mobil
-    assert '<div class="big">1</div>' in h and '<div class="sub">av 2 Oslo-aksjer med 2+ flagg</div>' in h
-    assert 'data per 2026-11-06' in h and 'href="tickere.html?filter=flagg"' in h
+    assert 'Røde flagg (Oslo)' in h and 'href="tickere.html?filter=flagg"' in h
+    assert 'av 2' in h
     assert not has_ticker(h, 'A.OL') and not has_ticker(h, 'B.OL')
-    assert 'Neste hendelse' not in h
 
 def test_overview_order_compact_entries_and_untested_score():
     h=site.overview_html(sample())
-    # UxBot 09.11: kandidattabellen før Marked og risiko (intro + kandidat 1 over bretten på 390)
-    assert h.index('<h1>Oversikt</h1>') < h.index('class="ov-status"') < h.index(I.TEXTS['Oversikt']) < h.index('class="ov-go"') < h.index('class="card ov-candidates') < h.index('id="marked-risiko"') < h.index('class="ov-entries"') < h.index('aria-label="Nyheter"') < h.index('class="ov-low2"')
-    assert 'Rangering, ikke testet' in h
+    assert h.index('<h1>Oversikt</h1>') < h.index('class="kpi-grid"') < h.index('class="pulse"') < h.index('id="ov2-panel"') < h.index('class="below-grid"')
+    assert 'rangering, ikke testet mot avkastning' in h
     assert 'id="temascore"' not in h and 'class="ov-bar"' not in h
-    assert 'href="temaer.html"' in h and 'href="trender.html"' in h
 
 def test_trend_evidence_and_counterevidence_remain_visible_once():
     d=trender.load();h=trender.html(d);p=Visible();p.feed(h);visible=' '.join(p.text)
@@ -91,8 +85,8 @@ def test_deploy_check_accepts_new_overview_and_requires_themescore_on_themes(tmp
     (tmp_path/'temaer.html').write_text('Temaer')
     assert 'temaer.html: mangler «Temascore»' in C.check(tmp_path, snapf)
     (tmp_path/'temaer.html').write_text('Temaer Temascore')
-    (tmp_path/'index.html').write_text(actual.replace('Marked og risiko',''))
-    assert 'index.html: mangler «Marked og risiko»' in C.check(tmp_path, snapf)
+    (tmp_path/'index.html').write_text(actual.replace('Toppkandidater i dag',''))
+    assert 'index.html: mangler «Toppkandidater i dag»' in C.check(tmp_path, snapf)
 
 
 def test_has_ticker_is_exact():

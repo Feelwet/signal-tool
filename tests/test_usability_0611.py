@@ -66,8 +66,8 @@ def test_layout_does_not_change_scoring_or_order():
     assert '-webkit-line-clamp:unset!important' in css
     assert '#tf-table table td:nth-child(7){display:none}' in css
     src=open(site.__file__).read()
-    assert src.index('sec("Kandidater"')<src.index('sec("Verden nå"')
-    assert 'TR.teaser()' not in src and 'OV.entries_html()' in src
+    assert 'OV.overview_v2_html(' in src
+    assert 'TR.teaser()' not in src
 
 
 def test_unranked_details_do_not_reintroduce_suppressed_returns():

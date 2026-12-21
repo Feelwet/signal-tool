@@ -14,8 +14,9 @@ FCSS = (ROOT / "signaltool" / "flyt_static" / "flyt.css").read_text(encoding="ut
 
 
 # ---------------- 1. Tilbakeknapp
-@pytest.mark.parametrize("title,depth,want", [("Trender", 0, True), ("Flyt", 0, True), ("Metode", 0, True), ("Kalender", 0, True),
-                                              ("Tickere", 0, False), ("Oversikt", 0, False), ("Nyheter", 0, False), ("Oslo Børs", 0, False),
+@pytest.mark.parametrize("title,depth,want", [("Trender", 0, True), ("Flyt", 0, True), ("Metode", 0, True), ("Sektorer", 0, True),
+                                              ("Nyheter", 0, True), ("Oslo Børs", 0, True), ("Peter Brown", 0, True),
+                                              ("Tickere", 0, False), ("Oversikt", 0, False), ("Makro", 0, False), ("Kalender", 0, False),
                                               ("Signal-boka", 0, False), ("NVDA", 1, True), ("Temakart: X", 1, True)])
 def test_tilbake_bare_utenfor_faner(title, depth, want):
     h = S.page(title, "<p>x</p>", depth, {"generated": "2026-12-06 12:00"})
@@ -26,7 +27,7 @@ def test_tilbake_bare_utenfor_faner(title, depth, want):
         assert f'href="{pre}index.html"' in top and "Tilbake" in top
         assert "history.back()" in h
         # «Mer» aktiv, ingen fane aktiv
-        tb = h[h.index('<nav class="tabbar"'):]
+        tb = h[h.index('<nav class="tabbar'):]
         tb = tb[:tb.index("</nav>") + 6]
         assert 'tb-more on' in tb and 'aria-current=page' not in tb
 

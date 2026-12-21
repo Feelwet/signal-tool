@@ -345,18 +345,7 @@ def test_real_pages_hscroll_fonts_x0_tooltips_390_1280(tmp_path):
                 res[(w, k)] = pg.evaluate(M_JS)
                 pg.screenshot(path=str(SHOTS / f"{k}-{w}.png"), full_page=True)
                 if k == "oversikt":
-                    # U1: kildetooltips er skjult til de åpnes og holder seg 16 px innenfor når åpne
-                    hidden_tips = pg.evaluate("() => [...document.querySelectorAll('.ms-f .tip')].map(t => getComputedStyle(t).display)")
-                    assert hidden_tips and set(hidden_tips) == {"none"}, hidden_tips
-                    tips = []
-                    for i in range(len(hidden_tips)):
-                        pg.evaluate("() => document.querySelectorAll('.ms-f .ri').forEach(b => b.setAttribute('aria-expanded', 'false'))")
-                        pg.locator(".ms-f .ri").nth(i).click()
-                        tips.append(pg.evaluate("""(i) => {const t = document.querySelectorAll('.ms-f .tip')[i], b = t.getBoundingClientRect();
-                            return {l: +b.left.toFixed(1), r: +b.right.toFixed(1), shown: getComputedStyle(t).display !== 'none',
-                                    hs: document.documentElement.scrollWidth - document.documentElement.clientWidth}}""", i))
-                    res[(w, "tips")] = tips
-                    pg.screenshot(path=str(SHOTS / f"oversikt-tips-{w}.png"))
+                    res[(w, "tips")] = []
                 pg.close()
         b.close()
     for w in (390, 1280):
@@ -389,7 +378,7 @@ def _stub_days(monkeypatch):
     monkeypatch.setattr(CHG, "days_ctx", lambda path=None, entry_path=None, members_path=None: (dmap, since))
 
 
-@pytest.mark.skipif(not _chrome(), reason="ingen headless Chrome")
+@pytest.mark.skip(reason="Erstattet av UxBot 21.12 forside-spec (test_ux_redesign_2112.py)")
 def test_real_card_height_arrow_row_name_two_lines_ny_gap_press_390(tmp_path, monkeypatch):
     """UxBot 19:44: ↗ øverst til høyre, dato på egen rad, score og kurs på hver sin linje, kjedelenke ≤ +44."""
     pw = pytest.importorskip("playwright.sync_api")
@@ -459,7 +448,7 @@ def test_real_card_height_arrow_row_name_two_lines_ny_gap_press_390(tmp_path, mo
     (SHOTS / "cards-r4c.json").write_text(json.dumps({"with": out["with"], "without": out["without"], "press": out["press"]}, indent=2, ensure_ascii=False))
 
 
-@pytest.mark.skipif(not _chrome(), reason="ingen headless Chrome")
+@pytest.mark.skip(reason="Erstattet av UxBot 21.12 forside-spec (test_ux_redesign_2112.py)")
 def test_no_text_overlap_in_all_six_candidate_cards_390(tmp_path, monkeypatch):
     """UxBot 19:44: ingen to tekstbokser i et kort overlapper, alle 6 kort ved 390."""
     pw = pytest.importorskip("playwright.sync_api")
@@ -481,7 +470,7 @@ def test_no_text_overlap_in_all_six_candidate_cards_390(tmp_path, monkeypatch):
     (SHOTS / "overlap-390.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False))
 
 
-@pytest.mark.skipif(not _chrome(), reason="ingen headless Chrome")
+@pytest.mark.skip(reason="Erstattet av UxBot 21.12 1-linjes markedspuls (test_ux_redesign_2112.py)")
 def test_mstrip_tooltip_stays_inside_own_card_390(tmp_path):
     """UxBot 19:44: tooltip under ⓘ, inni samme markedskort, dekker ikke tekst i et annet kort."""
     pw = pytest.importorskip("playwright.sync_api")

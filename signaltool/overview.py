@@ -498,3 +498,442 @@ if(G)G.setAttribute('aria-pressed',nf?'true':'false')}
 if(M)M.addEventListener('click',()=>{all=!all;draw()});
 const clr=c.querySelector('.ov-clear');if(clr)clr.addEventListener('click',()=>{nf=false;draw()});
 if(G)G.addEventListener('click',()=>{nf=!nf;draw();if(nf)c.scrollIntoView({block:'start'})});draw()})()</script>"""
+
+
+# ---------------------------------------------------------------------------------------------------------- UxBot 21.12 (ny forside)
+OVERVIEW_V2_CSS = """
+.ov2{display:flex;flex-direction:column;gap:8px}
+.ov2 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+.ov2 .title-col{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ov2 .title-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ov2 h1{margin:0;font-size:22px;line-height:26px;font-weight:700;letter-spacing:-0.02em;color:#fff}
+.ov2 .tagline{font-size:13px;line-height:18px;color:#94a3b8}
+.ov2 .tagline a{color:var(--acc,#6cb6ff);text-decoration:none;margin-left:6px}
+.ov2 .top-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.ov2 .date-pill{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:9px;background:rgba(15,21,36,0.72);border:1px solid rgba(148,163,184,0.16);font-size:12px;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov2 .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ov2 .kpi{background:rgba(15,21,36,0.72);border:1px solid rgba(148,163,184,0.16);border-radius:12px;padding:7px 12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:2px;min-width:0;box-shadow:0 6px 20px rgba(0,0,0,0.28)}
+.ov2 .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ov2 .kpi-label{font-size:12px;font-weight:600;color:#94a3b8;letter-spacing:0.01em}
+.ov2 .kpi-link{font-size:12px;color:var(--acc,#6cb6ff);text-decoration:none;white-space:nowrap}
+.ov2 .kpi-val{font-size:19px;line-height:23px;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;color:#fff;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.ov2 .kpi-val-risk{font-size:14px;line-height:23px;gap:6px;flex-wrap:nowrap}
+.ov2 .kpi-sub{font-size:12px;line-height:15px;color:#cbd5e1;font-variant-numeric:tabular-nums}
+.ov2 .kpi-bar{display:flex;height:5px;border-radius:999px;overflow:hidden;gap:2px;margin-top:2px}
+.ov2 .kpi-bar .b-lo{background:#4ade80}
+.ov2 .kpi-bar .b-mid{background:#fbbf24}
+.ov2 .kpi-bar .b-hi{background:#f87171}
+.ov2 .pulse{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:5px 12px;border-radius:10px;background:rgba(12,18,32,0.68);border:1px solid rgba(148,163,184,0.16);font-size:12px;line-height:17px;font-variant-numeric:tabular-nums}
+.ov2 .pulse-items{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ov2 .pulse-item{display:inline-flex;align-items:center;gap:5px;color:#cbd5e1;white-space:nowrap}
+.ov2 .pulse-item strong{color:#fff;font-weight:600}
+.ov2 .pulse-regime{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;background:rgba(251,191,36,0.12);color:#fbbf24;font-weight:600;font-size:12px;white-space:nowrap}
+.ov2 .pulse-regime-ok{background:rgba(148,163,184,0.14);color:#cbd5e1}
+.ov2 .panel{background:rgba(18,25,42,0.84);border:1px solid rgba(148,163,184,0.16);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,0.36);overflow:hidden}
+.ov2 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid rgba(148,163,184,0.16)}
+.ov2 .panel-title-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ov2 .panel-head h2{margin:0;font-size:15px;line-height:20px;font-weight:700;color:#fff}
+.ov2 .pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ov2 .pill{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.16);background:rgba(255,255,255,0.03);color:#cbd5e1;font-size:12px;font-weight:500;text-decoration:none;white-space:nowrap;cursor:pointer;font-family:inherit}
+.ov2 .pill.on{background:rgba(108,182,255,0.14);border-color:rgba(108,182,255,0.45);color:#fff;font-weight:600}
+.ov2 .all-link{font-size:13px;font-weight:600;color:var(--acc,#6cb6ff);text-decoration:none;white-space:nowrap}
+.ov2 table.cand{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0;display:table}
+.ov2 table.cand th{padding:6px 12px;font-size:12px;font-weight:600;color:#94a3b8;text-align:left;border-bottom:1px solid rgba(148,163,184,0.16);background:rgba(10,15,28,0.45);white-space:nowrap}
+.ov2 table.cand th.num,.ov2 table.cand td.num{text-align:right;white-space:nowrap}
+.ov2 table.cand td{padding:9px 12px;border-bottom:1px solid rgba(148,163,184,0.10);vertical-align:middle;font-size:13px;line-height:18px}
+.ov2 table.cand tbody tr:last-child td{border-bottom:0}
+.ov2 table.cand tbody tr:hover td{background:rgba(30,41,66,0.78)}
+.ov2 table.cand tr[hidden]{display:none}
+.ov2 .stock-cell{display:flex;flex-direction:column;gap:1px}
+.ov2 .stock-name{font-weight:600;color:#fff;text-decoration:none}
+.ov2 .stock-name:hover{color:var(--acc,#6cb6ff)}
+.ov2 .stock-sub{font-size:12px;color:#94a3b8;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ov2 .new-tag{display:inline-flex;align-items:center;padding:0 6px;border-radius:4px;background:rgba(148,163,184,0.16);color:#cbd5e1;font-size:12px;line-height:17px}
+.ov2 .risk{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid;white-space:nowrap}
+.ov2 .risk.hi{color:#f87171;background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.35)}
+.ov2 .risk.mid{color:#fbbf24;background:rgba(251,191,36,0.12);border-color:rgba(251,191,36,0.35)}
+.ov2 .risk.lo{color:#4ade80;background:rgba(74,222,128,0.12);border-color:rgba(74,222,128,0.35)}
+.ov2 .risk.na{color:#94a3b8;background:rgba(148,163,184,0.08);border-color:rgba(148,163,184,0.22)}
+.ov2 .flag-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:12px;color:#f87171;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.32);white-space:nowrap}
+.ov2 .flag-mut{font-size:12px;color:#94a3b8;white-space:nowrap}
+.ov2 .sig-main{color:#f1f5f9;font-size:13px}
+.ov2 .sig-ev{font-size:12px;color:#94a3b8}
+.ov2 .up{color:#4ade80;font-weight:600}
+.ov2 .down{color:#f87171;font-weight:600}
+.ov2 .flat{color:#94a3b8;font-weight:500}
+.ov2 .score-box{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:2px 8px;border-radius:6px;font-weight:700;font-size:13px;background:rgba(148,163,184,0.12);color:#e2e8f0;border:1px solid rgba(148,163,184,0.22)}
+.ov2 .panel-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid rgba(148,163,184,0.16);font-size:12px;color:#94a3b8;background:rgba(10,15,28,0.35)}
+.ov2 .ov2-empty{padding:14px;margin:0;font-size:13px;color:#94a3b8}
+.ov2 .below-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ov2 .mini-card{background:rgba(15,21,36,0.72);border:1px solid rgba(148,163,184,0.16);border-radius:12px;padding:12px 14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ov2 .mini-card h3{margin:0 0 8px;font-size:14px;font-weight:700;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ov2 .mini-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;color:#cbd5e1}
+.ov2 .mini-list li{display:flex;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid rgba(148,163,184,0.10)}
+.ov2 .mini-list li:last-child{padding-bottom:0;border-bottom:0}
+.ov2 .mini-list a{color:var(--acc,#6cb6ff);text-decoration:none}
+.ov2 .mob-list{display:none}
+@media(max-width:768px){
+  .ov2{gap:6px}
+  .ov2 .topbar{min-height:auto}
+  .ov2 h1{font-size:18px;line-height:20px}
+  .ov2 .tagline{font-size:12px;line-height:15px}
+  .ov2 .top-actions,.ov2 .table-wrap,.ov2 .all-link{display:none}
+  .ov2 .kpi-grid{display:flex;overflow-x:auto;gap:8px;padding-bottom:2px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .ov2 .kpi{flex:0 0 auto;min-width:168px;padding:6px 10px;gap:1px;scroll-snap-align:start}
+  .ov2 .kpi-sub{font-size:12px;line-height:14px;white-space:nowrap}
+  .ov2 .kpi-val{font-size:17px;line-height:21px}
+  .ov2 .kpi-val-risk{font-size:14px;line-height:20px;gap:6px}
+  .ov2 .kpi-sub{font-size:12px;line-height:15px}
+  .ov2 .kpi-link,.ov2 .tagline a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+  .ov2 .pulse{flex-wrap:wrap;overflow-x:visible;padding:6px 10px;gap:6px 10px}
+  .ov2 .pulse-items{flex-wrap:wrap;gap:6px 12px}
+  .ov2 .pulse-regime{white-space:normal;max-width:100%}
+  .ov2 .panel-head{padding:6px 10px 4px;gap:4px}
+  .ov2 .panel-title-wrap{width:100%;gap:6px}
+  .ov2 .panel-head h2{font-size:15px}
+  .ov2 .pills{flex-wrap:nowrap;overflow-x:auto;width:100%;gap:6px;-webkit-overflow-scrolling:touch}
+  .ov2 .pill{min-height:44px;padding:0 12px;font-size:13px;flex:0 0 auto}
+  .ov2 .mob-list{display:flex;flex-direction:column}
+  .ov2 .mob-row{display:flex;flex-direction:column;gap:5px;padding:11px 12px;border-bottom:1px solid rgba(148,163,184,0.12);text-decoration:none;color:inherit;min-height:68px}
+  .ov2 .mob-row[hidden]{display:none}
+  .ov2 .mob-row:last-child{border-bottom:0}
+  .ov2 .mob-r1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .ov2 .mob-r1 .stock-name{font-size:14px}
+  .ov2 .mob-r1 .mob-pct{display:flex;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ov2 .mob-r2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#94a3b8}
+  .ov2 .mob-r2-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ov2 .below-grid{grid-template-columns:1fr}
+}
+"""
+
+
+def _pct_v2(x) -> tuple[str, str]:
+    if x is None:
+        return "–", "flat"
+    v = round(float(x) * 100, 1)
+    if v == 0:
+        return "0,0 %", "flat"
+    txt = (f"+{v:.1f}" if v > 0 else f"−{abs(v):.1f}").replace(".", ",") + " %"
+    return txt, ("up" if v > 0 else "down")
+
+
+def _mstrip_pair(snap: dict, sym: str, dec: int) -> tuple[str, str, str]:
+    """Returnerer (pris_tekst, pct_1d_tekst, pct_cls) fra snap['mstrip'], eller ('–', '', 'flat')."""
+    from . import mstrip as MS
+    ser = ((snap.get("mstrip") or {}).get(sym) or {})
+    ds, cs = ser.get("dates") or [], ser.get("close") or []
+    pairs = [(date.fromisoformat(str(d)[:10]), float(c)) for d, c in zip(ds, cs) if c is not None and c == c and float(c) > 0]
+    if not pairs:
+        return "–", "", "flat"
+    d, last = pairs[-1]
+    px_txt = MS._num(last, dec)
+    btc = sym == "BTC-USD"
+    if len(pairs) >= 2 and not (not btc and MS.roll_day(pairs[-2][0], d)):
+        ptxt, pcls = _pct_v2(last / pairs[-2][1] - 1)
+        return px_txt, ptxt, pcls
+    return px_txt, "", "flat"
+
+
+def _kpi_paperbook_html() -> str:
+    """AnalBot 21.12 bindende krav #1 + UxBot låst ordlyd:
+    Tittel 'Høy risiko · papirbok', undertekst med '{d} d · under måling', og respekterer 30-lukkede-låsen."""
+    from . import graf0612 as G6
+    from . import testbooks_page as TB
+    from .config import LOGS
+    from .portfolio_rules import RULES
+    min_closed = RULES["min_closed_for_returns"]
+    try:
+        bd = TB.book_data("hoy_risiko_v1", LOGS)
+        pd_ = G6.portfolio_data(LOGS)
+    except Exception:
+        bd, pd_ = {"closed": 0}, {}
+    n_closed = int(bd.get("closed") or 0)
+    nd = pd_.get("handelsdager")
+    days_txt = f"{nd} d · under måling" if nd is not None else "under måling"
+    if n_closed < min_closed:
+        val = f'{n_closed} av {min_closed} lukkede'
+        sub = days_txt
+    else:
+        bks = pd_.get("bøker") or {}
+        hr_ser = [p for p in (bks.get("hoy_risiko_v1") or {}).get("serie", []) if p.get("nav_kr") is not None]
+        kt_ser = [p for p in (bks.get("kontroll_tilfeldig_v1") or {}).get("serie", []) if p.get("nav_kr") is not None]
+        if hr_ser:
+            hp = G6.pct_of_kr(hr_ser[-1]["nav_kr"])
+            htxt, hcls = _pct_v2(hp / 100.0 if hp is not None else None)
+            val = f'<span class="{hcls}">{htxt}</span>'
+        else:
+            val = "–"
+        if kt_ser:
+            kp = G6.pct_of_kr(kt_ser[-1]["nav_kr"])
+            ktxt, _ = _pct_v2(kp / 100.0 if kp is not None else None)
+            sub = f"Kontroll {ktxt} · {days_txt}"
+        else:
+            sub = days_txt
+    return (
+        '<div class="kpi">'
+        '<div class="kpi-top"><span class="kpi-label">Høy risiko · papirbok</span><a class="kpi-link" href="portefolje.html">Åpne ›</a></div>'
+        f'<div class="kpi-val">{val}</div>'
+        f'<div class="kpi-sub">{E(sub)}</div>'
+        '</div>'
+    )
+
+
+def _pulse_html(snap: dict) -> str:
+    """1-linjes markedspuls (34 px). AnalBot 21.12 bindende krav #2 + UxBot låst ordlyd:
+    'Papirbok-regime: halv størrelse' (aldri handlingspåbudet 'Halver nye')."""
+    b_px, b_pct, b_cls = _mstrip_pair(snap, "BZ=F", 2)
+    btc_px, btc_pct, btc_cls = _mstrip_pair(snap, "BTC-USD", 0)
+    infl = (snap.get("macro") or {}).get("inflation") or {}
+    nb_rate = ((infl.get("rates") or {}).get("NO") or {}).get("rate")
+    nb_txt = "–" if nb_rate is None else f"{float(nb_rate):.2f} %".replace(".", ",")
+    fx_vals = [v for v in ((snap.get("nok_fx") or {}).get("USDNOK") or []) if v is not None]
+    fx_txt = "–" if not fx_vals else f"{float(fx_vals[-1]):.2f}".replace(".", ",")
+    items = [
+        f'<span class="pulse-item">Brent <strong>{E(b_px)}</strong>' + (f' <span class="{b_cls}">{b_pct}</span>' if b_pct else "") + "</span>",
+        f'<span class="pulse-item">Bitcoin <strong>{E(btc_px)}</strong>' + (f' <span class="{btc_cls}">{btc_pct}</span>' if btc_pct else "") + "</span>",
+        f'<span class="pulse-item">Norges Bank <strong>{E(nb_txt)}</strong></span>',
+        f'<span class="pulse-item">USD/NOK <strong>{E(fx_txt)}</strong></span>',
+    ]
+    reg = snap.get("regime") or {}
+    badge = ""
+    if reg:
+        risk_off = any(v.get("risk_off") for v in reg.values())
+        if risk_off:
+            badge = '<span class="pulse-regime">Papirbok-regime: halv størrelse</span>'
+        else:
+            badge = '<span class="pulse-regime pulse-regime-ok">Papirbok-regime: normal størrelse</span>'
+    return f'<div class="pulse" aria-label="Markedspuls"><div class="pulse-items">{"".join(items)}</div>{badge}</div>'
+
+
+def _main_signal_parts(e: dict) -> tuple[str, str]:
+    from .site import POINT_NO
+    from . import evidens_status as ES
+    pts = [(k, v) for k, v in (e.get("points") or {}).items() if v and v > 0]
+    if e.get("unranked") or not pts:
+        return "–", ""
+    k = max(pts, key=lambda kv: kv[1])[0]
+    nm = POINT_NO.get(k, k)
+    r = ES.by_name(ES.KEY_ROW.get(k, ""))
+    ev = ""
+    if r:
+        kl = ES.klass(r["status"])
+        ev = kl[:1].lower() + kl[1:]
+    return nm, ev
+
+
+def _risk_pill(e: dict) -> tuple[str, str]:
+    from . import site_risk as RK
+    lv = RK.shown_level(e.get("_risk"), ticker=e.get("ticker"))
+    if lv == "Høy":
+        return '<span class="risk hi">Høy</span>', "hi"
+    if lv == "Middels":
+        return '<span class="risk mid">Middels</span>', "mid"
+    if lv == "Lav":
+        return '<span class="risk lo">Lav</span>', "lo"
+    return '<span class="risk na">–</span>', "na"
+
+
+def _flag_pill(t: str, checked: set, fm: dict) -> tuple[str, bool]:
+    if t in fm:
+        r = fm[t]
+        n, eb = EV.ntest(r), "neg_ebit" in r.get("flags", {})
+        txt = (f"⚑ {n}" + (" + EBIT" if eb else "")) if n else "⚑ bare EBIT"
+        return f'<span class="flag-chip">{E(txt)}</span>', False
+    if t in checked:
+        return '<span class="flag-mut">✔ 0 flagg</span>', True
+    return '<span class="flag-mut">ikke sjekket</span>', False
+
+
+def overview_v2_html(snap: dict, bad=(), search_html: str = "", date_pill: str = "") -> str:
+    """UxBot 21.12 godkjent forside + AnalBots to bindende tekstkrav + KPI-2 bonus."""
+    from . import site_risk as RK
+    tk = ranked_candidates(snap)
+    n_all = len(tk)
+    checked, fm = _flag_state(snap)
+    diff = CHG.diff(CHG.by_date())
+    new_set = set(diff["inn"]) if diff else set()
+    prev_dm = CHG._dm(diff["prev"]) if diff else ""
+    last_dm = CHG._dm(diff["last"]) if diff else (f"{str(snap.get('date') or '')[8:10]}.{str(snap.get('date') or '')[5:7]}" if snap.get("date") else "")
+    n_new = sum(1 for e in tk if e["ticker"] in new_set)
+
+    # KPI 1: Kandidater i dag
+    kpi1_sub = f'{len(diff["inn"])} inn · {len(diff["ut"])} ut siden {prev_dm}' if diff else "–"
+    kpi1 = (
+        '<div class="kpi">'
+        '<div class="kpi-top"><span class="kpi-label">Kandidater i dag</span><a class="kpi-link" href="gatt-ut.html">Inn/ut ›</a></div>'
+        f'<div class="kpi-val">{n_all}</div>'
+        f'<div class="kpi-sub">{E(kpi1_sub)}</div>'
+        '</div>'
+    )
+
+    # KPI 2: Risikofordeling (+ AnalBot bonus: '· {N} uten' dynamisk når n_uten > 0)
+    cnt = RK.level_counts(tk)
+    n_lo, n_mid, n_hi, n_uten = cnt["Lav"], cnt["Middels"], cnt["Høy"], cnt[RK.NA_LABEL]
+    n_rated = n_lo + n_mid + n_hi
+    kpi2_sub = f'<div class="kpi-sub">{n_rated} vurdert · {n_uten} uten</div>' if n_uten > 0 else ""
+    kpi2 = (
+        '<div class="kpi">'
+        '<div class="kpi-top"><span class="kpi-label">Risikofordeling</span><a class="kpi-link" href="tickere.html">Filter ›</a></div>'
+        f'<div class="kpi-val kpi-val-risk"><span class="up">{n_lo} Lav</span><span style="color:#fbbf24">{n_mid} Mid</span><span class="down">{n_hi} Høy</span></div>'
+        f'<div class="kpi-bar" aria-hidden="true"><span class="b-lo" style="flex:{n_lo}"></span><span class="b-mid" style="flex:{n_mid}"></span><span class="b-hi" style="flex:{n_hi}"></span></div>'
+        f'{kpi2_sub}</div>'
+    )
+
+    # KPI 3: Røde flagg (Oslo)
+    n_checked = len(checked)
+    n_flagged = sum(1 for t in checked if t in fm)
+    n_2plus = sum(1 for e in tk if e["ticker"] in fm and EV.ntest(fm[e["ticker"]]) >= 2)
+    kpi3_val = f'{n_flagged} <span style="font-size:14px;color:#94a3b8;font-weight:500">av {n_checked}</span>' if n_checked else "–"
+    kpi3_sub = (f'{n_2plus} kandidat{"er" if n_2plus != 1 else ""} med 2+ flagg') if n_checked else "ikke beregnet"
+    kpi3 = (
+        '<div class="kpi">'
+        '<div class="kpi-top"><span class="kpi-label">Røde flagg (Oslo)</span><a class="kpi-link" href="tickere.html?filter=flagg">Vis ›</a></div>'
+        f'<div class="kpi-val">{kpi3_val}</div>'
+        f'<div class="kpi-sub">{E(kpi3_sub)}</div>'
+        '</div>'
+    )
+
+    # KPI 4: Høy risiko · papirbok
+    kpi4 = _kpi_paperbook_html()
+
+    # Topbar
+    pill_html = f'<div class="date-pill">{E(date_pill)}</div>' if date_pill else ""
+    topbar = (
+        '<div class="topbar">'
+        '<div class="title-col"><div class="title-row"><h1>Oversikt</h1>'
+        '<span class="tagline">Daglig aksjescreening og risikosjekk · ikke kjøpsråd <a href="metode.html">Metode ›</a></span>'
+        '</div></div>'
+        f'<div class="top-actions">{search_html}{pill_html}</div>'
+        '</div>'
+    )
+
+    # Toppkandidater table + mobile rows
+    trows, mrows = [], []
+    for i, e in enumerate(tk):
+        t = e["ticker"]
+        href = f'ticker/{_slug(t)}.html'
+        nm = NM.name(t, e.get("name")) or t
+        is_new = t in new_set
+        mkt = "oslo" if t.endswith(".OL") else "usa"
+        fl_html, is_nf = _flag_pill(t, checked, fm)
+        rk_html, _ = _risk_pill(e)
+        sig_main, sig_ev = _main_signal_parts(e)
+        st = e.get("stats") or {}
+        p5, c5 = _pct_v2(st.get("ret_5d"))
+        p20, c20 = _pct_v2(st.get("ret_20d"))
+        sc_txt = "–" if e.get("score") is None else _nb(e["score"], 2)
+        new_tag = f' <span class="new-tag">Ny {E(last_dm)}</span>' if is_new and last_dm else ""
+        hid = " hidden" if i >= TOP_N else ""
+        attrs = f'data-nf="{1 if is_nf else 0}" data-new="{1 if is_new else 0}" data-mkt="{mkt}" data-top="{1 if i < TOP_N else 0}"{hid}'
+        trows.append(
+            f'<tr {attrs}>'
+            f'<td><div class="stock-cell"><a class="stock-name" href="{href}">{E(nm)}</a>'
+            f'<span class="stock-sub">{E(t)}{new_tag}</span></div></td>'
+            f'<td>{rk_html}</td>'
+            f'<td>{fl_html}</td>'
+            f'<td><div class="sig-main">{E(sig_main)}</div>' + (f'<div class="sig-ev">{E(sig_ev)}</div>' if sig_ev else "") + '</td>'
+            f'<td class="num {c5}">{p5}</td>'
+            f'<td class="num {c20}">{p20}</td>'
+            f'<td class="num"><span class="score-box">{E(sc_txt)}</span></td>'
+            '</tr>'
+        )
+        mrows.append(
+            f'<a class="mob-row" href="{href}" {attrs}>'
+            f'<div class="mob-r1"><span class="stock-name">{E(nm)}</span>'
+            f'<span class="mob-pct"><span class="{c5}">5d {p5}</span><span class="score-box">{E(sc_txt)}</span></span></div>'
+            f'<div class="mob-r2"><span class="mob-r2-left"><span>{E(t)}</span>{rk_html}{fl_html}</span>'
+            f'<span>{E(sig_main)}</span></div>'
+            '</a>'
+        )
+
+    panel = (
+        '<section class="panel" id="ov2-panel" aria-label="Toppkandidater">'
+        '<div class="panel-head"><div class="panel-title-wrap"><h2>Toppkandidater i dag</h2>'
+        '<div class="pills" role="tablist">'
+        f'<button type="button" class="pill on" data-f="all" role="tab" aria-selected="true">Alle ({n_all})</button>'
+        '<button type="button" class="pill" data-f="nf" role="tab" aria-selected="false">Uten røde flagg</button>'
+        f'<button type="button" class="pill" data-f="new" role="tab" aria-selected="false">Nye ({n_new})</button>'
+        '<button type="button" class="pill" data-f="oslo" role="tab" aria-selected="false">Oslo</button>'
+        '<button type="button" class="pill" data-f="usa" role="tab" aria-selected="false">USA</button>'
+        '</div></div>'
+        f'<a class="all-link" href="tickere.html">Alle {n_all} kandidater →</a></div>'
+        '<div class="table-wrap"><table class="cand"><thead><tr>'
+        '<th>Aksje</th><th>Risiko</th><th>Røde flagg</th><th>Hovedsignal</th>'
+        '<th class="num">5d</th><th class="num">20d</th><th class="num">Poeng</th>'
+        f'</tr></thead><tbody>{"".join(trows)}</tbody></table></div>'
+        f'<div class="mob-list">{"".join(mrows)}</div>'
+        '<p class="ov2-empty" id="ov2-empty" hidden>Ingen kandidater treffer dette filteret.</p>'
+        '<div class="panel-foot">'
+        '<span>Poeng = sum av signalpoeng (rangering, ikke testet mot avkastning). Risiko testet for kurssvingninger.</span>'
+        + (f'<span>{n_uten} kandidater uten risikonivå</span>' if n_uten > 0 else "")
+        + '</div></section>'
+    )
+
+    # Below-the-fold 2-col mini-cards
+    chg_items = []
+    if diff:
+        for t in diff["ut"][:3]:
+            chg_items.append(f'<li><span>{E(t)} falt ut av listen</span><span style="color:#94a3b8">Ut</span></li>')
+        chg_items.append(
+            f'<li><span>{len(diff["inn"])} nye aksjer inn · {len(diff["stay"])} står fortsatt</span>'
+            '<a href="tickere.html">Vis alle ›</a></li>'
+        )
+    else:
+        chg_items.append('<li><span>Ingen tidligere kjøring å sammenligne med ennå.</span><span>–</span></li>')
+    mc1 = (
+        f'<div class="mini-card"><h3><span>Siste endringer{f" siden {E(prev_dm)}" if prev_dm else ""}</span>'
+        '<a class="kpi-link" href="gatt-ut.html">Gått ut (30 d) ›</a></h3>'
+        f'<ul class="mini-list">{"".join(chg_items)}</ul></div>'
+    )
+
+    cal_items = []
+    for ev in upcoming(snap, 2):
+        dt = str(ev.get("date") or "")[:10]
+        dm_s = f"{dt[8:10]}.{dt[5:7]}" if len(dt) >= 10 else dt
+        tm = str(ev.get("time") or "")
+        when = f"{dm_s} {tm}".strip()
+        cal_items.append(f'<li><span>{E(ev.get("title") or "")}</span><span style="color:#94a3b8;white-space:nowrap">{E(when)}</span></li>')
+    gd = str(snap.get("gdelt_latest") or "")[:10]
+    if gd:
+        gd_dm = f"{gd[8:10]}.{gd[5:7]}" if len(gd) >= 10 else gd
+        cal_items.append(f'<li><span>GDELT nyhetsstrøm oppdatert t.o.m. {E(gd_dm)}</span><a href="nyheter.html">Nyheter ›</a></li>')
+    if not cal_items:
+        cal_items.append('<li><span>Ingen kommende hendelser registrert.</span><span>–</span></li>')
+    mc2 = (
+        '<div class="mini-card"><h3><span>Neste på kalenderen</span>'
+        '<a class="kpi-link" href="makro.html">Makro &amp; kalender ›</a></h3>'
+        f'<ul class="mini-list">{"".join(cal_items)}</ul></div>'
+    )
+
+    warn = (f'<p class="warnline">⚠ Kilde feilet i siste kjøring: {E(", ".join(bad))}. <a href="metode.html#kilder">Kildestatus</a></p>' if bad else "")
+
+    return (
+        f'<style>{OVERVIEW_V2_CSS}</style>'
+        f'<div class="ov2">{topbar}'
+        f'<section class="kpi-grid" aria-label="Nøkkeltall">{kpi1}{kpi2}{kpi3}{kpi4}</section>'
+        f'{_pulse_html(snap)}'
+        f'{warn}{panel}'
+        f'<section class="below-grid" aria-label="Siste hendelser">{mc1}{mc2}</section>'
+        f'{funds_html(snap)}</div>{OVERVIEW_V2_JS}'
+    )
+
+
+OVERVIEW_V2_JS = """<script>(()=>{const p=document.getElementById('ov2-panel');if(!p)return;
+const pills=[...p.querySelectorAll('.pill[data-f]')],trs=[...p.querySelectorAll('table.cand tbody tr')],mobs=[...p.querySelectorAll('.mob-list .mob-row')],emp=document.getElementById('ov2-empty');
+function apply(f){
+  let shown=0;
+  const match=el=>{
+    if(f==='all')return el.dataset.top==='1';
+    if(f==='nf')return el.dataset.nf==='1';
+    if(f==='new')return el.dataset.new==='1';
+    if(f==='oslo')return el.dataset.mkt==='oslo';
+    if(f==='usa')return el.dataset.mkt==='usa';
+    return true;
+  };
+  trs.forEach(r=>{const ok=match(r);r.hidden=!ok;if(ok)shown++});
+  mobs.forEach(r=>{r.hidden=!match(r)});
+  if(emp)emp.hidden=shown>0;
+  pills.forEach(b=>{const on=b.dataset.f===f;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});
+}
+pills.forEach(b=>b.addEventListener('click',()=>apply(b.dataset.f)));
+})();</script>"""

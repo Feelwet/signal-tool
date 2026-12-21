@@ -121,7 +121,7 @@ def book_card(d: dict, all_dates: list[str], today: str | None = None, logs: Pat
         u.append(f"Ingen kjøring {', '.join(_dt(g)[:5] for g in nr)} ({B.NO_RUN_WHY}). Dagene fylles ikke inn i etterkant.")
     if d["no_price"]:
         u.append(f"Uten kurs siste kjøring: {', '.join(d['no_price'])}. Selges første dag det finnes kurs.")
-    return (f'<div class="tb-card" id="tb-{E(book)}"><div class="tb-h"><b>{E(BOOK_TITLES.get(book, book))}</b><code>{E(book)}</code>'
+    return (f'<div class="tb-card" id="tb-{E(book)}"><div class="tb-h"><b>{E(BOOK_TITLES.get(book, book))}</b>'
             f'<a href="#{"regler" if book == "rules_v1" else "regler-" + E(book)}">Regler</a></div>{cash_line(book, logs) if logs and book == "rules_v1" else ""}{k}'
             + "".join(f'<p class="tb-u">{E(x)}</p>' for x in u) + "</div>")
 
@@ -179,8 +179,8 @@ def gs_rules_items(start: str | None, n_old: int = 0, n_days: int = 0) -> list[s
 
 
 def _fold(fid: str, title: str, code: str, items: list[str]) -> str:
-    return (f'<details class="fold tb-rules" id="{E(fid)}"><summary><h2>{E(title)} <code>{E(code)}</code></h2></summary><div class="fold-body"><ul>'
-            + "".join(f"<li>{E(x)}</li>" for x in items) + '</ul><p class="mut">Fiktive penger. Ikke investeringsråd.</p></div></details>')
+    return (f'<details class="fold tb-rules" id="{E(fid)}"><summary><h2>{E(title)}</h2></summary><div class="fold-body"><ul>'
+            + "".join(f"<li>{E(x)}</li>" for x in items) + f'</ul><p class="mut">Fiktive penger. Ikke investeringsråd. Teknisk ID: <code>{E(code)}</code></p></div></details>')
 
 
 def rules_html(logs: Path = LOGS, gs_path: Path = G.OUT) -> str:

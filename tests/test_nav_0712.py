@@ -16,7 +16,7 @@ def test_p1_forklaring_stiler_og_forste_xmerke():
     # forklaringsrad over grafen, tre elementer med linjeprøve
     assert h.index("pf6-leg") < h.index("pf6-plot")
     items = re.findall(r'class="pf6-sw pf6-sw-(\w+)"[^>]*>.*?</svg><span>([^<]+)</span>', h, re.S)
-    assert items == [("solid", "Høy risiko"), ("dash", "Kontroll (tilfeldig)")]
+    assert items == [("solid", "Høy risiko"), ("dash", "Kontroll: tilfeldige kjøp")]
     # 14.12: to indekslinjer i legenden, «Høy risiko indeks» og «Kontroll indeks», i egen rad
     assert '<span>Høy risiko indeks</span>' in h and '<span>Kontroll indeks</span>' in h and 'pf6-leg-i' in h
     # stiler også på selve linjene (Høy risiko hel, Kontroll stiplet, Sammenligning prikket)
@@ -39,9 +39,9 @@ def test_p2_visningsnavn_apne_og_handler_fra_2910():
     d = G.portfolio_data(_logs_dir())
     h = G.portfolio_html(d, "28.11 15:19")
     assert re.search(r'<td title="hoy_risiko_v1">Høy risiko</td>', h)
-    assert re.search(r'<td title="kontroll_tilfeldig_v1">Kontroll \(tilfeldig\)</td>', h)
+    assert re.search(r'<td title="kontroll_tilfeldig_v1">Kontroll: tilfeldige kjøp</td>', h)
     assert '<td title="bench_index hoy_risiko_v1">Høy risiko indeks</td>' in h and '<td title="bench_index kontroll_tilfeldig_v1">Kontroll indeks</td>' in h
-    assert re.search(r'<td title="rules_v1">rules_v1</td>', h)
+    assert re.search(r'<td title="rules_v1">Signal-boka</td>', h)
     assert "overflow-wrap:anywhere" not in G.CSS.split(".pf6-t th,.pf6-t td{", 1)[1]
     assert "hyphens:none" in G.CSS
     # Åpne skjules ved 390, tallet ligger i title på raden

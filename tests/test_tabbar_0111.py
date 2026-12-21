@@ -3,12 +3,14 @@ from signaltool import site as S
 
 
 def test_tabbar_tabs_and_more_sheet():
-    h = TB.html("makro.html", "")
-    for lab in ("Nyheter", "Oversikt", "Tickere", "Oslo", "Signal-boka", "Mer"):
+    h = TB.html("sektorer.html", "")
+    for lab in ("Oversikt", "Kandidater", "Signal-boka", "Marked", "Mer"):
         assert f"<span>{lab}</span>" in h
-    assert 'class="tb-t tb-more on"' in h                       # aktiv side under Mer lyser Mer-fanen
-    for href in ("temaer.html", "sektorer.html", "makro.html", "kalender.html", "metode.html", "tickere.html?filter=flagg", "metode.html#treffrate", "kilder.html"):
+    assert 'class="tb-t tb-more on active"' in h                 # aktiv side under Mer lyser Mer-fanen
+    for href in ("sektorer.html", "nyheter.html", "peter-brown.html", "metode.html"):
         assert f'href="{href}"' in h
+    assert h.count('class="ms-r') == 4                           # kun 4 punkter i Mer-arket (UxBot 21.12)
+    assert "Åpne alle områder" not in h and "Lukk alle områder" not in h
     assert 'aria-current=page' in TB.html("tickere.html", "../") and 'href="../tickere.html"' in TB.html("tickere.html", "../")
 
 
@@ -21,15 +23,15 @@ def test_ham_nav_pages_all_reachable_on_mobile():
 
 def test_tabbar_css_and_page():
     c = TB.CSS
-    assert "@media(max-width:768px)" in c and "56px + env(safe-area-inset-bottom" in c and "#1c2430" in c and "1px solid #3b4757" in c
-    assert "72px + env(safe-area-inset-bottom" in c and ".side-toggle" in c and "height:48px" in c and "height:40px" in c and "height:32px" in c
+    assert "@media(max-width:768px)" in c and "60px + env(safe-area-inset-bottom" in c
+    assert "grid-template-columns:repeat(5,1fr)" in c
+    assert "76px + env(safe-area-inset-bottom" in c and ".side-toggle" in c and "height:48px" in c and "height:40px" in c and "height:32px" in c
     html = S.page("Oversikt", "<p>x</p>", 0, {"generated": "2026-11-01 21:19"})
-    assert 'class="tabbar"' in html and 'id="more-sheet"' in html
+    assert 'class="tabbar mob-tabbar"' in html and 'id="more-sheet"' in html
 
 
-def test_nyheter_is_first_tab_and_min_width_fits_390():
-    assert TB.TABS[0] == ("nyheter.html", "Nyheter", "news")
-    assert "min-width:44px" in TB.CSS and "min-height:44px" in TB.CSS and "min-width:64px" not in TB.CSS
-    assert "overflow-x:auto" in TB.CSS
+def test_oversikt_is_first_tab_and_min_width_fits_390():
+    assert TB.TABS[0] == ("index.html", "Oversikt", "home")
+    assert "min-width:44px" in TB.CSS and "min-height:48px" in TB.CSS
     from signaltool import site_layout as L
-    assert L.NAV[0] == ("Nyheter", "nyheter.html", [])
+    assert L.NAV[0][0] == "I dag" and L.NAV[0][2][0] == ("index.html", "Oversikt")
