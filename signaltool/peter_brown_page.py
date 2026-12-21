@@ -355,7 +355,7 @@ def html_page(snap: dict | None = None, *, market: dict | None = None, site_dir:
     cards = []
     for r in RULES:
         cards.append(
-            f'<article class="card pb-rcard">'
+            f'<article class="pb-box pb-rcard">'
             f'<h3 class="pb-rname">{E(r["name"])}</h3>'
             f'<p class="pb-rstat">{E(r["status"])}</p>'
             f'<p class="pb-rmeta"><strong>Periode:</strong> {E(r["period"])}</p>'
@@ -377,7 +377,7 @@ def html_page(snap: dict | None = None, *, market: dict | None = None, site_dir:
         '<h2>Om metoden</h2>'
         '<p class="pb-upd">Oppdatert 21.12.2026 · CLEAR fra AnalBot</p>'
         '<div class="pb-mgrid">'
-        '<article class="card pb-mcard">'
+        '<article class="pb-box pb-mcard">'
         '<h3>Det Brown selv har sagt</h3>'
         '<ul class="pb-list">'
         '<li>Målet er å få mest mulig avkastning til et akseptabelt risikonivå («maximize return, which we call mu, at an acceptable level of risk, which we call sigma»). '
@@ -390,7 +390,7 @@ def html_page(snap: dict | None = None, *, market: dict | None = None, site_dir:
         f'<span class="pb-src">Kilde: <a class="pb-lnk" href="{E(BLOOMBERG_URL)}" target="_blank" rel="noopener">Bloomberg Markets, 2016</a>.</span></li>'
         '</ul>'
         '</article>'
-        '<article class="card pb-mcard">'
+        '<article class="pb-box pb-mcard">'
         '<h3>Det andre har skrevet om Renaissance</h3>'
         '<ul class="pb-list">'
         '<li>Jim Simons sa i 2000 at hvert nytt signal må vurderes etter om det faktisk er nytt, eller allerede ligger i det de har '
@@ -409,7 +409,7 @@ def html_page(snap: dict | None = None, *, market: dict | None = None, site_dir:
         '<section class="pb-sec" id="pb-risiko">'
         '<h2>Risiko og kostnader</h2>'
         '<p class="pb-upd">Oppdatert 21.12.2026 · CLEAR fra AnalBot</p>'
-        '<article class="card pb-kcard">'
+        '<article class="pb-box pb-kcard">'
         '<ul class="pb-list">'
         '<li>R3 er målt etter 0,2 % kostnad. R1 og R2 er målt uten kostnad, fordi de ikke besto på bruttotall. Ingen av reglene har vist en fordel etter kostnader, så siden viser ingen handelssignaler.</li>'
         '<li>Ingen av reglene er målt som en samlet portefølje med risiko. En test av flere svake signaler sammen etter kostnader er ikke kjørt, og startes bare etter ja fra Feelwet.</li>'
@@ -437,11 +437,11 @@ def html_page(snap: dict | None = None, *, market: dict | None = None, site_dir:
         '<section class="pb-sec" id="pb-sektorer">'
         '<h2>Sektorer</h2>'
         f'{_fmt_updated(mkt.get("fetched"), now_oslo, STALE_H_MARKET)}'
-        '<div class="card pb-desk">'
+        '<div class="pb-box pb-desk">'
         '<table class="pb-tbl"><thead><tr><th>Sektor</th><th>ETF</th><th>RS1M</th><th>RS3M</th><th>Dato</th></tr></thead>'
         f'<tbody>{"".join(sec_trs)}</tbody></table>'
         '</div>'
-        f'<ul class="card pb-mob pb-slist">{"".join(sec_mob)}</ul>'
+        f'<ul class="pb-box pb-mob pb-slist">{"".join(sec_mob)}</ul>'
         '</section>'
     )
 
@@ -449,7 +449,7 @@ def html_page(snap: dict | None = None, *, market: dict | None = None, site_dir:
     drv_cards = []
     for d in drv_list:
         drv_cards.append(
-            '<article class="card pb-dcard">'
+            '<article class="pb-box pb-dcard">'
             f'<h3>{E(d["title"])}</h3>'
             f'<p class="pb-dval">{E(d["value"])}</p>'
             f'<p class="pb-dmeta">22d endring: {E(d["chg"])}</p>'
@@ -500,11 +500,11 @@ def html_page(snap: dict | None = None, *, market: dict | None = None, site_dir:
         '<section class="pb-sec" id="pb-tickere">'
         '<h2>Tickere</h2>'
         f'{_fmt_updated(fund_doc.get("fetched") or fund_doc.get("asof"), now_oslo, STALE_H_FUND)}'
-        '<div class="card pb-desk">'
+        '<div class="pb-box pb-desk">'
         '<table class="pb-tbl"><thead><tr><th>Ticker</th><th>Sektor</th><th>Driver (22d)</th><th>R4 balansevarsel</th></tr></thead>'
         f'<tbody>{"".join(t_trs)}</tbody></table>'
         '</div>'
-        f'<ul class="card pb-mob pb-tlist">{"".join(t_mob)}</ul>'
+        f'<ul class="pb-box pb-mob pb-tlist">{"".join(t_mob)}</ul>'
         '</section>'
     )
 
@@ -524,7 +524,7 @@ def html_page(snap: dict | None = None, *, market: dict | None = None, site_dir:
         '<section class="pb-sec" id="pb-geo">'
         '<h2>Geopolitikk</h2>'
         f'{_fmt_updated(verden.get("hentet") or verden.get("dato"), now_oslo, STALE_H_VERDEN)}'
-        '<div class="card pb-gcard">'
+        '<div class="pb-box pb-gcard">'
         '<p class="pb-gnote">Temaer fra «Verden nå» · oppmerksomhet, ikke bevist.</p>'
         f'{chip_body}'
         '</div>'
@@ -543,7 +543,8 @@ body.pg-peter-brown main{padding:16px!important}
 .pb-sec h2{margin:0 0 4px;font-size:19px;line-height:1.3}
 .pb-upd{margin:0 0 10px;font-size:12px;line-height:1.4;color:var(--mut)}
 .pb-rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.pb-rcard{margin:0;padding:14px 16px}
+.pb-box{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0}
+.pb-rcard{padding:14px 16px}
 .pb-rname{margin:0 0 6px;font-size:14px;line-height:1.35;font-weight:700}
 .pb-rstat{margin:0 0 6px;font-size:12px;line-height:1.4;font-weight:700;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
 .pb-rmeta{margin:4px 0 0;font-size:12px;line-height:1.45;color:var(--mut);white-space:normal;overflow-wrap:anywhere}
