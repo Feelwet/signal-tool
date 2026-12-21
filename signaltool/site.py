@@ -53,6 +53,7 @@ from . import nav0612 as NAV6
 from . import first_entry as FE
 from . import paperbook_history as PBH
 from . import ticker_detail as TD
+from . import bors as BORS
 
 SITE = ROOT / "site"
 CSS_V = ["0"]  # innholds-hash av style.css, settes i build(); ?v= tvinger ny CSS etter hver endring
@@ -849,7 +850,7 @@ def _index_closes() -> dict:
     out = {}
     try:
         import yfinance as yf
-        idxs = sorted({v[0] for v in SN.BENCH.values()})
+        idxs = sorted({v[0] for v in SN.BENCH.values()} | {"^GSPC"})
         d = yf.download(idxs, period="1y", auto_adjust=True, progress=False)["Close"]
         for c in idxs:
             if c in d:
@@ -859,6 +860,22 @@ def _index_closes() -> dict:
         out = {}
     _IDX["v"] = out
     return out
+
+
+def _bench_for(ticker: str, pxs: dict | None, idx_cl: dict | None = None) -> tuple[str, list] | None:
+    """(indeksnavn, [(YYYY-MM-DD, close), ...]) for hjemmebørsens hovedindeks; None når børs/data mangler."""
+    bm = BORS.benchmark_of(ticker)
+    if not bm:
+        return None
+    sym, name = bm
+    ser = (pxs or {}).get(sym)
+    if not ser:
+        m = (idx_cl or {}).get(sym)
+        if isinstance(m, dict) and m:
+            ser = sorted((str(d)[:10], float(v)) for d, v in m.items() if v is not None)
+    if not ser or sum(1 for _, v in ser if v is not None) < 2:
+        return None
+    return (name, ser)
 
 
 def _prep(snap: dict) -> dict:
@@ -1089,7 +1106,9 @@ def build(snap: dict) -> Path:
         pass
     _pb_map = PBH.load_all(open_pct_by_book=_open_pct_by_book)
     hist_tickers = sorted(PBH.all_traded_tickers() - _active_set - _tema_set)
-    pxs = PC.download([e["ticker"] for e in tickers] + [r["ticker"] for r in tema] + hist_tickers)
+    _all_tks = [e["ticker"] for e in tickers] + [r["ticker"] for r in tema] + hist_tickers
+    _bench_syms = sorted({b[0] for t in _all_tks if (b := BORS.benchmark_of(t))})
+    pxs = PC.download(_all_tks + _bench_syms)
     _idx_cl = _index_closes()
     POS.reset(); POS.register_sources(pxs, _idx_cl)   # Posisjon-kortet bruker seriene som allerede er lastet ned
     _fe_map = FE.compute_all(pxs=pxs, snap=snap, now=_gen_time(snap))
@@ -1099,6 +1118,7 @@ def build(snap: dict) -> Path:
         e["_fe"] = _fe_map.get(e["ticker"])
         e["_pb_trades"] = _pb_map.get(e["ticker"])
         e["_idx_cl"] = _idx_cl
+        e["_bench"] = _bench_for(e["ticker"], pxs, _idx_cl)
     _all_page_tickers = _active_set | _tema_set | set(hist_tickers)
 
     _miss = NM.missing([e["ticker"] for e in tickers], {e["ticker"]: e.get("name") for e in tickers})
@@ -1185,12 +1205,13 @@ def build(snap: dict) -> Path:
         e["_fe"] = _fe_map.get(t)
         e["_pb_trades"] = _pb_map.get(t)
         e["_idx_cl"] = _idx_cl
+        e["_bench"] = _bench_for(t, pxs, _idx_cl)
         (SITE / "ticker" / f"{slug(t)}.html").write_text(page(t, sec(t, tema_ticker_page, e), 1, snap))
     # Historisk handlede/solgte tickere fra papirbøkene (AnalBot/UxBot 21.12: 0 stk 404 på portefolje.html)
     for t in hist_tickers:
         e = {"ticker": t, "name": NM.name(t), "_since": (snap.get("_sin") or {}).get(t),
              "_px": pxs.get(t), "_px_date": PC._CACHE.get("date"), "_fe": _fe_map.get(t),
-             "_pb_trades": _pb_map.get(t), "_idx_cl": _idx_cl, "stats": {}}
+             "_pb_trades": _pb_map.get(t), "_idx_cl": _idx_cl, "_bench": _bench_for(t, pxs, _idx_cl), "stats": {}}
         if e["_px"]:
             PC.write_json(t, e["_px"], SITE / "data" / "kurs" / f"{slug(t)}.json", e["_px_date"])
         e["_nk"] = NK.compute(e)
@@ -1328,7 +1349,7 @@ def tema_ticker_page(e):
     _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
     _chart = (PC.html(e["ticker"], e.get("_px"), SN.dot_date(s), e.get("_px_date"), _per,
                       first_entry_date=(_fe or {}).get("first_price_date") or (_fe or {}).get("first_date"),
-                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note)
+                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note, bench=e.get("_bench"))
               or TD.missing_chart_html(_chdr, _note))
     ov_tab = (
         f'{_chart}'
@@ -1353,7 +1374,7 @@ def historical_ticker_page(e):
     _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
     _chart = (PC.html(t, e.get("_px"), None, e.get("_px_date"), _per,
                       first_entry_date=(_fe or {}).get("first_price_date") or (_fe or {}).get("first_date"),
-                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note)
+                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note, bench=e.get("_bench"))
               or TD.missing_chart_html(_chdr, _note))
     ov_tab = (
         f'{_chart}'
@@ -1397,7 +1418,7 @@ def ticker_page(e, tmap):
     _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
     _chart = (PC.html(e["ticker"], e.get("_px"), SN.dot_date(e.get("_since"), e.get("_ret")), e.get("_px_date"), _per,
                       first_entry_date=(_fe or {}).get("first_price_date") or (_fe or {}).get("first_date"),
-                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note)
+                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note, bench=e.get("_bench"))
               or TD.missing_chart_html(_chdr, _note))
     _n_meld = len(e.get("evidence") or []) + len(e.get("flags") or [])
 

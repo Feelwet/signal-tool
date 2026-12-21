@@ -64,3 +64,27 @@ def suffix_of(ticker: str) -> str:
     if "." not in t:
         return ""
     return t.rsplit(".", 1)[-1]
+
+# Hovedindeks per børs (Yahoo-symbol, visningsnavn) for sammenligning av kursgraf mot hjemmebørsen.
+EXCHANGE_INDEX: dict[str, tuple[str, str]] = {
+    "Oslo": ("OSEBX.OL", "OSEBX"),
+    "USA": ("^GSPC", "S&P 500"),
+    "Sverige": ("^OMX", "OMXS30"),
+    "Danmark": ("^OMXC25", "OMXC25"),
+    "Finland": ("^OMXH25", "OMXH25"),
+    "Storbritannia": ("^FTSE", "FTSE 100"),
+    "Tyskland": ("^GDAXI", "DAX"),
+    "Frankrike": ("^FCHI", "CAC 40"),
+    "Nederland": ("^AEX", "AEX"),
+    "Italia": ("FTSEMIB.MI", "FTSE MIB"),
+    "Canada": ("^GSPTSE", "S&P/TSX"),
+    "Australia": ("^AXJO", "ASX 200"),
+    "Sør-Korea": ("^KS11", "KOSPI"),
+    "Japan": ("^N225", "Nikkei 225"),
+    "Taiwan": ("^TWII", "TAIEX"),
+}
+
+
+def benchmark_of(ticker: str) -> tuple[str, str] | None:
+    """(yahoo_symbol, visningsnavn) for hjemmebørsens hovedindeks; None ved ukjent børs."""
+    return EXCHANGE_INDEX.get(bors_of(ticker))
