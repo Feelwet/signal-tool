@@ -561,7 +561,7 @@ def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = 
         "Trender": "trender.html", "Oversikt": "index.html", "Temaer": "temaer.html", "Tickere": "tickere.html",
         "Makro": "makro.html", "Kalender": "kalender.html", "Oslo Børs": "oslo.html", "Røde flagg Oslo": "tickere.html?filter=flagg", "Sektorer": "sektorer.html",
         "Kilder og metode": "kilder.html", "Metode": "metode.html", "Signal-boka": "portefolje.html", "Om siden": "om.html",
-        "Nyheter": "nyheter.html", "Flyt": "flyt.html",
+        "Nyheter": "nyheter.html", "Flyt": "flyt.html", "Peter Brown": "peter-brown.html",
     }
     cur = active.get(title)
     if cur is None:
@@ -1164,6 +1164,12 @@ def build(snap: dict) -> Path:
         shutil.copy(C.LOG_PATH, SITE / "historikk" / "kategorier.csv")
     (SITE / "nyheter.html").write_text(page("Nyheter", NP.html(snap), 0, snap))
     NP.copy_json(SITE)
+    try:
+        from . import peter_brown_page as PBP
+        _pbm = PBP.refresh_market()
+        (SITE / "peter-brown.html").write_text(page("Peter Brown", PBP.html_page(snap, market=_pbm, site_dir=SITE), 0, snap))
+    except Exception as ex:
+        print(f"peter-brown.html: {ex}")
     from . import nbs_test_page as NTP
     NTP.write(SITE, page, snap)
     return SITE / "index.html"

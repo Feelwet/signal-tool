@@ -1,0 +1,578 @@
+"""Egen Peter Brown-side (site/peter-brown.html), 21.12.2026.
+
+UxBot-oppsett (15.12) + AnalBots godkjente tekster, statusord og tall (15.12).
+Ingen handelssignaler, ingen farge/pil/«medvind»/«motvind» på RS1M/RS3M.
+Mangler data: «–» (aldri oppdiktede tall). Ingen privat data.
+"""
+from __future__ import annotations
+
+import csv
+import html
+import io
+import json
+import os
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from . import sectors as SEC
+from . import sector_index as SIDX
+from . import themes_no as THNO
+
+OSLO = ZoneInfo("Europe/Oslo")
+ROOT = Path(__file__).resolve().parent.parent
+CACHE = Path(__file__).with_name("peter_brown_data.json")
+VERDEN_LOG = ROOT / "logs" / "verden_overskrifter.json"
+
+N_RS1M = 22
+N_RS3M = 63
+N_DRV = 22
+REFRESH_H = 6
+STALE_H_MARKET = 36
+STALE_H_VERDEN = 36
+STALE_H_FUND = SEC.FUND_STALE_DAYS * 24
+
+E = lambda x: html.escape("" if x is None else str(x), quote=True)
+
+# AnalBot 15.12: godkjente statusord og tall (ordrett).
+RULES = [
+    {
+        "id": "R1",
+        "name": "R1 · Sektor-medvind",
+        "status": "ikke bestått",
+        "period": "1999–2026 (samlet over 5 ETF-er)",
+        "n_text": "Medvind 20d: IS n=109, t=−0,67. OOS n=99, t=+0,20. Ingen av de fire testene når |t| ≥ 3,1.",
+        "flag": "US-ETF som proxy for Oslo. Ingen bestått regel.",
+    },
+    {
+        "id": "R2",
+        "name": "R2 · Råvare og valuta",
+        "status": "FLAG, for få signalmåneder",
+        "period": "2013–2026 (OSEBX starter i 2013)",
+        "n_text": "1–17 signalmåneder per retning.",
+        "flag": "Under 30 signalmåneder per retning; IS 2007–2012 mangler.",
+    },
+    {
+        "id": "R3",
+        "name": "R3 · Regnskapsakselerasjon",
+        "status": "EPS-delen ikke bestått, omsetningsdelen ikke testet",
+        "period": "2006–2026 (bare EPS-delen testet)",
+        "n_text": "60d: IS n=9180, t=+6,40. OOS n=12967, t=+2,56, treff 48,9 %, under baseline 50,8 %.",
+        "flag": "Overlevelsesskjevhet (dagens S&P 500). Omsetningsdelen krever SEC-data og er ikke testet.",
+    },
+    {
+        "id": "R4",
+        "name": "R4 · Balanse- og verdsettelsesvarsel",
+        "status": "ikke testet",
+        "period": "–",
+        "n_text": "n=0.",
+        "flag": "Ikke punkt-i-tid (kun siste øyeblikksbilde); kan ikke backtestes.",
+    },
+    {
+        "id": "R5",
+        "name": "R5 · Geopolitikk som kontekst",
+        "status": "ikke bestått",
+        "period": "2022–2026 (tidligere GDELT-test)",
+        "n_text": "8 par med 35–50 topper hver, alle p > 0,1.",
+        "flag": "Vises bare som oppmerksomhet, ikke som signal.",
+    },
+]
+
+# AnalBot 15.12: godkjente tekster ordrett for «Om metoden» og «Risiko og kostnader».
+BLOOMBERG_URL = "https://web.archive.org/web/20170514081528/https://www.bloomberg.com/news/articles/2016-11-21/how-renaissance-s-medallion-fund-became-finance-s-blackest-box"
+GS_URL = "https://www.goldmansachs.com/insights/goldman-sachs-exchanges/09-11-2023-peter-brown"
+
+
+def _is_closed_weekday(d: str, now_oslo: datetime) -> bool:
+    """Kun lukkede hverdager (ikke helg, ikke inneværende Oslo-dato før børsdag er ferdig)."""
+    try:
+        dt = datetime.strptime(d[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return False
+    if dt.weekday() >= 5:
+        return False
+    return dt < now_oslo.date()
+
+
+def fetch_market(now: datetime | None = None) -> dict | None:
+    """Henter daglige sluttkurser (Yahoo Close, auto_adjust=False) og Norges Bank EXR."""
+    now = now or datetime.now(timezone.utc)
+    now_oslo = now.astimezone(OSLO)
+    out_yahoo: dict[str, list[list]] = {}
+    out_nb: dict[str, list[list]] = {}
+    try:
+        import yfinance as yf
+        syms = ["SPY", "XLE", "XLB", "XLI", "KBE", "ITA", "BZ=F", "TTF=F"]
+        df = yf.download(syms, period="6mo", auto_adjust=False, progress=False, group_by="column")["Close"]
+        for s in syms:
+            if s not in df.columns:
+                continue
+            ser = df[s].dropna()
+            pts = [[str(k.date()), round(float(v), 4)] for k, v in ser.items() if _is_closed_weekday(str(k.date()), now_oslo)]
+            if pts:
+                out_yahoo[s] = pts
+    except Exception:
+        pass
+    try:
+        import requests
+        for key, path in (("EURNOK", "EXR/B.EUR.NOK.SP"), ("USDNOK", "EXR/B.USD.NOK.SP")):
+            r = requests.get(
+                f"https://data.norges-bank.no/api/data/{path}?format=csv&lastNObservations=45&locale=en",
+                headers={"User-Agent": "signal-tool", "Accept": "text/csv"},
+                timeout=(10, 20),
+            )
+            r.raise_for_status()
+            rows = [x for x in csv.reader(io.StringIO(r.text), delimiter=";") if x]
+            h = rows[0]
+            di, vi = h.index("TIME_PERIOD"), h.index("OBS_VALUE")
+            pts = [[row[di][:10], round(float(row[vi]), 4)] for row in rows[1:] if row[vi]]
+            if pts:
+                out_nb[key] = pts
+    except Exception:
+        pass
+    if not out_yahoo and not out_nb:
+        return None
+    return {
+        "fetched": now.astimezone(timezone.utc).isoformat(timespec="seconds"),
+        "source_yahoo": "Yahoo Finance via yfinance (Close, auto_adjust=False)",
+        "source_nb": "Norges Bank SDMX",
+        "yahoo": out_yahoo,
+        "nb": out_nb,
+    }
+
+
+def load_market(path: Path = CACHE) -> dict:
+    try:
+        return json.loads(path.read_text())
+    except Exception:
+        return {}
+
+
+def refresh_market(path: Path = CACHE, now: datetime | None = None) -> dict:
+    """Oppdaterer cache ved bygg når den er eldre enn REFRESH_H. PETER_BROWN_FETCH=0 skrur av nett."""
+    now = now or datetime.now(timezone.utc)
+    doc = load_market(path)
+    if os.environ.get("PETER_BROWN_FETCH", "1") == "0":
+        return doc
+    try:
+        age_ok = bool(doc and (now - datetime.fromisoformat(doc["fetched"])) < timedelta(hours=REFRESH_H))
+    except Exception:
+        age_ok = False
+    if age_ok:
+        return doc
+    new = fetch_market(now)
+    if new:
+        path.write_text(json.dumps(new, separators=(",", ":"), ensure_ascii=False))
+        return new
+    return doc
+
+
+def _parse_dt(s: str | None) -> datetime | None:
+    if not s:
+        return None
+    s = str(s).strip()
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return dt.astimezone(OSLO) if dt.tzinfo else dt.replace(tzinfo=OSLO)
+    except ValueError:
+        pass
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(s[:len(fmt)], fmt).replace(tzinfo=OSLO)
+        except ValueError:
+            continue
+    return None
+
+
+def _fmt_updated(ts: str | None, now_oslo: datetime, stale_hours: int = 36, fallback: str = "–") -> str:
+    dt = _parse_dt(ts)
+    if not dt:
+        return f'<p class="pb-upd">Oppdatert {E(fallback)}</p>'
+    txt = dt.strftime("%d.%m kl. %H:%M") if (dt.hour or dt.minute) else dt.strftime("%d.%m.%Y")
+    old = (now_oslo - dt).total_seconds() > stale_hours * 3600
+    badge = '<span class="stale">utdatert</span>' if old else ""
+    return f'<p class="pb-upd">Oppdatert {E(txt)}{badge}</p>'
+
+
+def _fmt_pct(v: float | None) -> str:
+    if v is None:
+        return "–"
+    pct = v * 100.0
+    sign = "+" if pct > 0 else ("\u2212" if pct < 0 else "")
+    return f"{sign}{abs(pct):.1f} %".replace(".", ",")
+
+
+def _fmt_num(v: float | None, dec: int = 2) -> str:
+    if v is None:
+        return "–"
+    return f"{v:.{dec}f}".replace(".", ",")
+
+
+def _fmt_dm(d: str | None) -> str:
+    if not d or len(d) < 10:
+        return "–"
+    return f"{d[8:10]}.{d[5:7]}.{d[0:4]}"
+
+
+def _rs_for_etf(etf_pts: list, spy_pts: list) -> dict | None:
+    """RS1M (22 sluttkurser) og RS3M (63 sluttkurser) på felles datoer."""
+    if not etf_pts or not spy_pts:
+        return None
+    em = {d: float(v) for d, v in etf_pts if v is not None and float(v) > 0}
+    sm = {d: float(v) for d, v in spy_pts if v is not None and float(v) > 0}
+    dates = sorted(set(em) & set(sm))
+    if len(dates) <= N_RS1M:
+        return None
+    d_last = dates[-1]
+    d22 = dates[-1 - N_RS1M]
+    rs1m = (em[d_last] / em[d22]) / (sm[d_last] / sm[d22]) - 1.0
+    rs3m = None
+    if len(dates) > N_RS3M:
+        d63 = dates[-1 - N_RS3M]
+        rs3m = (em[d_last] / em[d63]) / (sm[d_last] / sm[d63]) - 1.0
+    return {"date": d_last, "rs1m": rs1m, "rs3m": rs3m}
+
+
+def _driver_22d(pts: list) -> dict | None:
+    clean = [(d, float(v)) for d, v in (pts or []) if v is not None and float(v) > 0]
+    if len(clean) <= N_DRV:
+        return None
+    d_last, v_last = clean[-1]
+    _, v_prev = clean[-1 - N_DRV]
+    return {"date": d_last, "value": v_last, "chg22": v_last / v_prev - 1.0}
+
+
+def _brent_nok_22d(bz_pts: list, usd_pts: list) -> dict | None:
+    if not bz_pts or not usd_pts:
+        return None
+    bm = {d: float(v) for d, v in bz_pts if v is not None and float(v) > 0}
+    um = {d: float(v) for d, v in usd_pts if v is not None and float(v) > 0}
+    dates = sorted(set(bm) & set(um))
+    if len(dates) <= N_DRV:
+        return None
+    d_last = dates[-1]
+    d_prev = dates[-1 - N_DRV]
+    v_last = bm[d_last] * um[d_last]
+    v_prev = bm[d_prev] * um[d_prev]
+    return {"date": d_last, "value": v_last, "chg22": v_last / v_prev - 1.0}
+
+
+def _load_verden(snap: dict | None) -> dict:
+    if snap and isinstance(snap.get("verden"), dict) and snap["verden"].get("temaer"):
+        return snap["verden"]
+    try:
+        return json.loads(VERDEN_LOG.read_text())
+    except Exception:
+        return {}
+
+
+def _sector_rows(mkt: dict) -> list[dict]:
+    yahoo = mkt.get("yahoo") or {}
+    spy = yahoo.get("SPY") or []
+    rows = []
+    for key, s in SEC.SECTORS.items():
+        etf = SIDX.ETF.get(key)
+        if etf:
+            rs = _rs_for_etf(yahoo.get(etf) or [], spy)
+            rows.append({
+                "key": key,
+                "name": s["name"],
+                "etf": f"{etf} (amerikansk ETF)",
+                "rs1m": _fmt_pct(rs["rs1m"]) if rs else "–",
+                "rs3m": _fmt_pct(rs["rs3m"]) if rs else "–",
+                "date": _fmt_dm(rs["date"]) if rs else "–",
+            })
+        else:
+            rows.append({
+                "key": key,
+                "name": s["name"],
+                "etf": "–",
+                "rs1m": "–",
+                "rs3m": "–",
+                "date": "–",
+            })
+    return rows
+
+
+def _drivers(mkt: dict) -> list[dict]:
+    yahoo = mkt.get("yahoo") or {}
+    nb = mkt.get("nb") or {}
+    brent = _brent_nok_22d(yahoo.get("BZ=F") or [], nb.get("USDNOK") or [])
+    eurnok = _driver_22d(nb.get("EURNOK") or [])
+    ttf = _driver_22d(yahoo.get("TTF=F") or [])
+    return [
+        {
+            "key": "brent_nok",
+            "title": "Brent i NOK (22 dager)",
+            "value": f"{_fmt_num(brent['value'], 1)} NOK/fat" if brent else "–",
+            "chg": _fmt_pct(brent["chg22"]) if brent else "–",
+            "date": _fmt_dm(brent["date"]) if brent else "–",
+            "source": "Yahoo BZ=F × Norges Bank USD/NOK",
+        },
+        {
+            "key": "eurnok",
+            "title": "EURNOK (22 dager)",
+            "value": _fmt_num(eurnok["value"], 4) if eurnok else "–",
+            "chg": _fmt_pct(eurnok["chg22"]) if eurnok else "–",
+            "date": _fmt_dm(eurnok["date"]) if eurnok else "–",
+            "source": "Norges Bank EXR/B.EUR.NOK.SP",
+        },
+        {
+            "key": "ttf",
+            "title": "TTF-gass (22 dager)",
+            "value": f"{_fmt_num(ttf['value'], 2)} EUR/MWh" if ttf else "–",
+            "chg": _fmt_pct(ttf["chg22"]) if ttf else "–",
+            "date": _fmt_dm(ttf["date"]) if ttf else "–",
+            "source": "ICE Endex via Yahoo TTF=F",
+        },
+    ]
+
+
+def html_page(snap: dict | None = None, *, market: dict | None = None, site_dir: Path | None = None, now: datetime | None = None) -> str:
+    now_oslo = (now or datetime.now(OSLO)).astimezone(OSLO)
+    mkt = market if market is not None else load_market()
+    fund_doc = SEC.load()
+    fund_data = fund_doc.get("data") or {}
+    verden = _load_verden(snap)
+
+    sec_rows = _sector_rows(mkt)
+    sec_by_key = {r["key"]: r for r in sec_rows}
+    drv_list = _drivers(mkt)
+    drv_by_key = {d["key"]: d for d in drv_list}
+
+    ticker_pages = {f.stem for f in (site_dir / "ticker").glob("*.html")} if (site_dir and (site_dir / "ticker").exists()) else set()
+    tema_pages = {f.stem for f in (site_dir / "tema").glob("*.html")} if (site_dir and (site_dir / "tema").exists()) else set()
+
+    # 1. Tittel og undertekst
+    parts = [
+        f"<style>{CSS}</style>",
+        '<div class="pb-page">',
+        '<h1>Peter Brown</h1>',
+        '<p class="pb-sub">Våre regler, inspirert av Peter Brown. Ikke hans strategi. Ikke råd.</p>',
+    ]
+
+    # 2. Teststatus (R1–R5)
+    cards = []
+    for r in RULES:
+        cards.append(
+            f'<article class="card pb-rcard">'
+            f'<h3 class="pb-rname">{E(r["name"])}</h3>'
+            f'<p class="pb-rstat">{E(r["status"])}</p>'
+            f'<p class="pb-rmeta"><strong>Periode:</strong> {E(r["period"])}</p>'
+            f'<p class="pb-rmeta"><strong>Tall:</strong> {E(r["n_text"])}</p>'
+            f'<p class="pb-rmeta"><strong>FLAG:</strong> {E(r["flag"])}</p>'
+            f'</article>'
+        )
+    parts.append(
+        '<section class="pb-sec" id="pb-status">'
+        '<h2>Teststatus</h2>'
+        '<p class="pb-upd">Oppdatert 15.12.2026 · AnalBots test</p>'
+        f'<div class="pb-rgrid">{"".join(cards)}</div>'
+        '</section>'
+    )
+
+    # 3. Om metoden (AnalBots godkjente tekst ordrett)
+    parts.append(
+        '<section class="pb-sec" id="pb-metode">'
+        '<h2>Om metoden</h2>'
+        '<p class="pb-upd">Oppdatert 21.12.2026 · Godkjent av AnalBot</p>'
+        '<div class="pb-mgrid">'
+        '<article class="card pb-mcard">'
+        '<h3>Det Brown selv har sagt</h3>'
+        '<ul class="pb-list">'
+        f'<li>Peter Brown, daglig leder i Renaissance Technologies, har sagt at selskapet ser etter mange små signaler som bare stemmer litt over halvparten av gangene. Sterke signaler ville for lengst vært handlet bort. Kilde: <a class="pb-lnk" href="{E(BLOOMBERG_URL)}" target="_blank" rel="noopener">Bloomberg Markets, 2016, gjengitt av Brown fra et foredrag i 2013</a>.</li>'
+        f'<li>Brown beskriver målet som å maksimere avkastningen ved et akseptabelt risikonivå, og sier at selskapet legger stor vekt på å kontrollere risiko. Kilde: <a class="pb-lnk" href="{E(GS_URL)}" target="_blank" rel="noopener">Goldman Sachs Exchanges, 2023</a>.</li>'
+        '<li>Brown sier at handelskostnader kan spise opp gevinsten hvis detaljene ikke er på plass. Samme kilde.</li>'
+        '</ul>'
+        '</article>'
+        '<article class="card pb-mcard">'
+        '<h3>Det andre har skrevet om Renaissance</h3>'
+        '<ul class="pb-list">'
+        '<li>Bloomberg skriver at Renaissance legger stor vekt på handelskostnader og på hvordan egen handel påvirker markedet. For hvert nytt signal spør de om det faktisk er nytt, eller om det allerede ligger i det de har. Kilde: Bloomberg Markets, 2016.</li>'
+        '</ul>'
+        '</article>'
+        '</div>'
+        '</section>'
+    )
+
+    # 4. Risiko og kostnader (AnalBots godkjente tekst ordrett)
+    parts.append(
+        '<section class="pb-sec" id="pb-risiko">'
+        '<h2>Risiko og kostnader</h2>'
+        '<p class="pb-upd">Oppdatert 21.12.2026 · Godkjent av AnalBot</p>'
+        '<article class="card pb-kcard">'
+        '<p>R3 er målt etter 0,2 % kostnad. R1 og R2 er målt uten kostnad, fordi de ikke besto på bruttotall.</p>'
+        '<p>Ingen av reglene er målt som en samlet portefølje med risiko. En kombinasjon av svake signaler er ikke testet.</p>'
+        '</article>'
+        '</section>'
+    )
+
+    # 5. Sektorer (7 rader; tabell på 1280, tolinjers liste på 390; nøytrale tall)
+    sec_trs = []
+    sec_mob = []
+    for r in sec_rows:
+        sec_trs.append(
+            f'<tr><td>{E(r["name"])}</td><td>{E(r["etf"])}</td>'
+            f'<td class="pb-num">{E(r["rs1m"])}</td><td class="pb-num">{E(r["rs3m"])}</td><td>{E(r["date"])}</td></tr>'
+        )
+        etf_note = f' · {E(r["etf"])}' if r["etf"] != "–" else ""
+        sec_mob.append(
+            '<li class="pb-sitem">'
+            f'<div class="pb-sline1"><span class="pb-sname">{E(r["name"])}{etf_note}</span><span class="pb-sdate">{E(r["date"])}</span></div>'
+            f'<div class="pb-sline2">RS1M {E(r["rs1m"])} · RS3M {E(r["rs3m"])}</div>'
+            '</li>'
+        )
+    parts.append(
+        '<section class="pb-sec" id="pb-sektorer">'
+        '<h2>Sektorer</h2>'
+        f'{_fmt_updated(mkt.get("fetched"), now_oslo, STALE_H_MARKET)}'
+        '<div class="card pb-desk">'
+        '<table class="pb-tbl"><thead><tr><th>Sektor</th><th>ETF</th><th>RS1M</th><th>RS3M</th><th>Dato</th></tr></thead>'
+        f'<tbody>{"".join(sec_trs)}</tbody></table>'
+        '</div>'
+        f'<ul class="card pb-mob pb-slist">{"".join(sec_mob)}</ul>'
+        '</section>'
+    )
+
+    # 6. Drivere (3 kort på rad ved 1280, stablet ved 390)
+    drv_cards = []
+    for d in drv_list:
+        drv_cards.append(
+            '<article class="card pb-dcard">'
+            f'<h3>{E(d["title"])}</h3>'
+            f'<p class="pb-dval">{E(d["value"])}</p>'
+            f'<p class="pb-dmeta">22d endring: {E(d["chg"])}</p>'
+            f'<p class="pb-dmeta">Dato: {E(d["date"])}</p>'
+            f'<p class="pb-dmeta">Kilde: {E(d["source"])}</p>'
+            '</article>'
+        )
+    parts.append(
+        '<section class="pb-sec" id="pb-drivere">'
+        '<h2>Drivere</h2>'
+        f'{_fmt_updated(mkt.get("fetched"), now_oslo, STALE_H_MARKET)}'
+        f'<div class="pb-dgrid">{"".join(drv_cards)}</div>'
+        '</section>'
+    )
+
+    # 7. Tickere (tabell ved 1280, 3-linjers liste ved 390; R4 = «ikke testet»)
+    t_trs = []
+    t_mob = []
+    seen = set()
+    for skey, s in SEC.SECTORS.items():
+        sinfo = sec_by_key[skey]
+        if skey == "energi":
+            drv_txt = f'Brent i NOK 22d: {drv_by_key["brent_nok"]["chg"]}'
+        elif skey == "sjomat":
+            drv_txt = f'EURNOK 22d: {drv_by_key["eurnok"]["chg"]}'
+        else:
+            drv_txt = "–"
+        sec_txt = f'{sinfo["name"]} ({sinfo["etf"]})' if sinfo["etf"] != "–" else f'{sinfo["name"]} (–)'
+        for t in s["tickers"]:
+            if t in seen:
+                continue
+            seen.add(t)
+            frec = fund_data.get(t) or {}
+            nm = frec.get("name") or t
+            label = f"{nm} ({t})" if nm != t else t
+            t_html = f'<a class="pb-tlnk" href="ticker/{E(t)}.html">{E(label)}</a>' if t in ticker_pages else f'<span class="pb-tname">{E(label)}</span>'
+            t_trs.append(
+                f'<tr><td>{t_html}</td><td>{E(sec_txt)}</td><td>{E(drv_txt)}</td><td>ikke testet</td></tr>'
+            )
+            t_mob.append(
+                '<li class="pb-titem">'
+                f'<div class="pb-tline1">{t_html}</div>'
+                f'<div class="pb-tline2">{E(sec_txt)} · {E(drv_txt)}</div>'
+                '<div class="pb-tline3">R4 balansevarsel: ikke testet</div>'
+                '</li>'
+            )
+    parts.append(
+        '<section class="pb-sec" id="pb-tickere">'
+        '<h2>Tickere</h2>'
+        f'{_fmt_updated(fund_doc.get("fetched") or fund_doc.get("asof"), now_oslo, STALE_H_FUND)}'
+        '<div class="card pb-desk">'
+        '<table class="pb-tbl"><thead><tr><th>Ticker</th><th>Sektor</th><th>Driver (22d)</th><th>R4 balansevarsel</th></tr></thead>'
+        f'<tbody>{"".join(t_trs)}</tbody></table>'
+        '</div>'
+        f'<ul class="card pb-mob pb-tlist">{"".join(t_mob)}</ul>'
+        '</section>'
+    )
+
+    # 8. Geopolitikk (chips fra «Verden nå» med lenke, merket «oppmerksomhet, ikke bevist»)
+    chips = []
+    for item in (verden.get("temaer") or []):
+        tk = item.get("tema")
+        cnt = item.get("antall")
+        if not tk:
+            continue
+        tname = (THNO.NO.get(tk) or {}).get("name") or tk
+        href = f"tema/{tk}.html" if tk in tema_pages else "nyheter.html"
+        txt = f"{tname} ({cnt})" if cnt is not None else tname
+        chips.append(f'<a class="pb-chip" href="{E(href)}">{E(txt)}</a>')
+    chip_body = f'<div class="pb-chips">{"".join(chips)}</div>' if chips else '<p class="pb-empty">–</p>'
+    parts.append(
+        '<section class="pb-sec" id="pb-geo">'
+        '<h2>Geopolitikk</h2>'
+        f'{_fmt_updated(verden.get("hentet") or verden.get("dato"), now_oslo, STALE_H_VERDEN)}'
+        '<div class="card pb-gcard">'
+        '<p class="pb-gnote">Temaer fra «Verden nå» · oppmerksomhet, ikke bevist.</p>'
+        f'{chip_body}'
+        '</div>'
+        '</section>'
+    )
+
+    parts.append('</div>')
+    return "\n".join(parts)
+
+
+CSS = """
+body.pg-peter-brown main{padding:16px!important}
+.pb-page{display:flex;flex-direction:column;gap:20px;max-width:100%;overflow-wrap:anywhere}
+.pb-page *{text-overflow:clip}
+.pb-sub{color:var(--mut);margin:-10px 0 0;font-size:15px;line-height:1.45}
+.pb-sec h2{margin:0 0 4px;font-size:19px;line-height:1.3}
+.pb-upd{margin:0 0 10px;font-size:12px;line-height:1.4;color:var(--mut)}
+.pb-rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pb-rcard{margin:0;padding:14px 16px}
+.pb-rname{margin:0 0 6px;font-size:16px;line-height:1.35}
+.pb-rstat{margin:0 0 8px;font-size:14px;line-height:1.4;font-weight:700;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+.pb-rmeta{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--mut);white-space:normal;overflow-wrap:anywhere}
+.pb-rmeta strong{color:var(--ink);font-weight:600}
+.pb-mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pb-mcard,.pb-kcard,.pb-gcard{margin:0;padding:14px 16px}
+.pb-mcard h3{margin:0 0 8px;font-size:16px;line-height:1.35}
+.pb-list{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.pb-list li{margin:0 0 8px}.pb-list li:last-child{margin-bottom:0}
+.pb-kcard p{margin:0 0 8px;font-size:14px;line-height:1.5}.pb-kcard p:last-child{margin-bottom:0}
+.pb-dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pb-dcard{margin:0;padding:14px 16px}
+.pb-dcard h3{margin:0 0 6px;font-size:15px;line-height:1.35}
+.pb-dval{margin:0 0 6px;font-size:18px;font-weight:700;color:var(--ink);line-height:1.3}
+.pb-dmeta{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--mut)}
+.pb-desk{margin:0;padding:8px 12px}
+.pb-tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:1.4}
+.pb-tbl th,.pb-tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:normal;overflow-wrap:anywhere}
+.pb-tbl tr:last-child td{border-bottom:0}
+.pb-num{color:var(--ink);font-variant-numeric:tabular-nums}
+.pb-mob{display:none;list-style:none;margin:0;padding:0 16px}
+.pb-sitem,.pb-titem{padding:12px 0;border-bottom:1px solid var(--line)}
+.pb-sitem:last-child,.pb-titem:last-child{border-bottom:0}
+.pb-sline1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;line-height:1.35}
+.pb-sname{font-weight:600;color:var(--ink)}
+.pb-sdate{font-size:12px;color:var(--mut);white-space:nowrap}
+.pb-sline2{margin-top:4px;font-size:12px;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums}
+.pb-tline1{font-size:14px;font-weight:600;line-height:1.35}
+.pb-tline2,.pb-tline3{margin-top:4px;font-size:12px;line-height:1.4;color:var(--mut)}
+.pb-lnk,.pb-tlnk{display:inline-flex;align-items:center;min-height:24px;min-width:24px;color:var(--acc)}
+.pb-gnote{margin:0 0 10px;font-size:13px;line-height:1.4;color:var(--mut)}
+.pb-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pb-chip{display:inline-flex;align-items:center;min-height:24px;min-width:24px;padding:4px 10px;border-radius:8px;background:var(--pill);border:1px solid #333b47;color:var(--ink)!important;text-decoration:none;font-size:13px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.pb-chip:hover{border-color:var(--acc)}
+.pb-empty{margin:0;font-size:14px;color:var(--mut)}
+@media(max-width:768px){
+  .pb-rgrid,.pb-mgrid,.pb-dgrid{grid-template-columns:1fr;gap:12px}
+  .pb-desk{display:none}
+  .pb-mob{display:block}
+  .pb-lnk,.pb-tlnk,.pb-chip{min-height:44px;min-width:44px}
+  .pb-chip{padding:8px 12px}
+}
+"""

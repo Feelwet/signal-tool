@@ -17,6 +17,7 @@ NAV = [
     ("Trender", "trender.html", []),
     ("Aksjer", None, [("tickere.html", "Tickere"), ("sektorer.html", "Sektorer"), ("oslo.html", "Oslo"), ("flyt.html", "Flyt")]),
     ("Signal-boka", "portefolje.html", []),
+    ("Peter Brown", "peter-brown.html", []),
     ("Marked", None, [("makro.html", "Makro"), ("kalender.html", "Kalender")]),
     ("Temaer", "temaer.html", []),
     ("Metode", "metode.html", []),
