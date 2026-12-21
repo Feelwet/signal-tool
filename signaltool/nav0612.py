@@ -241,6 +241,7 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 #tf-table table.n6t{{display:block;width:100%;border-collapse:separate}}
 #tf-table table.n6t tbody{{display:block}}
 {_R}{{position:relative!important;display:grid!important;align-items:center;box-sizing:border-box;border-bottom:1px solid #263241;overflow:hidden}}
+{_R}[hidden]{{display:none!important}}
 {_R}>td{{display:block!important;border:0!important;padding:0!important;margin:0!important;min-width:0!important;width:auto!important;max-width:none!important;height:auto!important;background:none!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:16px;position:static}}
 {_R}>td.n6-nm{{grid-area:nm!important}}{_R}>td.n6-tk{{grid-area:tk!important;color:#94a3b8}}{_R}>td.rk-c{{grid-area:rk!important;overflow:visible}}
 {_R}>td.n6-fl{{grid-area:fl!important}}{_R}>td.pt-c{{grid-area:pt!important;text-align:right}}{_R}>td.mcol{{grid-area:st!important;position:relative;z-index:2;overflow:visible}}
