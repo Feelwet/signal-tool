@@ -1,0 +1,52 @@
+name: Ukentlig atferdsoppsummering
+
+on:
+  schedule:
+    - cron: "0 21 * * 0"   # søndag 21:00 UTC = 22:00 CET
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-behavior-summary
+  cancel-in-progress: false
+
+env:
+  TZ: Europe/Oslo
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generer ukentlig atferdsoppsummering
+        run: python3 scripts/weekly_behavior_summary.py
+
+      - name: Commit weekly_behavior_summary
+        run: |
+          for i in 1 2 3 4 5; do
+            git add logs/weekly_behavior_summary.json logs/weekly_behavior_summary.md
+            git diff --cached --quiet && { echo "ingen endring"; exit 0; }
+            git -c user.name=GrokBot -c user.email=bot@box commit -q -m "Atferdslogg: ukentlig oppsummering $(date +%F) [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}" && { echo "pushet"; exit 0; }
+            cp logs/weekly_behavior_summary.json /tmp/wbs.json
+            cp logs/weekly_behavior_summary.md /tmp/wbs.md
+            git reset -q --hard HEAD~1
+            git fetch -q origin "${GITHUB_REF_NAME}" && git reset -q --hard "origin/${GITHUB_REF_NAME}"
+            cp /tmp/wbs.json logs/weekly_behavior_summary.json
+            cp /tmp/wbs.md logs/weekly_behavior_summary.md
+            sleep $((i * 5))
+          done
+          echo "::error::kunne ikke pushe weekly_behavior_summary"; exit 1
