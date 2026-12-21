@@ -116,6 +116,7 @@ def test_html_includes_toggle_and_compare_svg_off_by_default():
     )
     assert 'class="pccmp" aria-pressed="false"' in h
     assert "Sammenlign med OSEBX" in h
+    assert "</script>" in h and "<\\/script>" not in h
     assert 'class="pcv pcv-px"' in h
     assert 'class="pcv pcv-cmp" hidden' in h
     assert 'class="pcbm"' in h

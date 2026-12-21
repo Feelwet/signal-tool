@@ -414,7 +414,7 @@ def html(ticker: str, series, mark_date=None, upd: str | None = None, periods=No
             'k.forEach((x,i)=>{if(ls[i])ls[i].hidden=!o[i].show;x.classList.toggle("r",!!o[i].rt)})})}'
             + cmp_js +
             'c.querySelectorAll(".pcmk,.pcbd").forEach(x=>{x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip);x.addEventListener("click",pcTip)});'
-            'lab();addEventListener("resize",lab,{passive:true})})()<\/script></div>')
+            'lab();addEventListener("resize",lab,{passive:true})})()</script></div>')
 
 
 
