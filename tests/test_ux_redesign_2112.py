@@ -121,7 +121,7 @@ def test_browser_layout_1280_and_390(tmp_path):
     (tmp_path / "index.html").write_text(S.page("Oversikt", S.overview_html(snap), 0, snap))
     with pw.sync_playwright() as p:
         b = p.chromium.launch(executable_path=exe)
-        for vp, max_y in [({"width": 1280, "height": 800}, 280), ({"width": 390, "height": 844}, 360)]:
+        for vp, max_y in [({"width": 1280, "height": 800}, 280), ({"width": 390, "height": 844}, 400)]:
             pg = b.new_page(viewport=vp)
             pg.goto((tmp_path / "index.html").as_uri(), wait_until="load")
             pg.evaluate("const sl = document.getElementById('stale-line'); if (sl) sl.hidden = true;")

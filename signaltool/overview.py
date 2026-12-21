@@ -584,7 +584,8 @@ OVERVIEW_V2_CSS = """
   .ov2 .kpi-val{font-size:17px;line-height:21px}
   .ov2 .kpi-val-risk{font-size:14px;line-height:20px;gap:6px}
   .ov2 .kpi-sub{font-size:12px;line-height:15px}
-  .ov2 .kpi-link,.ov2 .tagline a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+  .ov2 .kpi-link,.ov2 .tagline a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;margin:-12px -4px}
+  .ov2 .tagline a{margin:-12px 0}
   .ov2 .pulse{flex-wrap:wrap;overflow-x:visible;padding:6px 10px;gap:6px 10px}
   .ov2 .pulse-items{flex-wrap:wrap;gap:6px 12px}
   .ov2 .pulse-regime{white-space:normal;max-width:100%}
