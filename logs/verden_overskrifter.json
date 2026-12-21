@@ -1,10 +1,10 @@
 {
- "hentet": "2026-12-20T23:44:55+0100",
- "dato": "2026-12-20",
+ "hentet": "2026-12-21T03:35:28+0100",
+ "dato": "2026-12-21",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (4184) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (3867) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
   "Oslo Børs Newsweb": "fra forrige henting"
@@ -12,42 +12,401 @@
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 59
+   "antall": 56
   },
   {
    "tema": "conflict_defense",
-   "antall": 46
+   "antall": 48
   },
   {
    "tema": "tariffs_trade",
-   "antall": 24
+   "antall": 28
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 15
+   "antall": 14
   },
   {
    "tema": "food_agri",
-   "antall": 10
+   "antall": 8
   },
   {
    "tema": "elections_political",
-   "antall": 3
+   "antall": 6
   },
   {
    "tema": "risk_off_haven",
-   "antall": 3
+   "antall": 4
   },
   {
    "tema": "sentralbanker",
    "antall": 2
-  },
-  {
-   "tema": "rare_earths_semis",
-   "antall": 1
   }
  ],
  "saker": [
+  {
+   "tittel": "The next food crisis may already be here, are we prepared?",
+   "url": "http://www.thepatrioticvanguard.com/the-next-food-crisis-may-already-be-here-are",
+   "kilde": "GDELT",
+   "domene": "thepatrioticvanguard.com",
+   "publisert": "2026-12-21T02:30:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "food crisis"
+   ]
+  },
+  {
+   "tittel": "General Election and referendum set for February 3",
+   "url": "https://fijisun.com.fj:443/news/nation/general-election-and-referendum-set-for-february-3",
+   "kilde": "GDELT",
+   "domene": "fijisun.com.fj",
+   "publisert": "2026-12-21T02:30:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "referendum",
+    "election"
+   ]
+  },
+  {
+   "tittel": "Pope welcomes Christmas initiatives of Cuba prisoner release and Russia ceasefire in Ukraine",
+   "url": "https://japantoday.com/category/world/pope-welcomes-christmas-initiatives-of-cuba-prisoner-release-and-russia-ceasefire-in-ukraine",
+   "kilde": "GDELT",
+   "domene": "japantoday.com",
+   "publisert": "2026-12-21T02:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Congress rushes to tighten AI export controls in aftermath of Nvidia investigations",
+   "url": "https://www.bedfordgazette.com/ap/business/congress-rushes-to-tighten-ai-export-controls-in-aftermath-of-nvidia-investigations/article_c9e8b2d9-a5ae-5370-b25a-814bb49eafcf.html",
+   "kilde": "GDELT",
+   "domene": "bedfordgazette.com",
+   "publisert": "2026-12-21T02:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Russia kills 4 in Ukraine as Kyiv attacks Crimea's Kerch Bridge with 200 drones and missiles",
+   "url": "https://www.bedfordgazette.com/ap/international/russia-kills-4-in-ukraine-as-kyiv-attacks-crimeas-kerch-bridge-with-200-drones-and/article_a3cbddce-46ea-597c-9f14-8b85a264b33e.html",
+   "kilde": "GDELT",
+   "domene": "bedfordgazette.com",
+   "publisert": "2026-12-21T02:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Ukraine secures US$3.15bil from Canada for 2027 budget, says Zelensky",
+   "url": "https://www.freemalaysiatoday.com/category/world/2026/12/21/ukraine-secures-us-3-15bil-from-canada-for-2027-budget-says-zelensky",
+   "kilde": "GDELT",
+   "domene": "freemalaysiatoday.com",
+   "publisert": "2026-12-21T02:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "Two vessels struck by projectiles in Strait of Hormuz, UKMTO says",
+   "url": "https://www.thehindu.com/news/international/two-vessels-struck-by-projectiles-in-strait-of-hormuz-ukmto-says/article71839955.ece",
+   "kilde": "GDELT",
+   "domene": "thehindu.com",
+   "publisert": "2026-12-21T02:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "US-Iran war: Two vessels struck in Strait of Hormuz, UKMTO says",
+   "url": "https://economictimes.indiatimes.com/news/international/world-news/us-iran-war-two-vessels-struck-in-strait-of-hormuz-ukmto-says/articleshow/136907739.cms",
+   "kilde": "GDELT",
+   "domene": "indiatimes.com",
+   "publisert": "2026-12-21T02:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "US Senate passes export-control legislation amid Nvidia concerns",
+   "url": "https://kfgo.com/2026/12/20/us-senate-passes-export-control-legislation-amid-nvidia-concerns/",
+   "kilde": "GDELT",
+   "domene": "kfgo.com",
+   "publisert": "2026-12-21T02:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "US Senate passes chip export control package, putting Nvidia's foreign sales and allied toolmakers in the frame",
+   "url": "https://www.digitimes.com/news/a20261221VL202/nvidia-sales-chips-equipment.html",
+   "kilde": "GDELT",
+   "domene": "digitimes.com",
+   "publisert": "2026-12-21T02:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Russia Kills 4 In Ukraine As Kyiv Attacks Crimea's Kerch Bridge With 200 Drones And Missiles – 710am KURV",
+   "url": "https://www.kurv.com/russia-kills-4-in-ukraine-as-kyiv-attacks-crimeas-kerch-bridge-with-200-drones-and-missiles/",
+   "kilde": "GDELT",
+   "domene": "kurv.com",
+   "publisert": "2026-12-21T02:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Senate Passes Bipartisan AI Chip Export Controls – 710am KURV",
+   "url": "https://www.kurv.com/senate-passes-bipartisan-ai-chip-export-controls/",
+   "kilde": "GDELT",
+   "domene": "kurv.com",
+   "publisert": "2026-12-21T02:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Gold prices head for worst year since 2013, down 15% as strong dollar, rate hikes weigh",
+   "url": "https://www.moneycontrol.com/news/business/markets/gold-prices-head-for-worst-year-since-2013-down-15-as-strong-dollar-rate-hikes-weigh-14108030.html",
+   "kilde": "GDELT",
+   "domene": "moneycontrol.com",
+   "publisert": "2026-12-21T02:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Fiji finally sets a date for general election, referendum",
+   "url": "https://www.rnz.co.nz/news/pacific/3294952/fiji-finally-sets-a-date-for-general-election-referendum",
+   "kilde": "GDELT",
+   "domene": "rnz.co.nz",
+   "publisert": "2026-12-21T02:00:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "referendum",
+    "election"
+   ]
+  },
+  {
+   "tittel": "AI chip export controls pass US Senate in measure aimed at China",
+   "url": "https://www.businesstimes.com.sg/international/global/ai-chip-export-controls-pass-us-senate-measure-aimed-china",
+   "kilde": "GDELT",
+   "domene": "businesstimes.com.sg",
+   "publisert": "2026-12-21T01:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "President issues Writs of Elections and National Referendum with people going to the polls on Feb 3rd 2027",
+   "url": "https://www.fijivillage.com/news/president-to-issue-writ-of-elections-at-11am-today-setting-election-date-for-feb-3rd-2027-472810/",
+   "kilde": "GDELT",
+   "domene": "fijivillage.com",
+   "publisert": "2026-12-21T01:45:00Z",
+   "tema": "elections_political",
+   "temaer": [
+    "elections_political"
+   ],
+   "matchede_ord": [
+    "referendum",
+    "election"
+   ]
+  },
+  {
+   "tittel": "Gaza Christians mark Christmas amid Israeli attacks, hardship",
+   "url": "https://article.wn.com/view/2026/12/20/Gaza_Christians_mark_Christmas_amid_Israeli_attacks_hardship/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-21T01:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Fresh strikes on Crimea bridge have 'cut off all connections' to Russia, Ukraine says",
+   "url": "https://cedarnews.net/newstasks/1313314/fresh-strikes-crimea-bridge-have-cut-off/",
+   "kilde": "GDELT",
+   "domene": "cedarnews.net",
+   "publisert": "2026-12-21T01:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Indian trade deals: India secures pacts with US, EU and Canada",
+   "url": "https://www.deccanherald.com/business/hat-trick-in-economic-diplomacy-is-india-ready-to-reap-the-rewards-4261718",
+   "kilde": "GDELT",
+   "domene": "deccanherald.com",
+   "publisert": "2026-12-21T01:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Indian equities: Markets to consolidate amid global cues and trade deals",
+   "url": "https://www.deccanherald.com/business/markets/indian-equities-brace-for-consolidation-amid-mixed-global-and-domestic-signals-4261719",
+   "kilde": "GDELT",
+   "domene": "deccanherald.com",
+   "publisert": "2026-12-21T01:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Senate passes export-control bill amid Nvidia concerns",
+   "url": "https://www.illawarramercury.com.au/story/9412635/senate-passes-export-control-bill-amid-nvidia-concerns/",
+   "kilde": "GDELT",
+   "domene": "illawarramercury.com.au",
+   "publisert": "2026-12-21T01:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Edi Rama, Who Picked a Fight with Whom? Iran with Albania, or You with Iran on Israel's Behalf?",
+   "url": "http://fax.al/news/49384768/edi-rama-who-picked-a-fight-with-whom-iran-with-albania-or-you-with-iran-on-israel-s-behalf",
+   "kilde": "GDELT",
+   "domene": "fax.al",
+   "publisert": "2026-12-21T01:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "US Senate passes export-control bill amid Nvidia concerns",
+   "url": "https://www.theguardian.com/us-news/2026/dec/20/senate-passes-chip-export-control-bill-nvidia",
+   "kilde": "GDELT",
+   "domene": "theguardian.com",
+   "publisert": "2026-12-21T01:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Russia's nuclear gambit raises the stakes for US in Ukraine and beyond",
+   "url": "https://www.timesrepublican.com/opinion/columnists/2026/12/russias-nuclear-gambit-raises-the-stakes-for-us-in-ukraine-and-beyond/",
+   "kilde": "GDELT",
+   "domene": "timesrepublican.com",
+   "publisert": "2026-12-21T01:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Congress acts to tighten AI export controls in aftermath of Nvidia probes",
+   "url": "https://www.wdbo.com/news/business/congress-rushes/CMQKKBOUDA2GRDY3FDPW526X6Y/",
+   "kilde": "GDELT",
+   "domene": "wdbo.com",
+   "publisert": "2026-12-21T01:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
   {
    "tittel": "Ukraine attacks Crimea bridge with over 200 drones, missiles ahead of holiday truce",
    "url": "https://article.wn.com/view/2026/12/20/Ukraine_attacks_Crimea_bridge_with_over_200_drones_missiles_/",
@@ -61,20 +420,6 @@
    "matchede_ord": [
     "ukraine",
     "missile"
-   ]
-  },
-  {
-   "tittel": "US Senate passes export-control legislation amid Nvidia concerns",
-   "url": "https://www.933thedrive.com/2026/12/20/us-senate-passes-export-control-legislation-amid-nvidia-concerns/",
-   "kilde": "GDELT",
-   "domene": "933thedrive.com",
-   "publisert": "2026-12-20T22:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
    ]
   },
   {
@@ -138,21 +483,6 @@
    ]
   },
   {
-   "tittel": "Edi Rama, Who Picked a Fight with Whom? Iran with Albania, or You with Iran on Israel's Behalf?",
-   "url": "http://fax.al/news/49383512/edi-rama-who-picked-a-fight-with-whom-iran-with-albania-or-you-with-iran-on-israel-s-behalf",
-   "kilde": "GDELT",
-   "domene": "fax.al",
-   "publisert": "2026-12-20T22:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Zelenskyy says Ukraine received another IRIS-T air defense system from Germany",
    "url": "https://aa.com.tr/en/europe/zelenskyy-says-ukraine-received-another-iris-t-air-defense-system-from-germany/4165429",
    "kilde": "GDELT",
@@ -212,20 +542,6 @@
     "ukraine",
     "russian",
     "missile"
-   ]
-  },
-  {
-   "tittel": "Congress rushes to tighten AI export controls in aftermath of Nvidia investigations",
-   "url": "https://www.adn.com/nation-world/2026/12/20/congress-rushes-to-tighten-ai-export-controls-in-aftermath-of-nvidia-investigations/",
-   "kilde": "GDELT",
-   "domene": "adn.com",
-   "publisert": "2026-12-20T22:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
    ]
   },
   {
@@ -345,20 +661,6 @@
    ]
   },
   {
-   "tittel": "Congress acts to tighten AI export controls in aftermath of Nvidia probes",
-   "url": "https://www.wgauradio.com/news/business/congress-rushes/CMQKKBOUDA2GRDY3FDPW526X6Y/",
-   "kilde": "GDELT",
-   "domene": "wgauradio.com",
-   "publisert": "2026-12-20T22:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
    "tittel": "Russia Targets Ukraine Government Buildings in Overnight Strikes",
    "url": "http://silverbirdtv.com/russia-targets-ukraine-government-buildings-in-overnight-strikes/",
    "kilde": "GDELT",
@@ -400,21 +702,6 @@
    ],
    "matchede_ord": [
     "export control"
-   ]
-  },
-  {
-   "tittel": "Gaza Christians mark Christmas amid Israeli attacks, hardship",
-   "url": "https://www.dailysabah.com/world/mid-east/gaza-christians-mark-christmas-amid-israeli-attacks-hardship",
-   "kilde": "GDELT",
-   "domene": "dailysabah.com",
-   "publisert": "2026-12-20T21:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -638,22 +925,6 @@
    ]
   },
   {
-   "tittel": "Russia kills 4 in Ukraine as Kyiv attacks Crimea's Kerch Bridge with 200 drones and missiles",
-   "url": "http://www.gazettextra.com/news/nation_world/russia-kills-4-in-ukraine-as-kyiv-attacks-crimeas-kerch-bridge-with-200-drones-and/article_d33225cb-81d1-50f8-80dd-087ac9aed9d2.html",
-   "kilde": "GDELT",
-   "domene": "gazettextra.com",
-   "publisert": "2026-12-20T18:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "missile",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Rubio doubts Russia and Ukraine are ready to reach a peace deal",
    "url": "https://news.am/en/news/1082428",
    "kilde": "GDELT",
@@ -771,21 +1042,6 @@
    ]
   },
   {
-   "tittel": "Ukrainian strikes on Crimean Bridge 'completely halt' traffic to Russia",
-   "url": "https://www.lbc.co.uk/article/ukrainian-strikes-halt-crimea-bridge-traffic-5Hjdpj4_2/",
-   "kilde": "GDELT",
-   "domene": "lbc.co.uk",
-   "publisert": "2026-12-20T18:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russia"
-   ]
-  },
-  {
    "tittel": "India at historic juncture with women's reservation and trade deals: PM Modi",
    "url": "https://www.thehindu.com/news/national/india-at-historic-juncture-with-womens-reservation-and-trade-deals-pm-modi/article71838741.ece",
    "kilde": "GDELT",
@@ -828,35 +1084,6 @@
    ]
   },
   {
-   "tittel": "'No country has succeeded without good exports': Montek Singh Ahluwalia welcomes India's trade deals",
-   "url": "https://www.businesstoday.in/latest/economy/story/no-country-has-succeeded-without-good-exports-montek-singh-ahluwalia-welcomes-indias-trade-deals-574586-2026-12-20",
-   "kilde": "GDELT",
-   "domene": "businesstoday.in",
-   "publisert": "2026-12-20T17:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Russia kills 4 in Ukraine as Kyiv attacks Crimea's Kerch Bridge",
-   "url": "https://www.chicagotribune.com/2026/12/20/russia-ukraine-attacks-crimea-kerch-bridge/",
-   "kilde": "GDELT",
-   "domene": "chicagotribune.com",
-   "publisert": "2026-12-20T17:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "INTERVIEW: EU lawmaker calls for peace in Taiwan Strait",
    "url": "https://www.taipeitimes.com/News/taiwan/archives/2026/12/21/2003869840",
    "kilde": "GDELT",
@@ -885,49 +1112,6 @@
    ]
   },
   {
-   "tittel": "Trade deals will ensure opening of nearly half of global economy for India: PM Modi",
-   "url": "https://avenuemail.in/trade-deals-will-ensure-opening-of-nearly-half-of-global-economy-for-india-pm-modi/",
-   "kilde": "GDELT",
-   "domene": "avenuemail.in",
-   "publisert": "2026-12-20T17:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Where Canada stands on new global trade deals under Carney",
-   "url": "https://www.ckom.com/2026/12/20/where-canada-stands-on-new-global-trade-deals-under-carney/",
-   "kilde": "GDELT",
-   "domene": "ckom.com",
-   "publisert": "2026-12-20T17:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Zelensky Struggles to Find New Ukraine Ambassador to US – FT",
-   "url": "https://www.kyivpost.com/post/93490",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2026-12-20T17:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine"
-   ]
-  },
-  {
    "tittel": "Poland Joins European Outcry Over Drone Strikes on Black Sea Ships Blamed on Russia",
    "url": "https://www.kyivpost.com/post/93503",
    "kilde": "GDELT",
@@ -939,64 +1123,6 @@
    ],
    "matchede_ord": [
     "black sea"
-   ]
-  },
-  {
-   "tittel": "Ukraine Strikes Crimean Bridge Railway, Uses Flamingo Missiles",
-   "url": "https://www.kyivpost.com/post/93505",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2026-12-20T17:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Ukraine Receives Another IRIS-T Air Defense System From Germany",
-   "url": "https://www.kyivpost.com/post/93508",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2026-12-20T17:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defense",
-    "ukraine"
-   ]
-  },
-  {
-   "tittel": "Post trade deals, PM Modi says half of world's markets have opened up for Indian farmers, industry",
-   "url": "https://www.tribuneindia.com/news/india/world-is-looking-at-india-with-a-new-outlook-pm-modi-at-bjp-national-executive-meet/",
-   "kilde": "GDELT",
-   "domene": "tribuneindia.com",
-   "publisert": "2026-12-20T17:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "India's electronics exports could expand beyond smartphones under new trade deals: ESC",
-   "url": "http://www.kenyastar.com/news/279514887/india-electronics-exports-could-expand-beyond-smartphones-under-new-trade-deals-esc",
-   "kilde": "GDELT",
-   "domene": "kenyastar.com",
-   "publisert": "2026-12-20T12:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
    ]
   },
   {
@@ -1053,20 +1179,6 @@
    ],
    "matchede_ord": [
     "black sea"
-   ]
-  },
-  {
-   "tittel": "India-EU trade deal to strengthen supply chains, fit global puzzle: EU Trade Commissioner Sefcovic",
-   "url": "https://www.orissapost.com/india-eu-trade-deal-to-strengthen-supply-chains-fit-global-puzzle-eu-trade-commissioner-sefcovic/",
-   "kilde": "GDELT",
-   "domene": "orissapost.com",
-   "publisert": "2026-12-20T12:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
    ]
   },
   {
@@ -1199,20 +1311,6 @@
    ]
   },
   {
-   "tittel": "India's free trade deals could boost exports by $162 billion, support 9 crore jobs: CII",
-   "url": "https://www.moneycontrol.com/news/business/india-s-free-trade-deals-could-boost-exports-by-162-billion-support-9-crore-jobs-cii-14107757.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-20T05:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
    "tittel": "Naira Weakens Across FX Markets As External Reserves Fall To $51.50bn, Oil Rebounds On Strait Of Hormuz Risks",
    "url": "https://naija247news.com/naira-weakens-across-fx-markets-as-external-reserves-fall-to-51-50bn-oil-rebounds-on-strait-of-hormuz-risks/",
    "kilde": "GDELT",
@@ -1224,106 +1322,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Saudi strikes on Sanaa leave 10 dead as Houthis warn of attacks on Red Sea ports",
-   "url": "https://www.geo.tv/latest/695767-houthis-say-saudi-strikes-kill-10-in-sanaa-as-yemen-conflict-escalates",
-   "kilde": "GDELT",
-   "domene": "geo.tv",
-   "publisert": "2026-12-20T01:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "red sea",
-    "houthi"
-   ]
-  },
-  {
-   "tittel": "russian aggresion:  Romanian president blames Russia for drone attacks on ships in Black Sea",
-   "url": "https://www.theage.com.au/world/europe/romanian-f-16-shoots-down-russian-drone-over-black-sea-20261220-p61ns6.html",
-   "kilde": "GDELT",
-   "domene": "theage.com.au",
-   "publisert": "2026-12-20T01:30:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "Romania accuses Russia of drones attacks on commercial ships in Black Sea",
-   "url": "https://www.cinaradio.com/2026/12/19/romania-accuses-russia-of-drones-attacks-on-commercial-ships-in-black-sea/",
-   "kilde": "GDELT",
-   "domene": "cinaradio.com",
-   "publisert": "2026-12-20T00:30:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "Romania blames Russia for drone attacks against Black Sea vessels",
-   "url": "https://www.latimes.com/world-nation/story/2026-12-19/romania-blames-russia-for-drone-attacks-against-black-sea-vessels",
-   "kilde": "GDELT",
-   "domene": "latimes.com",
-   "publisert": "2026-12-20T00:15:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "Need a Job?  The Panama Canal is Looking for Workers: These are the Open Positions and Jobs it Needs to Fill.",
-   "url": "https://newsroompanama.com/2026/12/19/need-a-job-the-panama-canal-is-looking-for-workers-these-are-the-open-positions-and-jobs-it-needs-to-fill/",
-   "kilde": "GDELT",
-   "domene": "newsroompanama.com",
-   "publisert": "2026-12-19T23:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "panama canal"
-   ]
-  },
-  {
-   "tittel": "Is Taiwan Semiconductor Stock a Buy After It Picked Texas for a New Chip Plant?",
-   "url": "https://www.fool.com/investing/2026/12/19/is-taiwan-semiconductor-stock-a-buy-after-it-picked-texas-for-a-new-chip-plant/",
-   "kilde": "GDELT",
-   "domene": "fool.com",
-   "publisert": "2026-12-19T23:45:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "semiconductor",
-    "taiwan"
-   ]
-  },
-  {
-   "tittel": "Ethiopia's Red Sea Ambitions: Dr. AZ Habtewold on Regional Tensions – Ethiopian News, Politics & In-Depth Analysis",
-   "url": "https://zehabesha.com/ethiopias-red-sea-ambitions-dr-az-habtewold-on-regional-tensions/",
-   "kilde": "GDELT",
-   "domene": "zehabesha.com",
-   "publisert": "2026-12-19T23:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "red sea"
    ]
   },
   {
