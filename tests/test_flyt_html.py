@@ -78,12 +78,13 @@ def test_ticker_row_and_page_have_flyt_link():
     if isinstance(k, dict):
         k = k.get("kanter") or k
     uni = set(universe_tickers())
-    # NHY.OL er ikke i nattens rangerte univers: ingen lenke på Tickere eller tickersiden.
-    e = {"ticker": "NHY.OL", "name": "Norsk Hydro", "score": 1, "points": {}, "stats": {},
+    # Ticker utenfor nattens rangerte univers: ingen lenke på Tickere eller tickersiden.
+    uten = next((t for t in ("NHY.OL", "EQNR.OL", "AKRBP.OL", "VAR.OL", "MOWI.OL") if t not in uni), "IKKEIUNI.OL")
+    e = {"ticker": uten, "name": uten, "score": 1, "points": {}, "stats": {},
          "themes": [], "evidence": [], "flags": [], "why": "", "risks": "", "unranked": True}
     row = S.ticker_row(e)
-    assert 'class="flyt-l"' not in row and "fokus=NHY.OL" not in row
-    assert FY.jump("NHY.OL", "../") == '<p class="flyt-jump"></p>'
+    assert 'class="flyt-l"' not in row and f"fokus={uten}" not in row
+    assert FY.jump(uten, "../") == '<p class="flyt-jump"></p>'
     linked = [t for t in uni if ticker_har_publisert_flyt(t, n, k)]
     assert linked, "forventet minst én rangert ticker med publisert selskapskant"
     t0 = linked[0]

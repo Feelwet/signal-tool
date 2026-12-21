@@ -96,13 +96,14 @@ def test_selskapsdata_teller_som_k_i_nattens_univers_uten_nhy():
     forventet = _uavhengig_selskap(noder, kanter, uni)
     assert cov["selskap"] == forventet
     assert cov["selskap_n"] == len(forventet)
-    # NHY.OL er ikke i nattens univers og telles aldri
-    assert "NHY.OL" not in uni and "NHY.OL" not in cov["selskap"] and "NHY.OL" not in cov["med_kant"]
+    # Uten NHY.OL i universet telles den aldri
+    cov_uten = coverage(noder, kanter, [t for t in uni if t != "NHY.OL"])
+    assert "NHY.OL" not in cov_uten["selskap"] and "NHY.OL" not in cov_uten["med_kant"]
     # selskapsdata er en delmengde av k (tickere med minst én publisert kant)
     assert set(cov["selskap"]) <= set(cov["med_kant"])
     assert cov["selskap_n"] <= cov["k"]
     # bare selskaper som er i nattens univers telles (universet skifter med list_members.csv; 28.11 er bare VAR.OL med)
-    assert sorted(cov["selskap"]) == sorted({"AKRBP.OL", "EQNR.OL", "MOWI.OL", "VAR.OL"} & set(uni))
+    assert sorted(cov["selskap"]) == sorted({"AKRBP.OL", "EQNR.OL", "MOWI.OL", "NHY.OL", "VAR.OL"} & set(uni))
     assert cov["statuslinje"] == f"Råvaredata for {cov['råvare_n']} av {len(uni)} · Selskapsdata for {len(forventet)} av {len(uni)}"
     assert cov["statuslinje"].endswith(f"Selskapsdata for {len(forventet)} av {len(uni)}")
 
@@ -110,7 +111,7 @@ def test_selskapsdata_teller_som_k_i_nattens_univers_uten_nhy():
 def test_selskapsdata_inkluderer_ikke_ticker_utenfor_universet():
     """Også om NHY.OL legges inn i universet teller regelen bare universet; uten NHY i universet er det n, med NHY n + 1."""
     noder, kanter = _noder(), _kanter()
-    uni = universe_tickers()
+    uni = [t for t in universe_tickers() if t != "NHY.OL"]
     med = coverage(noder, kanter, uni + ["NHY.OL"])
     uten = coverage(noder, kanter, uni)
     assert med["selskap_n"] == uten["selskap_n"] + 1 and uten["selskap_n"] == len(_uavhengig_selskap(noder, kanter, uni))

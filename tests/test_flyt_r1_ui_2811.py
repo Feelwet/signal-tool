@@ -209,7 +209,8 @@ def test_c3_liste_gics_mangler_data(official_preview):
         webgl = page.evaluate("() => !!document.querySelector('#flyt-scene canvas')")
         assert webgl is False
         rows = page.locator("#flyt-list .flyt-list-rad")
-        assert rows.count() >= 60
+        from signaltool.flyt_schema import universe_tickers
+        assert rows.count() >= len(universe_tickers())
         h = page.evaluate("() => { const r=document.querySelector('.flyt-list-rad'); const b=r.getBoundingClientRect(); return b.height; }")
         assert h >= 56 - 0.5
         # upubliserte er grå og ikke klikkbare

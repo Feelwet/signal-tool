@@ -63,7 +63,8 @@ def test_official_nhy_tall_kraft_mangler_verk_13_and_chips():
     uni = universe_tickers()
     cov = coverage(noder, kanter, uni)
     assert cov["n"] == len(uni)
-    assert "NHY.OL" not in uni
+    cov_uten = coverage(noder, kanter, [t for t in uni if t != "NHY.OL"])
+    assert "NHY.OL" not in cov_uten["selskap"] and "NHY.OL" not in cov_uten["med_kant"]
     assert cov["k"] == sum(1 for tck in uni if ticker_has_published(noder, kanter, tck))
     # NHY telles ikke i k når den ikke er på Tickere. k regnes mot den rangerte lista, aldri hardkodet.
     assert cov["statuslinje"] == (

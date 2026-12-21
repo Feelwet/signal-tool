@@ -457,7 +457,7 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
            "fall_mangler": ", ".join(_dm(d) for d in igaps),
            "kilde": "bench_index i logs/portfolio_hoy_risiko_v1_nav.csv, renormalisert til 100 på 29.10",
            "kontroll_bench_index": [{"dato": d, "norm": v, "nav_kr": round(raw * 10_000, 2)} for d, v, raw in kb],
-           "kontroll": {"siden_start_pct": round(100 * (kb[-1][2] * 10_000 / PF_BASE - 1), 2) if kb else None,
+           "kontroll": {"siden_start_pct": round(100 * (kb[-1][2] * 10_000 / PF_BASE - 1), 4) if kb else None,
                         "storste_fall_pct": fall_of([v for _, v, _ in kb], kgaps), "hull": kgaps,
                         "fall_mangler": ", ".join(_dm(d) for d in kgaps)}}   # Indeks (Kontroll) i kr = Kontrolls egen bench_index × 10 000
     rr = raws["rules_v1"]
