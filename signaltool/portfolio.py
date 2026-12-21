@@ -382,12 +382,12 @@ def usdnok_on(logs: Path) -> dict:
     if daily:
         return daily
     out = {}
-    for name in ("portfolio_signal_stoploss_v1_nav.csv", "portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
+    for name in ("portfolio_signal_stoploss_v1_nav.csv", "portfolio_hypotese1_v1_nav.csv", "portfolio_hoy_risiko_v1_nav.csv", "portfolio_kontroll_tilfeldig_v1_nav.csv", "portfolio_nav.csv"):
         for r in _read(logs / name):
             u = _f(r.get("usdnok"))
             if u and r.get("date"):
                 out[r["date"]] = u
-    for name in ("portfolio_signal_stoploss_v1_trades.csv", "portfolio_hoy_risiko_v1_trades.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv", "portfolio_trades.csv"):
+    for name in ("portfolio_signal_stoploss_v1_trades.csv", "portfolio_hypotese1_v1_trades.csv", "portfolio_hoy_risiko_v1_trades.csv", "portfolio_kontroll_tilfeldig_v1_trades.csv", "portfolio_trades.csv"):
         for r in _read(logs / name):
             if r.get("event") == "fill" and (r.get("currency") or "") == "USD":
                 u, d = _f(r.get("fx")), r.get("price_date")

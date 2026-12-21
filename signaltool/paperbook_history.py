@@ -22,6 +22,7 @@ BOOK_FILES = (
     ("kontroll_tilfeldig_v1", "Kontroll", "portfolio_kontroll_tilfeldig_v1_trades.csv"),
     ("rules_v1", "Signal-boka", "portfolio_trades.csv"),
     ("signal_stoploss_v1", "Signal-boka med stop loss", "portfolio_signal_stoploss_v1_trades.csv"),
+    ("hypotese1_v1", "Hypotese 1: hendelse og likviditet", "portfolio_hypotese1_v1_trades.csv"),
 )
 
 SIGNAL_NO = {
@@ -95,6 +96,9 @@ def translate_buy_reason(book_key: str, row: dict) -> str:
     if book_key in ("rules_v1", "signal_stoploss_v1"):
         base = "Kjøp-kandidat etter signalreglene"
         return f"{base} ({sig_txt})" if sig_txt else base
+    if book_key == "hypotese1_v1":
+        base = "Hendelsessignal med høy likviditet (Hypotese 1)"
+        return f"{base} ({sig_txt})" if sig_txt else base
     if sig_txt:
         cat = CAT_NO.get((row.get("category") or "").strip().lower(), "")
         return f"{cat}: {sig_txt}" if cat else sig_txt[:1].upper() + sig_txt[1:]
@@ -112,6 +116,8 @@ def translate_sell_reason(reason: str | None) -> str:
     rl = r.lower()
     if "20 handelsdager" in rl or "hold_days" in rl or "20d" in rl:
         return "Solgt etter 20 handelsdager"
+    if "60 handelsdager" in rl:
+        return "Solgt etter 60 handelsdager"
     if "rødt flagg" in rl or "red_flag" in rl or "red flag" in rl:
         return "Solgt på rødt flagg"
     if "stop" in rl and "loss" in rl:

@@ -29,11 +29,19 @@ KONTROLL = {**HOY, "version": "kontroll_tilfeldig_v1", "experimental": True,
             "selection": "tilfeldig fra hoy_risiko_v1-universet (Følg/Hold, score, 20d > 0), samme antall samme dag, seed per dato"}
 SIGNAL_STOPLOSS = {**RULES, "version": "signal_stoploss_v1", "experimental": True,
                    "hold_trading_days": 252, "stop_loss": -0.10, "trailing_stop_loss": -0.12}
-BOOKS = {"signal_stoploss_v1": SIGNAL_STOPLOSS, "hoy_risiko_v1": HOY, "kontroll_tilfeldig_v1": KONTROLL}
+HYP1_EVENT_TYPES = frozenset({"ose_contract", "gov_contract", "pead", "pead_tt"})
+HYPOTESE1 = {**RULES, "version": "hypotese1_v1", "experimental": True, "buy_category": None,
+             "selection": "kontrakt eller kvartalstall, ingen røde flagg, over 50d-snitt, sterkere enn indeks 20d, daglig omsetning ≥ 5M NOK (Oslo) / ≥ 20M USD (USA)",
+             "hold_trading_days": 60, "sell_on_folg_or_lower": False,
+             "stop_loss": -0.10, "trailing_stop_loss": -0.12,
+             "min_adv_nok": 5_000_000, "min_adv_usd": 20_000_000}
+BOOKS = {"signal_stoploss_v1": SIGNAL_STOPLOSS, "hypotese1_v1": HYPOTESE1,
+         "hoy_risiko_v1": HOY, "kontroll_tilfeldig_v1": KONTROLL}
 # Bok 2/3: samme kolonner som portfolio_trades.csv + begrunnelse på kjøpsrader (AnalBot 29.10). Tomt felt = ikke tilgjengelig.
 # bench_signal = indeksnivå ved signal (ordre), bench_entry = indeksnivå ved inngang (fill, samme kjøring som sluttkursen).
 WHY_COLS = ["score", "signal_types", "risk_level", "risk_date", "sector", "category", "ret_20d", "bench", "bench_signal", "bench_entry"]
 B_COLS = P.T_COLS + WHY_COLS
+HYP1_COLS = B_COLS + ["marked", "strukket", "adv20"]
 CANDS = LOGS / "portfolio_candidates.csv"
 C_COLS = ["date", "book_id", "seed", "universe_n", "n", "tickers"]
 
@@ -82,6 +90,95 @@ def control_candidates(univ: list[dict], n: int, day: str) -> tuple[list[dict], 
     return random.Random(seed).sample(pool, min(n, len(pool))), seed
 
 
+def _num(v) -> float | None:
+    if v is None or v is False or v == "":
+        return None
+    try:
+        x = float(v)
+        return x if x == x else None
+    except (TypeError, ValueError):
+        return None
+
+
+def hyp1_market(ticker: str) -> str | None:
+    t = str(ticker or "")
+    if t.endswith(".OL"):
+        return "Oslo"
+    if P.is_us(t):
+        return "USA"
+    return None
+
+
+def hyp1_stretched(e: dict) -> bool:
+    """Samme strukket-regel som categories.py (5d >= +10 %, 20d >= +25 %, eller >= +25 % over 50d-snitt)."""
+    from . import categories as CAT
+    R = CAT.RULES
+    st = (e or {}).get("stats") or {}
+    close = _num(st.get("close"))
+    sma = _num(st.get("sma50")) or _num(((e or {}).get("decision") or {}).get("sma50"))
+    r5 = _num(st.get("ret_5d"))
+    r20 = _num(st.get("ret_20d"))
+    dist = (close / sma - 1) if (close is not None and sma) else None
+    return any([
+        r5 is not None and r5 >= R["stretch_5d"],
+        r20 is not None and r20 >= R["stretch_20d"],
+        dist is not None and dist >= R["stretch_sma"],
+    ])
+
+
+def hyp1_qualifies(e: dict, bench_ret20: dict | None = None) -> bool:
+    """Hypotese 1 (AnalBot CLEAR 21.12.2026):
+    - Enkeltaksje på Oslo (.OL) eller USA (ikke ETF/indeks/andre børser)
+    - Konkret hendelsessignal: kontrakt (ose_contract/gov_contract) eller kvartalstall (pead/pead_tt); aldri ren temaoppmerksomhet
+    - Ingen røde flagg (cat_flags / cat_flag_keys)
+    - Over 50d glidende snitt (close > sma50) OG sterkere enn indeks siste 20 handelsdager (ret_20d > bench_ret20), uten 200d-krav
+    - Daglig omsetning (stats.adv20, 20d median i lokal valuta): >= 5 000 000 NOK (Oslo) / >= 20 000 000 USD (USA)."""
+    from . import categories as CAT
+    if not e:
+        return False
+    t = str(e.get("ticker") or "")
+    mkt = hyp1_market(t)
+    if mkt is None or not CAT.loggable(t, ((e.get("decision") or {}).get("quoteType"))):
+        return False
+    types = set(e.get("cat_types") or ())
+    if not (types & HYP1_EVENT_TYPES):
+        return False
+    if e.get("cat_flags") or e.get("cat_flag_keys"):
+        return False
+    st = e.get("stats") or {}
+    close = _num(st.get("close"))
+    sma50 = _num(st.get("sma50"))
+    if sma50 is None:
+        sma50 = _num((e.get("decision") or {}).get("sma50"))
+    if close is None or sma50 is None or not (close > sma50):
+        return False
+    r20 = ret_20d(e)
+    bench_sym = e.get("cat_benchmark") or CAT.benchmark_for(t)
+    b20 = _num((bench_ret20 or {}).get(bench_sym))
+    if r20 is None or b20 is None or not (r20 > b20):
+        return False
+    adv = _num(st.get("adv20"))
+    floor = HYPOTESE1["min_adv_nok"] if mkt == "Oslo" else HYPOTESE1["min_adv_usd"]
+    return adv is not None and adv >= floor
+
+
+def hyp1_candidates(snap: dict) -> list[dict]:
+    bench_ret20 = ((snap or {}).get("categories_meta") or {}).get("bench_ret20") or {}
+    ok = [e for e in (snap or {}).get("tickers", []) if hyp1_qualifies(e, bench_ret20)]
+    return sorted(ok, key=lambda e: (-(e.get("score") or 0), e["ticker"]))
+
+
+def hyp1_annotator(levels: dict):
+    base = annotator(levels)
+    def why(e: dict) -> dict:
+        row = base(e)
+        row["marked"] = hyp1_market(e["ticker"]) or ""
+        row["strukket"] = "strukket" if hyp1_stretched(e) else "ikke-strukket"
+        row["adv20"] = ((e or {}).get("stats") or {}).get("adv20")
+        return row
+    return why
+
+
 def risk_levels() -> dict:
     """Siste ukentlige risikonivå fra cache (risk.py kjører etter papirbøkene i pipelinen). Leses bare."""
     import json
@@ -116,7 +213,10 @@ def run(snap: dict, status: dict, usd, bench, logs: Path = LOGS, px_extra: dict 
     univ = universe(snap)
     hoy = hoy_candidates(univ)
     ctl, seed = control_candidates(univ, len(hoy), day)
-    why_fn = annotator(risk_levels())
+    hyp1 = hyp1_candidates(snap)
+    levels = risk_levels()
+    why_fn = annotator(levels)
+    hyp1_why_fn = hyp1_annotator(levels)
     apply_manual_fills(logs)   # AnalBot 16.11: idempotent, før stegene (ellers fyller steget 0099 på dagens kurs)
     out = {}
     from . import handelskalender as HK
@@ -124,6 +224,7 @@ def run(snap: dict, status: dict, usd, bench, logs: Path = LOGS, px_extra: dict 
         ("hoy_risiko_v1", hoy, "topp10 20d>0", "", B_COLS, why_fn, True),
         ("kontroll_tilfeldig_v1", ctl, f"tilfeldig seed={seed}", seed, B_COLS, why_fn, True),
         ("signal_stoploss_v1", None, "Kjøp", "", P.T_COLS, None, False),
+        ("hypotese1_v1", hyp1, "Hypotese 1: hendelse og likviditet", "", HYP1_COLS, hyp1_why_fn, False),
     )
     for book, picks, why, sd, cols, ann, log_cands in run_specs:
         tp, npth = paths(book, logs)
@@ -132,10 +233,15 @@ def run(snap: dict, status: dict, usd, bench, logs: Path = LOGS, px_extra: dict 
                    cols=cols, annotate=ann, px_extra=px_extra, logs=logs, fx=fx, closed=closed)   # samme lukkede barer som bok 1
         # 16.11: kandidatraden bare når steget faktisk skrev NAV (ellers vises et univers uten kjøring).
         if log_cands and not ran and (any(r["date"] == day for r in P._read(npth)) or HK.is_weekend(day)):   # helg: ingen NAV-rad; _log_cands dedupliserer
-            # Samme filter som trekket (qualifies / 20d strengt > 0); 0.0 telles ikke.
-            logged = [e for e in picks if qualifies(e)]
+            if book == "hypotese1_v1":
+                logged = list(picks or [])
+                univ_n = len(logged)
+            else:
+                # Samme filter som trekket (qualifies / 20d strengt > 0); 0.0 telles ikke.
+                logged = [e for e in picks if qualifies(e)]
+                univ_n = len([e for e in univ if qualifies(e)])
             _log_cands(logs / CANDS.name, {"date": day, "book_id": book, "seed": sd,
-                                           "universe_n": len([e for e in univ if qualifies(e)]),
+                                           "universe_n": univ_n,
                                            "n": len(logged),
                                            "tickers": "|".join(e["ticker"] for e in logged)})
         out[book] = s

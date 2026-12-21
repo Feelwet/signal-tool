@@ -82,6 +82,7 @@ def _due_fill_dates(trades_text: str) -> list[str]:
 # Bok -> (trades, nav). rules_v1 (portfolio_trades.csv) finnes ikke i repoet; tas med bare hvis filen finnes.
 BOOK_PAIRS = [("logs/portfolio_trades.csv", "logs/portfolio_nav.csv"),
               ("logs/portfolio_signal_stoploss_v1_trades.csv", "logs/portfolio_signal_stoploss_v1_nav.csv"),
+              ("logs/portfolio_hypotese1_v1_trades.csv", "logs/portfolio_hypotese1_v1_nav.csv"),
               ("logs/portfolio_hoy_risiko_v1_trades.csv", "logs/portfolio_hoy_risiko_v1_nav.csv"),
               ("logs/portfolio_kontroll_tilfeldig_v1_trades.csv", "logs/portfolio_kontroll_tilfeldig_v1_nav.csv")]
 

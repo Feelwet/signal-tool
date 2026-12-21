@@ -24,12 +24,14 @@ KNOWN_GAPS = {("kontroll_tilfeldig_v1", "2026-10-31"): "programfeil (posisjon ut
 BOOK_TITLES = {
     "rules_v1": "Signal-boka",
     "signal_stoploss_v1": "Signal-boka med stop loss",
+    "hypotese1_v1": "Hypotese 1: hendelse og likviditet",
     "hoy_risiko_v1": "Høy risiko",
     "kontroll_tilfeldig_v1": "Kontroll: tilfeldige kjøp",
 }
 BOOK_SUBTITLES = {
     "rules_v1": "Standard · ingen stop loss",
     "signal_stoploss_v1": "Selger ved −12 % fra topp eller −10 % fra kjøp (kun risikostyring)",
+    "hypotese1_v1": "Eksperimentell testbok under måling · kontrakt eller kvartalstall, høy likviditet og stop loss",
     "hoy_risiko_v1": "Topp 10 etter score · 20 handelsdager",
     "kontroll_tilfeldig_v1": "Tilfeldig utvalg fra samme univers · sammenligning",
 }
@@ -72,6 +74,9 @@ def book_data(book: str, logs: Path = LOGS, snap: dict | None = None) -> dict:
     if book in ("rules_v1", "signal_stoploss_v1"):   # universet = tickere i Kjøp i dagens liste
         udate = (snap or {}).get("date")
         un = sum(1 for e in (snap or {}).get("tickers", []) if e.get("category") == RULES["buy_category"]) if snap else None
+    elif book == "hypotese1_v1":
+        udate = (snap or {}).get("date")
+        un = len(B.hyp1_candidates(snap)) if snap else None
     else:
         udate, un = _last_universe(book, logs)
     miss = [r for r in P._read(logs / P.MISSING.name) if r.get("book_id") == book]
@@ -175,6 +180,21 @@ def rules_items(book: str, start: str | None) -> list[str]:
             f"Kjøpsordre uten kurs i {R['order_expiry_runs']} kjøringer kanselleres. Salgsordre kanselleres aldri.",
             f"Resultater og grafer vises først fra {R['min_closed_for_returns']} lukkede handler. Start: {_dt(start)}.",
         ]
+    if book == "hypotese1_v1":
+        sl = _pct(abs(R["stop_loss"]))
+        tsl = _pct(abs(R["trailing_stop_loss"]))
+        return [
+            "Eksperimentell testbok under måling. Kjøper kun aksjer med konkret hendelsessignal: kontrakt (inkludert offentlige kontrakter) eller kvartalstall – aldri ren temaoppmerksomhet.",
+            "Inntakskrav (alle må være oppfylt): ingen røde flagg, kurs over 50-dagers glidende snitt og sterkere enn indeks siste 20 handelsdager (uten 200-dagerskrav).",
+            "Likviditetskrav: daglig medianomsetning siste 20 handelsdager på minst 5 mill. NOK på Oslo Børs eller minst 20 mill. USD i USA.",
+            f"Kjøp skjer til sluttkurs dagen etter signalet. Hver posisjon er {_pct(R['position_pct'])} av kontoverdien ved kjøp, maks {R['max_positions']} åpne posisjoner, og det kjøpes ikke mer i en aksje som allerede eies. Kontanter gir {_pct(R['cash_rate'])} rente.",
+            f"Salg skjer på neste sluttkurs ved sluttkurs −{sl} eller lavere fra kjøpskurs (fast stop loss), sluttkurs −{tsl} eller lavere fra høyeste sluttkurs etter kjøp (glidende stop loss), ved rødt flagg, eller etter maks {R['hold_trading_days']} handelsdager.",
+            "Hver handel logges med marked (Oslo eller USA) og om kursen var strukket eller ikke-strukket ved kjøp, slik at disse kan måles hver for seg.",
+            NO_PRICE_RULE,
+            f"Handelskostnad {_pct(R['cost_each_way'])} hver vei (samme kostnadsmodell som øvrige bøker). Utenlandske aksjer regnes om til NOK med dagskurs.",
+            f"Kjøpsordre uten kurs i {R['order_expiry_runs']} kjøringer kanselleres. Salgsordre kanselleres aldri.",
+            f"Resultater og grafer er låst og vises først fra {R['min_closed_for_returns']} lukkede handler. Start: {_dt(start)}.",
+        ]
     if book == "hoy_risiko_v1":
         buy = (f"Hver kjøring velges topp {R['top_n']} etter score blant Følg og Hold der 20-dagers avkastning er over 0. "
                "Tema er ute. Kjøp skjer til sluttkurs dagen etter signalet.")
@@ -220,7 +240,7 @@ def _fold(fid: str, title: str, code: str, items: list[str]) -> str:
 
 def rules_html(logs: Path = LOGS, gs_path: Path = G.OUT) -> str:
     out = []
-    for book in ("signal_stoploss_v1", "hoy_risiko_v1", "kontroll_tilfeldig_v1"):
+    for book in ("signal_stoploss_v1", "hypotese1_v1", "hoy_risiko_v1", "kontroll_tilfeldig_v1"):
         d = book_data(book, logs)
         out.append(_fold(f"regler-{book}", f"Regler {BOOK_TITLES[book]}", book, rules_items(book, d["start"])))
     rs = G.read(gs_path)
@@ -230,9 +250,9 @@ def rules_html(logs: Path = LOGS, gs_path: Path = G.OUT) -> str:
 
 
 def section_html(logs: Path = LOGS, gs_path: Path = G.OUT, snap: dict | None = None) -> str:
-    data = [book_data(b, logs, snap) for b in ("rules_v1", "signal_stoploss_v1", "hoy_risiko_v1", "kontroll_tilfeldig_v1")]
+    data = [book_data(b, logs, snap) for b in ("rules_v1", "signal_stoploss_v1", "hoy_risiko_v1", "kontroll_tilfeldig_v1", "hypotese1_v1")]
     all_dates = sorted({x for d in data for x in d["dates"]})
-    cards = [book_card(d, all_dates, logs=logs) for d in data if d["dates"] or d["book"] == "signal_stoploss_v1"] + [gs_card(gs_path)]
+    cards = [book_card(d, all_dates, logs=logs) for d in data if d["dates"] or d["book"] in ("signal_stoploss_v1", "hypotese1_v1")] + [gs_card(gs_path)]
     return (f'<style>{CSS}</style><section class="tb-sec" id="testportefoljer"><h2>Testporteføljer (under måling)</h2>'
             '<p class="tb-lead">Papirporteføljer med fiktive 1 000 000 kr. Ingen resultater vises før 30 lukkede handler per portefølje. '
             'Ikke investeringsråd.</p>'
