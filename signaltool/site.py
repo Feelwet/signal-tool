@@ -786,8 +786,9 @@ def ticker_row(e, pre=""):
         _k0, _v0 = _sigs[0]
         _d0, _lab0 = ES.dot(_k0)
         _l2 = " · ".join(x for x in ([] if unr else [f"{_v0:.1f}"]) + ([_lab0] if _lab0 else []) if x)
-        _main = (f'<span class="sg-l1"><span class="sg-nm">{_d0}{E(POINT_NO.get(_k0, _k0))}</span>{_more}</span>'
-                 + (f'<span class="sg-l2">{E(_l2)}</span>' if _l2 else ""))
+        _clr = ' data-clear="1"' if (_lab0 and _lab0.replace("Evidens: ", "").startswith("Bestått")) else ""
+        _main = (f'<span class="sg-l1"><span class="sg-nm" title="{E(_lab0)}">{_d0}{E(POINT_NO.get(_k0, _k0))}</span>{_more}</span>'
+                 + (f'<span class="sg-l2"{_clr}>{E(_l2)}</span>' if _l2 else ""))
     elif not unr and an and an.strip():
         _main = f'<span class="sg-l1"><span class="sg-nm">{an}</span></span>'
     else:
@@ -806,6 +807,17 @@ def ticker_row(e, pre=""):
             f'<td class="n6-tk">{_tk}</td><td class="n6-fl">{_fl}</td>'
             f'{FE.cell_html(_fe, mode="tickere")}'
             f'{NAV6.line2({} if unr else st, None if unr else e.get("_since"), SN.pct, fe=_fe)}</tr>')
+
+
+SG_NOTE = "Ingen signaler har bestått historisk test ennå — hold over et signal eller åpne Metode for n og dato."
+
+
+def alt_a(rows_html: str) -> tuple[str, str]:
+    """UxBot + AnalBot CLEAR 22.12 (Alternativ A): har 0 hovedsignaler i tabellen bestått test, fjernes linje 2 (sg-l2)
+    og én fotnote vises under tabellen. Får ett signal Bestått, vises rad-statusen automatisk igjen."""
+    if 'class="sg-l2" data-clear="1"' in rows_html:
+        return rows_html, ""
+    return re.sub(r'<span class="sg-l2"[^>]*>.*?</span>', "", rows_html), f'<p class="sg-note mut">{E(SG_NOTE)}</p>'
 
 
 def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "") -> str:
@@ -1184,14 +1196,15 @@ def build(snap: dict) -> Path:
     lf = "".join(f'<li>{E(x["date"])} {E(x["form"])}: <a href="{E(x["url"])}">{E(x["company"])}</a></li>' for x in snap.get("late_filings", [])[:20])
     ins = "".join(f'<tr><td>{E(r["ticker"])}</td><td><a href="{E(r["url"])}">{E(r["issuer"])}</a></td><td>{r["n_insiders"]}</td><td>${r["total_value"]:,.0f}</td><td class="mut">{E(r["roles"])}</td></tr>' for r in snap.get("insider_clusters", [])[:20])
     listed = TL.listed_tickers(snap)   # AnalBot 20:53: samme sett som Oversikt (ranked_candidates)
+    _sgr, _sgn = alt_a("".join(ticker_row(e) for e in listed if not e.get("unranked")))
     _tk_page = (page("Tickere", fold_tables(f'<h1>Tickere</h1>{TL.tickere_intro(snap)}' + (f'<p class="frz-line">{E(frz_text(snap["frozen_from"]))}</p>' if snap.get("frozen_from") else "")
                                             + TL.filter_row(snap, colhead=NAV6.colhead(ES.legend(dnb=True), ES.RISK_TIP, "Rangering, ikke testet")) + TL.flag_block(snap) + '<div id="tf-table">' + RK.status() + TL.empties() + '<div class="card">' + ES.legend(dnb=True).replace('class="evleg"', 'class="evleg evleg-pc"', 1) + '<div class="tw"><table class="n6t">' + TICKER_HEAD.replace('<tr>', '<tr class="n6-th">', 1) + ''
-                                            + "".join(ticker_row(e) for e in listed if not e.get("unranked")) + "</tbody>"
+                                            + _sgr + "</tbody>"
                                             + '<tbody id="tf-exited" hidden>' + "".join(exited_ticker_row(t, fe, has_page=(t in _all_page_tickers)) for t, fe in sorted(_fe_map.items()) if not fe.get("on_list") and t not in {e["ticker"] for e in listed}) + "</tbody></table></div>"
                                             # UxBot 25.10: overskrift + (i)-tekst utenfor scrollboksen, full bredde, bryter linjer
                                             + ('<div class="ur-head"><b>Ikke rangert</b> <span class="mut">· for lite data (under 4/7 grunnfelt)</span>' + UR_I + "</div>"
                                                + '<div class="tw"><table class="ur-tab n6t">' + "".join(ticker_row(e) for e in listed if e.get("unranked")) + "</table></div>" + UR_SYNC if any(e.get("unranked") for e in listed) else "")
-                                            + f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>' + RET_NOTE + "</div></div>"
+                                            + _sgn + f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>' + RET_NOTE + "</div></div>"
                                             + '<div id="treffsikkerhet"></div>'
                                             + (f'<div class="card tw"><h2 style="margin-top:0">Innsidekjøp i USA (SEC Form 4, 7 dager)</h2><table><tr><th>Ticker</th><th>Selskap</th><th>Innsidere</th><th>Verdi</th><th>Roller</th></tr>{ins}</table></div>' if ins else "")
                                             + (f'<div class="card"><h2 style="margin-top:0">🚩 Forsinkede regnskap (NT 10-K/10-Q, 7 dager)</h2><p class="mut">Klassisk varselsignal (regnskapsproblemer). Ikke automatisk negativt, men verdt å sjekke før kjøp.</p><ul class="ev">{lf}</ul></div>' if lf else ""), 1000, "Vis flere") + TL.JS + SN.JS + RK.JS + NAV6.STICKY_JS, 0, snap))

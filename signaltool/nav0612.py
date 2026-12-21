@@ -288,7 +288,7 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
  .n6-ch .n6-i{{position:absolute!important;left:66px;top:-1px;margin:0!important}}
  {_R}{{grid-template-rows:minmax(47px,auto)!important;grid-template-areas:"nm tk rk fl sg r5 r20 fe pt st"!important;height:auto!important;min-height:48px!important;max-height:64px!important;padding:0 0 0 12px!important;row-gap:0!important;align-items:center}}
  {_R}>td.n6-l2{{display:none!important}}
- {_R}>td.sg-c{{min-width:210px;white-space:normal!important;overflow:visible!important}}
+ {_R}>td.sg-c{{min-width:0!important;overflow:hidden!important;white-space:normal!important}}{_R}>td.n6-fl{{overflow:visible!important}}
  {_R}>td.n6-5,{_R}>td.n6-20{{text-align:right;font-size:13px}}
  {_R} .pill{{font-size:12px!important;max-width:100%!important;overflow:hidden!important;text-overflow:clip!important;white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:20px!important;max-height:40px!important;height:auto!important;box-sizing:border-box;hyphens:none;-webkit-hyphens:none}}
 }}

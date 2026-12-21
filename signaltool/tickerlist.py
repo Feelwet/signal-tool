@@ -193,7 +193,7 @@ def chip(r: dict | None) -> str:
     full = EV.nlabel(r)
     n = EV.ntest(r)
     return (f'<span class="fchip" title="{E(full)}"><span class="fchip-n">⚑ {n}</span>'
-            f'<span class="fchip-full">⚑ {E(full)}</span></span>')
+            f'<span class="fchip-full">⚑ {E(full.split(" + ")[0])}</span></span>')   # UxBot 22.12: «⚑ 3 flagg», EBIT i title
 
 
 def nokurs(e: dict) -> str:

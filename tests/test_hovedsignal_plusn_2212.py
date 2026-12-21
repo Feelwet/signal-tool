@@ -41,3 +41,39 @@ def test_delpoeng_paa_linje_2():
 
 def test_css_sig_more():
     assert "white-space:nowrap;margin-left:4px;font-size:12px;font-weight:500;color:var(--muted" in NAV6.CSS
+
+
+# Alternativ A (UxBot + AnalBot CLEAR 22.12)
+def test_alt_a_ingen_bestatt_fjerner_linje_2_og_gir_fotnote():
+    rows = '<td class="sg-c"><span class="sg-l1">X</span><span class="sg-l2">3.0 · Ikke bestått</span></td>'
+    r, note = S.alt_a(rows)
+    assert "sg-l2" not in r and "sg-l1" in r and S.SG_NOTE in note and "sg-note" in note
+
+
+def test_alt_a_blanding_med_bestatt_beholder_rad_status():
+    rows = ('<span class="sg-l2" data-clear="1">2.0 · Bestått</span>'
+            '<span class="sg-l2">3.0 · Ikke bestått</span>')
+    r, note = S.alt_a(rows)
+    assert r == rows and note == ""
+
+
+def test_hovedsignal_title_har_full_evidens():
+    h = S.ticker_row(_e({"theme": 1.2}))
+    assert '<span class="sg-nm" title="' in h
+
+
+def test_flagg_kort_med_ebit_i_title():
+    from signaltool import tickerlist as TL, evidens as EV
+    r = {"flags": {"neg_ebit": 1}}
+    orig = EV.ntest
+    EV.ntest = lambda _r: 3
+    try:
+        c = TL.chip(r)
+    finally:
+        EV.ntest = orig
+    assert 'title="3 flagg + EBIT"' in c and '<span class="fchip-full">⚑ 3 flagg</span>' in c
+
+
+def test_ingen_overlapp_css():
+    assert "td.sg-c{{min-width:0!important;overflow:hidden!important".replace("{{", "{") in NAV6.CSS
+    assert "td.n6-fl{overflow:visible!important}" in NAV6.CSS
