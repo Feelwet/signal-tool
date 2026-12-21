@@ -51,17 +51,19 @@ def test_analbot_verbatim_texts_and_statuses():
         "ikke testet",
     ):
         assert st in h
-    # AnalBot 15.12 ordrette tekster for «Om metoden» og «Risiko og kostnader»
     for exact in (
-        "Peter Brown, daglig leder i Renaissance Technologies, har sagt at selskapet ser etter mange små signaler som bare stemmer litt over halvparten av gangene. Sterke signaler ville for lengst vært handlet bort.",
-        "Brown beskriver målet som å maksimere avkastningen ved et akseptabelt risikonivå, og sier at selskapet legger stor vekt på å kontrollere risiko.",
-        "Brown sier at handelskostnader kan spise opp gevinsten hvis detaljene ikke er på plass.",
-        "Bloomberg skriver at Renaissance legger stor vekt på handelskostnader og på hvordan egen handel påvirker markedet. For hvert nytt signal spør de om det faktisk er nytt, eller om det allerede ligger i det de har.",
-        "R3 er målt etter 0,2 % kostnad. R1 og R2 er målt uten kostnad, fordi de ikke besto på bruttotall.",
-        "Ingen av reglene er målt som en samlet portefølje med risiko. En kombinasjon av svake signaler er ikke testet.",
+        "Målet er å få mest mulig avkastning til et akseptabelt risikonivå («maximize return, which we call mu, at an acceptable level of risk, which we call sigma»).",
+        "We don't impose our own judgment on how the markets behave",
+        "the transaction costs will just eat you alive",
+        "if there were signals that made a lot of sense that were very strong, they would have long ago been traded out.",
+        "Is this really new, or is this somehow embedded in what we've done already?",
+        "En kilde sier posisjoner holdes fra sekunder til flere sesonger.",
+        "R3 er målt etter 0,2 % kostnad. R1 og R2 er målt uten kostnad, fordi de ikke besto på bruttotall. Ingen av reglene har vist en fordel etter kostnader, så siden viser ingen handelssignaler.",
+        "Ingen av reglene er målt som en samlet portefølje med risiko. En test av flere svake signaler sammen etter kostnader er ikke kjørt, og startes bare etter ja fra Feelwet.",
     ):
         assert exact in h
-    # Ikke skriv at Renaissance brukte kurs og volum
+    assert "https://web.archive.org/web/20170514081528/https://www.bloomberg.com/" in h
+    assert "https://www.goldmansachs.com/pdfs/insights/podcasts/episodes/09-11-2023-peter-brown-f/transcript.pdf" in h
     metode_sec = h[h.index('id="pb-metode"'):h.index('id="pb-risiko"')]
     assert "kurs og volum" not in metode_sec.lower()
 
@@ -69,7 +71,7 @@ def test_analbot_verbatim_texts_and_statuses():
 def test_sectors_drivers_tickers_geo_neutrality():
     h = _build()
     sec = h[h.index('id="pb-sektorer"'):h.index('id="pb-drivere"')]
-    for bad in ("medvind", "motvind", "sterk", "class=\"up\"", "class=\"down\""):
+    for bad in ("medvind", "motvind", "sterk", 'class="up"', 'class="down"'):
         assert bad not in sec.lower()
     assert "(amerikansk ETF)" in sec
     assert "Shipping" in sec and "Sjømat" in sec

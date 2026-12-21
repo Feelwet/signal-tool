@@ -1,6 +1,6 @@
 """Egen Peter Brown-side (site/peter-brown.html), 21.12.2026.
 
-UxBot-oppsett (15.12) + AnalBots godkjente tekster, statusord og tall (15.12).
+UxBot-oppsett (15.12/21.12) + AnalBots samlede godkjente tekster, statusord og tall (15.12/21.12).
 Ingen handelssignaler, ingen farge/pil/«medvind»/«motvind» på RS1M/RS3M.
 Mangler data: «–» (aldri oppdiktede tall). Ingen privat data.
 """
@@ -78,9 +78,9 @@ RULES = [
     },
 ]
 
-# AnalBot 15.12: godkjente tekster ordrett for «Om metoden» og «Risiko og kostnader».
+# AnalBot 21.12: samlet CLEAR-tekst og lenker for «Om metoden» og «Risiko og kostnader».
+GS_URL = "https://www.goldmansachs.com/pdfs/insights/podcasts/episodes/09-11-2023-peter-brown-f/transcript.pdf"
 BLOOMBERG_URL = "https://web.archive.org/web/20170514081528/https://www.bloomberg.com/news/articles/2016-11-21/how-renaissance-s-medallion-fund-became-finance-s-blackest-box"
-GS_URL = "https://www.goldmansachs.com/insights/goldman-sachs-exchanges/09-11-2023-peter-brown"
 
 
 def _is_closed_weekday(d: str, now_oslo: datetime) -> bool:
@@ -371,38 +371,49 @@ def html_page(snap: dict | None = None, *, market: dict | None = None, site_dir:
         '</section>'
     )
 
-    # 3. Om metoden (AnalBots godkjente tekst ordrett)
+    # 3. Om metoden (AnalBots samlede CLEAR-tekst ordrett)
     parts.append(
         '<section class="pb-sec" id="pb-metode">'
         '<h2>Om metoden</h2>'
-        '<p class="pb-upd">Oppdatert 21.12.2026 · Godkjent av AnalBot</p>'
+        '<p class="pb-upd">Oppdatert 21.12.2026 · CLEAR fra AnalBot</p>'
         '<div class="pb-mgrid">'
         '<article class="card pb-mcard">'
         '<h3>Det Brown selv har sagt</h3>'
         '<ul class="pb-list">'
-        f'<li>Peter Brown, daglig leder i Renaissance Technologies, har sagt at selskapet ser etter mange små signaler som bare stemmer litt over halvparten av gangene. Sterke signaler ville for lengst vært handlet bort. Kilde: <a class="pb-lnk" href="{E(BLOOMBERG_URL)}" target="_blank" rel="noopener">Bloomberg Markets, 2016, gjengitt av Brown fra et foredrag i 2013</a>.</li>'
-        f'<li>Brown beskriver målet som å maksimere avkastningen ved et akseptabelt risikonivå, og sier at selskapet legger stor vekt på å kontrollere risiko. Kilde: <a class="pb-lnk" href="{E(GS_URL)}" target="_blank" rel="noopener">Goldman Sachs Exchanges, 2023</a>.</li>'
-        '<li>Brown sier at handelskostnader kan spise opp gevinsten hvis detaljene ikke er på plass. Samme kilde.</li>'
+        '<li>Målet er å få mest mulig avkastning til et akseptabelt risikonivå («maximize return, which we call mu, at an acceptable level of risk, which we call sigma»). '
+        'De legger ikke egne markedsvurderinger oppå modellen («We don\'t impose our own judgment on how the markets behave»), men kutter risiko i sjeldne tilfeller der modellen ikke fanger den. '
+        'Handelskostnader kan spise opp gevinsten («the transaction costs will just eat you alive»). '
+        f'<span class="pb-src">Kilde: <a class="pb-lnk" href="{E(GS_URL)}" target="_blank" rel="noopener">Goldman Sachs Exchanges, 2023</a>.</span></li>'
+        '<li>På en konferanse i 2013 brukte Brown skydekke i Paris som eksempel på et signal som bare stemte litt over 50 % av gangene: '
+        '«if there were signals that made a lot of sense that were very strong, they would have long ago been traded out.» '
+        'Poenget er å lete etter mange små signaler. '
+        f'<span class="pb-src">Kilde: <a class="pb-lnk" href="{E(BLOOMBERG_URL)}" target="_blank" rel="noopener">Bloomberg Markets, 2016</a>.</span></li>'
         '</ul>'
         '</article>'
         '<article class="card pb-mcard">'
         '<h3>Det andre har skrevet om Renaissance</h3>'
         '<ul class="pb-list">'
-        '<li>Bloomberg skriver at Renaissance legger stor vekt på handelskostnader og på hvordan egen handel påvirker markedet. For hvert nytt signal spør de om det faktisk er nytt, eller om det allerede ligger i det de har. Kilde: Bloomberg Markets, 2016.</li>'
+        '<li>Jim Simons sa i 2000 at hvert nytt signal må vurderes etter om det faktisk er nytt, eller allerede ligger i det de har '
+        '(«Is this really new, or is this somehow embedded in what we\'ve done already?»). '
+        'En kilde sier posisjoner holdes fra sekunder til flere sesonger. '
+        'Bloomberg skriver også at Renaissance legger stor vekt på handelskostnader og hvordan egen handel påvirker markedet. '
+        '<span class="pb-src">Kilde: Bloomberg Markets, 2016.</span></li>'
         '</ul>'
         '</article>'
         '</div>'
         '</section>'
     )
 
-    # 4. Risiko og kostnader (AnalBots godkjente tekst ordrett)
+    # 4. Risiko og kostnader (AnalBots samlede CLEAR-tekst ordrett)
     parts.append(
         '<section class="pb-sec" id="pb-risiko">'
         '<h2>Risiko og kostnader</h2>'
-        '<p class="pb-upd">Oppdatert 21.12.2026 · Godkjent av AnalBot</p>'
+        '<p class="pb-upd">Oppdatert 21.12.2026 · CLEAR fra AnalBot</p>'
         '<article class="card pb-kcard">'
-        '<p>R3 er målt etter 0,2 % kostnad. R1 og R2 er målt uten kostnad, fordi de ikke besto på bruttotall.</p>'
-        '<p>Ingen av reglene er målt som en samlet portefølje med risiko. En kombinasjon av svake signaler er ikke testet.</p>'
+        '<ul class="pb-list">'
+        '<li>R3 er målt etter 0,2 % kostnad. R1 og R2 er målt uten kostnad, fordi de ikke besto på bruttotall. Ingen av reglene har vist en fordel etter kostnader, så siden viser ingen handelssignaler.</li>'
+        '<li>Ingen av reglene er målt som en samlet portefølje med risiko. En test av flere svake signaler sammen etter kostnader er ikke kjørt, og startes bare etter ja fra Feelwet.</li>'
+        '</ul>'
         '</article>'
         '</section>'
     )
@@ -533,21 +544,21 @@ body.pg-peter-brown main{padding:16px!important}
 .pb-upd{margin:0 0 10px;font-size:12px;line-height:1.4;color:var(--mut)}
 .pb-rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pb-rcard{margin:0;padding:14px 16px}
-.pb-rname{margin:0 0 6px;font-size:16px;line-height:1.35}
-.pb-rstat{margin:0 0 8px;font-size:14px;line-height:1.4;font-weight:700;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
-.pb-rmeta{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--mut);white-space:normal;overflow-wrap:anywhere}
+.pb-rname{margin:0 0 6px;font-size:14px;line-height:1.35;font-weight:700}
+.pb-rstat{margin:0 0 6px;font-size:12px;line-height:1.4;font-weight:700;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+.pb-rmeta{margin:4px 0 0;font-size:12px;line-height:1.45;color:var(--mut);white-space:normal;overflow-wrap:anywhere}
 .pb-rmeta strong{color:var(--ink);font-weight:600}
 .pb-mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pb-mcard,.pb-kcard,.pb-gcard{margin:0;padding:14px 16px}
-.pb-mcard h3{margin:0 0 8px;font-size:16px;line-height:1.35}
+.pb-mcard h3{margin:0 0 8px;font-size:15px;line-height:1.35}
 .pb-list{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
 .pb-list li{margin:0 0 8px}.pb-list li:last-child{margin-bottom:0}
-.pb-kcard p{margin:0 0 8px;font-size:14px;line-height:1.5}.pb-kcard p:last-child{margin-bottom:0}
+.pb-src{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:var(--mut)}
 .pb-dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .pb-dcard{margin:0;padding:14px 16px}
 .pb-dcard h3{margin:0 0 6px;font-size:15px;line-height:1.35}
 .pb-dval{margin:0 0 6px;font-size:18px;font-weight:700;color:var(--ink);line-height:1.3}
-.pb-dmeta{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--mut)}
+.pb-dmeta{margin:3px 0 0;font-size:12px;line-height:1.4;color:var(--mut)}
 .pb-desk{margin:0;padding:8px 12px}
 .pb-tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:1.4}
 .pb-tbl th,.pb-tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:normal;overflow-wrap:anywhere}
@@ -562,7 +573,8 @@ body.pg-peter-brown main{padding:16px!important}
 .pb-sline2{margin-top:4px;font-size:12px;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums}
 .pb-tline1{font-size:14px;font-weight:600;line-height:1.35}
 .pb-tline2,.pb-tline3{margin-top:4px;font-size:12px;line-height:1.4;color:var(--mut)}
-.pb-lnk,.pb-tlnk{display:inline-flex;align-items:center;min-height:24px;min-width:24px;color:var(--acc)}
+.pb-lnk{display:inline-flex;align-items:center;min-height:24px;min-width:24px;font-size:12px;color:var(--acc)}
+.pb-tlnk{display:inline-flex;align-items:center;min-height:24px;min-width:24px;color:var(--acc)}
 .pb-gnote{margin:0 0 10px;font-size:13px;line-height:1.4;color:var(--mut)}
 .pb-chips{display:flex;flex-wrap:wrap;gap:8px}
 .pb-chip{display:inline-flex;align-items:center;min-height:24px;min-width:24px;padding:4px 10px;border-radius:8px;background:var(--pill);border:1px solid #333b47;color:var(--ink)!important;text-decoration:none;font-size:13px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
