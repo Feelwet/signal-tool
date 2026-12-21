@@ -86,7 +86,8 @@ def test_a2_coverage_k_equals_universe_tickers_with_published_and_hidden_when_no
     on, ok, _ = _load_official()
     uni_now = universe_tickers()
     cov_o = coverage(on, ok, uni_now)
-    assert "NHY.OL" not in uni_now
+    cov_uten = coverage(on, ok, [t for t in uni_now if t != "NHY.OL"])
+    assert "NHY.OL" not in cov_uten["selskap"] and "NHY.OL" not in cov_uten["med_kant"]
     assert cov_o["k"] == sum(1 for t in uni_now if ticker_has_published(on, ok, t))
 
 
@@ -370,17 +371,23 @@ def test_r4_playwright_official_u_and_a(official_preview):
             }"""
         )
         assert fs and abs(fs["fs"] - 12) <= 0.2 and abs(fs["lh"] - 16) <= 0.2, fs
-        # NHY er ikke i universet: ticker-lenke er ren tekst, ikke død href
+        # Ticker utenfor universet: ticker-lenke er ren tekst, ikke død href
+        from signaltool.flyt_schema import universe_tickers
+        uni_set = set(universe_tickers())
+        uten_t = next((t for t in ("NHY.OL", "EQNR.OL", "AKRBP.OL", "VAR.OL", "MOWI.OL") if t not in uni_set), "NHY.OL")
+        if uten_t != "NHY.OL":
+            page.goto(f"{url}/flyt.html?fokus={uten_t}", wait_until="networkidle")
+            page.wait_for_timeout(400)
         dead = page.evaluate(
             """() => {
               const a = [...document.querySelectorAll('#flyt-panel a')].filter((x) => (x.getAttribute('href')||'').includes('ticker/'));
               return a.map((x) => x.getAttribute('href'));
             }"""
         )
-        assert all("NHY" not in (h or "") for h in dead), dead
+        assert all(uten_t.replace(".", "_") not in (h or "") for h in dead), dead
         plain = page.locator("#flyt-panel .flyt-tk-plain")
         assert plain.count() >= 1
-        assert "NHY.OL" in plain.first.inner_text()
+        assert uten_t in plain.first.inner_text()
         page.screenshot(path=str(SHOTS / "r4_1280_nhy.png"), full_page=False)
 
         # U6 + A1 + U7 + U8 hva-hvis

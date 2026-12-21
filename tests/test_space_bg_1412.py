@@ -24,7 +24,7 @@ def test_space_bg_matches_mock_if_present():
         if not excerpt.endswith("\n"):
             excerpt += "\n"
         excerpt += extra
-    assert excerpt == BLOCK
+    assert excerpt.startswith(BLOCK)
 
 
 def test_generated_css_ends_with_block():

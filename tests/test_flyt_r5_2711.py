@@ -315,8 +315,8 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
         # rot i oversikt er tom brødsmule
         page.screenshot(path=str(SHOTS / "r5_1280_reset.png"), full_page=False)
 
-        # R6 + R7 ved 1280: NHY.OL rett etter Mangler kursdata, uten rad/ramme; kildelenke ≥ 24 px
-        page.goto(f"{url}/flyt.html?fokus=NHY.OL", wait_until="networkidle")
+        # R6 + R7 ved 1280: ticker utenfor universet (EQNR.OL) rett etter Mangler kursdata, uten rad/ramme; kildelenke ≥ 24 px
+        page.goto(f"{url}/flyt.html?fokus=EQNR.OL", wait_until="networkidle")
         page.wait_for_timeout(400)
         r6 = page.evaluate(
             """() => {
@@ -330,7 +330,7 @@ def test_r5_playwright_a_and_r1_to_r7(official_preview, fixture_preview):
                 ok: true,
                 text: miss.innerText.trim(),
                 sameParent: miss.contains(plain),
-                after: miss.innerText.includes('Mangler kursdata') && miss.innerText.includes('NHY.OL'),
+                after: miss.innerText.includes('Mangler kursdata') && miss.innerText.includes('EQNR.OL'),
                 display: s.display, border: s.borderTopWidth, minH: s.minHeight,
                 h: r.height, bg: s.backgroundColor,
               };
