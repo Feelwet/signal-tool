@@ -294,7 +294,7 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 }}
 .fchip .fchip-n{{display:none}}
 {_R}>td.sg-c .sg-l1{{display:block;white-space:nowrap;font-size:13px;line-height:18px;color:#e6edf3}}
-{_R}>td.sg-c .sg-l2{{display:block;font-size:12px;line-height:16px;color:var(--muted,#94a3b8);white-space:nowrap}}
+{_R}>td.sg-c .sg-l2{{display:block;font-size:12px;line-height:16px;color:var(--muted,#94a3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 {_R}>td.sg-c .sig-more{{white-space:nowrap;margin-left:4px;font-size:12px;font-weight:500;color:var(--muted,#94a3b8)}}
 @media(max-width:768px){{
  .n6-ch .n6-i,.n6-ch button.n6-i{{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}}
