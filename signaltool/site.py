@@ -775,10 +775,23 @@ def ticker_row(e, pre=""):
     _rk = e.get("_risk") if isinstance(e.get("_risk"), dict) else None
     _lv = RK.shown_level(_rk, e["ticker"])
     # UxBot 06.12 (3): hele raden er lenke; ingen Detaljer/Flyt/Data i raden (står på tickersiden). Cellerekkefølgen 0–8 er
-    # uendret (sortering bruker indeks), nye celler etter stjernen: ticker, flagg, +n og linje 2 (390).
-    _pl_list = [c for c in ([_pl(k, v) for k, v in sorted(e["points"].items(), key=lambda kv: -kv[1]) if v > 0] + ([] if unr else [an])) if c and c.strip()]
-    _main = _pl_list[0] if _pl_list else '<span class="mut">–</span>'
-    _rest = len(_pl_list) - 1
+    # uendret (sortering bruker indeks), nye celler etter stjernen: ticker, flagg og linje 2 (390).
+    # UxBot 22.12: «+n»-kolonnen er fjernet. Linje 1: hovedsignal + dempet «(+N)» (bare N ≥ 1, title = navnene på resten).
+    # Linje 2: delpoeng og teststatus for hovedsignalet (aldri rett etter «(+N)»).
+    _sigs = [(k, v) for k, v in sorted(e["points"].items(), key=lambda kv: -kv[1]) if v > 0]
+    _names = [POINT_NO.get(k, k) for k, _ in _sigs] + ([] if (unr or not (an and an.strip())) else ["Analytikere"])
+    _rest = len(_names) - 1
+    _more = (f'<span class="sig-more" title="{E(", ".join(_names[1:]))}">(+{_rest})</span>' if _rest >= 1 else "")
+    if _sigs:
+        _k0, _v0 = _sigs[0]
+        _d0, _lab0 = ES.dot(_k0)
+        _l2 = " · ".join(x for x in ([] if unr else [f"{_v0:.1f}"]) + ([_lab0] if _lab0 else []) if x)
+        _main = (f'<span class="sg-l1"><span class="sg-nm">{_d0}{E(POINT_NO.get(_k0, _k0))}</span>{_more}</span>'
+                 + (f'<span class="sg-l2">{E(_l2)}</span>' if _l2 else ""))
+    elif not unr and an and an.strip():
+        _main = f'<span class="sg-l1"><span class="sg-nm">{an}</span></span>'
+    else:
+        _main = '<span class="mut">–</span>'
     _rk_td = (f'<td class="rk-c" data-v="{RK.ORDER.get(_lv, "")}">{RK.chip(_rk, small=True, bare=True, ticker=e["ticker"])}</td>' if _lv in RK.ORDER
               else '<td class="rk-c" data-v=""></td>')
     _fl = TL.chip(e.get("_flag")) + TL.nokurs(e) + RF.chips(e)
@@ -787,11 +800,10 @@ def ticker_row(e, pre=""):
     _fe_r = int((_fe or {}).get("rounds") or 1)
     return (f'<tr class="rowlink" data-href="{E(href)}" data-cat="{E(_lv or "")}" data-t="{E(e["ticker"])}" data-sektor="{E(TL.sektor_slug(e))}" data-bors="{E(TL.bors_slug(e.get("ticker") or ""))}" data-risk="{"1" if _lv else "0"}" data-flag="{"1" if e.get("_flag") else "0"}" data-ny="{"1" if (e.get("_ret") or {}).get("new") else "0"}" data-onlist="1" data-rounds="{_fe_r}" data-fe="{E(_fe_v)}"{' data-unr="1"' if e.get("unranked") else ""}>'
             f'<td class="n6-nm"><a class="row-a" href="{E(href)}">{lab}</a><span class="tn"><span class="nm" title="{lab}">{lab}</span></span></td>'
-            f'{_rk_td}<td class="pt-c">{ptc}</td><td class="sg-c"{_dm(pts)}>{_main}</td>'
+            f'{_rk_td}<td class="pt-c">{ptc}</td><td class="sg-c">{_main}</td>'
             f'{"<td class=\"n6-5\">–</td><td class=\"n6-20\">–</td>" if unr else _tint6(st.get("ret_5d"), "n6-5") + _tint6(st.get("ret_20d"), "n6-20")}'
             f'{SN.cell(e.get("_since"), _cur(e))}{"<td class=\"ret-c\">–</td>" if unr else SN.ret_cell(e.get("_ret"), e.get("_since"))}<td class="mcol">{MINE.star(e["ticker"])}</td>'
             f'<td class="n6-tk">{_tk}</td><td class="n6-fl">{_fl}</td>'
-            f'<td class="n6-pn"{(" title=" + chr(34) + str(_rest) + " signal" + ("er" if _rest > 1 else "") + " til" + chr(34)) if _rest > 0 else ""}>{("+" + str(_rest)) if _rest > 0 else ""}</td>'
             f'{FE.cell_html(_fe, mode="tickere")}'
             f'{NAV6.line2({} if unr else st, None if unr else e.get("_since"), SN.pct, fe=_fe)}</tr>')
 
@@ -813,7 +825,7 @@ def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "") -
         f'<td class="rk-c" data-v=""><span class="mut">Ute</span></td><td class="pt-c"><span class="mut">–</span></td>'
         f'<td class="sg-c"><span class="mut">1. opptak {E(FE._dm(fe.get("first_date")))} ({E(fe.get("first_category") or "–")})</span></td>'
         f'<td class="n6-5">–</td><td class="n6-20">–</td><td class="since-c">–</td><td class="ret-c">–</td>'
-        f'<td class="mcol"></td><td class="n6-tk">{tk}</td><td class="n6-fl"></td><td class="n6-pn"></td>'
+        f'<td class="mcol"></td><td class="n6-tk">{tk}</td><td class="n6-fl"></td>'
         f'{FE.cell_html(fe, mode="tickere")}'
         f'{NAV6.line2({}, None, SN.pct, fe=fe)}</tr>'
     )

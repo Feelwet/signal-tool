@@ -45,9 +45,10 @@ def test_ticker_page_passes_return_to_dot_date():
 
 # 3) 390-tabellen
 def test_mobile_plus_n_counts_all_but_first_chip():
-    assert 'data-m="3"' in S.ticker_row(_e(n_pts=4))
-    assert 'data-m="1"' in S.ticker_row(_e(n_pts=2))
-    assert "data-m=" not in S.ticker_row(_e(n_pts=1))
+    # UxBot 22.12: «+n» vises som dempet «(+N)» etter hovedsignalet (erstatter data-m-brikken)
+    assert ">(+3)</span>" in S.ticker_row(_e(n_pts=4))
+    assert ">(+1)</span>" in S.ticker_row(_e(n_pts=2))
+    assert "sig-more" not in S.ticker_row(_e(n_pts=1)) and "data-m=" not in S.ticker_row(_e(n_pts=4))
 
 
 def test_css_rules_only_below_600_and_loaded_last():

@@ -119,13 +119,13 @@ def test_rad_cellerekkefolge_for_sortering():
     h = S.ticker_row(_e())
     cls = re.findall(r'<td(?: class="([^"]*)")?', h)
     assert cls[1].startswith("rk-c") and cls[2] == "pt-c" and cls[3].startswith("sg-c") and "since-c" in cls[6] and cls[8] == "mcol"
-    assert cls[9:] == ["n6-tk", "n6-fl", "n6-pn", "num n6-fe", "n6-l2"]
+    assert cls[9:] == ["n6-tk", "n6-fl", "num n6-fe", "n6-l2"]
 
 
 def test_colhead_og_evidens_bak_i():
     ch = NAV6.colhead('<p class="evleg">Evidens</p>', "risk tip", "Rangering, ikke testet")
     assert "Aksje · risiko · poeng" in ch and "ⓘ" in ch and "Evidens" in ch
-    for c in ("Navn", "Ticker", "Risiko", "Flagg", "Hovedsignal", "5d", "20d", "+n", "Poeng", "☆"):
+    for c in ("Navn", "Ticker", "Risiko", "Flagg", "Hovedsignal", "5d", "20d", "Poeng", "☆"):
         assert c in ch
     assert "#tf-table .card>.evleg-pc{display:none!important}" in NAV6.CSS
 
@@ -133,8 +133,8 @@ def test_colhead_og_evidens_bak_i():
 def test_sticky_css():
     assert re.search(r"\.tf-wrap\{position:sticky!important;top:0!important;[^}]*background:#111821", NAV6.CSS)
     assert "n6-stuck{box-shadow:0 1px 0 #3b4757}" in NAV6.CSS
-    assert 'grid-template-areas:"nm tk rk fl st" "l2 l2 l2 pt st"' in NAV6.CSS and "max-height:92px" in NAV6.CSS
-    assert 'grid-template-areas:"nm tk rk fl sg r5 r20 fe pn pt st"' in NAV6.CSS and "min-height:48px!important" in NAV6.CSS and "max-height:64px!important" in NAV6.CSS
+    assert 'grid-template-areas:"nm tk rk fl st" "sg sg sg pt st" "l2 l2 l2 l2 st"' in NAV6.CSS and "max-height:112px" in NAV6.CSS
+    assert 'grid-template-areas:"nm tk rk fl sg r5 r20 fe pt st"' in NAV6.CSS and "min-height:48px!important" in NAV6.CSS and "max-height:64px!important" in NAV6.CSS
 
 
 def test_filter_row_teller_utenfor_last_header():
@@ -223,10 +223,10 @@ def test_headless_rad_390_1280(tmp_path):
             pg.close()
         b.close()
     m = res[390]
-    assert max(m["h"]) <= 64 and all(n == 2 for n in m["lines"]), m
+    assert max(m["h"]) <= 96 and all(n == 3 for n in m["lines"]), m   # UxBot 22.12: signalrad på egen linje ved 390
     assert m["sw"] == m["cw"] and m["minF"] >= 12 and all(m["hit"]), m
     assert all(s[0] == 44 and s[1] == 44 and s[2] for s in m["star"]), m["star"]
-    assert not any(m["sg"]) and all(m["l2"])            # hovedsignal ikke i raden ved 390, linje 2 vises
+    assert all(m["sg"]) and all(m["l2"])               # UxBot 22.12: hovedsignal (+N) på egen linje ved 390
     d = res[1280]
     assert all(47.5 <= h <= 64.5 for h in d["h"]) and all(n in (1, 2) for n in d["lines"]), d   # UxBot 07.12: hovedsignal kan gå over 2 linjer, rad opptil 64 px
     assert all(d["sg"]) and not any(d["l2"]) and d["sw"] == d["cw"] and d["minF"] >= 12 and all(d["hit"]), d

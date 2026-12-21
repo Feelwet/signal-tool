@@ -57,7 +57,7 @@ def colhead(legend_html: str, risk_tip: str, score_tip: str) -> str:
             '<button type="button" class="n6-c n6-c-rk n6-sort" data-sort="rk-h">Risiko</button><span class="n6-c n6-c-fl">Flagg</span>'
             '<span class="n6-c n6-c-sg">Hovedsignal</span><span class="n6-c n6-c-5">5d</span><span class="n6-c n6-c-20">20d</span>'
             '<button type="button" class="n6-c n6-c-fe n6-sort" data-sort="fe-h">Siden 1. opptak</button>'
-            '<span class="n6-c n6-c-pn">+n</span><span class="n6-c n6-c-pt">Poeng</span><span class="n6-c n6-c-st"><span class="sr">★ Mine</span>☆</span>')
+            '<span class="n6-c n6-c-pt">Poeng</span><span class="n6-c n6-c-st"><span class="sr">★ Mine</span>☆</span>')
     return (f'<div class="n6-ch" id="n6-ch"><span class="n6-m">Aksje · risiko · poeng</span>{info}'
             f'<span class="n6-cols" aria-hidden="true">{cols}</span></div>')
 
@@ -248,7 +248,7 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 {_R}>td{{display:block!important;border:0!important;padding:0!important;margin:0!important;min-width:0!important;width:auto!important;max-width:none!important;height:auto!important;background:none!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:16px;position:static}}
 {_R}>td.n6-nm{{grid-area:nm!important}}{_R}>td.n6-tk{{grid-area:tk!important;color:#94a3b8}}{_R}>td.rk-c{{grid-area:rk!important;overflow:visible}}
 {_R}>td.n6-fl{{grid-area:fl!important}}{_R}>td.pt-c{{grid-area:pt!important;text-align:right}}{_R}>td.mcol{{grid-area:st!important;position:relative;z-index:2;overflow:visible}}
-{_R}>td.sg-c{{grid-area:sg!important}}{_R}>td.n6-5{{grid-area:r5!important}}{_R}>td.n6-20{{grid-area:r20!important}}{_R}>td.n6-fe{{grid-area:fe!important;text-align:right;overflow:visible}}{_R}>td.n6-pn{{grid-area:pn!important;color:#94a3b8}}{_R}>td.n6-l2{{grid-area:l2!important;color:#94a3b8}}
+{_R}>td.sg-c{{grid-area:sg!important}}{_R}>td.n6-5{{grid-area:r5!important}}{_R}>td.n6-20{{grid-area:r20!important}}{_R}>td.n6-fe{{grid-area:fe!important;text-align:right;overflow:visible}}{_R}>td.n6-l2{{grid-area:l2!important;color:#94a3b8}}
 {_R}>td.since-c,{_R}>td.ret-c{{display:none!important}}
 {_R} a.row-a{{position:absolute!important;top:0!important;left:0!important;bottom:0!important;right:44px!important;z-index:1!important;overflow:hidden;color:transparent!important;font-size:0!important;line-height:0!important;text-decoration:none;display:block!important}}
 {_R}:has(a.row-a:focus-visible){{outline:2px solid #60a5fa;outline-offset:-2px}}
@@ -262,8 +262,9 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 {_R}>td.n6-l2,{_R}>td.n6-5,{_R}>td.n6-20{{font-variant-numeric:tabular-nums}}
 @media(max-width:768px){{
  body.pg-tickere .tf-wrap .tf-top{{height:44px;overflow:hidden}}
- {_R}{{grid-template-columns:minmax(0,1fr) auto auto auto 44px!important;grid-template-rows:20px auto!important;grid-template-areas:"nm tk rk fl st" "l2 l2 l2 pt st"!important;column-gap:4px!important;row-gap:2px!important;padding:6px 0 6px 10px!important;min-height:0!important;height:auto!important;max-height:92px}}
- {_R}>td.sg-c,{_R}>td.n6-5,{_R}>td.n6-20,{_R}>td.n6-fe,{_R}>td.n6-pn{{display:none!important}}
+ {_R}{{grid-template-columns:minmax(0,1fr) auto auto auto 44px!important;grid-template-rows:20px 20px auto!important;grid-template-areas:"nm tk rk fl st" "sg sg sg pt st" "l2 l2 l2 l2 st"!important;column-gap:4px!important;row-gap:2px!important;padding:6px 0 6px 10px!important;min-height:0!important;height:auto!important;max-height:112px}}
+ {_R}>td.n6-5,{_R}>td.n6-20,{_R}>td.n6-fe{{display:none!important}}
+ {_R}>td.sg-c{{display:block!important;white-space:nowrap!important;overflow:visible!important}}{_R}>td.sg-c .sg-l2{{display:none!important}}
  {_R}>td.n6-tk{{font-size:12px!important}}
  {_R}>td:not(.mcol):not(.n6-l2){{height:20px!important;line-height:20px!important;align-self:center}}
  {_R}>td.n6-l2{{height:auto!important;line-height:18px!important;white-space:normal!important;overflow:visible!important}}
@@ -282,15 +283,20 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
  .n6-ch .n6-c{{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;padding:0;color:#94a3b8;text-align:left;font-weight:600}}
  .n6-ch .n6-sort{{cursor:pointer;text-decoration:underline dotted;display:inline-flex;align-items:center;min-height:24px;min-width:24px;padding:4px 0;margin:-4px 0;box-sizing:border-box}}
  .n6-ch .n6-c-5,.n6-ch .n6-c-20,.n6-ch .n6-c-fe,.n6-ch .n6-c-pt{{text-align:right;justify-content:flex-end}}
- .n6-ch .n6-cols,{_R}{{grid-template-columns:minmax(0,1.45fr) 74px 76px 96px minmax(0,1.7fr) 54px 54px 112px 28px 50px 44px!important;column-gap:8px!important}}
+ .n6-ch .n6-cols,{_R}{{grid-template-columns:minmax(0,1.45fr) 74px 76px 96px minmax(210px,1.7fr) 54px 54px 112px 50px 44px!important;column-gap:8px!important}}
  .n6-ch{{position:relative}}.n6-ch .n6-cols{{padding:0 0 0 12px;margin:0 17px}}   /* 17 px = kortets kant + padding, så kolonnene står over cellene */
  .n6-ch .n6-i{{position:absolute!important;left:66px;top:-1px;margin:0!important}}
- {_R}{{grid-template-rows:minmax(47px,auto)!important;grid-template-areas:"nm tk rk fl sg r5 r20 fe pn pt st"!important;height:auto!important;min-height:48px!important;max-height:64px!important;padding:0 0 0 12px!important;row-gap:0!important;align-items:center}}
+ {_R}{{grid-template-rows:minmax(47px,auto)!important;grid-template-areas:"nm tk rk fl sg r5 r20 fe pt st"!important;height:auto!important;min-height:48px!important;max-height:64px!important;padding:0 0 0 12px!important;row-gap:0!important;align-items:center}}
  {_R}>td.n6-l2{{display:none!important}}
  {_R}>td.n6-5,{_R}>td.n6-20{{text-align:right;font-size:13px}}
  {_R} .pill{{font-size:12px!important;max-width:100%!important;overflow:hidden!important;text-overflow:clip!important;white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:20px!important;max-height:40px!important;height:auto!important;box-sizing:border-box;hyphens:none;-webkit-hyphens:none}}
 }}
 .fchip .fchip-n{{display:none}}
+{_R}>td.sg-c .sg-l1{{display:block;white-space:nowrap;font-size:13px;line-height:18px;color:#e6edf3}}
+{_R}>td.sg-c .sg-l2{{display:block;font-size:12px;line-height:16px;color:var(--muted,#94a3b8);white-space:nowrap}}
+{_R}>td.sg-c .sig-more{{white-space:nowrap;margin-left:4px;font-size:12px;font-weight:500;color:var(--muted,#94a3b8)}}
+@media(max-width:768px){{{_R}>td.sg-c .sg-l1{{font-size:12px;line-height:20px}}}}
+@media(min-width:769px){{{_R}>td.sg-c{{min-width:210px;white-space:normal!important;overflow:visible!important}}}}
 @media(max-width:768px){{
  .n6-ch .n6-i,.n6-ch button.n6-i{{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}}
  .n6-ch .n6-i::before,.n6-ch button.n6-i::before{{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}}
