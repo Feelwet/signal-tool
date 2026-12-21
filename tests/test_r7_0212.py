@@ -17,9 +17,8 @@ from signaltool import since as SN
 # .spk .ri arver 24 px fra nøkkeltallverdien; ikke satt i egen regel.
 LOCKED_LH = {
     ".src-line": {"14px"},
-    ".pcl .hi": {"16.5px"},
-    ".pcl .lo": {"16.5px"},
-    ".pcml": {"16px"},
+    ".pcy-tk": {"16px"},
+    ".pcx-tk": {"16px"},
     ".pcs": {"16.5px", "13.2px"},
     ".info": {"11px"},
     ".spk .ri": set(),  # ingen egen line-height; arver 24 px
@@ -29,9 +28,8 @@ LOCKED_LH = {
 # Selektor-nøkkel i regelen (kan stå i en kommaseparert liste).
 SELECTOR_KEYS = {
     ".src-line": (".src-line",),
-    ".pcl .hi": (".pcl .hi",),
-    ".pcl .lo": (".pcl .lo",),
-    ".pcml": (".pcml",),
+    ".pcy-tk": (".pcy-tk",),
+    ".pcx-tk": (".pcx-tk",),
     ".pcs": (".pcs",),
     ".info": (".info",),
     ".spk .ri": (".spk .ri",),
@@ -124,8 +122,8 @@ def test_source_strings_font_size_only_line_height_locked():
     assert "font-size:11px" not in SS.CSS or ".src-line{margin:0 0 4px;font-size:11px" not in SS.CSS
     assert ".src-line{margin:0 0 4px;font-size:11px" not in SS.CSS
 
-    assert ".pcl .hi,.pcl .lo{position:absolute;right:4px;font-size:12px;line-height:16.5px;color:#8b949e;font-variant-numeric:tabular-nums}" in PC.CSS
-    assert ".pcml{position:absolute;top:0;left:9px;height:16px;font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap}" in PC.CSS
+    assert ".pcy-tk{position:absolute;right:4px;transform:translateY(-50%);font-size:12px;line-height:16px;color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap}" in PC.CSS
+    assert ".pcx-tk{position:absolute;top:4px;transform:translateX(-50%);font-size:12px;line-height:16px;color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap}" in PC.CSS
     assert ".pcs{font-size:12px;margin:4px 0 0;line-height:16.5px;text-align:right}" in PC.CSS
     assert ".pcs{font-size:12px;margin:4px 0 0;line-height:13.2px}" in PC.CSS
     assert "font-size:11px" not in PC.CSS

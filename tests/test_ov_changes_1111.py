@@ -293,7 +293,7 @@ def test_chart_bands_with_hover(tmp_path):
           {"inn": "2026-11-15", "ut": None, "title": "Inn 15.11 · på lista nå", "lead": "Inn 15.11 · på lista nå", "why": ""}]
     h = PC.html("A", ser, None, "2026-11-20", ps)
     assert h.count('<rect class="pcband"') == len([l for l, n in PC.PERIODS if len(ser[-n:]) >= 2]) * 2
-    assert '<span class="tip">Ut 06.11: Mangler kurs</span>' in h and 'fill="#8b949e"' in h and "<title>" not in h
+    assert '<span class="tip">Ut 06.11: Mangler kurs</span>' in h and 'fill="rgba(148,163,184,0.08)"' in h and "<title>" not in h
     assert '<p class="lp-note">' in h and h.index('class="lp-list"') < h.index('class="mut pcs"')
     assert "pcband" not in PC.html("A", ser, None, "2026-11-20") and "lp-note" not in PC.html("A", ser)
 
@@ -438,16 +438,11 @@ def test_chart_markers_for_all_events_in_window(tmp_path):
     ser = _nvda_like()
     h = PC.html("NV", ser, "2026-11-10", "2026-11-10", ps)
     panes = dict(re.findall(r'<div class="pcp" data-p="(\w+)"[^>]*>(.*?)</div></div>', h, re.S))
-    for lab, n in PC.PERIODS:
-        if lab not in panes:
-            continue
-        ev = PC.events(ser[-n:], ps)
-        assert panes[lab].count('class="pcmk') == len(ev), lab
     six = PC.events(ser[-126:], ps)
-    assert [k for k, _, _ in six].count("Inn") == 4 and [k for k, _, _ in six].count("Ut") == 4   # 6M: alle inn/ut, ikke bare «inn 09.11»
-    assert ">Inn 13.10<" in panes["6M"] and ">Ut 12.10<" in panes["6M"]   # UxBot 11.11: én linje i 16 px-raden
-    assert 'class="pcin' not in h                               # gammel blå «inn dd.mm» erstattet av Inn/Ut-markørene
-    assert "function pcLay(" in h and "const G=28" in h and ">=G" in h                # kollisjonsregel på begge bredder
+    assert [k for k, _, _ in six].count("Inn") == 4 and [k for k, _, _ in six].count("Ut") == 4   # 6M: alle inn/ut-hendelser i datamodellen
+    assert 'class="pcmk' not in h                               # UxBot 22.12: vertikale streker/kant-etiketter erstattet av dempede bånd
+    assert 'class="pcband"' in panes["6M"]
+    assert 'class="pcin' not in h
 
 
 def test_tooltips_hover_and_focus_with_reason(tmp_path):
@@ -456,10 +451,10 @@ def test_tooltips_hover_and_focus_with_reason(tmp_path):
     ps = C.ticker_periods("Q", p, ex, None)
     ser = [(f"2026-11-{d:02d}", 10.0 + d) for d in range(1, 11)]
     h = PC.html("Q", ser, None, "2026-11-10", ps)
-    assert re.search(r'<span class="pcmk[^"]*" data-k="Ut" tabindex="0"', h) and re.search(r'<span class="pcbd" tabindex="0"', h)
+    assert re.search(r'<span class="pcbd" tabindex="0"', h)
     assert '<span class="tip">På lista fra før 01.11 · Ut 05.11: Mangler kurs</span>' in h
     assert '<span class="tip">Inn 06.11 · på lista nå</span>' in h
-    assert ".pcbd:hover .tip,.pcbd:focus .tip,.pcmk:hover .tip,.pcmk:focus .tip{display:block}" in PC.CSS
+    assert ".pcbd:hover .tip,.pcbd:focus .tip,.pcpb:hover .tip,.pcpb:focus .tip,.pcpb.is-open .tip{display:block}" in PC.CSS
 
 
 def test_gap_band_continuous_dashed_edge_and_texts(tmp_path):
@@ -483,8 +478,8 @@ def test_gap_band_continuous_dashed_edge_and_texts(tmp_path):
     pane = re.search(r'<div class="pcp" data-p="1M"[^>]*>(.*?)</div></div>', g, re.S).group(1)
     assert pane.count('<rect class="pcband"') == 1 and 'class="pcmk' not in pane              # ett bånd, ingen Ut/Inn i hullet
     assert pane.count('<line class="pcgap"') == 1 and 'stroke-dasharray="3 2"' in pane and 'stroke-width="1"' in pane
-    assert 'fill="#8b949e" fill-opacity=".14"' in pane                                       # fyll uendret
-    assert ".tip{display:none;position:absolute;top:32px;left:0;z-index:6;width:max-content;max-width:240px;white-space:pre-line" in PC.CSS
+    assert 'fill="rgba(148,163,184,0.08)"' in pane                                          # UxBot 22.12: dempet grått bakgrunnsfelt
+    assert "max-width:240px;white-space:pre-line;overflow-wrap:anywhere" in PC.CSS
     li = C.periods_html(ps)
     assert '<span class="lp-g"> · data mangler 03.11–04.11</span></li>' in li
 

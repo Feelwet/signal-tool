@@ -1,6 +1,7 @@
-"""Kursgraf på tickersiden: daglige sluttkurser (Yahoo, ekte historikk) + stiplet 50-dagers snitt, grått innkurspunkt for
-gjeldende listeperiode (entry_point), grå Inn/Ut-markører og bånd for listeperiodene, samt valgfri sammenligning mot
-hjemmebørsens hovedindeks (rebasert til 0,0 % i valgt periode). Ingen prognoser eller trendlinjer; hull i dataene blir hull i linja. Én farge (#58a6ff)."""
+"""Kursgraf på tickersiden: daglige sluttkurser (Yahoo, ekte historikk) + av/på-brytbart stiplet 50-dagers snitt,
+egen høyre Y-akse med valuta og siste-kurs-pille, X-akse med datoer, dempet grått bakgrunnsfelt for perioder på
+kandidatlista, triangelmarkører (▲/▼) rett på kurslinjen for papirhandler med klynging og popover, samt valgfri
+sammenligning mot hjemmebørsens hovedindeks (rebasert til 0,0 % i valgt periode)."""
 from __future__ import annotations
 import json, math
 from datetime import date
@@ -11,6 +12,11 @@ DEFAULT = "6M"
 COL = "#58a6ff"
 BENCH_COL = "#94a3b8"
 _CACHE: dict = {}
+
+# Vertikal padding i SVG (H=240): gir plass til valuta i aksehodet øverst og ▲/▼-trekanter over/under kurven
+PAD_X = 6
+PAD_TOP = 22
+PAD_BOT = 14
 
 
 def download(tickers: list[str]) -> dict:
@@ -73,25 +79,99 @@ def _path(xs, ys, fx, fy):
     return "".join(d)
 
 
+def _fmt_price(v: float, *, pill: bool = False) -> str:
+    """Formater kurs på norsk med komma og mellomrom som tusenskille."""
+    av = abs(float(v))
+    if av >= 1000:
+        s = f"{v:,.0f}"
+    elif av >= 100 and not pill:
+        s = f"{v:,.1f}"
+    else:
+        s = f"{v:,.2f}"
+    return s.replace(",", " ").replace(".", ",").replace("-", "−")
+
+
 def _fmt_pct(v: float, *, signed: bool = True) -> str:
     """Formater prosentverdi på norsk med komma og ekte minustegn U+2212."""
     r = round(float(v), 1)
     if r == 0.0:
-        return "0,0\u00a0%"
+        return "0,0 %"
     if r < 0:
-        return f"−{abs(r):.1f}\u00a0%".replace(".", ",")
+        return f"−{abs(r):.1f} %".replace(".", ",")
     pref = "+" if signed else ""
-    return f"{pref}{r:.1f}\u00a0%".replace(".", ",")
+    return f"{pref}{r:.1f} %".replace(".", ",")
+
+
+def _fmt_pct_tick(v: float, decimals: int = 0) -> str:
+    """Formater %-nivå på Y-aksen med ekte minustegn U+2212."""
+    r = round(float(v), decimals)
+    if r == 0.0:
+        return "0 %" if decimals == 0 else "0,0 %"
+    fmt = f"{abs(r):.{decimals}f}".replace(".", ",")
+    return f"−{fmt} %" if r < 0 else f"+{fmt} %"
 
 
 def _fmt_pp(v: float) -> str:
     """Formater prosentpoengforskjell med komma og ekte minustegn U+2212."""
     r = round(float(v), 1)
     if r == 0.0:
-        return "0,0\u00a0pp"
+        return "0,0 pp"
     if r < 0:
-        return f"−{abs(r):.1f}\u00a0pp".replace(".", ",")
-    return f"+{r:.1f}\u00a0pp".replace(".", ",")
+        return f"−{abs(r):.1f} pp".replace(".", ",")
+    return f"+{r:.1f} pp".replace(".", ",")
+
+
+def _nice_ticks(lo: float, hi: float, target: int) -> list[float]:
+    """Beregn ~target (eksakt 4 eller 5) jevne akse-nivåer innenfor [lo, hi]."""
+    if hi <= lo:
+        return [lo]
+    span = hi - lo
+    best: list[float] | None = None
+    best_score = 1e9
+    raw = span / max(1, target - 1)
+    exp = math.floor(math.log10(raw))
+    for e in (exp - 1, exp, exp + 1):
+        base = 10.0 ** e
+        for mult in (1.0, 1.5, 2.0, 2.5, 5.0):
+            step = mult * base
+            if step <= 0:
+                continue
+            start = math.ceil((lo - 1e-9) / step) * step
+            ticks: list[float] = []
+            cur = start
+            while cur <= hi + 1e-9 and len(ticks) <= 12:
+                ticks.append(round(cur, 8))
+                cur += step
+            n = len(ticks)
+            if n < 2:
+                continue
+            # Foretrekk eksakt target (5 på PC, 4 på mobil), deretter god dekning av [lo, hi]
+            cov = (ticks[-1] - ticks[0]) / span
+            score = abs(n - target) * 10.0 + (1.0 - cov)
+            if score < best_score:
+                best_score = score
+                best = ticks
+    if best and len(best) == target:
+        return best
+    # Fallback: eksakt target jevnt fordelte nivåer
+    return [lo + i * span / max(1, target - 1) for i in range(target)]
+
+
+def _x_ticks(dates: list[str], target: int, lab: str) -> list[tuple[int, str]]:
+    """Velg target jevnt fordelte datoer langs X-aksen (dd.mm, eller mm.yy for 5Å)."""
+    L = len(dates)
+    if L < 2:
+        return []
+    idxs = sorted({round(i * (L - 1) / max(1, target - 1)) for i in range(target)})
+    out: list[tuple[int, str]] = []
+    for idx in idxs:
+        d = str(dates[idx])[:10]
+        if len(d) >= 10:
+            txt = f"{d[5:7]}.{d[2:4]}" if lab == "5Å" else f"{d[8:10]}.{d[5:7]}"
+        else:
+            txt = d
+        out.append((idx, txt))
+    return out
 
 
 def _bench_map(bench_series) -> dict[str, float]:
@@ -150,7 +230,6 @@ def rebase_compare(series, bench_series, n: int) -> dict | None:
         bm.append(bv)
     if common < 2:
         return None
-    # Finn siste dag med både aksje og indeks for oppsummeringslinjen
     last_i = next((i for i in range(len(s) - 1, -1, -1) if tk[i] is not None and bm[i] is not None), i0)
     last_tk = tk[last_i]
     last_bm = bm[last_i]
@@ -167,97 +246,175 @@ def rebase_compare(series, bench_series, n: int) -> dict | None:
     }
 
 
-def svg(series, n, mark_date=None, W=600, H=240, bands=None, *, first_entry_date=None, paper_markers=None):
-    full = series
-    sm = _sma([v for _, v in full])
-    s, m = full[-n:], sm[-n:]
-    vals = [v for _, v in s if v is not None] + [v for v in m if v is not None]
-    if len([v for _, v in s if v is not None]) < 2:
-        return ""
-    lo, hi = min(vals), max(vals)
-    if hi == lo:
-        hi = lo + 1
-    pad, L = 6, len(s)
-    fx = lambda i: pad + i * (W - 2 * pad) / max(1, L - 1)
-    fy = lambda v: pad + (hi - v) * (H - 2 * pad) / (hi - lo)
-    xs = range(L)
-    p1 = _path(xs, [v for _, v in s], fx, fy)
-    p2 = _path(xs, m, fx, fy)
-    mk, ov = "", ""
-    if mark_date and bands:   # AnalBot 11.11: grått innkurspunkt uten tekst, bare for gjeldende periode (velges i entry_point)
-        for i, (dd, v) in enumerate(s):
-            if dd == mark_date and v is not None:
-                ov = f'<span class="pcdot" aria-hidden="true" style="left:{fx(i) / W * 100:.2f}%;top:{fy(v) / H * 100:.2f}%"></span>'
-    bd, gp, ov2 = _bands(s, bands, fx, W, H, first_entry_date=first_entry_date, paper_markers=paper_markers)
-    ov += ov2
-    fmt = lambda v: f"{v:,.2f}".replace(",", " ").replace(".", ",")
-    okv = [v for _, v in s if v is not None]
-    lab = f'<span class="hi">{fmt(max(okv))}</span><span class="lo">{fmt(min(okv))}</span>{ov}'
-    return (f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="Sluttkurs siste {n} handelsdager">'
-            f'{bd}{gp}'
-            f'<path d="{p2}" fill="none" stroke="{COL}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7" vector-effect="non-scaling-stroke"/>'
-            f'<path d="{p1}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>{mk}</svg>'
-            f'<div class="pcl">{lab}</div>')
-
-
-def svg_compare(series, bench_series, bench_name: str, n: int, mark_date=None, W=600, H=240, bands=None, *,
-                first_entry_date=None, paper_markers=None, ticker: str = "") -> str:
-    """SVG for sammenligningsmodus: aksje og hjemmebørs-indeks rebasert til 0,0 % i valgt periode, med %-akse, null-linje
-    og kompakt forklaringslinje som oppdateres ved hover/klikk."""
-    cmp = rebase_compare(series, bench_series, n)
-    if not cmp:
-        return ""
-    s = series[-n:]
-    tk, bm, dates = cmp["tk"], cmp["bm"], cmp["dates"]
-    vals = [v for v in tk if v is not None] + [v for v in bm if v is not None] + [0.0]
-    lo, hi = min(vals), max(vals)
-    if hi == lo:
-        hi, lo = lo + 1.0, lo - 1.0
-    pad, L = 6, len(s)
-    fx = lambda i: pad + i * (W - 2 * pad) / max(1, L - 1)
-    fy = lambda v: pad + (hi - v) * (H - 2 * pad) / (hi - lo)
-    xs = range(L)
-    p_tk = _path(xs, tk, fx, fy)
-    p_bm = _path(xs, bm, fx, fy)
-    y0 = fy(0.0)
-    zline = (f'<line class="pczero" x1="{pad}" x2="{W - pad}" y1="{y0:.1f}" y2="{y0:.1f}" '
-             f'stroke="#8b949e" stroke-width="1" stroke-dasharray="2 3" opacity=".55" vector-effect="non-scaling-stroke"/>')
-    ov = ""
-    if mark_date and bands:
-        for i, (dd, _) in enumerate(s):
-            if dd == mark_date and tk[i] is not None:
-                ov = f'<span class="pcdot" aria-hidden="true" style="left:{fx(i) / W * 100:.2f}%;top:{fy(tk[i]) / H * 100:.2f}%"></span>'
-    bd, gp, ov2 = _bands(s, bands, fx, W, H, first_entry_date=first_entry_date, paper_markers=paper_markers)
-    ov += ov2
-    y0_pct = y0 / H * 100.0
-    zlab = f'<span class="zero" style="top:{y0_pct:.2f}%">0\u00a0%</span>' if 12.0 <= y0_pct <= 88.0 else ""
-    lab = (f'<span class="hi">{_fmt_pct(hi)}</span>{zlab}<span class="lo">{_fmt_pct(lo)}</span>'
-           f'<span class="pcxh" aria-hidden="true" hidden></span>{ov}')
-    ld = cmp["last_date"]
-    ld_no = f"{ld[8:10]}.{ld[5:7]}.{ld[:4]}"
-    d_tk = _fmt_pct(cmp["last_tk"]) if cmp["last_tk"] is not None else "–"
-    d_bm = _fmt_pct(cmp["last_bm"]) if cmp["last_bm"] is not None else "–"
-    d_pp = _fmt_pp(cmp["last_diff"]) if cmp["last_diff"] is not None else "–"
-    default_ro = f"{ld_no} · {d_tk} mot {bench_name} {d_bm} ({d_pp})"
-    payload = E(json.dumps({"n": bench_name, "t": ticker, "d": dates, "a": tk, "b": bm, "r": default_ro}, separators=(",", ":")))
-    leg = (f'<div class="pcleg" data-cmp="{payload}">'
-           f'<span class="pcsw"><i class="pcsw-tk"></i>{E(ticker or "Aksje")}</span>'
-           f'<span class="pcsw"><i class="pcsw-bm"></i>{E(bench_name)}</span>'
-           f'<span class="pcro">{E(default_ro)}</span></div>')
-    return (f'{leg}<div class="pcplot">'
-            f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="Utvikling i prosent mot {E(bench_name)} siste {n} handelsdager">'
-            f'{bd}{gp}{zline}'
-            f'<path class="pcbm" d="{p_bm}" fill="none" stroke="{BENCH_COL}" stroke-width="1.5" stroke-dasharray="5 3" opacity=".9" vector-effect="non-scaling-stroke"/>'
-            f'<path class="pctk" d="{p_tk}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>'
-            f'<div class="pcl">{lab}</div></div>')
-
-
 def _idx_ge(s, d):
     return next((i for i, (dd, _) in enumerate(s) if dd >= d), None)
 
 
 def _pct(x, W):
     return f"{x / W * 100:.2f}"
+
+
+def _nearest_val(vals: list[float | None], idx: int) -> float | None:
+    """Finn verdi på indeks idx, eller nærmeste gyldige kurs i nabolaget ved enkeltdags-hull."""
+    if 0 <= idx < len(vals) and vals[idx] is not None:
+        return vals[idx]
+    for off in range(1, min(6, len(vals))):
+        if idx - off >= 0 and vals[idx - off] is not None:
+            return vals[idx - off]
+        if idx + off < len(vals) and vals[idx + off] is not None:
+            return vals[idx + off]
+    return None
+
+
+def cluster_paper_markers(
+    paper_markers,
+    s,
+    fx,
+    fy,
+    *,
+    W: int = 600,
+    H: int = 240,
+    min_dx: float = 14.0,
+    values: list[float | None] | None = None,
+) -> list[dict]:
+    """Klyng kjøp (▲) for seg og salg (▼) for seg når flere porteføljer handler på samme dato eller nærmere enn min_dx px.
+    Kjøp (under kurven) og salg (over kurven) på samme dato holdes alltid adskilt."""
+    if not paper_markers or not s:
+        return []
+    lo_d, hi_d = s[0][0], s[-1][0]
+    vals = values if values is not None else [v for _, v in s]
+    by_kind: dict[str, list[dict]] = {"Kjøp": [], "Salg": []}
+    for pm in paper_markers:
+        pd_ = str(pm.get("date") or "")[:10]
+        if not pd_ or not (lo_d <= pd_ <= hi_d):
+            continue
+        jp = _idx_ge(s, pd_)
+        if jp is None:
+            continue
+        yv = _nearest_val(vals, jp)
+        if yv is None:
+            continue
+        kind = "Kjøp" if (pm.get("kind") or "Kjøp") == "Kjøp" else "Salg"
+        by_kind[kind].append({
+            "kind": kind,
+            "date": pd_,
+            "x": float(fx(jp)),
+            "y": float(fy(yv)),
+            "book": str(pm.get("book") or ""),
+            "reason": str(pm.get("reason") or f"{kind} {pd_[8:10]}.{pd_[5:7]}"),
+        })
+    clusters: list[dict] = []
+    for kind in ("Kjøp", "Salg"):
+        pts = sorted(by_kind[kind], key=lambda p: (p["x"], p["date"], p["book"]))
+        for p in pts:
+            if clusters and clusters[-1]["kind"] == kind and abs(p["x"] - clusters[-1]["anchor_x"]) < min_dx:
+                c = clusters[-1]
+                c["items"].append(p)
+                c["count"] = len(c["items"])
+                # Plasser markøren på siste (eller midtre) punktet i klyngen så trekanten holder seg på kurven
+                mid = c["items"][len(c["items"]) // 2]
+                c["x"] = mid["x"]
+                c["y"] = mid["y"]
+            else:
+                clusters.append({
+                    "kind": kind,
+                    "anchor_x": p["x"],
+                    "x": p["x"],
+                    "y": p["y"],
+                    "items": [p],
+                    "count": 1,
+                })
+    return clusters
+
+
+def _paper_markers_html(clusters: list[dict], W: int, H: int) -> str:
+    """Render triangelmarkører (▲ under kurven for kjøp, ▼ over kurven for salg) med ev. ×N-teller og kompakt popover."""
+    if not clusters:
+        return ""
+    out: list[str] = []
+    for c in clusters:
+        is_buy = c["kind"] == "Kjøp"
+        cls = "pcpb-buy" if is_buy else "pcpb-sell"
+        # Kjøp rett under kurven (y + 10 px), salg rett over kurven (y - 10 px)
+        y_px = min(H - 6.0, c["y"] + 10.0) if is_buy else max(6.0, c["y"] - 10.0)
+        x_pct = c["x"] / W * 100.0
+        y_pct = y_px / H * 100.0
+        ico = (
+            '<svg class="pcpb-ico" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">'
+            '<polygon points="6,1.5 11,10.5 1,10.5" fill="#22c55e" stroke="#0d1117" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+            if is_buy else
+            '<svg class="pcpb-ico" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">'
+            '<polygon points="1,1.5 11,1.5 6,10.5" fill="#ef4444" stroke="#0d1117" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+        )
+        cnt = f'<span class="pcpb-cnt">×{c["count"]}</span>' if c["count"] > 1 else ""
+        rows = "".join(f'<span class="pcpb-row">{E(it["reason"])}</span>' for it in c["items"])
+        aria = " · ".join(it["reason"] for it in c["items"])
+        below = " pcpb-low" if y_pct > 62.0 else ""
+        out.append(
+            f'<button type="button" class="pcpb {cls}{below}" data-k="{E(c["kind"])}" data-n="{c["count"]}" '
+            f'aria-label="{E(aria)}" style="left:{x_pct:.2f}%;top:{y_pct:.2f}%">'
+            f'{ico}{cnt}<span class="tip" role="tooltip">{rows}</span></button>'
+        )
+    return "".join(out)
+
+
+def _grid_and_axes(
+    lo: float,
+    hi: float,
+    fy,
+    fx,
+    dates: list[str],
+    W: int,
+    H: int,
+    *,
+    last_val: float | None,
+    currency: str,
+    is_pct: bool,
+    lab: str,
+) -> tuple[str, str, str]:
+    """Bygg horisontale hjelpelinjer (SVG), høyre Y-akse (.pcy) med valuta + siste-kurs-pille, og bunn X-akse (.pcx)."""
+    td = _nice_ticks(lo, hi, 5)
+    tm = _nice_ticks(lo, hi, 4)
+    step_d = (td[1] - td[0]) if len(td) >= 2 else 1.0
+    step_m = (tm[1] - tm[0]) if len(tm) >= 2 else 1.0
+    dec_d = 1 if (is_pct and abs(step_d) < 1.0) else 0
+    dec_m = 1 if (is_pct and abs(step_m) < 1.0) else 0
+
+    grid_parts: list[str] = []
+    y_parts: list[str] = []
+    head_txt = "%" if is_pct else currency
+    if head_txt:
+        y_parts.append(f'<span class="pcy-cur">{E(head_txt)}</span>')
+
+    for ticks, cls_g, cls_y, dec in ((td, "pcg-d", "pcy-d", dec_d), (tm, "pcg-m", "pcy-m", dec_m)):
+        for v in ticks:
+            yv = fy(v)
+            yp = yv / H * 100.0
+            grid_parts.append(
+                f'<line class="pcg {cls_g}" x1="0" x2="{W}" y1="{yv:.1f}" y2="{yv:.1f}" '
+                f'stroke="rgba(148,163,184,0.08)" stroke-width="1" vector-effect="non-scaling-stroke"/>'
+            )
+            txt = _fmt_pct_tick(v, dec) if is_pct else _fmt_price(v)
+            # Unngå at øverste tick krasjer med valuta-hodet
+            if head_txt and yp < 10.5:
+                continue
+            y_parts.append(f'<span class="pcy-tk {cls_y}" style="top:{yp:.2f}%">{E(txt)}</span>')
+
+    if last_val is not None and math.isfinite(last_val):
+        yl = fy(last_val)
+        yl_pct = max(10.0, min(94.0, yl / H * 100.0))
+        ltxt = _fmt_pct(last_val) if is_pct else _fmt_price(last_val, pill=True)
+        y_parts.append(f'<span class="pcy-last" style="top:{yl_pct:.2f}%">{E(ltxt)}</span>')
+
+    x_parts: list[str] = []
+    for target, cls_x in ((5, "pcx-d"), (4, "pcx-m")):
+        xt = _x_ticks(dates, target, lab)
+        for k, (idx, txt) in enumerate(xt):
+            xp = fx(idx) / W * 100.0
+            edge = " pcx-first" if k == 0 else (" pcx-last" if k == len(xt) - 1 else "")
+            x_parts.append(f'<span class="pcx-tk {cls_x}{edge}" style="left:{xp:.2f}%">{E(txt)}</span>')
+
+    return "".join(grid_parts), f'<div class="pcy" aria-hidden="true">{"".join(y_parts)}</div>', f'<div class="pcx" aria-hidden="true">{"".join(x_parts)}</div>'
 
 
 def events(s, bands) -> list[tuple]:
@@ -274,9 +431,9 @@ def events(s, bands) -> list[tuple]:
     return sorted(out, key=lambda e: e[1])
 
 
-def _bands(s, bands, fx, W, H, *, first_entry_date=None, paper_markers=None):
-    """UxBot/AnalBot 11.11: grått bånd per periode (gjennom datahull), grå strek + «Inn»/«Ut» med dato under for hver hendelse
-    i vinduet, stiplet 1 px grå kant over båndet på hulldagene. Verktøytips på hover og fokus (tabindex)."""
+def _bands(s, bands, fx, W, H):
+    """Dempet grått bakgrunnsfelt (rgba(148,163,184,0.08), uten vertikale sidekanter eller kant-etiketter)
+    for perioder på kandidatlista, samt stiplet toppkant ved datahull og hover-tooltip."""
     bd, gp, ov = "", "", ""
     for b in bands or ():
         ix = [i for i, (dd, _) in enumerate(s) if dd >= b["inn"] and (b["ut"] is None or dd < b["ut"])]
@@ -285,14 +442,14 @@ def _bands(s, bands, fx, W, H, *, first_entry_date=None, paper_markers=None):
             x0, x1 = fx(ix[0]), fx(ix[-1])
             if x1 - x0 < 2:
                 x0, x1 = x0 - 1, x1 + 1
-            bd += f'<rect class="pcband" x="{x0:.1f}" y="0" width="{x1 - x0:.1f}" height="{H}" fill="#8b949e" fill-opacity=".14"/>'
+            bd += f'<rect class="pcband" x="{x0:.1f}" y="0" width="{x1 - x0:.1f}" height="{H}" fill="rgba(148,163,184,0.08)"/>'
             ov += (f'<span class="pcbd" tabindex="0" aria-label="{tip}" style="left:{_pct(x0, W)}%;width:{_pct(x1 - x0, W)}%">'
                    f'<span class="tip">{tip}</span></span>')
         for g0, g1 in b.get("gap_ranges") or ():
             gi = [i for i, (dd, _) in enumerate(s) if g0 <= dd <= g1]
             if gi:
                 x0, x1 = fx(gi[0]) - 2, fx(gi[-1]) + 2
-            else:   # hull bare på dager uten handel: kort stykke ved overgangen
+            else:
                 j = _idx_ge(s, g0)
                 if j is None or j == 0 or not (s[0][0] <= g0 <= s[-1][0]):
                     continue
@@ -300,38 +457,138 @@ def _bands(s, bands, fx, W, H, *, first_entry_date=None, paper_markers=None):
                 x0, x1 = xm - 3, xm + 3
             gp += (f'<line class="pcgap" x1="{x0:.1f}" x2="{x1:.1f}" y1="0.5" y2="0.5" stroke="#8b949e" stroke-width="1" '
                    f'stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>')
-    lo_d, hi_d = s[0][0], s[-1][0]
-    if first_entry_date and lo_d <= first_entry_date <= hi_d:
-        jf = _idx_ge(s, first_entry_date)
-        if jf is not None:
-            xf = fx(jf)
-            ftip = f"1. opptak på lista {first_entry_date[8:10]}.{first_entry_date[5:7]}.{first_entry_date[:4]}"
-            ov += (f'<span class="pcmk pcmk-first{" r" if xf / W > .85 else ""}" data-k="1. opptak" tabindex="0" '
-                   f'aria-label="{E(ftip)}" style="left:{_pct(xf, W)}%">'
-                   f'<span class="pcml">1. opptak {first_entry_date[8:10]}.{first_entry_date[5:7]}</span><span class="tip">{E(ftip)}</span></span>')
-    for pm in paper_markers or ():
-        pd_ = str(pm.get("date") or "")[:10]
-        if not pd_ or not (lo_d <= pd_ <= hi_d):
-            continue
-        jp = _idx_ge(s, pd_)
-        if jp is None:
-            continue
-        xp = fx(jp)
-        pkind = pm.get("kind") or "Kjøp"
-        pcls = "pcmk-buy" if pkind == "Kjøp" else "pcmk-sell"
-        ptip = E(pm.get("reason") or f"{pkind} {pd_[8:10]}.{pd_[5:7]}")
-        ov += (f'<span class="pcmk pcmk-pb {pcls}{" r" if xp / W > .85 else ""}" data-k="{E(pkind)}" tabindex="0" '
-               f'aria-label="{ptip}" style="left:{_pct(xp, W)}%">'
-               f'<span class="pcml">{E(pkind)} {pd_[8:10]}.{pd_[5:7]}</span><span class="tip">{ptip}</span></span>')
-    for kind, d, b in events(s, bands):
-        j = _idx_ge(s, d)
-        if j is None:
-            continue
-        x = fx(j)
-        tip = E(b.get("tip") or b.get("title") or "")
-        ov += (f'<span class="pcmk{" r" if x / W > .85 else ""}" data-k="{kind}" tabindex="0" aria-label="{E(kind)} {d[8:10]}.{d[5:7]}. {tip}" '
-               f'style="left:{_pct(x, W)}%"><span class="pcml">{kind} {d[8:10]}.{d[5:7]}</span><span class="tip">{tip}</span></span>')
     return bd, gp, ov
+
+
+def svg(
+    series,
+    n,
+    mark_date=None,
+    W=600,
+    H=240,
+    bands=None,
+    *,
+    first_entry_date=None,
+    paper_markers=None,
+    currency: str = "",
+    lab: str = "",
+):
+    full = series
+    sm = _sma([v for _, v in full])
+    s, m = full[-n:], sm[-n:]
+    okv = [v for _, v in s if v is not None]
+    if len(okv) < 2:
+        return ""
+    vals = okv + [v for v in m if v is not None]
+    lo, hi = min(vals), max(vals)
+    if hi == lo:
+        hi = lo + 1.0
+    L = len(s)
+    fx = lambda i: PAD_X + i * (W - 2 * PAD_X) / max(1, L - 1)
+    fy = lambda v: PAD_TOP + (hi - v) * (H - PAD_TOP - PAD_BOT) / (hi - lo)
+    xs = range(L)
+    p1 = _path(xs, [v for _, v in s], fx, fy)
+    p2 = _path(xs, m, fx, fy)
+
+    ov = ""
+    if mark_date and bands:
+        for i, (dd, v) in enumerate(s):
+            if dd == mark_date and v is not None:
+                ov = f'<span class="pcdot" aria-hidden="true" style="left:{fx(i) / W * 100:.2f}%;top:{fy(v) / H * 100:.2f}%"></span>'
+    bd, gp, ov_b = _bands(s, bands, fx, W, H)
+    clusters = cluster_paper_markers(paper_markers, s, fx, fy, W=W, H=H)
+    ov_pb = _paper_markers_html(clusters, W, H)
+
+    dates = [str(d)[:10] for d, _ in s]
+    last_val = next((v for _, v in reversed(s) if v is not None), None)
+    grid_svg, y_axis, x_axis = _grid_and_axes(
+        lo, hi, fy, fx, dates, W, H, last_val=last_val, currency=currency, is_pct=False, lab=lab
+    )
+
+    return (
+        f'<div class="pcgrid"><div class="pcarea">'
+        f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="Sluttkurs siste {n} handelsdager">'
+        f'{bd}{grid_svg}{gp}'
+        f'<path class="pcsma" d="{p2}" fill="none" stroke="{COL}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7" vector-effect="non-scaling-stroke"/>'
+        f'<path class="pcpx" d="{p1}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>'
+        f'<div class="pcl">{ov_b}{ov}{ov_pb}</div></div>'
+        f'{y_axis}{x_axis}<div class="pccorner" aria-hidden="true"></div></div>'
+    )
+
+
+def svg_compare(
+    series,
+    bench_series,
+    bench_name: str,
+    n: int,
+    mark_date=None,
+    W=600,
+    H=240,
+    bands=None,
+    *,
+    first_entry_date=None,
+    paper_markers=None,
+    ticker: str = "",
+    lab: str = "",
+) -> str:
+    """SVG for sammenligningsmodus: aksje og hjemmebørs-indeks rebasert til 0,0 % i valgt periode, med egen %-Y-akse,
+    stiplet 0 %-linje, %-pille på siste punkt og kompakt forklaringslinje som oppdateres ved hover/klikk."""
+    cmp = rebase_compare(series, bench_series, n)
+    if not cmp:
+        return ""
+    s = series[-n:]
+    tk, bm, dates = cmp["tk"], cmp["bm"], cmp["dates"]
+    vals = [v for v in tk if v is not None] + [v for v in bm if v is not None] + [0.0]
+    lo, hi = min(vals), max(vals)
+    if hi == lo:
+        hi, lo = lo + 1.0, lo - 1.0
+    L = len(s)
+    fx = lambda i: PAD_X + i * (W - 2 * PAD_X) / max(1, L - 1)
+    fy = lambda v: PAD_TOP + (hi - v) * (H - PAD_TOP - PAD_BOT) / (hi - lo)
+    xs = range(L)
+    p_tk = _path(xs, tk, fx, fy)
+    p_bm = _path(xs, bm, fx, fy)
+    y0 = fy(0.0)
+    zline = (
+        f'<line class="pczero" x1="0" x2="{W}" y1="{y0:.1f}" y2="{y0:.1f}" '
+        f'stroke="#8b949e" stroke-width="1" stroke-dasharray="3 3" opacity=".6" vector-effect="non-scaling-stroke"/>'
+    )
+    ov = ""
+    if mark_date and bands:
+        for i, (dd, _) in enumerate(s):
+            if dd == mark_date and tk[i] is not None:
+                ov = f'<span class="pcdot" aria-hidden="true" style="left:{fx(i) / W * 100:.2f}%;top:{fy(tk[i]) / H * 100:.2f}%"></span>'
+    bd, gp, ov_b = _bands(s, bands, fx, W, H)
+    clusters = cluster_paper_markers(paper_markers, s, fx, fy, W=W, H=H, values=tk)
+    ov_pb = _paper_markers_html(clusters, W, H)
+
+    last_tk_v = next((v for v in reversed(tk) if v is not None), cmp["last_tk"])
+    grid_svg, y_axis, x_axis = _grid_and_axes(
+        lo, hi, fy, fx, dates, W, H, last_val=last_tk_v, currency="", is_pct=True, lab=lab
+    )
+
+    ld = cmp["last_date"]
+    ld_no = f"{ld[8:10]}.{ld[5:7]}.{ld[:4]}"
+    d_tk = _fmt_pct(cmp["last_tk"]) if cmp["last_tk"] is not None else "–"
+    d_bm = _fmt_pct(cmp["last_bm"]) if cmp["last_bm"] is not None else "–"
+    d_pp = _fmt_pp(cmp["last_diff"]) if cmp["last_diff"] is not None else "–"
+    default_ro = f"{ld_no} · {d_tk} mot {bench_name} {d_bm} ({d_pp})"
+    payload = E(json.dumps({"n": bench_name, "t": ticker, "d": dates, "a": tk, "b": bm, "r": default_ro}, separators=(",", ":")))
+    leg = (
+        f'<div class="pcleg" data-cmp="{payload}">'
+        f'<span class="pcsw"><i class="pcsw-tk"></i>{E(ticker or "Aksje")}</span>'
+        f'<span class="pcsw"><i class="pcsw-bm"></i>{E(bench_name)}</span>'
+        f'<span class="pcro">{E(default_ro)}</span></div>'
+    )
+    return (
+        f'{leg}<div class="pcgrid pcplot"><div class="pcarea">'
+        f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="Utvikling i prosent mot {E(bench_name)} siste {n} handelsdager">'
+        f'{bd}{grid_svg}{gp}{zline}'
+        f'<path class="pcbm" d="{p_bm}" fill="none" stroke="{BENCH_COL}" stroke-width="1.5" stroke-dasharray="5 3" opacity=".9" vector-effect="non-scaling-stroke"/>'
+        f'<path class="pctk" d="{p_tk}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>'
+        f'<div class="pcl"><span class="pcxh" aria-hidden="true" hidden></span>{ov_b}{ov}{ov_pb}</div></div>'
+        f'{y_axis}{x_axis}<div class="pccorner" aria-hidden="true"></div></div>'
+    )
 
 
 def entry_point(series, periods, entry_date=None):
@@ -343,25 +600,51 @@ def entry_point(series, periods, entry_date=None):
     return d if d in {x for x, v in series if v is not None} else None
 
 
-def html(ticker: str, series, mark_date=None, upd: str | None = None, periods=None, *, first_entry_date=None,
-         paper_markers=None, header_html: str = "", note_html: str = "", bench: tuple[str, list] | None = None) -> str:
+def html(
+    ticker: str,
+    series,
+    mark_date=None,
+    upd: str | None = None,
+    periods=None,
+    *,
+    first_entry_date=None,
+    paper_markers=None,
+    header_html: str = "",
+    note_html: str = "",
+    bench: tuple[str, list] | None = None,
+    currency: str = "",
+) -> str:
     if not series:
         return ""
     mark_date = entry_point(series, periods, mark_date)
     b_name, b_ser = (bench[0], bench[1]) if (bench and len(bench) == 2 and bench[0] and bench[1]) else (None, None)
+    pms = list(paper_markers or ())
+    has_paper = len(pms) > 0
+    has_buy = any((m.get("kind") or "Kjøp") == "Kjøp" for m in pms)
+    has_sell = any((m.get("kind") or "") == "Salg" for m in pms)
+
     rows = []
     has_cmp = False
     for lab, n in PERIODS:
-        g = svg(series, n, mark_date, bands=periods, first_entry_date=first_entry_date, paper_markers=paper_markers)
+        g = svg(
+            series, n, mark_date, bands=periods, first_entry_date=first_entry_date,
+            paper_markers=pms, currency=currency, lab=lab,
+        )
         if not g:
             continue
-        gc = (svg_compare(series, b_ser, b_name, n, mark_date, bands=periods, first_entry_date=first_entry_date,
-                          paper_markers=paper_markers, ticker=ticker) if b_name and b_ser else "")
+        gc = (
+            svg_compare(
+                series, b_ser, b_name, n, mark_date, bands=periods, first_entry_date=first_entry_date,
+                paper_markers=pms, ticker=ticker, lab=lab,
+            )
+            if b_name and b_ser else ""
+        )
         if gc:
             has_cmp = True
         rows.append((lab, g, gc))
     if not rows:
         return ""
+
     panes, btns = [], []
     for lab, g, gc in rows:
         on = lab == DEFAULT
@@ -375,19 +658,48 @@ def html(ticker: str, series, mark_date=None, upd: str | None = None, periods=No
     if not any(b for b in btns if 'aria-pressed="true"' in b):
         btns[-1] = btns[-1].replace('aria-pressed="false"', 'aria-pressed="true"')
         panes[-1] = panes[-1].replace(" hidden", "", 1)
-    cmp_btn = (f'<button type="button" class="pccmp" aria-pressed="false" data-bench="{E(b_name)}">'
-               f'Sammenlign med {E(b_name)}</button>') if has_cmp else ""
+
+    # Av/på-brytere i verktøylinja
+    sma_btn = '<button type="button" class="pctog pctog-sma" aria-pressed="true"><span class="pctog-d" aria-hidden="true">┄</span> 50d snitt</button>'
+    pb_btn = (
+        '<button type="button" class="pctog pctog-pb" aria-pressed="true"><span class="pctog-tri" aria-hidden="true">▲▼</span> Papirhandler</button>'
+        if has_paper else ""
+    )
+    cmp_btn = (
+        f'<button type="button" class="pccmp" aria-pressed="false" data-bench="{E(b_name)}">'
+        f'Sammenlign med {E(b_name)}</button>'
+        if has_cmp else ""
+    )
+
+    # Kompakt inline-legend rett under verktøylinja (viser kun aktive lag)
+    leg_items = [
+        '<span class="pcil pcil-px"><i class="pcil-l"></i>Kurs</span>',
+        '<span class="pcil pcil-sma"><i class="pcil-d"></i>50d snitt</span>',
+    ]
+    if has_cmp and b_name:
+        leg_items.append(f'<span class="pcil pcil-bm"><i class="pcil-dbm"></i>{E(b_name)}</span>')
+    if periods:
+        leg_items.append('<span class="pcil pcil-band"><i class="pcil-b"></i>På lista</span>')
+    if has_buy:
+        leg_items.append('<span class="pcil pcil-buy"><i class="pcil-up">▲</i>Kjøp</span>')
+    if has_sell:
+        leg_items.append('<span class="pcil pcil-sell"><i class="pcil-dn">▼</i>Salg</span>')
+    inleg = f'<div class="pcileg" aria-label="Tegnforklaring">{"".join(leg_items)}</div>'
+
     u = f" · {upd[8:10]}.{upd[5:7]}" if upd else ""
     full = f"Kilde: Yahoo Finance, daglige sluttkurser{' · oppdatert ' + upd[8:10] + '.' + upd[5:7] if upd else ''}"
+
     cmp_js = (
         'const cb=c.querySelector(".pccmp");'
         'if(cb){cb.addEventListener("click",()=>{const on=cb.getAttribute("aria-pressed")!=="true";'
         'cb.setAttribute("aria-pressed",on?"true":"false");c.classList.toggle("cmp-on",on);'
         'c.querySelectorAll(".pcv-px").forEach(v=>v.hidden=on);'
-        'c.querySelectorAll(".pcv-cmp").forEach(v=>v.hidden=!on);lab()});'
-        'const fP=v=>v==null?"–":(Math.abs(Math.round(v*10)/10)===0?"0,0\\u00a0%":(v<0?"\\u2212":"+")+(Math.abs(v).toFixed(1).replace(".",","))+"\\u00a0%");'
-        'const fD=v=>v==null?"–":(Math.abs(Math.round(v*10)/10)===0?"0,0\\u00a0pp":(v<0?"\\u2212":"+")+(Math.abs(v).toFixed(1).replace(".",","))+"\\u00a0pp");'
-        'c.querySelectorAll(".pcv-cmp").forEach(v=>{const lg=v.querySelector(".pcleg"),pl=v.querySelector(".pcplot");'
+        'c.querySelectorAll(".pcv-cmp").forEach(v=>v.hidden=!on);'
+        'if(sb){sb.disabled=on;if(on){sb.setAttribute("aria-disabled","true");sb.title="Kun i kursmodus"}'
+        'else{sb.removeAttribute("aria-disabled");sb.removeAttribute("title")}}clsPop()});'
+        'const fP=v=>v==null?"–":(Math.abs(Math.round(v*10)/10)===0?"0,0\u00a0%":(v<0?"\u2212":"+")+(Math.abs(v).toFixed(1).replace(".",","))+"\u00a0%");'
+        'const fD=v=>v==null?"–":(Math.abs(Math.round(v*10)/10)===0?"0,0\u00a0pp":(v<0?"\u2212":"+")+(Math.abs(v).toFixed(1).replace(".",","))+"\u00a0pp");'
+        'c.querySelectorAll(".pcv-cmp").forEach(v=>{const lg=v.querySelector(".pcleg"),pl=v.querySelector(".pcarea");'
         'if(!lg||!pl)return;let D;try{D=JSON.parse(lg.dataset.cmp)}catch{return}'
         'const ro=lg.querySelector(".pcro"),xh=pl.querySelector(".pcxh"),L=D.d.length;'
         'const upd=ev=>{const R=pl.getBoundingClientRect();if(!R.width||L<2)return;'
@@ -400,42 +712,44 @@ def html(ticker: str, series, mark_date=None, upd: str | None = None, periods=No
         'const rst=()=>{if(xh)xh.hidden=true;ro.textContent=D.r};'
         'pl.addEventListener("pointermove",upd);pl.addEventListener("click",upd);pl.addEventListener("pointerleave",rst)})}'
     ) if has_cmp else ""
-    return (f'<div class="card pc nofold" id="kursgraf">{header_html}<div class="pch"><h2 class="pct">Kurs</h2><div class="pcbs" role="group" aria-label="Periode">{"".join(btns)}</div>{cmp_btn}</div>{"".join(panes)}'
-            f'{_periods_html(periods)}{note_html}<p class="mut pcs">Yahoo{u} <span class="ri" tabindex="0" aria-expanded="false" aria-label="{full}">ⓘ<span class="tip">{full}</span></span></p>'
-            '<script>(()=>{const c=document.getElementById("kursgraf");c.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>{'
-            'c.querySelectorAll(".pcb").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));'
-            'c.querySelectorAll(".pcp").forEach(p=>p.hidden=p.dataset.p!==b.dataset.p);lab()}));'
-            # UxBot 11.11: etikettrad 16 px øverst; fra nyeste til eldste, vis bare med ≥ 28 px til forrige viste og uten overlapp
-            + LAY_JS + MEASURE_JS + TIP_JS +
-            'function lab(){c.querySelectorAll(".pcp:not([hidden])").forEach(p=>{const box=p.querySelector(".pcv:not([hidden])")||p;'
-            'const W=box.getBoundingClientRect().width||c.clientWidth,'
-            'k=[...box.querySelectorAll(".pcmk")],ls=k.map(x=>x.querySelector(".pcml"));ls.forEach(l=>{if(l)l.hidden=false});'
-            'const o=pcLay(k.map((x,i)=>({x:parseFloat(x.style.left)*W/100,w:pcW(ls[i])})),W);'
-            'k.forEach((x,i)=>{if(ls[i])ls[i].hidden=!o[i].show;x.classList.toggle("r",!!o[i].rt)})})}'
-            + cmp_js +
-            'c.querySelectorAll(".pcmk,.pcbd").forEach(x=>{x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip);x.addEventListener("click",pcTip)});'
-            'lab();addEventListener("resize",lab,{passive:true})})()</script></div>')
+
+    return (
+        f'<div class="card pc nofold" id="kursgraf">{header_html}'
+        f'<div class="pch"><h2 class="pct">Kurs</h2>'
+        f'<div class="pcbs" role="group" aria-label="Periode">{"".join(btns)}</div>'
+        f'<div class="pctogs" role="group" aria-label="Graflag">{sma_btn}{pb_btn}{cmp_btn}</div></div>'
+        f'{inleg}{"".join(panes)}'
+        f'{_periods_html(periods)}{note_html}'
+        f'<p class="mut pcs">Yahoo{u} <span class="ri" tabindex="0" aria-expanded="false" aria-label="{full}">ⓘ<span class="tip">{full}</span></span></p>'
+        '<script>(()=>{const c=document.getElementById("kursgraf");if(!c)return;'
+        'const clsPop=()=>c.querySelectorAll(".pcpb.is-open").forEach(x=>x.classList.remove("is-open"));'
+        'c.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>{'
+        'c.querySelectorAll(".pcb").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));'
+        'c.querySelectorAll(".pcp").forEach(p=>p.hidden=p.dataset.p!==b.dataset.p);clsPop()}));'
+        'const sb=c.querySelector(".pctog-sma");'
+        'if(sb)sb.addEventListener("click",()=>{if(sb.disabled)return;const on=sb.getAttribute("aria-pressed")!=="true";'
+        'sb.setAttribute("aria-pressed",on?"true":"false");c.classList.toggle("sma-off",!on)});'
+        'const pb=c.querySelector(".pctog-pb");'
+        'if(pb)pb.addEventListener("click",()=>{const on=pb.getAttribute("aria-pressed")!=="true";'
+        'pb.setAttribute("aria-pressed",on?"true":"false");c.classList.toggle("pb-off",!on);clsPop()});'
+        + TIP_JS + cmp_js +
+        'c.querySelectorAll(".pcbd").forEach(x=>{x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip)});'
+        'c.querySelectorAll(".pcpb").forEach(x=>{'
+        'x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip);'
+        'x.addEventListener("click",ev=>{ev.stopPropagation();const was=x.classList.contains("is-open");clsPop();'
+        'if(!was){x.classList.add("is-open");pcTip({currentTarget:x})}})});'
+        'document.addEventListener("click",clsPop)})()</script></div>'
+    )
 
 
-
-# Etikettoppsett (samme funksjon brukes i testen via node): ms = [{x, w}] i px fra venstre, W = grafbredde, w = MÅLT
-# etikettbredde (nettleseren: getBoundingClientRect, ellers canvas measureText; node-testen: 6,6 px/tegn + 20 %).
-# Nyeste (størst x) først; etiketten står til høyre for streken (3 px), eller til venstre når den ellers går utenfor grafen.
-# UxBot 11.11: vises bare når avstanden til forrige viste markør er ≥ 28 px OG det er ≥ 28 px luft mellom etikettboksene.
-LAY_GAP = 28
-LAY_JS = ('function pcLay(ms,W){const G=28,o=ms.map(()=>({show:false})),ix=ms.map((m,i)=>i).sort((a,b)=>ms[b].x-ms[a].x);let px=null;const bx=[];'
-          'for(const i of ix){const m=ms[i];let l=m.x+3,r=l+m.w,rt=false;if(r>W){r=m.x-3;l=r-m.w;rt=true}if(l<0){l=0;r=m.w}'
-          'const ok=(px===null||px-m.x>=G)&&bx.every(b=>r+G<=b[0]||l>=b[1]+G);o[i]={show:ok,l:l,r:r,rt:rt};if(ok){px=m.x;bx.push([l,r])}}return o}')
-# Målt bredde: synlig etikett -> getBoundingClientRect; ellers (0 px, f.eks. skjult rute) canvas measureText med etikettens font.
-MEASURE_JS = ('function pcW(l){if(!l)return 0;const r=l.getBoundingClientRect().width;if(r>0)return r;const cs=getComputedStyle(l),'
-              'cv=pcW.c||(pcW.c=document.createElement("canvas")).getContext("2d");cv.font=cs.font||"11px sans-serif";return cv.measureText(l.textContent).width}')
-# UxBot 11.11: verktøytips maks 240 px med bryting; går det forbi grafens høyrekant legges det til venstre for markøren;
-# alltid klemt innenfor grafboksen [0, W].
-TIP_JS = ('function pcTip(e){const el=e.currentTarget,t=el.querySelector(".tip"),p=el.closest(".pcp");if(!t||!p)return;'
-          'const W=p.getBoundingClientRect().width,a=el.getBoundingClientRect(),P=p.getBoundingClientRect();t.style.maxWidth=Math.min(240,W)+"px";'
-          't.style.left="0px";t.style.right="auto";const tw=Math.min(t.getBoundingClientRect().width||240,W),x0=a.left-P.left,'
-          'cx=el.classList.contains("pcmk")?x0+a.width/2:x0;let L=cx;if(L+tw>W)L=cx-tw;L=Math.max(0,Math.min(L,W-tw));t.style.left=(L-x0)+"px"}')
-LABEL_ROW = 16
+# Posisjonerer popover/verktøytips innenfor grafboksen [0, W] (maks 260 px for papirhandler, 240 px for bånd).
+TIP_JS = (
+    'function pcTip(e){const el=e.currentTarget,t=el.querySelector(".tip"),p=el.closest(".pcarea")||el.closest(".pcp");if(!t||!p)return;'
+    'const lim=el.classList.contains("pcpb")?260:240,P=p.getBoundingClientRect(),W=P.width,a=el.getBoundingClientRect();'
+    't.style.maxWidth=Math.min(lim,W)+"px";t.style.left="0px";t.style.right="auto";'
+    'const tw=Math.min(t.getBoundingClientRect().width||lim,W),x0=a.left-P.left,cx=x0+a.width/2;'
+    'let L=cx-tw/2;if(L+tw>W)L=W-tw;if(L<0)L=0;t.style.left=(L-x0)+"px"}'
+)
 
 
 def _periods_html(periods) -> str:
@@ -443,20 +757,55 @@ def _periods_html(periods) -> str:
     return periods_html(periods or [])
 
 
-CSS = """.pc{padding-top:8px;padding-bottom:8px}.pch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px}.pcbs{display:flex;gap:6px;margin-bottom:0}.pcb{height:32px;min-width:44px;padding:0 10px;border:1px solid #30363d;border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer}
-.pcb[aria-pressed=true]{border-color:#58a6ff;color:#58a6ff}.pccmp{height:32px;padding:0 10px;border:1px solid #30363d;border-radius:6px;background:none;color:#cbd5e1;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}.pccmp[aria-pressed=true]{border-color:#58a6ff;color:#58a6ff;background:rgba(88,166,255,.12)}.pcp{position:relative;padding-top:16px;overflow-x:clip}.pcl{position:absolute;left:0;right:0;top:16px;bottom:0}.pcplot{position:relative;padding-top:16px}.pcplot .pcl{top:16px}.cmp-on .pcp{padding-top:0}.pcv-cmp{position:relative}.pcleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 4px;font-size:12px;line-height:16px;color:#cbd5e1}.pcsw{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.pcsw-tk{display:inline-block;width:14px;height:0;border-top:2px solid #58a6ff}.pcsw-bm{display:inline-block;width:14px;height:0;border-top:2px dashed #94a3b8}.pcro{color:#94a3b8;font-variant-numeric:tabular-nums}.pcnocmp{font-size:13px;margin:8px 0}.pcp svg{display:block;width:100%;height:240px}.pcdot{position:absolute;z-index:3;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 1.5px #0d1117;pointer-events:none}
-.pcl .hi,.pcl .lo{position:absolute;right:4px;font-size:12px;line-height:16.5px;color:#8b949e;font-variant-numeric:tabular-nums}.pcl .hi{top:2px}.pcl .lo{bottom:0}.pcl .zero{position:absolute;right:4px;transform:translateY(-50%);font-size:12px;line-height:16px;color:#8b949e;font-variant-numeric:tabular-nums;pointer-events:none}.pcxh{position:absolute;top:0;bottom:0;width:1px;background:rgba(203,213,225,.45);pointer-events:none;z-index:2}
+CSS = """.pc{padding-top:8px;padding-bottom:8px}.pch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;margin-bottom:4px}.pcbs{display:flex;gap:6px;margin-bottom:0}.pctogs{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pcb{min-height:32px;height:32px;min-width:44px;padding:0 10px;border:1px solid #30363d;border-radius:6px;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.pcb[aria-pressed=true]{border-color:#58a6ff;color:#58a6ff}
+.pctog,.pccmp{min-height:32px;height:32px;padding:0 10px;border:1px solid #30363d;border-radius:6px;background:none;color:#cbd5e1;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.pctog[aria-pressed=true],.pccmp[aria-pressed=true]{border-color:#58a6ff;color:#58a6ff;background:rgba(88,166,255,.12)}
+.pctog:disabled,.pctog[aria-disabled=true]{opacity:.42;cursor:not-allowed;border-color:#30363d;color:#94a3b8;background:none}
+.pctog-d{color:#58a6ff;font-size:12px}.pctog-tri{font-size:12px;letter-spacing:-1px;color:#94a3b8}
+.pcileg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 6px;font-size:12px;line-height:16px;color:#94a3b8}
+.pcil{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pcil-l{display:inline-block;width:14px;height:0;border-top:2px solid #58a6ff}
+.pcil-d{display:inline-block;width:14px;height:0;border-top:1.5px dashed #58a6ff;opacity:.85}
+.pcil-dbm{display:inline-block;width:14px;height:0;border-top:1.5px dashed #94a3b8}
+.pcil-b{display:inline-block;width:12px;height:10px;border-radius:2px;background:rgba(148,163,184,.22)}
+.pcil-up{font-style:normal;font-size:12px;color:#22c55e;line-height:1}.pcil-dn{font-style:normal;font-size:12px;color:#ef4444;line-height:1}
+.pcil-bm{display:none}.cmp-on .pcil-bm{display:inline-flex}.cmp-on .pcil-sma,.sma-off .pcil-sma{display:none}.pb-off .pcil-buy,.pb-off .pcil-sell{display:none}
+.sma-off .pcsma{display:none}.pb-off .pcpb{display:none}
+.pcp{position:relative;overflow-x:clip}.pcv-cmp{position:relative}
+.pcgrid{display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-template-rows:240px 22px;align-items:stretch}
+.pcarea{position:relative;grid-column:1;grid-row:1;min-width:0;height:100%}
+.pcarea>svg{display:block;width:100%;height:100%}.pcl{position:absolute;inset:0}
+.pcy{position:relative;grid-column:2;grid-row:1;border-left:1px solid rgba(148,163,184,.12);user-select:none}
+.pcy-cur{position:absolute;top:0;right:4px;font-size:12px;line-height:16px;font-weight:600;color:#94a3b8}
+.pcy-tk{position:absolute;right:4px;transform:translateY(-50%);font-size:12px;line-height:16px;color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pcy-last{position:absolute;right:2px;transform:translateY(-50%);z-index:2;padding:1px 5px;border-radius:4px;background:#2563eb;color:#fff;font-size:12px;line-height:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pcy-m,.pcg-m,.pcx-m{display:none}
+.pcx{position:relative;grid-column:1;grid-row:2;height:22px;user-select:none}
+.pcx-tk{position:absolute;top:4px;transform:translateX(-50%);font-size:12px;line-height:16px;color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pcx-first{transform:none}.pcx-last{transform:translateX(-100%)}
+.pccorner{grid-column:2;grid-row:2;border-left:1px solid rgba(148,163,184,.12)}
+.pcleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 4px;font-size:12px;line-height:16px;color:#cbd5e1}.pcsw{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.pcsw-tk{display:inline-block;width:14px;height:0;border-top:2px solid #58a6ff}.pcsw-bm{display:inline-block;width:14px;height:0;border-top:2px dashed #94a3b8}.pcro{color:#94a3b8;font-variant-numeric:tabular-nums}.pcnocmp{font-size:13px;margin:8px 0}
+.pcdot{position:absolute;z-index:3;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 1.5px #0d1117;pointer-events:none}
+.pcxh{position:absolute;top:0;bottom:0;width:1px;background:rgba(203,213,225,.45);pointer-events:none;z-index:2}
 .pcs{font-size:12px;margin:4px 0 0;line-height:16.5px;text-align:right}.pct{display:none}
-.pcbd{position:absolute;top:0;bottom:0;z-index:1;outline-offset:-2px}.pcmk{position:absolute;top:-16px;bottom:0;z-index:4;width:12px;margin-left:-6px;outline-offset:-2px;pointer-events:auto;cursor:default}
-.pcmk::before{content:"";position:absolute;left:6px;top:16px;bottom:0;border-left:1px solid #8b949e;pointer-events:none}
-.pcmk-first::before{border-left:2px solid #6cb6ff}.pcmk-first .pcml{color:#6cb6ff;font-weight:600}
-.pcmk-buy::before{border-left:2px dashed #4ade80}.pcmk-buy .pcml{color:#4ade80;font-weight:600}
-.pcmk-sell::before{border-left:2px dashed #f87171}.pcmk-sell .pcml{color:#f87171;font-weight:600}.pcml{position:absolute;top:0;left:9px;height:16px;font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap}.pcmk.r .pcml{left:auto;right:9px;text-align:right}.pcml[hidden]{display:none}
-.pcbd .tip,.pcmk .tip{display:none;position:absolute;top:32px;left:0;z-index:6;width:max-content;max-width:240px;white-space:pre-line;overflow-wrap:anywhere;box-sizing:border-box;font-size:13px;line-height:18px;color:#cbd5e1;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:6px 8px}.pcmk.r .tip{left:auto;right:0}
-.pcbd:hover .tip,.pcbd:focus .tip,.pcmk:hover .tip,.pcmk:focus .tip{display:block}
-@media(max-width:599px){.card.pc{padding:3px 10px;margin:0 0 12px}
+.pcbd{position:absolute;top:0;bottom:0;z-index:1;outline-offset:-2px}
+.pcpb{position:absolute;z-index:5;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#e6edf3}
+.pcpb-ico{display:block;width:12px;height:12px;flex:0 0 auto;pointer-events:none}
+.pcpb-cnt{position:absolute;left:calc(50% + 7px);top:50%;transform:translateY(-50%);font-size:12px;line-height:14px;font-weight:700;color:#e6edf3;text-shadow:0 1px 2px #0d1117;pointer-events:none;white-space:nowrap}
+.pcbd .tip,.pcpb .tip{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:8;width:max-content;max-width:240px;white-space:pre-line;overflow-wrap:anywhere;box-sizing:border-box;font-size:12px;line-height:17px;color:#e6edf3;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:6px 8px;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.pcpb .tip{max-width:260px}.pcpb.pcpb-low .tip{top:auto;bottom:calc(100% + 4px)}
+.pcpb-row{display:block}.pcpb-row+.pcpb-row{margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,.16)}
+.pcbd .tip{top:28px}.pcbd:hover .tip,.pcbd:focus .tip,.pcpb:hover .tip,.pcpb:focus .tip,.pcpb.is-open .tip{display:block}
+@media(max-width:599px){.card.pc{padding:4px 10px;margin:0 0 12px}
 .pch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;height:auto;gap:6px;margin-bottom:4px}.pct{display:block;font-size:14px;margin:0}
-.pcbs{margin:0;gap:4px}.pcb{min-height:44px;height:44px;min-width:44px;padding:0 10px;font-size:13px}.pccmp{min-height:44px;height:44px;padding:0 12px;font-size:13px}.pcp svg{height:150px}.pcs{font-size:12px;margin:4px 0 0;line-height:13.2px}}"""
+.pcbs{margin:0;gap:4px}.pcb{min-height:44px;height:44px;min-width:44px;padding:0 10px;font-size:13px}
+.pctogs{width:100%;gap:6px}.pctog,.pccmp{min-height:44px;height:44px;padding:0 12px;font-size:13px}
+.pcgrid{grid-template-columns:minmax(0,1fr) 50px;grid-template-rows:170px 22px}
+.pcy-d,.pcg-d,.pcx-d{display:none}.pcy-m,.pcg-m,.pcx-m{display:block}
+.pcpb{width:44px;height:44px;margin:-22px 0 0 -22px}
+.pcs{font-size:12px;margin:4px 0 0;line-height:13.2px}}"""
 
 
 def write_json(ticker, series, path, upd=None):

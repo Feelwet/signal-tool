@@ -185,8 +185,8 @@ def test_ticker_detail_3_tabs_spetalen_strip_and_historical_page():
     assert [t.strip() for t in tabs] == ["Oversikt", "Nøkkeltall", "Meldinger"]
     assert "Markedsverdi" in h and "Snitt dagsomsetning" in h and "Relativ utvikling" in h and "OSEBX" in h
     assert "Siden 1. opptak" in h and "Siden siste inn" in h
-    assert "1. opptak 05.11" in h
-    assert "Kjøp 10.11" in h
+    assert "pcpb-buy" in h
+    assert "Kjøpt 10.11" in h
     assert "Papirbok-historikk" in h
     assert FE.FOOTNOTE in h
 

@@ -126,7 +126,7 @@ def test_html_includes_toggle_and_compare_svg_off_by_default():
     # Markører beholdt i sammenligningsmodus
     cmp_panes = re.findall(r'<div class="pcv pcv-cmp" hidden>(.*?)</div></div></div>', h, re.S)
     assert cmp_panes
-    assert any("pcmk-first" in p and "pcdot" in p for p in cmp_panes)
+    assert any("pcdot" in p for p in cmp_panes)
 
     # Sjekk data-cmp payload er gyldig JSON med rebaserte tall
     m = re.search(r'data-cmp="([^"]+)"', h)
