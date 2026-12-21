@@ -1250,7 +1250,7 @@ def build(snap: dict) -> Path:
     _stxt = f"Sektordataene er ikke oppdatert siden {_sdt:%d.%m}." if _sdt else None
     (SITE / "sektorer.html").write_text(page("Sektorer", MOD_CSS + sec("Sektorer", SEC.index_html), 0, ssnap, stale_text=_stxt, stale_ref=_sref, stale_hours=SEC.FUND_STALE_DAYS * 24))
     for k, S in SEC.SECTORS.items():
-        (SITE / "tema" / f"{S['file']}.html").write_text(page(f"Sektor: {S['name']}", sec(f"Sektor: {S['name']}", SEC.sector_html, k), 1, ssnap, stale_text=_stxt, stale_ref=_sref, stale_hours=SEC.FUND_STALE_DAYS * 24))
+        (SITE / "tema" / f"{S['file']}.html").write_text(page(f"Sektor: {S['name']}", sec(f"Sektor: {S['name']}", lambda _k=k: SEC.sector_html(_k, _f, snap=snap, fe_map=_fe_map, ticker_pages=_pages)), 1, ssnap, stale_text=_stxt, stale_ref=_sref, stale_hours=SEC.FUND_STALE_DAYS * 24))
     (SITE / "metode.html").write_text(page("Metode", MET_CSS + fold_tables(sec("Metode", metode_page, snap)), 0, snap))
     (SITE / "kilder.html").write_text(L.redirect("metode.html", "Metode"))
     from . import om_page   # UxBot/AnalBot 02.11: «Om siden» (øverst i Mer-arket)
@@ -1274,7 +1274,8 @@ def build(snap: dict) -> Path:
     if C.LOG_PATH.exists():  # public forward log of every day's categories (also restores CI state if the cache is lost)
         (SITE / "historikk").mkdir(exist_ok=True)
         shutil.copy(C.LOG_PATH, SITE / "historikk" / "kategorier.csv")
-    (SITE / "nyheter.html").write_text(page("Nyheter", NP.html(snap), 0, snap))
+    _themes_tab = (L.EXP() + TT.block(themes, snap, score_badge=score_badge, source_html=UX2.csrc("GDELT", snap.get("gdelt_latest")), score_info_html=score_info("Om temascore")) + sec("Temakart", TM.cards_html))
+    (SITE / "nyheter.html").write_text(page("Nyheter", MOD_CSS + NP.html(snap, themes_html=_themes_tab, themes_count=len(themes)), 0, snap))
     NP.copy_json(SITE)
     try:
         from . import peter_brown_page as PBP
@@ -1565,15 +1566,76 @@ def makro_page(snap):
     ]
     infl = mac.get("inflation") or {}
     nb = (infl.get("rates") or {}).get("NO") or {}
-    hd = L.head("Makro", "Inflasjon, renter og fysisk oljemarked – faktiske tall og offisielle prognoser fra sentralbanker, eller fra IMF der sentralbanken ikke publiserer noen.", meta=_makro_meta(infl), kpis=
-                [(f'{len((infl.get("cards") or {}))}', "Land med inflasjon", "siste måned", "#inflasjon"),
-                 (("–" if nb.get("rate") is None else f'{nb["rate"]:.2f} %'.replace(".", ",")), "Norges Bank", "styringsrente", "#inflasjon"),
-                 (str(len((infl.get("forecasts") or {}))), "Offisielle prognoser", "sentralbanker", "#inflasjon")])
-    return (hd + MK(["Inflasjon HICP (Eurostat)", "Inflasjon Norge KPI (SSB)", "Inflasjon UK (ONS D7G7)", "Inflasjon USA KPI-U (FRED CPIAUCSL)", "Inflasjon Sverige KPIF (SCB)"]) + f'<div id="inflasjon">{INF.html_block(mac.get("inflation"), snap.get("calendar"))}</div>'
-            f'<div class="card"><h2 style="margin-top:0">Norges Bank{MK(["Norges Bank"])}</h2>{fxh}<ul class="ev">{press}</ul></div>'
+    nb_rate = "–" if nb.get("rate") is None else f'{nb["rate"]:.2f} %'.replace(".", ",")
+    nb_sub = f'Styringsrente · {E(nb.get("date") or "")}'.strip(" ·")
+    no_card = (infl.get("cards") or {}).get("NO") or []
+    no_last = no_card[-1] if isinstance(no_card, list) and no_card else None
+    no_val = no_last[1] if isinstance(no_last, (list, tuple)) and len(no_last) >= 2 else (no_card.get("value") if isinstance(no_card, dict) else None)
+    no_per = no_last[0] if isinstance(no_last, (list, tuple)) and len(no_last) >= 2 else (no_card.get("period") if isinstance(no_card, dict) else None)
+    no_inf = "–" if no_val is None else f'{float(no_val):.1f} %'.replace(".", ",")
+    no_inf_sub = f'SSB KPI · {no_per or "–"}'
+    eur_s = fx.get("EURNOK") or []
+    usd_s = fx.get("USDNOK") or []
+    fx_val = f'{float(eur_s[-1]):.3f}'.replace(".", ",") if eur_s else "–"
+    fx_sub = f'EURNOK · USDNOK {f"{float(usd_s[-1]):.3f}".replace(".", ",") if usd_s else "–"}'
+    cal = snap.get("calendar") or []
+    td = str(snap.get("date") or date.today())
+    fut_cal = [e for e in cal if str(e.get("date") or "") >= td]
+    cb_cal = [e for e in fut_cal if "sentral" in str(e.get("kind", "")).lower() or any(k in str(e.get("source", "")) for k in ("FOMC", "ECB", "Norges Bank", "Fed"))]
+    next_cb = cb_cal[0] if cb_cal else None
+    cb_val = f'{next_cb["date"][8:10]}.{next_cb["date"][5:7]} · {str(next_cb.get("source") or "Sentralbank")[:14]}' if next_cb and len(str(next_cb.get("date") or "")) >= 10 else "–"
+    cb_sub = str(next_cb.get("title") or "Ingen planlagt neste 45 d")[:48] if next_cb else "Ingen planlagt neste 45 d"
+    cal_rows = "".join(f'<tr><td>{E(e["date"])}</td><td>{E(e.get("time") or "")}</td><td>{E(e.get("kind",""))}</td><td>{E(e["source"])}</td><td>{E(e["title"])}</td></tr>' for e in cal)
+    cal_body = (L.stale_mark(rowsL, ["Fed FOMC calendar", "ECB meeting calendar", "Norges Bank meeting calendar", "Earnings calendar (yfinance)"])
+                + '<p class="mut">Tider i norsk tid der kilden oppgir tid. «(estimert)» = beregnet fra fast publiseringsrytme, ikke offisiell kalender. Sentralbankmøter vises 45 dager frem, øvrige 14–21 dager.</p>'
+                + CV.calendar_html(cal, f'<div class="card tw"><table><tr><th>Dato</th><th>Tid</th><th>Type</th><th>Kilde</th><th>Hendelse</th></tr>{cal_rows}</table></div>'))
+    mk_css = """<style>
+.mk-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.mk-top h1{margin:0;font-size:24px;line-height:1.2}
+.mk-tag{color:var(--mut);font-size:13px;margin:4px 0 0}
+.mk-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.mk-tab{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(15,21,36,.72);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mk-tab.active{background:rgba(108,182,255,.16);border-color:var(--acc);color:var(--acc);font-weight:600}
+.mk-tcnt{font-size:12px;padding:0 6px;border-radius:999px;background:rgba(148,163,184,.16);color:var(--ink)}
+.mk-panel{display:none}.mk-panel.active{display:block}
+.mk-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.mk-kpi{background:rgba(15,21,36,.72);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.mk-kpi-l{font-size:12px;color:var(--mut)}.mk-kpi-v{font-size:19px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}.mk-kpi-s{font-size:12px;color:var(--mut);line-height:1.35}
+@media(max-width:768px){.mk-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-tab{min-height:44px;min-width:44px}}
+</style>"""
+    mk_js = """<script>(()=>{
+function setMk(k){
+  document.querySelectorAll('.mk-tab').forEach(b=>{const on=b.getAttribute('data-mktab')===k;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on));});
+  document.querySelectorAll('.mk-panel').forEach(p=>p.classList.toggle('active',p.id==='mk-panel-'+k));
+}
+document.querySelectorAll('.mk-tab').forEach(b=>b.addEventListener('click',()=>setMk(b.getAttribute('data-mktab'))));
+if(location.hash==='#kalender') setMk('kalender');
+window.addEventListener('hashchange',()=>{if(location.hash==='#kalender') setMk('kalender'); else if(location.hash==='#makro') setMk('makro');});
+})()</script>"""
+    return (mk_css
+            + '<div class="mk-top"><div><h1>Makro &amp; kalender</h1>'
+            + '<p class="mk-tag">Inflasjon, styringsrenter og kommende makrodatoer · kildenes tall, ingen egne prognoser</p></div>'
+            + _makro_meta(infl) + '</div>'
+            + '<div class="mk-tabs" role="tablist" aria-label="Makro og kalender">'
+            + '<button type="button" class="mk-tab active" role="tab" aria-selected="true" data-mktab="makro">Makro</button>'
+            + f'<button type="button" class="mk-tab" role="tab" aria-selected="false" data-mktab="kalender">Kalender <span class="mk-tcnt">{len(fut_cal)}</span></button>'
+            + '</div>'
+            + '<div class="mk-panel active" id="mk-panel-makro">'
+            + '<section class="mk-kpis" aria-label="Nøkkeltall makro">'
+            + f'<div class="mk-kpi"><span class="mk-kpi-l">Norges Bank</span><span class="mk-kpi-v">{E(nb_rate)}</span><span class="mk-kpi-s">{nb_sub}</span></div>'
+            + f'<div class="mk-kpi"><span class="mk-kpi-l">Norge inflasjon</span><span class="mk-kpi-v">{E(no_inf)}</span><span class="mk-kpi-s">{E(no_inf_sub)}</span></div>'
+            + f'<div class="mk-kpi"><span class="mk-kpi-l">Valuta (Norges Bank)</span><span class="mk-kpi-v">{E(fx_val)}</span><span class="mk-kpi-s">{E(fx_sub)}</span></div>'
+            + f'<div class="mk-kpi"><span class="mk-kpi-l">Neste sentralbank</span><span class="mk-kpi-v">{E(cb_val)}</span><span class="mk-kpi-s">{E(cb_sub)}</span></div>'
+            + '</section>'
+            + MK(["Inflasjon HICP (Eurostat)", "Inflasjon Norge KPI (SSB)", "Inflasjon UK (ONS D7G7)", "Inflasjon USA KPI-U (FRED CPIAUCSL)", "Inflasjon Sverige KPIF (SCB)"])
+            + f'<div id="inflasjon">{INF.html_block(mac.get("inflation"), snap.get("calendar"))}</div>'
+            + f'<div class="card"><h2 style="margin-top:0">Norges Bank{MK(["Norges Bank"])}</h2>{fxh}<ul class="ev">{press}</ul></div>'
             + fold(T("Fysisk oljemarked (futures)", f"{len(oil)} mål") + MK(["Oil spreads & curves (yfinance futures)"]), futures, open_=False, hid="futures")
             + (fold(T("Nylig oppdatert hos Eurostat", f"{len(mac.get('eurostat_updates', []))} oppdateringer"), f'<ul class="ev">{eu}</ul>', open_=False, hid="eurostat") if eu else "")
-            + '<p class="mut">Flyttet til <a href="metode.html#eksperimentelt">Metode</a>: politikkvarsler, IMF, offisiell statistikk, DoD-kontrakter (eksperimentelt) og sundpassasjer, Taiwan-radar, oljelagre (testet, ingen effekt).</p>')
+            + '<p class="mut">Flyttet til <a href="metode.html#eksperimentelt">Metode</a>: politikkvarsler, IMF, offisiell statistikk, DoD-kontrakter (eksperimentelt) og sundpassasjer, Taiwan-radar, oljelagre (testet, ingen effekt).</p>'
+            + '</div>'
+            + f'<div class="mk-panel" id="mk-panel-kalender">{cal_body}</div>'
+            + mk_js)
 
 
 MOVED: dict = {}

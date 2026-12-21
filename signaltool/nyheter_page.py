@@ -123,10 +123,21 @@ body.pg-nyheter .ny-title{-webkit-line-clamp:1;max-height:20px;white-space:nowra
 .ny-fk-bg,.ny-fk-sheet{display:none!important}
 .ny-fkort{max-width:720px}
 }
+.nn-topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.nn-topbar h1{margin:0;font-size:24px;line-height:1.2}
+.nn-tagline{color:var(--mut);font-size:13px;margin:4px 0 0}
+.nn-date-pill{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(15,21,36,.72);color:var(--mut);font-size:12px;white-space:nowrap}
+.nn-main-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.nn-main-tab{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(15,21,36,.72);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.nn-main-tab.active{background:rgba(108,182,255,.16);border-color:var(--acc);color:var(--acc);font-weight:600}
+.nn-tcnt{font-size:12px;padding:0 6px;border-radius:999px;background:rgba(148,163,184,.16);color:var(--ink)}
+.nn-panel{display:none}.nn-panel.active{display:block}
+@media(max-width:768px){.nn-main-tab,.ny-tab,.ny-kbtn{min-height:44px;min-width:44px}}
+
 """
 
 
-def html(snap=None) -> str:
+def html(snap=None, *, themes_html: str = "", themes_count: int = 0) -> str:
     tabs = "".join(
         f'<button type="button" class="ny-tab{" on" if t=="Alt" else ""}" role="tab" data-tab="{E(t)}" aria-selected="{"true" if t=="Alt" else "false"}">{E(t)}</button>'
         for t in TABS
@@ -135,7 +146,15 @@ def html(snap=None) -> str:
     rawk, fbk = E(RAW_KORT), E(FALLBACK_KORT)
     return f"""
 <div class="ny" id="ny" data-raw="{raw}" data-fallback="{fb}" data-kort="{rawk}" data-kort-fallback="{fbk}">
-  <div class="ny-bar"><h1>Nyheter</h1><p class="ny-upd" id="ny-upd">Oppdatert --:--</p></div>
+  <div class="nn-topbar">
+    <div><h1>Nyheter &amp; temaer</h1><p class="nn-tagline">Markedsnyheter og geopolitisk omtale · omtale er ikke kurssignal</p></div>
+    <p class="ny-upd nn-date-pill" id="ny-upd">Oppdatert --:--</p>
+  </div>
+  <div class="nn-main-tabs" role="tablist" aria-label="Nyheter og temaer">
+    <button type="button" class="nn-main-tab active" role="tab" aria-selected="true" data-nntab="nyheter">Nyheter</button>
+    <button type="button" class="nn-main-tab" role="tab" aria-selected="false" data-nntab="temaer">Temaer{f' <span class="nn-tcnt">{themes_count}</span>' if themes_count else ''}</button>
+  </div>
+  <div class="nn-panel active" id="nn-panel-nyheter">
   <div class="ny-desk">
     <div class="ny-main">
       <div class="ny-tabs" role="tablist" aria-label="Seksjoner">{tabs}</div>
@@ -148,6 +167,8 @@ def html(snap=None) -> str:
     </div>
     <aside class="ny-kilder" id="ny-kilder" aria-label="Kilder"><h2>Kilder</h2><div id="ny-kilder-rows"></div></aside>
   </div>
+  </div>
+  <div class="nn-panel" id="nn-panel-temaer">{themes_html or '<div class="card"><p class="mut">Ingen temadata lastet. Se <a href="temaer.html">Temaer</a>.</p></div>'}</div>
 </div>
 <div class="ny-fk-bg" id="ny-fk-bg" hidden></div>
 <div class="ny-fk-sheet" id="ny-fk-sheet" role="dialog" aria-label="Hva betyr dette?" hidden>
@@ -426,6 +447,17 @@ def html(snap=None) -> str:
   if(fkSlukk) fkSlukk.addEventListener('click',()=>closeForklaring());
   if(fkBg) fkBg.addEventListener('click',()=>closeForklaring());
   document.addEventListener('keydown',e=>{{ if(e.key==='Escape'){{ setSheet(false); closeForklaring(); }} }});
+  function setNnTab(k){{
+    document.querySelectorAll('.nn-main-tab').forEach(b=>{{
+      const on=b.getAttribute('data-nntab')===k;
+      b.classList.toggle('active',on);
+      b.setAttribute('aria-selected',on?'true':'false');
+    }});
+    document.querySelectorAll('.nn-panel').forEach(p=>p.classList.toggle('active',p.id==='nn-panel-'+k));
+  }}
+  document.querySelectorAll('.nn-main-tab').forEach(b=>b.addEventListener('click',()=>setNnTab(b.getAttribute('data-nntab'))));
+  if(location.hash==='#temaer') setNnTab('temaer');
+  window.addEventListener('hashchange',()=>{{ if(location.hash==='#temaer') setNnTab('temaer'); else if(location.hash==='#nyheter') setNnTab('nyheter'); }});
 }})();
 </script>
 """
