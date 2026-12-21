@@ -728,19 +728,22 @@ def exits_30d(today: str, path: Path | None = None) -> list[dict]:
     return out
 
 
-def exits_html(rows: list[dict], today: str, pages: set | None = None) -> str:
+def exits_html(rows: list[dict], today: str, pages: set | None = None, fe_map: dict | None = None) -> str:
     import re as _re
 
     def tk(t):
         if pages is None or t in pages:
             return f'<a href="ticker/{E(_re.sub(r"[^A-Za-z0-9_-]", "_", t))}.html">{E(t)}</a>'
         return E(t)
+    from . import first_entry as FE
+    _fe = fe_map if fe_map is not None else FE.compute_all()
     body = "".join(f'<tr><td>{tk(r["ticker"])}</td><td>{E(r["arsak"])}</td><td>{_dm(r["dato"])}</td>'
+                   f'{FE.cell_html(_fe.get(r["ticker"]), mode="tickere")}'
                    f'<td class="go-k">{("venter til " + _dm(r["horisont_lukket"])) if r["venter"] else "–"}</td></tr>' for r in rows)
     return (f'<section class="go6"><h1>Gått ut siste 30 d</h1><p class="go6-n">Fra logs/list_exits.csv, {len(rows)} utganger til og med {_dm(today)}. '
             f'Kurs vises først når 20-dagershorisonten er lukket (20 handelsdager etter utgang).</p>'
-            '<div class="go6-tw"><table class="go6-t"><thead><tr><th>Ticker</th><th>Årsak</th><th>Dato</th><th>Kurs</th></tr></thead>'
-            f'<tbody>{body}</tbody></table></div></section>')
+            '<div class="go6-tw"><table class="go6-t"><thead><tr><th>Ticker</th><th>Årsak</th><th>Dato</th><th class="num">Siden 1. opptak</th><th>Kurs</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></div><p class="fe-note">{E(FE.FOOTNOTE)}</p></section>')
 
 
 EXITS_LINK = '<a class="chg-out" href="gatt-ut.html">Gått ut siste 30 d ›</a>'

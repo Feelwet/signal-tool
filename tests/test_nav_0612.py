@@ -119,7 +119,7 @@ def test_rad_cellerekkefolge_for_sortering():
     h = S.ticker_row(_e())
     cls = re.findall(r'<td(?: class="([^"]*)")?', h)
     assert cls[1].startswith("rk-c") and cls[2] == "pt-c" and cls[3].startswith("sg-c") and "since-c" in cls[6] and cls[8] == "mcol"
-    assert cls[9:] == ["n6-tk", "n6-fl", "n6-pn", "n6-l2"]
+    assert cls[9:] == ["n6-tk", "n6-fl", "n6-pn", "num n6-fe", "n6-l2"]
 
 
 def test_colhead_og_evidens_bak_i():
@@ -133,8 +133,8 @@ def test_colhead_og_evidens_bak_i():
 def test_sticky_css():
     assert re.search(r"\.tf-wrap\{position:sticky!important;top:0!important;[^}]*background:#111821", NAV6.CSS)
     assert "n6-stuck{box-shadow:0 1px 0 #3b4757}" in NAV6.CSS
-    assert 'grid-template-areas:"nm tk rk fl st" "l2 l2 l2 pt st"' in NAV6.CSS and "max-height:64px" in NAV6.CSS
-    assert 'grid-template-areas:"nm tk rk fl sg r5 r20 pn pt st"' in NAV6.CSS and "min-height:48px!important" in NAV6.CSS and "max-height:64px!important" in NAV6.CSS
+    assert 'grid-template-areas:"nm tk rk fl st" "l2 l2 l2 pt st"' in NAV6.CSS and "max-height:92px" in NAV6.CSS
+    assert 'grid-template-areas:"nm tk rk fl sg r5 r20 fe pn pt st"' in NAV6.CSS and "min-height:48px!important" in NAV6.CSS and "max-height:64px!important" in NAV6.CSS
 
 
 def test_filter_row_teller_utenfor_last_header():

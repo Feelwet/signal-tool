@@ -50,6 +50,9 @@ from . import flyt_page as FY
 from . import flyt_build as FB
 from . import posisjon as POS
 from . import nav0612 as NAV6
+from . import first_entry as FE
+from . import paperbook_history as PBH
+from . import ticker_detail as TD
 
 SITE = ROOT / "site"
 CSS_V = ["0"]  # innholds-hash av style.css, settes i build(); ?v= tvinger ny CSS etter hver endring
@@ -225,7 +228,7 @@ CAT_NOTE = ('<p class="catnote">ⓘ Kategoriene Kjøp-kandidat / Hold / Følg er
             'finansiell rådgivning, og <b>ikke bevist å slå markedet</b> (ingen kjøpssignal har pålitelig støtte i våre tester; «sterk kvartalsrapport» er eksperimentell med svak evidens – '
             'styrken er de røde flaggene som hjelper deg å unngå svake aksjer). '
             '<a href="{pre}metode.html#kategorier">Reglene</a> · <a href="{pre}tickere.html#treffsikkerhet">Treffsikkerhet</a></p>')
-TICKER_HEAD = "<tr><th>Ticker</th><th class=\"sortable rk-h\" title=\"Sorter etter risiko\">Risiko<span class=\"rkp-m\"> · Poeng <button type=\"button\" class=\"ri ri-c sc-i\" aria-expanded=\"false\" aria-label=\"Om poengsummen\">ⓘ<span class=\"tip\">Rangering, ikke testet</span></button></span></th><th class=\"pt-h\">Poeng <button type=\"button\" class=\"ri ri-c sc-i\" aria-expanded=\"false\" aria-label=\"Om poengsummen\">ⓘ<span class=\"tip\">Rangering, ikke testet</span></button></th><th>Signaler</th><th>5d</th><th>20d</th><th class=\"sortable since-h\" title=\"Sorter etter dato\">Dato registrert</th><th class=\"sortable ret-h\" title=\"Sorter etter avkastning\">Avkastning <span class=\"ri\" tabindex=\"0\" aria-expanded=\"false\" aria-label=\"Om avkastning\">ⓘ<span class=\"tip\">" + SN.NOTE + " <a href=\"metode.html#laering\">Slik bruker vi dette tallet ›</a></span></span></th><th><span class=\"sr\">★ Mine</span></th></tr>"
+TICKER_HEAD = "<tr><th>Ticker</th><th class=\"sortable rk-h\" title=\"Sorter etter risiko\">Risiko<span class=\"rkp-m\"> · Poeng <button type=\"button\" class=\"ri ri-c sc-i\" aria-expanded=\"false\" aria-label=\"Om poengsummen\">ⓘ<span class=\"tip\">Rangering, ikke testet</span></button></span></th><th class=\"pt-h\">Poeng <button type=\"button\" class=\"ri ri-c sc-i\" aria-expanded=\"false\" aria-label=\"Om poengsummen\">ⓘ<span class=\"tip\">Rangering, ikke testet</span></button></th><th>Signaler</th><th>5d</th><th>20d</th><th class=\"sortable since-h\" title=\"Sorter etter dato\">Dato registrert</th><th class=\"sortable ret-h\" title=\"Sorter etter avkastning\">Avkastning <span class=\"ri\" tabindex=\"0\" aria-expanded=\"false\" aria-label=\"Om avkastning\">ⓘ<span class=\"tip\">" + SN.NOTE + " <a href=\"metode.html#laering\">Slik bruker vi dette tallet ›</a></span></span></th><th><span class=\"sr\">★ Mine</span></th><th class=\"sortable fe-h\">Siden 1. opptak</th></tr>"
 
 
 def cat_badge(cat):
@@ -778,14 +781,41 @@ def ticker_row(e, pre=""):
     _rk_td = (f'<td class="rk-c" data-v="{RK.ORDER.get(_lv, "")}">{RK.chip(_rk, small=True, bare=True, ticker=e["ticker"])}</td>' if _lv in RK.ORDER
               else '<td class="rk-c" data-v=""></td>')
     _fl = TL.chip(e.get("_flag")) + TL.nokurs(e) + RF.chips(e)
-    return (f'<tr class="rowlink" data-href="{E(href)}" data-cat="{E(_lv or "")}" data-t="{E(e["ticker"])}" data-sektor="{E(TL.sektor_slug(e))}" data-bors="{E(TL.bors_slug(e.get("ticker") or ""))}" data-risk="{"1" if _lv else "0"}" data-flag="{"1" if e.get("_flag") else "0"}" data-ny="{"1" if (e.get("_ret") or {}).get("new") else "0"}"{' data-unr="1"' if e.get("unranked") else ""}>'
+    _fe = e.get("_fe")
+    _fe_v = f'{_fe["ret"]:.6f}' if (_fe and _fe.get("ret") is not None) else ""
+    _fe_r = int((_fe or {}).get("rounds") or 1)
+    return (f'<tr class="rowlink" data-href="{E(href)}" data-cat="{E(_lv or "")}" data-t="{E(e["ticker"])}" data-sektor="{E(TL.sektor_slug(e))}" data-bors="{E(TL.bors_slug(e.get("ticker") or ""))}" data-risk="{"1" if _lv else "0"}" data-flag="{"1" if e.get("_flag") else "0"}" data-ny="{"1" if (e.get("_ret") or {}).get("new") else "0"}" data-onlist="1" data-rounds="{_fe_r}" data-fe="{E(_fe_v)}"{' data-unr="1"' if e.get("unranked") else ""}>'
             f'<td class="n6-nm"><a class="row-a" href="{E(href)}">{lab}</a><span class="tn"><span class="nm" title="{lab}">{lab}</span></span></td>'
             f'{_rk_td}<td class="pt-c">{ptc}</td><td class="sg-c"{_dm(pts)}>{_main}</td>'
             f'{"<td class=\"n6-5\">–</td><td class=\"n6-20\">–</td>" if unr else _tint6(st.get("ret_5d"), "n6-5") + _tint6(st.get("ret_20d"), "n6-20")}'
             f'{SN.cell(e.get("_since"), _cur(e))}{"<td class=\"ret-c\">–</td>" if unr else SN.ret_cell(e.get("_ret"), e.get("_since"))}<td class="mcol">{MINE.star(e["ticker"])}</td>'
             f'<td class="n6-tk">{_tk}</td><td class="n6-fl">{_fl}</td>'
             f'<td class="n6-pn"{(" title=" + chr(34) + str(_rest) + " signal" + ("er" if _rest > 1 else "") + " til" + chr(34)) if _rest > 0 else ""}>{("+" + str(_rest)) if _rest > 0 else ""}</td>'
-            f'{NAV6.line2({} if unr else st, None if unr else e.get("_since"), SN.pct)}</tr>')
+            f'{FE.cell_html(_fe, mode="tickere")}'
+            f'{NAV6.line2({} if unr else st, None if unr else e.get("_since"), SN.pct, fe=_fe)}</tr>')
+
+
+def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "") -> str:
+    """Rad for utgått ticker fra logs/categories.csv (vises under statusbryter 'Ute nå' / 'Alle')."""
+    nm = NM.name(t) or t
+    lab = E(nm)
+    tk = "" if nm == t else E(t)
+    href = f"{pre}ticker/{slug(t)}.html" if has_page else ""
+    link_a = f'<a class="row-a" href="{E(href)}">{lab}</a>' if href else ""
+    fe_v = f'{fe["ret"]:.6f}' if fe.get("ret") is not None else ""
+    rounds = int(fe.get("rounds") or 1)
+    return (
+        f'<tr class="rowlink fe-exited" data-href="{E(href)}" data-cat="" data-t="{E(t)}" '
+        f'data-sektor="ukjent-sektor" data-bors="{E(TL.bors_slug(t))}" data-risk="0" data-flag="0" '
+        f'data-ny="0" data-onlist="0" data-rounds="{rounds}" data-fe="{E(fe_v)}" hidden>'
+        f'<td class="n6-nm">{link_a}<span class="tn"><span class="nm" title="{lab}">{lab}</span></span></td>'
+        f'<td class="rk-c" data-v=""><span class="mut">Ute</span></td><td class="pt-c"><span class="mut">–</span></td>'
+        f'<td class="sg-c"><span class="mut">1. opptak {E(FE._dm(fe.get("first_date")))} ({E(fe.get("first_category") or "–")})</span></td>'
+        f'<td class="n6-5">–</td><td class="n6-20">–</td><td class="since-c">–</td><td class="ret-c">–</td>'
+        f'<td class="mcol"></td><td class="n6-tk">{tk}</td><td class="n6-fl"></td><td class="n6-pn"></td>'
+        f'{FE.cell_html(fe, mode="tickere")}'
+        f'{NAV6.line2({}, None, SN.pct, fe=fe)}</tr>'
+    )
 
 
 def _tint6(x, cls: str) -> str:
@@ -1023,6 +1053,7 @@ def full_css() -> str:
                                    ".xscroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.vis-alle{margin:6px 0 10px}.vis-alle summary{cursor:pointer;color:var(--acc);min-height:32px}\n"
                                    "@media(max-width:699px){main,.card{min-width:0;max-width:100%}.card{overflow-wrap:anywhere}pre{white-space:pre-wrap}svg{max-width:100%}}\n")
     css += PWA.CSS + UX2.CSS + TB.CSS + FY.LINK_CSS + TR.CSS + US.CSS + CHG.CSS + U390.CSS + TT.CSS + NP.PAGE_CSS + TL.CSS + MIN12.CSS + NAV6.CSS + G6.CSS   # U390 sist av mobilradene (≤ 599 px); TT etter; Nyheter; Tickere-filter sist så spesifikasjonen vinner over ux2
+    css += FE.CSS + PBH.CSS + TD.CSS
     css += SPACE_BG   # stjernebakgrunn (UxBot SPACE-MOCK) helt sist, etter alle andre regler
     return css
 
@@ -1042,6 +1073,33 @@ def build(snap: dict) -> Path:
     sec = lambda name, fn, *a: Q.section(name, fn, *a, snap=snap)
     (SITE / ".nojekyll").write_text("")
     themes, tickers = snap["themes"], snap["tickers"]
+    from .theme_maps import log_rows as _tema_rows
+    _active_set = {e["ticker"] for e in tickers}
+    tema = [r for r in _tema_rows(snap) if r["ticker"] not in _active_set]
+    _tema_set = {r["ticker"] for r in tema}
+    # Del 2: hent papirbok-historikk og alle historisk handlede tickere (0 stk 404 på portefolje.html)
+    _open_pct_by_book: dict = {}
+    try:
+        from . import portfolio_pos as _PP_PRE
+        _pfd_pre = G6.portfolio_data()
+        _ppd_pre = _PP_PRE.build_data(_pfd_pre)
+        for _bk, _bd in (_ppd_pre.get("books") or {}).items():
+            _open_pct_by_book[_bk] = {p["ticker"]: p.get("pct") for p in (_bd.get("positions") or [])}
+    except Exception:
+        pass
+    _pb_map = PBH.load_all(open_pct_by_book=_open_pct_by_book)
+    hist_tickers = sorted(PBH.all_traded_tickers() - _active_set - _tema_set)
+    pxs = PC.download([e["ticker"] for e in tickers] + [r["ticker"] for r in tema] + hist_tickers)
+    _idx_cl = _index_closes()
+    POS.reset(); POS.register_sources(pxs, _idx_cl)   # Posisjon-kortet bruker seriene som allerede er lastet ned
+    _fe_map = FE.compute_all(pxs=pxs, snap=snap, now=_gen_time(snap))
+    snap["_fe"] = _fe_map
+    snap["_idx_cl"] = _idx_cl
+    for e in tickers:
+        e["_fe"] = _fe_map.get(e["ticker"])
+        e["_pb_trades"] = _pb_map.get(e["ticker"])
+        e["_idx_cl"] = _idx_cl
+    _all_page_tickers = _active_set | _tema_set | set(hist_tickers)
 
     _miss = NM.missing([e["ticker"] for e in tickers], {e["ticker"]: e.get("name") for e in tickers})
     if _miss:   # UxBot/GSbot 29.10: navn mangler i data -> logg (vises bare som ticker), oppdater med python3 -m signaltool.names
@@ -1096,20 +1154,18 @@ def build(snap: dict) -> Path:
     listed = TL.listed_tickers(snap)   # AnalBot 20:53: samme sett som Oversikt (ranked_candidates)
     _tk_page = (page("Tickere", fold_tables(f'<h1>Tickere</h1>{TL.tickere_intro(snap)}' + (f'<p class="frz-line">{E(frz_text(snap["frozen_from"]))}</p>' if snap.get("frozen_from") else "")
                                             + TL.filter_row(snap, colhead=NAV6.colhead(ES.legend(dnb=True), ES.RISK_TIP, "Rangering, ikke testet")) + TL.flag_block(snap) + '<div id="tf-table">' + RK.status() + TL.empties() + '<div class="card">' + ES.legend(dnb=True).replace('class="evleg"', 'class="evleg evleg-pc"', 1) + '<div class="tw"><table class="n6t">' + TICKER_HEAD.replace('<tr>', '<tr class="n6-th">', 1) + ''
-                                            + "".join(ticker_row(e) for e in listed if not e.get("unranked")) + "</table></div>"
+                                            + "".join(ticker_row(e) for e in listed if not e.get("unranked")) + "</tbody>"
+                                            + '<tbody id="tf-exited" hidden>' + "".join(exited_ticker_row(t, fe, has_page=(t in _all_page_tickers)) for t, fe in sorted(_fe_map.items()) if not fe.get("on_list") and t not in {e["ticker"] for e in listed}) + "</tbody></table></div>"
                                             # UxBot 25.10: overskrift + (i)-tekst utenfor scrollboksen, full bredde, bryter linjer
                                             + ('<div class="ur-head"><b>Ikke rangert</b> <span class="mut">· for lite data (under 4/7 grunnfelt)</span>' + UR_I + "</div>"
                                                + '<div class="tw"><table class="ur-tab n6t">' + "".join(ticker_row(e) for e in listed if e.get("unranked")) + "</table></div>" + UR_SYNC if any(e.get("unranked") for e in listed) else "")
-                                            + RET_NOTE + "</div></div>"
+                                            + f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>' + RET_NOTE + "</div></div>"
                                             + '<div id="treffsikkerhet"></div>'
                                             + (f'<div class="card tw"><h2 style="margin-top:0">Innsidekjøp i USA (SEC Form 4, 7 dager)</h2><table><tr><th>Ticker</th><th>Selskap</th><th>Innsidere</th><th>Verdi</th><th>Roller</th></tr>{ins}</table></div>' if ins else "")
                                             + (f'<div class="card"><h2 style="margin-top:0">🚩 Forsinkede regnskap (NT 10-K/10-Q, 7 dager)</h2><p class="mut">Klassisk varselsignal (regnskapsproblemer). Ikke automatisk negativt, men verdt å sjekke før kjøp.</p><ul class="ev">{lf}</ul></div>' if lf else ""), 1000, "Vis flere") + TL.JS + SN.JS + RK.JS + NAV6.STICKY_JS, 0, snap))
     (SITE / "tickere.html").write_text(drop_empty_ret(_tk_page, tickers))
     tmap = {t["key"]: t for t in themes}
-    from .theme_maps import log_rows as _tema_rows
-    tema = [r for r in _tema_rows(snap) if r["ticker"] not in {e["ticker"] for e in tickers}]
-    pxs = PC.download([e["ticker"] for e in tickers] + [r["ticker"] for r in tema])
-    POS.reset(); POS.register_sources(pxs, _index_closes())   # Posisjon-kortet bruker seriene som allerede er lastet ned
+    # pxs, tema, hist_tickers og _fe_map er allerede lastet over
     for e in tickers:
         e["_px"], e["_px_date"] = pxs.get(e["ticker"]), PC._CACHE.get("date")
         if e["_px"]:
@@ -1126,10 +1182,23 @@ def build(snap: dict) -> Path:
             PC.write_json(t, e["_px"], SITE / "data" / "kurs" / f"{slug(t)}.json", e["_px_date"])
         e["_nk"] = NK.compute(e)
         NK.write_json(e["_nk"], SITE / "data" / "nokkeltall" / f"{slug(t)}.json")
+        e["_fe"] = _fe_map.get(t)
+        e["_pb_trades"] = _pb_map.get(t)
+        e["_idx_cl"] = _idx_cl
         (SITE / "ticker" / f"{slug(t)}.html").write_text(page(t, sec(t, tema_ticker_page, e), 1, snap))
+    # Historisk handlede/solgte tickere fra papirbøkene (AnalBot/UxBot 21.12: 0 stk 404 på portefolje.html)
+    for t in hist_tickers:
+        e = {"ticker": t, "name": NM.name(t), "_since": (snap.get("_sin") or {}).get(t),
+             "_px": pxs.get(t), "_px_date": PC._CACHE.get("date"), "_fe": _fe_map.get(t),
+             "_pb_trades": _pb_map.get(t), "_idx_cl": _idx_cl, "stats": {}}
+        if e["_px"]:
+            PC.write_json(t, e["_px"], SITE / "data" / "kurs" / f"{slug(t)}.json", e["_px_date"])
+        e["_nk"] = NK.compute(e)
+        NK.write_json(e["_nk"], SITE / "data" / "nokkeltall" / f"{slug(t)}.json")
+        (SITE / "ticker" / f"{slug(t)}.html").write_text(page(t, sec(t, historical_ticker_page, e), 1, snap))
 
-    _pages = {e["ticker"] for e in tickers} | {r["ticker"] for r in tema}
-    (SITE / "gatt-ut.html").write_text(page("Gått ut siste 30 d", G6.exits_html(G6.exits_30d(str(snap["date"])), str(snap["date"]), _pages), 0, snap))   # UxBot 06.12 (D)
+    _pages = _all_page_tickers
+    (SITE / "gatt-ut.html").write_text(page("Gått ut siste 30 d", G6.exits_html(G6.exits_30d(str(snap["date"])), str(snap["date"]), _pages, fe_map=_fe_map), 0, snap))   # UxBot 06.12 (D) + Del 2 Siden 1. opptak
     (SITE / "makro.html").write_text(page("Makro", MOD_CSS + fold_tables(sec("Makro", makro_page, snap)), 0, snap))
     (SITE / "kalender.html").write_text(page("Kalender", sec("Kalender", kalender_page, snap), 0, snap))
     FB.maybe_convert()
@@ -1222,20 +1291,83 @@ def theme_page(t, catmap=None, snap=None):
 {('<h3>Reddit</h3><ul class="ev">' + red + '</ul>') if red else ''}{('<h3>Siste 8-K som nevner temaet</h3><ul class="ev">' + ek + '</ul>') if ek else ''}</div>"""
 
 
+def _fe_for_entry(e: dict) -> dict | None:
+    if "_fe" in e:
+        return e.get("_fe")
+    try:
+        return FE.compute_all(pxs={e["ticker"]: e.get("_px")} if e.get("_px") else None).get(e["ticker"])
+    except Exception:
+        return None
+
+
+def _pb_for_entry(e: dict) -> list[dict]:
+    if "_pb_trades" in e:
+        return e.get("_pb_trades") or []
+    try:
+        return PBH.load_all().get(e["ticker"]) or []
+    except Exception:
+        return []
+
+
 def tema_ticker_page(e):
     """Side for temakart-ticker (fremoverlogg-kategori «tema»): ikke kandidat, ingen Kjøp/Hold/Følg-vurdering."""
     s = e.get("_since")
-    line = '<p class="since mut"><span class="cat">Tema</span></p>'   # UxBot 14.12: bare brikken; Posisjon-kortet er eneste kilde for innkurs/%
+    line = '<p class="since mut"><span class="cat">Tema</span></p>'
     _per = CHG.ticker_periods(e["ticker"])
-    return (f"""{TKP_CSS}{NM.header(e['ticker'], None, star=MINE.star(e['ticker']))}
-{FY.jump(e['ticker'], pre='../')}
-{KJ.jump_html(e['ticker'])}
-{line}
-{POS.row_html(e["ticker"], e.get("_px"), _per, _cur(e))}
-{PC.html(e["ticker"], e.get("_px"), SN.dot_date(s), e.get("_px_date"), _per)}
-{KJ.section_html(e['ticker'])}
-{NK.html(e["_nk"])}
-<div class="card"><p class="mut" style="margin:0">Med i et temakart, ikke på kandidatlista. Ingen kategori (Kjøp/Hold/Følg) i dag. Se <a href="../temaer.html">temaene</a>.</p></div>""")
+    _fe = _fe_for_entry(e)
+    _pb = _pb_for_entry(e)
+    _cur_s = _cur(e)
+    _top = (
+        f'{TKP_CSS}{NM.header(e["ticker"], None, star=MINE.star(e["ticker"]))}'
+        f'{FY.jump(e["ticker"], pre="../")}'
+        f'{KJ.jump_html(e["ticker"])}'
+        f'{line}'
+        f'{TD.above_fold_strip(e, _cur_s, e.get("_idx_cl"))}'
+    )
+    _chdr = TD.chart_header_html(e["ticker"], _fe, e.get("_px"), _per, _cur_s, s, None)
+    _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
+    _chart = (PC.html(e["ticker"], e.get("_px"), SN.dot_date(s), e.get("_px_date"), _per,
+                      first_entry_date=(_fe or {}).get("first_price_date") or (_fe or {}).get("first_date"),
+                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note)
+              or TD.missing_chart_html(_chdr, _note))
+    ov_tab = (
+        f'{_chart}'
+        f'{PBH.box_html(_pb)}'
+        f'{POS.row_html(e["ticker"], e.get("_px"), _per, _cur_s)}'
+        f'{KJ.section_html(e["ticker"])}'
+        '<div class="card"><p class="mut" style="margin:0">Med i et temakart, ikke på kandidatlista. Ingen kategori (Kjøp/Hold/Følg) i dag. Se <a href="../temaer.html">temaene</a>.</p></div>'
+    )
+    nk_tab = NK.html(e["_nk"]) if e.get("_nk") else '<div class="card"><p class="mut" style="margin:0">Ingen nøkkeltall tilgjengelig.</p></div>'
+    ml_tab = '<div class="card"><p class="mut" style="margin:0">Ingen selskapsmeldinger logget for denne temakart-tickeren.</p></div>'
+    return f'{_top}{TD.tabs_wrap(ov_tab, nk_tab, ml_tab, n_meld=0)}'
+
+
+def historical_ticker_page(e):
+    """Side for historisk handlet/solgt ticker fra papirporteføljene (AnalBot krav #2: tydelig historisk merking, ingen falsk i-dag-status)."""
+    t = e["ticker"]
+    _per = CHG.ticker_periods(t)
+    _fe = _fe_for_entry(e)
+    _pb = _pb_for_entry(e)
+    _cur_s = _cur(e)
+    _chdr = TD.chart_header_html(t, _fe, e.get("_px"), _per, _cur_s, e.get("_since"), None)
+    _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
+    _chart = (PC.html(t, e.get("_px"), None, e.get("_px_date"), _per,
+                      first_entry_date=(_fe or {}).get("first_price_date") or (_fe or {}).get("first_date"),
+                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note)
+              or TD.missing_chart_html(_chdr, _note))
+    ov_tab = (
+        f'{_chart}'
+        f'{PBH.box_html(_pb)}'
+        f'{POS.row_html(t, e.get("_px"), _per, _cur_s)}'
+    )
+    nk_tab = (NK.html(e["_nk"]) if e.get("_nk") else "") or '<div class="card"><p class="mut" style="margin:0">Nøkkeltall mangler for denne historiske tickeren.</p></div>'
+    ml_tab = '<div class="card"><p class="mut" style="margin:0">Ingen aktive meldinger i dagens kjøring (historisk handel). Se <a href="../portefolje.html">Signal-boka</a> for full handelslogg.</p></div>'
+    return (
+        f'{TKP_CSS}{NM.header(t, e.get("name"), star=MINE.star(t))}'
+        f'{TD.historical_banner_html(t)}'
+        f'{TD.above_fold_strip(e, _cur_s, e.get("_idx_cl"))}'
+        f'{TD.tabs_wrap(ov_tab, nk_tab, ml_tab, n_meld=0)}'
+    )
 
 
 def ticker_page(e, tmap):
@@ -1250,29 +1382,51 @@ def ticker_page(e, tmap):
     evs_risk = (f'<span class="evs-unit">{ES.for_key("risk", short=True)}</span>'
                 if RK.shown_level(_rk, e["ticker"]) is not None else "")
     _per = CHG.ticker_periods(e["ticker"])
-    return f"""{TKP_CSS}{NM.header(e['ticker'], e.get('name'), star=MINE.star(e['ticker']), after=DC.low_chip(e) if e.get("unranked") else score_badge(e['score'], 4, 2, muted=True) + score_info())}
-{FY.jump(e['ticker'], pre='../')}
-<p class="n6-tkdata">{DC.chip(e)}</p>
-{KJ.jump_html(e['ticker'])}
-{SN.line_rk(None, SC.chip(e) + RK.chip(e.get("_risk"), ticker=e["ticker"]) + RK.date_after(e.get("_risk"), e["ticker"]) + RK.info_btn() + evs_risk, None).replace('class="since mut rk-line"', 'class="since mut rk-line has-sec"', 1)}{RK.tip()}{SS.fb_line(e)}{RF.line(e)}
-{POS.row_html(e["ticker"], e.get("_px"), _per, _cur(e))}
-{X.pead_exp_html(e)}
-{PC.html(e["ticker"], e.get("_px"), SN.dot_date(e.get("_since"), e.get("_ret")), e.get("_px_date"), _per)}
-<div class="src-grey">{RK.src(e.get("_risk"), ticker=e["ticker"])}{SC.SRC}{e.get("_srcline") or ""}{RK.status()}</div>
-{KJ.section_html(e['ticker'])}
-{NK.html(e["_nk"])}
-{AN.line_html(e.get("_analyst"), st.get("close"))}
-{X.thesis_html(e, tmap)}
-{X.flags_html(e)}
-{TM.ticker_html(e)}
-{X.base_rate_html(e)}
-<div class="card"><h2 class="kt-h" style="margin-top:0">{E(kt_title(st))}</h2><p>{th}</p><table class="kt"><tr><th>Kurs</th><th>1d{kd("ret")}</th><th>5d{kd("ret")}</th><th>20d{kd("ret")}</th><th>5d-z{kd("z")}</th><th>Volum 5d vs normalt{kd("vol")}</th><th>Sist handlet</th></tr>
-<tr><td data-k="close" data-d="2">{num_no(st.get('close'))}</td><td data-k="ret_1d" data-d="1" data-p="1">{pct_no(st.get('ret_1d'))}</td><td data-k="ret_5d" data-d="1" data-p="1">{pct_no(st.get('ret_5d'))}</td><td data-k="ret_20d" data-d="1" data-p="1">{pct_no(st.get('ret_20d'))}</td><td data-k="ret5_z" data-d="1">{num_no(st.get('ret5_z'),1)}</td><td data-k="vol_ratio_5d" data-d="1">{num_no(st.get('vol_ratio_5d'),1)}{"x" if st.get('vol_ratio_5d') is not None else ""}</td><td>{E(st.get('last_date'))}</td></tr></table>
-<p class="mut"><a href="https://finance.yahoo.com/quote/{E(e['ticker'])}">Yahoo Finance</a></p></div>
-{DC.card(e)}
-<div class="card"><h2 style="margin-top:0">Signaler og bevis</h2>{ES.legend()}<table><tr><th>Signal</th><th>Evidens</th><th>Poeng</th></tr>{tt_row(e)}{pts}</table><ul class="ev">{ev}{flags}</ul></div>
-<div class="card"><h3>Hvorfor dette kan bety noe</h3><p>{E(e['why'])}</p>{CG.html(e.get("_congress") or [])}<h3>Hva kan gå galt</h3><p>{E(e['risks'])}</p></div>{RK.JS}"""
+    _fe = _fe_for_entry(e)
+    _pb = _pb_for_entry(e)
+    _cur_s = _cur(e)
+    _top = (
+        f'{TKP_CSS}{NM.header(e["ticker"], e.get("name"), star=MINE.star(e["ticker"]), after=DC.low_chip(e) if e.get("unranked") else score_badge(e["score"], 4, 2, muted=True) + score_info())}'
+        f'{FY.jump(e["ticker"], pre="../")}'
+        f'<p class="n6-tkdata">{DC.chip(e)}</p>'
+        f'{KJ.jump_html(e["ticker"])}'
+        f'{SN.line_rk(None, SC.chip(e) + RK.chip(e.get("_risk"), ticker=e["ticker"]) + RK.date_after(e.get("_risk"), e["ticker"]) + RK.info_btn() + evs_risk, None).replace("class=\"since mut rk-line\"", "class=\"since mut rk-line has-sec\"", 1)}{RK.tip()}{SS.fb_line(e)}{RF.line(e)}'
+        f'{TD.above_fold_strip(e, _cur_s, e.get("_idx_cl"))}'
+    )
+    _chdr = TD.chart_header_html(e["ticker"], _fe, e.get("_px"), _per, _cur_s, e.get("_since"), e.get("_ret"))
+    _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
+    _chart = (PC.html(e["ticker"], e.get("_px"), SN.dot_date(e.get("_since"), e.get("_ret")), e.get("_px_date"), _per,
+                      first_entry_date=(_fe or {}).get("first_price_date") or (_fe or {}).get("first_date"),
+                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note)
+              or TD.missing_chart_html(_chdr, _note))
+    _n_meld = len(e.get("evidence") or []) + len(e.get("flags") or [])
 
+    ov_tab = (
+        f'{_chart}'
+        f'{PBH.box_html(_pb)}'
+        f'{POS.row_html(e["ticker"], e.get("_px"), _per, _cur_s)}'
+        f'{X.pead_exp_html(e)}'
+        f'<div class="src-grey">{RK.src(e.get("_risk"), ticker=e["ticker"])}{SC.SRC}{e.get("_srcline") or ""}{RK.status()}</div>'
+        f'{KJ.section_html(e["ticker"])}'
+        f'{X.thesis_html(e, tmap)}'
+        f'<div class="card"><h2 style="margin-top:0">Signaler og bevis</h2>{ES.legend()}<table><tr><th>Signal</th><th>Evidens</th><th>Poeng</th></tr>{tt_row(e)}{pts}</table></div>'
+        f'<div class="card"><h3>Hvorfor dette kan bety noe</h3><p>{E(e["why"])}</p><h3>Hva kan gå galt</h3><p>{E(e["risks"])}</p></div>'
+    )
+    nk_tab = (
+        f'{NK.html(e["_nk"])}'
+        f'{AN.line_html(e.get("_analyst"), st.get("close"))}'
+        f'<div class="card"><h2 class="kt-h" style="margin-top:0">{E(kt_title(st))}</h2><p>{th}</p><table class="kt"><tr><th>Kurs</th><th>1d{kd("ret")}</th><th>5d{kd("ret")}</th><th>20d{kd("ret")}</th><th>5d-z{kd("z")}</th><th>Volum 5d vs normalt{kd("vol")}</th><th>Sist handlet</th></tr>'
+        f'<tr><td data-k="close" data-d="2">{num_no(st.get("close"))}</td><td data-k="ret_1d" data-d="1" data-p="1">{pct_no(st.get("ret_1d"))}</td><td data-k="ret_5d" data-d="1" data-p="1">{pct_no(st.get("ret_5d"))}</td><td data-k="ret_20d" data-d="1" data-p="1">{pct_no(st.get("ret_20d"))}</td><td data-k="ret5_z" data-d="1">{num_no(st.get("ret5_z"),1)}</td><td data-k="vol_ratio_5d" data-d="1">{num_no(st.get("vol_ratio_5d"),1)}{"x" if st.get("vol_ratio_5d") is not None else ""}</td><td>{E(st.get("last_date"))}</td></tr></table>'
+        f'<p class="mut"><a href="https://finance.yahoo.com/quote/{E(e["ticker"])}">Yahoo Finance</a></p></div>'
+        f'{DC.card(e)}'
+    )
+    ml_tab = (
+        f'{X.flags_html(e)}'
+        f'<div class="card"><h2 style="margin-top:0">Meldinger og kilder</h2><ul class="ev">{ev}{flags}</ul>{CG.html(e.get("_congress") or [])}</div>'
+        f'{TM.ticker_html(e)}'
+        f'{X.base_rate_html(e)}'
+    )
+    return f'{_top}{TD.tabs_wrap(ov_tab, nk_tab, ml_tab, n_meld=_n_meld)}{RK.JS}'
 
 
 def fold_tables(h: str, keep: int = 12, label: str = "Vis alle") -> str:

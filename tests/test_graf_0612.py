@@ -158,7 +158,7 @@ def test_gatt_ut_30d_og_venter_til(tmp_path):
     assert G.add_bdays(date(2026, 12, 4), 20, "X.OL") == date(2027, 1, 7)  # Oslo: 24., 25., 31.12 og 1.1 stengt
     h = G.exits_html(rows, "2026-12-06", {"A.OL"})
     assert "venter til 09.12" in h and '<a href="ticker/A_OL.html">A.OL</a>' in h and ">B<" in h
-    assert "<th>Ticker</th><th>Årsak</th><th>Dato</th><th>Kurs</th>" in h
+    assert '<th>Ticker</th><th>Årsak</th><th>Dato</th><th class="num">Siden 1. opptak</th><th>Kurs</th>' in h
     assert not [r for r in G.exits_30d("2026-12-10", p) if r["ticker"] == "A.OL" and r["venter"]]   # horisont lukket → ingen «venter»
 
 

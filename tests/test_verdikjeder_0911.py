@@ -273,12 +273,12 @@ def test_laering_fwd_not_used_by_scoring():
     assert users <= {'close_valid.py', 'since.py', 'closedbars.py'}   # 11.11: revisjonsloggen, Yahoo-innkursen og closedbars bruker day_closed
     # closedbars (AnalBot 11.11) brukes av papirbøkene, GS-indeksen, learn_raw og Siden-kursen – aldri av scoring/kategorier/kandidater
     cb = {p.name for p in Path('signaltool').rglob('*.py') if re.search(r'closedbars', p.read_text(errors='ignore'))} - {'closedbars.py'}
-    assert cb <= {'portfolio.py', 'learnloop.py', 'gs_index.py', 'site.py', 'intraday_fills.py', 'r20_close.py', 'shared_closes.py', 'trender.py', 'merker.py', 'posisjon.py', 'sector_index.py'}   # merker (02.12): ren logger (logs/merker_logg.csv), bare lukkede bars, ikke scoring. r20_close (17.11): siste lukkede bar før kjøringens start, ikke scoring. shared_closes (27.11): felles lukket serie for siden og learn_raw, ikke scoring. trender (28.11 R4-A1): stengetidsregelen for datoen «Kurser per DD.MM (sluttkurs)», bare visning. posisjon (14.12): ren visning, bare lukkede bars, ikke scoring. sector_index (14.12): ren visning, bare lukkede bars, ikke scoring
+    assert cb <= {'portfolio.py', 'learnloop.py', 'gs_index.py', 'site.py', 'intraday_fills.py', 'r20_close.py', 'shared_closes.py', 'trender.py', 'merker.py', 'posisjon.py', 'sector_index.py', 'first_entry.py'}   # merker (02.12): ren logger (logs/merker_logg.csv), bare lukkede bars, ikke scoring. r20_close (17.11): siste lukkede bar før kjøringens start, ikke scoring. shared_closes (27.11): felles lukket serie for siden og learn_raw, ikke scoring. trender (28.11 R4-A1): stengetidsregelen for datoen «Kurser per DD.MM (sluttkurs)», bare visning. posisjon (14.12): ren visning, bare lukkede bars, ikke scoring. sector_index (14.12): ren visning, bare lukkede bars, ikke scoring
     sn = Path('signaltool/since.py').read_text()
     body = sn.split('def yahoo_entry', 1)[1].split('\ndef ', 1)[0]
     assert sn.count('laering_fwd') == body.count('laering_fwd') and sn.count('displayprices') == body.count('displayprices')
     # close_valid brukes bare av since.from_period (bygging) og loggkroken i pipeline – aldri av scoring/kategorier/bøker
     cv = {p.name for p in Path('signaltool').rglob('*.py') if re.search(r'close_valid', p.read_text(errors='ignore'))} - {'close_valid.py'}
-    assert cv <= {'since.py', 'pipeline.py', 'gs_index.py', 'intraday_fills.py'}   # gs_index (11.11): dropper intradag-loggede kurser
+    assert cv <= {'since.py', 'pipeline.py', 'gs_index.py', 'intraday_fills.py', 'first_entry.py'}   # gs_index (11.11): dropper intradag-loggede kurser
     src = Path('signaltool/since.py').read_text()
     assert src.count('close_valid') == src.split('def from_period', 1)[1].split('\ndef ', 1)[0].count('close_valid')

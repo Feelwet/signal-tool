@@ -61,7 +61,7 @@ def _path(xs, ys, fx, fy):
     return "".join(d)
 
 
-def svg(series, n, mark_date=None, W=600, H=240, bands=None):
+def svg(series, n, mark_date=None, W=600, H=240, bands=None, *, first_entry_date=None, paper_markers=None):
     full = series
     sm = _sma([v for _, v in full])
     s, m = full[-n:], sm[-n:]
@@ -82,7 +82,7 @@ def svg(series, n, mark_date=None, W=600, H=240, bands=None):
         for i, (dd, v) in enumerate(s):
             if dd == mark_date and v is not None:
                 ov = f'<span class="pcdot" aria-hidden="true" style="left:{fx(i) / W * 100:.2f}%;top:{fy(v) / H * 100:.2f}%"></span>'
-    bd, gp, ov2 = _bands(s, bands, fx, W, H)
+    bd, gp, ov2 = _bands(s, bands, fx, W, H, first_entry_date=first_entry_date, paper_markers=paper_markers)
     ov += ov2
     fmt = lambda v: f"{v:,.2f}".replace(",", " ").replace(".", ",")
     okv = [v for _, v in s if v is not None]
@@ -116,7 +116,7 @@ def events(s, bands) -> list[tuple]:
     return sorted(out, key=lambda e: e[1])
 
 
-def _bands(s, bands, fx, W, H):
+def _bands(s, bands, fx, W, H, *, first_entry_date=None, paper_markers=None):
     """UxBot/AnalBot 11.11: grått bånd per periode (gjennom datahull), grå strek + «Inn»/«Ut» med dato under for hver hendelse
     i vinduet, stiplet 1 px grå kant over båndet på hulldagene. Verktøytips på hover og fokus (tabindex)."""
     bd, gp, ov = "", "", ""
@@ -142,6 +142,29 @@ def _bands(s, bands, fx, W, H):
                 x0, x1 = xm - 3, xm + 3
             gp += (f'<line class="pcgap" x1="{x0:.1f}" x2="{x1:.1f}" y1="0.5" y2="0.5" stroke="#8b949e" stroke-width="1" '
                    f'stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>')
+    lo_d, hi_d = s[0][0], s[-1][0]
+    if first_entry_date and lo_d <= first_entry_date <= hi_d:
+        jf = _idx_ge(s, first_entry_date)
+        if jf is not None:
+            xf = fx(jf)
+            ftip = f"1. opptak på lista {first_entry_date[8:10]}.{first_entry_date[5:7]}.{first_entry_date[:4]}"
+            ov += (f'<span class="pcmk pcmk-first{" r" if xf / W > .85 else ""}" data-k="1. opptak" tabindex="0" '
+                   f'aria-label="{E(ftip)}" style="left:{_pct(xf, W)}%">'
+                   f'<span class="pcml">1. opptak {first_entry_date[8:10]}.{first_entry_date[5:7]}</span><span class="tip">{E(ftip)}</span></span>')
+    for pm in paper_markers or ():
+        pd_ = str(pm.get("date") or "")[:10]
+        if not pd_ or not (lo_d <= pd_ <= hi_d):
+            continue
+        jp = _idx_ge(s, pd_)
+        if jp is None:
+            continue
+        xp = fx(jp)
+        pkind = pm.get("kind") or "Kjøp"
+        pcls = "pcmk-buy" if pkind == "Kjøp" else "pcmk-sell"
+        ptip = E(pm.get("reason") or f"{pkind} {pd_[8:10]}.{pd_[5:7]}")
+        ov += (f'<span class="pcmk pcmk-pb {pcls}{" r" if xp / W > .85 else ""}" data-k="{E(pkind)}" tabindex="0" '
+               f'aria-label="{ptip}" style="left:{_pct(xp, W)}%">'
+               f'<span class="pcml">{E(pkind)} {pd_[8:10]}.{pd_[5:7]}</span><span class="tip">{ptip}</span></span>')
     for kind, d, b in events(s, bands):
         j = _idx_ge(s, d)
         if j is None:
@@ -162,13 +185,13 @@ def entry_point(series, periods, entry_date=None):
     return d if d in {x for x, v in series if v is not None} else None
 
 
-def html(ticker: str, series, mark_date=None, upd: str | None = None, periods=None) -> str:
+def html(ticker: str, series, mark_date=None, upd: str | None = None, periods=None, *, first_entry_date=None, paper_markers=None, header_html: str = "", note_html: str = "") -> str:
     if not series:
         return ""
     mark_date = entry_point(series, periods, mark_date)
     panes, btns = [], []
     for lab, n in PERIODS:
-        g = svg(series, n, mark_date, bands=periods)
+        g = svg(series, n, mark_date, bands=periods, first_entry_date=first_entry_date, paper_markers=paper_markers)
         if not g:
             continue
         on = lab == DEFAULT
@@ -180,8 +203,8 @@ def html(ticker: str, series, mark_date=None, upd: str | None = None, periods=No
         btns[-1] = btns[-1].replace('aria-pressed="false"', 'aria-pressed="true"'); panes[-1] = panes[-1].replace(" hidden", "")
     u = f" · {upd[8:10]}.{upd[5:7]}" if upd else ""
     full = f"Kilde: Yahoo Finance, daglige sluttkurser{' · oppdatert ' + upd[8:10] + '.' + upd[5:7] if upd else ''}"
-    return (f'<div class="card pc nofold" id="kursgraf"><div class="pch"><h2 class="pct">Kurs</h2><div class="pcbs" role="group" aria-label="Periode">{"".join(btns)}</div></div>{"".join(panes)}'
-            f'{_periods_html(periods)}<p class="mut pcs">Yahoo{u} <span class="ri" tabindex="0" aria-expanded="false" aria-label="{full}">ⓘ<span class="tip">{full}</span></span></p>'
+    return (f'<div class="card pc nofold" id="kursgraf">{header_html}<div class="pch"><h2 class="pct">Kurs</h2><div class="pcbs" role="group" aria-label="Periode">{"".join(btns)}</div></div>{"".join(panes)}'
+            f'{_periods_html(periods)}{note_html}<p class="mut pcs">Yahoo{u} <span class="ri" tabindex="0" aria-expanded="false" aria-label="{full}">ⓘ<span class="tip">{full}</span></span></p>'
             '<script>(()=>{const c=document.getElementById("kursgraf");c.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>{'
             'c.querySelectorAll(".pcb").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));'
             'c.querySelectorAll(".pcp").forEach(p=>p.hidden=p.dataset.p!==b.dataset.p);lab()}));'
@@ -191,7 +214,7 @@ def html(ticker: str, series, mark_date=None, upd: str | None = None, periods=No
             'k=[...p.querySelectorAll(".pcmk")],ls=k.map(x=>x.querySelector(".pcml"));ls.forEach(l=>{if(l)l.hidden=false});'
             'const o=pcLay(k.map((x,i)=>({x:parseFloat(x.style.left)*W/100,w:pcW(ls[i])})),W);'
             'k.forEach((x,i)=>{if(ls[i])ls[i].hidden=!o[i].show;x.classList.toggle("r",!!o[i].rt)})})}'
-            'c.querySelectorAll(".pcmk,.pcbd").forEach(x=>{x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip)});'
+            'c.querySelectorAll(".pcmk,.pcbd").forEach(x=>{x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip);x.addEventListener("click",pcTip)});'
             'lab();addEventListener("resize",lab,{passive:true})})()</script></div>')
 
 
@@ -226,12 +249,15 @@ CSS = """.pc{padding-top:8px;padding-bottom:8px}.pcbs{display:flex;gap:6px;margi
 .pcl .hi,.pcl .lo{position:absolute;right:4px;font-size:12px;line-height:16.5px;color:#8b949e;font-variant-numeric:tabular-nums}.pcl .hi{top:2px}.pcl .lo{bottom:0}
 .pcs{font-size:12px;margin:4px 0 0;line-height:16.5px;text-align:right}.pct{display:none}
 .pcbd{position:absolute;top:0;bottom:0;z-index:1;outline-offset:-2px}.pcmk{position:absolute;top:-16px;bottom:0;z-index:4;width:12px;margin-left:-6px;outline-offset:-2px;pointer-events:auto;cursor:default}
-.pcmk::before{content:"";position:absolute;left:6px;top:16px;bottom:0;border-left:1px solid #8b949e;pointer-events:none}.pcml{position:absolute;top:0;left:9px;height:16px;font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap}.pcmk.r .pcml{left:auto;right:9px;text-align:right}.pcml[hidden]{display:none}
+.pcmk::before{content:"";position:absolute;left:6px;top:16px;bottom:0;border-left:1px solid #8b949e;pointer-events:none}
+.pcmk-first::before{border-left:2px solid #6cb6ff}.pcmk-first .pcml{color:#6cb6ff;font-weight:600}
+.pcmk-buy::before{border-left:2px dashed #4ade80}.pcmk-buy .pcml{color:#4ade80;font-weight:600}
+.pcmk-sell::before{border-left:2px dashed #f87171}.pcmk-sell .pcml{color:#f87171;font-weight:600}.pcml{position:absolute;top:0;left:9px;height:16px;font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap}.pcmk.r .pcml{left:auto;right:9px;text-align:right}.pcml[hidden]{display:none}
 .pcbd .tip,.pcmk .tip{display:none;position:absolute;top:32px;left:0;z-index:6;width:max-content;max-width:240px;white-space:pre-line;overflow-wrap:anywhere;box-sizing:border-box;font-size:13px;line-height:18px;color:#cbd5e1;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:6px 8px}.pcmk.r .tip{left:auto;right:0}
 .pcbd:hover .tip,.pcbd:focus .tip,.pcmk:hover .tip,.pcmk:focus .tip{display:block}
 @media(max-width:599px){.card.pc{padding:3px 10px;margin:0 0 12px}
 .pch{display:flex;align-items:center;justify-content:space-between;height:28px;margin-bottom:2px}.pct{display:block;font-size:14px;margin:0}
-.pcbs{margin:0;gap:4px}.pcb{height:28px;min-width:40px;padding:0 8px;font-size:13px}.pcp svg{height:150px}.pcs{font-size:12px;margin:4px 0 0;line-height:13.2px}}"""
+.pcbs{margin:0;gap:4px}.pcb{min-height:44px;height:44px;min-width:44px;padding:0 10px;font-size:13px}.pcp svg{height:150px}.pcs{font-size:12px;margin:4px 0 0;line-height:13.2px}}"""
 
 
 def write_json(ticker, series, path, upd=None):

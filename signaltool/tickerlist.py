@@ -358,6 +358,14 @@ def filter_row(snap: dict, colhead: str = "") -> str:
         f'{colhead}'
         f'</div>'
         # UxBot 06.12: brikker og tellelinje under den låste headeren (søk + filter + kolonneheader maks 88/56 px)
+        f'<div class="tf-fe-bar" id="tf-fe-bar" aria-label="Listestatus og gjengangere">'
+        f'<div class="tf-seg" role="group" aria-label="Status på kandidatlista">'
+        f'<button type="button" class="tf-seg-btn is-on" data-st="on" aria-pressed="true">På lista nå</button>'
+        f'<button type="button" class="tf-seg-btn" data-st="off" aria-pressed="false">Ute nå</button>'
+        f'<button type="button" class="tf-seg-btn" data-st="all" aria-pressed="false">Alle</button>'
+        f'</div>'
+        f'<button type="button" class="tf-rep-btn" id="tf-rep-btn" aria-pressed="false">Gjengangere (2+)</button>'
+        f'</div>'
         f'<div class="tf-chips" id="tf-chips" hidden></div>'
         f'{count_line(total, total, per=per)}'
         f'<div class="tf-sheet-bg" id="tf-sheet-bg" hidden></div>'
@@ -420,6 +428,13 @@ CSS = """
 .tf-chip{flex:none;display:inline-flex;align-items:center;height:32px;min-height:32px;padding:0 4px 0 10px;border:1px solid var(--acc,#6cb6ff);border-radius:16px;background:rgba(108,182,255,.18);color:#e6edf3;font-size:13px;line-height:16px;white-space:nowrap}
 .tf-chip-x{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-6px -4px -6px 0;padding:0;border:0;background:transparent;color:#e6edf3;font:inherit;cursor:pointer}
 .tf-chips-reset{flex:none;height:32px;min-height:32px;padding:0 8px;border:0;background:none;color:var(--acc,#6cb6ff);font:inherit;font-size:13px;cursor:pointer}
+.tf-fe-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px}
+.tf-seg{display:inline-flex;border:1px solid #6b7787;border-radius:8px;overflow:hidden;background:var(--card,#161b22)}
+.tf-seg-btn{min-height:44px;padding:0 12px;border:0;border-right:1px solid rgba(107,119,135,0.45);background:transparent;color:#cbd5e1;font:500 13px/18px inherit;cursor:pointer;white-space:nowrap}
+.tf-seg-btn:last-child{border-right:0}
+.tf-seg-btn.is-on{background:rgba(108,182,255,.22);color:#e6edf3;font-weight:600}
+.tf-rep-btn{min-height:44px;padding:0 12px;border:1px solid #6b7787;border-radius:8px;background:var(--card,#161b22);color:#cbd5e1;font:500 13px/18px inherit;cursor:pointer;white-space:nowrap}
+.tf-rep-btn[aria-pressed=true]{background:rgba(108,182,255,.22);border-color:var(--acc,#6cb6ff);color:#e6edf3;font-weight:600}
 .tf-count{margin:8px 0 6px;font-size:13px;line-height:18px;color:var(--mut,#9ea9b5)}
 .tf-count + .tf-count{margin-top:0}
 .tf-wrap[data-risk-open="0"] .tf-dd[data-g="risiko"],
@@ -497,15 +512,20 @@ const LAB={hoy:'Høy',middels:'Middels',lav:'Lav',ingen:'ikke vurdert',
   mine:'★ Mine',flagg:'Røde flagg',ny:'Ingen avkastning'};
 const LEGACY={hoy:['risiko','hoy'],middels:['risiko','middels'],lav:['risiko','lav'],
   flagg:['annet','flagg'],mine:['annet','mine'],ny:['annet','ny']};
-const emptyFlt=()=>({risiko:[],sektor:[],bors:[],annet:[],q:''});
+const emptyFlt=()=>({risiko:[],sektor:[],bors:[],annet:[],q:'',st:'on',rep:false});
 let applied=emptyFlt();
 let draft=emptyFlt();
 
 function mineList(){return window.STMine?window.STMine.load():[]}
-function copy(f){return {risiko:f.risiko.slice(),sektor:f.sektor.slice(),bors:f.bors.slice(),annet:f.annet.slice(),q:f.q}}
+function copy(f){return {risiko:f.risiko.slice(),sektor:f.sektor.slice(),bors:f.bors.slice(),annet:f.annet.slice(),q:f.q,st:f.st||'on',rep:!!f.rep}}
 function nActive(f){return GROUPS.reduce((n,g)=>n+(f[g]||[]).length,0)}
 function rows(){return [...document.querySelectorAll('#tf-table tr.rowlink')]}
 function rowMatch(r,f){
+  const st=f.st||'on';
+  const onl=r.dataset.onlist===undefined?'1':r.dataset.onlist;
+  if(st==='on'&&onl!=='1') return false;
+  if(st==='off'&&onl!=='0') return false;
+  if(f.rep && Number(r.dataset.rounds||0)<2) return false;
   const group=(k,v)=>{const sel=f[k]||[]; return !sel.length||sel.includes(v)};
   const risk=r.dataset.cat==='Høy'?'hoy':r.dataset.cat==='Middels'?'middels':r.dataset.cat==='Lav'?'lav':'ingen';
   if(!group('risiko',risk)) return false;
@@ -654,7 +674,13 @@ function apply(f,push){
     && applied.annet.filter(x=>x!=='flagg').length===0 && !applied.q;
   if(flagBox) flagBox.hidden=!applied.annet.includes('flagg');
   if(table && flagOnly){ /* behold eldre visning: bare flaggblokka når filter=flagg alene */ table.querySelector('.card') && (table.hidden=false); }
-  if(countEl) countEl.textContent=countText(n, rs.length||TOTAL, omittedCount(applied,rs));
+  const exTb=document.getElementById('tf-exited');
+  if(exTb) exTb.hidden=(applied.st||'on')==='on';
+  const stPool=rs.filter(r=>{const onl=r.dataset.onlist===undefined?'1':r.dataset.onlist;return (applied.st||'on')==='all'||((applied.st||'on')==='on'?onl==='1':onl==='0');});
+  if(countEl) countEl.textContent=countText(n, stPool.length||TOTAL, omittedCount(applied,stPool));
+  document.querySelectorAll('.tf-seg-btn').forEach(b=>{const on=b.dataset.st===(applied.st||'on');b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  const repBtn=document.getElementById('tf-rep-btn');
+  if(repBtn) repBtn.setAttribute('aria-pressed',applied.rep?'true':'false');
   if(noteEl) noteEl.hidden=!showCaveat(applied);
   if(empty){ empty.hidden=n>0; if(!n && table) table.prepend(empty); }
   if(fbtn){ const a=nActive(applied); fbtn.textContent='Filter ('+a+')'; fbtn.classList.toggle('is-on',a>0); }
@@ -683,6 +709,9 @@ if(applyBtn) applyBtn.addEventListener('click',()=>{ readChecks(sheet,draft); dr
 if(sheetReset) sheetReset.addEventListener('click',()=>{ draft=emptyFlt(); if(qEl) draft.q=''; syncDraftUi(); apply(draft,true); setSheet(false); });
 if(emptyReset) emptyReset.addEventListener('click',clearAll);
 if(qEl) qEl.addEventListener('input',()=>{ applied.q=qEl.value; apply(applied,true); });
+document.querySelectorAll('.tf-seg-btn').forEach(b=>b.addEventListener('click',()=>{applied.st=b.dataset.st||'on';apply(applied,false);}));
+const repBtnEl=document.getElementById('tf-rep-btn');
+if(repBtnEl) repBtnEl.addEventListener('click',()=>{applied.rep=!applied.rep;apply(applied,false);});
 if(mineBtn) mineBtn.addEventListener('click',()=>{
   const on=!applied.annet.includes('mine');
   applied.annet=applied.annet.filter(x=>x!=='mine');

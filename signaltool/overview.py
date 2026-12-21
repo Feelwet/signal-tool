@@ -14,6 +14,7 @@ from . import names as NM
 from . import briefing as BR
 from . import ux2 as UX2
 from . import ov_changes as CHG
+from . import first_entry as FE
 
 THEME_LOG = Path(__file__).resolve().parent.parent / "logs" / "theme_score.csv"
 CATS = (("kjop", "Kjøp", "#56d364"), ("hold", "Hold", "#6cb6ff"), ("watch", "Følg", "#e3b341"))
@@ -603,6 +604,7 @@ OVERVIEW_V2_CSS = """
   .ov2 .mob-r1 .mob-pct{display:flex;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .ov2 .mob-r2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#94a3b8}
   .ov2 .mob-r2-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ov2 .mob-r3{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#94a3b8}
   .ov2 .below-grid{grid-template-columns:1fr}
 }
 """
@@ -808,7 +810,8 @@ def overview_v2_html(snap: dict, bad=(), search_html: str = "", date_pill: str =
         '</div>'
     )
 
-    # Toppkandidater table + mobile rows
+    # Toppkandidater table + mobile rows (UxBot låst spec 21.12: bytt ut 20d med Siden 1. opptak)
+    fe_map = snap.get("_fe") if isinstance(snap.get("_fe"), dict) else FE.compute_all(snap=snap)
     trows, mrows = [], []
     for i, e in enumerate(tk):
         t = e["ticker"]
@@ -821,7 +824,10 @@ def overview_v2_html(snap: dict, bad=(), search_html: str = "", date_pill: str =
         sig_main, sig_ev = _main_signal_parts(e)
         st = e.get("stats") or {}
         p5, c5 = _pct_v2(st.get("ret_5d"))
-        p20, c20 = _pct_v2(st.get("ret_20d"))
+        fe = fe_map.get(t)
+        fe_td = FE.cell_html(fe, mode="overview")
+        fe_txt, fe_cls = FE.fmt_pct(fe.get("ret") if fe else None)
+        fe_sub = FE.sub_overview(fe)
         sc_txt = "–" if e.get("score") is None else _nb(e["score"], 2)
         new_tag = f' <span class="new-tag">Ny {E(last_dm)}</span>' if is_new and last_dm else ""
         hid = " hidden" if i >= TOP_N else ""
@@ -834,7 +840,7 @@ def overview_v2_html(snap: dict, bad=(), search_html: str = "", date_pill: str =
             f'<td>{fl_html}</td>'
             f'<td><div class="sig-main">{E(sig_main)}</div>' + (f'<div class="sig-ev">{E(sig_ev)}</div>' if sig_ev else "") + '</td>'
             f'<td class="num {c5}">{p5}</td>'
-            f'<td class="num {c20}">{p20}</td>'
+            f'{fe_td}'
             f'<td class="num"><span class="score-box">{E(sc_txt)}</span></td>'
             '</tr>'
         )
@@ -844,6 +850,7 @@ def overview_v2_html(snap: dict, bad=(), search_html: str = "", date_pill: str =
             f'<span class="mob-pct"><span class="{c5}">5d {p5}</span><span class="score-box">{E(sc_txt)}</span></span></div>'
             f'<div class="mob-r2"><span class="mob-r2-left"><span>{E(t)}</span>{rk_html}{fl_html}</span>'
             f'<span>{E(sig_main)}</span></div>'
+            f'<div class="mob-r3"><span class="fe-mob">Siden 1. opptak <strong class="fe-val {fe_cls}">{E(fe_txt)}</strong>' + (f' · {E(fe_sub)}' if fe_sub else '') + '</span></div>'
             '</a>'
         )
 
@@ -860,12 +867,13 @@ def overview_v2_html(snap: dict, bad=(), search_html: str = "", date_pill: str =
         f'<a class="all-link" href="tickere.html">Alle {n_all} kandidater →</a></div>'
         '<div class="table-wrap"><table class="cand"><thead><tr>'
         '<th>Aksje</th><th>Risiko</th><th>Røde flagg</th><th>Hovedsignal</th>'
-        '<th class="num">5d</th><th class="num">20d</th><th class="num">Poeng</th>'
+        '<th class="num">5d</th><th class="num">Siden 1. opptak</th><th class="num">Poeng</th>'
         f'</tr></thead><tbody>{"".join(trows)}</tbody></table></div>'
         f'<div class="mob-list">{"".join(mrows)}</div>'
         '<p class="ov2-empty" id="ov2-empty" hidden>Ingen kandidater treffer dette filteret.</p>'
         '<div class="panel-foot">'
         '<span>Poeng = sum av signalpoeng (rangering, ikke testet mot avkastning). Risiko testet for kurssvingninger.</span>'
+        f'<span class="fe-note-inline">{E(FE.FOOTNOTE)}</span>'
         + (f'<span>{n_uten} kandidater uten risikonivå</span>' if n_uten > 0 else "")
         + '</div></section>'
     )
