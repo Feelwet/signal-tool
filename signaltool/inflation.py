@@ -290,7 +290,7 @@ def _cb_url(e: dict) -> str | None:
 
 def _next_meeting(cal, names, today=None):
     """AnalBot 28.11 (3b): neste møte fra sentralbankens egen kalender, dato ≥ i dag; estimerte datoer brukes ikke.
-    None → «ikke i kalenderen»."""
+    None → ingen kjent dato. html_block slår sammen kalenderen (kuttet ved 45 dager) med CB.OFFICIAL."""
     from datetime import date as _d
     t = (today or _d.today()).isoformat()
     ev = sorted((e for e in cal or [] if (e.get("kind") == "sentralbank") and (e.get("date") or "") >= t
@@ -300,6 +300,16 @@ def _next_meeting(cal, names, today=None):
 
 
 MN = ["jan", "feb", "mars", "april", "mai", "juni", "juli", "aug", "sept", "okt", "nov", "des"]
+
+
+def _d_no(iso):
+    return f"{iso[8:10]}.{iso[5:7]}.{iso[:4]}"
+
+
+def _days_to(iso, today=None):
+    from datetime import date as _d
+    n = (_d.fromisoformat(iso) - (today or _d.today())).days
+    return "i dag" if n == 0 else ("i morgen" if n == 1 else f"om {n} dager")
 
 
 def _nf(v, d=1):
@@ -416,6 +426,8 @@ const q=new URLSearchParams(location.search),ok=c=>ALL.includes(c);
 
 
 def html_block(inf: dict | None, cal: list | None, today=None) -> str:
+    from .collectors import calendar_cb as _CB
+    cal = list(cal or []) + _CB.OFFICIAL  # offisielle datoer utover 45-dagersvinduet i kalenderen
     from datetime import date
     today = today or date.today()
     inf = inf or {}
@@ -460,15 +472,17 @@ def html_block(inf: dict | None, cal: list | None, today=None) -> str:
         rt = R.get(k)
         tgt = (f'<div class="src">Mål: <a href="{_E(CN_TARGET["url"])}" target="_blank" rel="noopener">{_E(CN_TARGET["label"])}</a> – {_E(CN_TARGET["source"])}</div>' if k == "CN" else "")
         nm = _next_meeting(cal, cb, today)
-        nm_html = (f'{_E(nm["date"])} {_E(nm.get("time") or "")} <span class=src>· <a href="{_E(nm["url"])}" target="_blank" rel="noopener">'
+        nm_html = (f'<b><time datetime="{_E(nm["date"])}">{_E(_d_no(nm["date"]))}</time></b> {_E(nm.get("time") or "")} <span class=src>({_days_to(nm["date"], today)}) · <a href="{_E(nm["url"])}" target="_blank" rel="noopener">'
                    f'{_E(nm.get("source") or "kalender")}</a></span>') if nm else ""
+        _ecb = _next_meeting(cal, ("ECB",), today) if k == "DK" else None
+        nm_dk = ("<span class=mut>ingen faste møter – følger ECB" + (f" (neste ECB-møte {_E(_d_no(_ecb['date']))})" if _ecb else "") + "</span>")
         cards.append(f'<div class="infl-card"><b>{_E(name)}</b>'
                      f'<div class="big">{_E(meas)} {"–" if not last else _nf(last[1]) + " %"}</div>'
                      f'<div class="src">{_E(msrc)}{f" · {_E(last[0])}" if last else " · Mangler data"}{" · <b>⏱ Utdatert</b>" if stale else ""}</div>{sub}'
                      f'{(card_chart(hist, f, col, today, floor=-2.0, target=2.0, tlabel=CN_TARGET["label"]) if k == "CN" else card_chart(hist, f, col, today)) if len(hist) > 1 else ""}{fcl}'
                      f'{tgt}'
                      f'<p style="margin:6px 0 0">Styringsrente: {f"<b>{_nf(rt["rate"], 2)} %</b> <span class=src>{_E(rt["source"])}, {_E(rt["date"])}</span>" if rt else ("<span class=mut>ingen fri kilde</span>" if k == "CN" else "<span class=mut>ikke hentet</span>")}<br>'
-                     f'Neste møte: {"<span class=mut>LPR settes den 20. hver måned</span>" if k == "CN" else ""}{"" if k == "CN" else nm_html if nm else "<span class=mut>ikke i kalenderen de neste 45 dagene</span>"}</p></div>'.replace("Neste møte: <span class=mut>LPR settes den 20. hver måned</span><span class=mut>ikke i kalenderen de neste 45 dagene</span>", "Neste møte: <span class=mut>LPR settes den 20. hver måned</span>"))
+                     f'Neste møte: {"<span class=mut>LPR settes den 20. hver måned</span>" if k == "CN" else ""}{"" if k == "CN" else nm_html if nm else (nm_dk if k == "DK" else "<span class=mut>ikke publisert ennå av sentralbanken</span>")}</p></div>')
     two = f'<line x1="{L}" x2="{W-8}" y1="{Y(2):.1f}" y2="{Y(2):.1f}" stroke="#8b949e" stroke-dasharray="1 3" stroke-width="1"/><text x="{W-10}" y="{Y(2)-4:.1f}" text-anchor="end">2 % mål</text>'
     svg = (f'<svg class="infl-svg" viewBox="0 0 {W} {H}" role="img" aria-label="Inflasjon siste 5 år, årlig prosent, per land">{grid}{years}{two}{"".join(lines)}</svg>')
     return (f'{CSS}<div class="card" id="inflasjon"><h2 style="margin-top:0">Inflasjon siste 5 år (årlig %, faktiske tall)</h2>'

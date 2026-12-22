@@ -8,6 +8,20 @@ from .. import http
 
 FED_URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
 ECB_URL = "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+
+NB_URL = "https://www.norges-bank.no/aktuelt/kalender/?selectedFacets%5BType%5D=145879"
+RB_URL = "https://www.riksbank.se/sv/penningpolitik/penningpolitisk-rapport/penningpolitiska-rapporter-och-uppdateringar/"
+BOE_URL = "https://www.bankofengland.co.uk/news/2026/september/mpc-dates-for-2027"
+# Offisielle, publiserte møtedatoer (verifisert mot sentralbankenes egne sider 22.12.2026). Aldri utledet/gjettet:
+# mangler en dato her (f.eks. Norges Bank nov. 2027), vises «ikke publisert» etter siste kjente dato.
+_OFF = {
+    ("Norges Bank", NB_URL, "Norges Bank rentebeslutning", "10:00"): ["2027-01-21", "2027-03-18", "2027-05-05", "2027-06-17", "2027-08-19", "2027-09-23"],
+    ("Riksbank", RB_URL, "Riksbank penningpolitiskt beslut", ""): ["2027-02-03", "2027-03-24", "2027-05-05", "2027-06-22", "2027-08-19", "2027-09-23", "2027-10-28", "2027-12-16"],
+    ("Bank of England", BOE_URL, "Bank of England MPC-beslutning", "13:00"): ["2027-02-04", "2027-03-18", "2027-04-29", "2027-06-17", "2027-07-29", "2027-09-16", "2027-11-04", "2027-12-16"],
+    ("Federal Reserve", FED_URL, "FOMC rentebeslutning", "20:00"): ["2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-10-27", "2027-11-17"],
+    ("ECB", ECB_URL, "ECB rentebeslutning og pressekonferanse", "14:15"): ["2027-02-04", "2027-03-18", "2027-04-29", "2027-06-10", "2027-07-22", "2027-09-09", "2027-10-28", "2027-12-16"],
+}
+OFFICIAL = [{"date": d, "time": t, "source": src, "url": u, "title": ti, "kind": "sentralbank"} for (src, u, ti, t), ds in _OFF.items() for d in ds]
 MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
                                         "September", "October", "November", "December"], 1)}
 
