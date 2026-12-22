@@ -1145,7 +1145,7 @@ DRAW_CSS = """.pch{min-height:36px;gap:6px 8px}.pcleft{display:flex;align-items:
 .pcarea>svg.pcdraw{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:3}
 .pcd-hit,.pcd-anc{pointer-events:stroke;cursor:move}.pcd-anc{pointer-events:all}.pcd-locked .pcd-hit,.pcd-locked .pcd-anc{pointer-events:none}
 .pcdl{position:absolute;inset:0;pointer-events:none;z-index:4}
-.pcd-pill{position:absolute;right:-58px;transform:translateY(-50%);background:#0284c7;color:#fff;font-size:11px;font-weight:700;line-height:14px;font-variant-numeric:tabular-nums;border-radius:4px;padding:2px 5px;white-space:nowrap}
+.pcd-pill{position:absolute;right:-58px;transform:translateY(-50%);background:#0284c7;color:#fff;font-size:12px;font-weight:700;line-height:14px;font-variant-numeric:tabular-nums;border-radius:4px;padding:2px 5px;white-space:nowrap}
 .pcd-mpill{position:absolute;display:flex;flex-direction:column;align-items:center;color:#fff;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;border-radius:6px;padding:4px 8px;box-shadow:0 4px 12px rgba(0,0,0,0.45);white-space:nowrap;pointer-events:auto}
 .pcd-mpill.up{background:#16a34a}.pcd-mpill.dn{background:#dc2626}.pcd-mpill b{font-weight:700}.pcd-ml2{opacity:.9}
 .pcd-mx{position:absolute;top:-10px;right:-10px;width:22px;height:22px;border-radius:11px;border:0;background:#0f172a;color:#fff;font-size:14px;line-height:22px;padding:0;cursor:pointer}
