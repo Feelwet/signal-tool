@@ -757,6 +757,17 @@ def row_details(e):
             '<p>Dato registrert og inngangskurs</p>' + since + '</details>')
 
 
+def tk_ex(t: str) -> str:
+    """Feelwet 22.12: dempet børsmerke for tickere utenfor Oslo Børs (fra bors.bors_of, aldri gjettet)."""
+    from signaltool import bors as _BO
+    b = _BO.bors_of(t or "")
+    if b in ("Oslo", _BO.UKJENT_BORS):
+        return ""
+    suf = _BO.suffix_of(t)
+    tit = f"Børs: {b}" + (f" (suffiks .{suf})" if suf and b != "USA" else (" (amerikansk børs, ingen suffiks)" if b == "USA" and not suf else ""))
+    return f'<span class="tk-ex" title="{E(tit)}">{E(b)}</span>'
+
+
 def ticker_row(e, pre=""):
     st = e.get("stats") or {}
     an = AN.tag_html(e.get("_analyst"), st.get("close"))
@@ -800,7 +811,7 @@ def ticker_row(e, pre=""):
     _fe_v = f'{_fe["ret"]:.6f}' if (_fe and _fe.get("ret") is not None) else ""
     _fe_r = int((_fe or {}).get("rounds") or 1)
     return (f'<tr class="rowlink" data-href="{E(href)}" data-cat="{E(_lv or "")}" data-t="{E(e["ticker"])}" data-sektor="{E(TL.sektor_slug(e))}" data-bors="{E(TL.bors_slug(e.get("ticker") or ""))}" data-risk="{"1" if _lv else "0"}" data-flag="{"1" if e.get("_flag") else "0"}" data-ny="{"1" if (e.get("_ret") or {}).get("new") else "0"}" data-onlist="1" data-rounds="{_fe_r}" data-fe="{E(_fe_v)}"{' data-unr="1"' if e.get("unranked") else ""}>'
-            f'<td class="n6-nm"><a class="row-a" href="{E(href)}">{lab}</a><span class="tn"><span class="nm" title="{lab}">{lab}</span></span></td>'
+            f'<td class="n6-nm"><a class="row-a" href="{E(href)}">{lab}</a><span class="tn"><span class="nm" title="{lab}">{lab}</span></span>{tk_ex(e["ticker"])}</td>'
             f'{_rk_td}<td class="pt-c">{ptc}</td><td class="sg-c">{_main}</td>'
             f'{"<td class=\"n6-5\">–</td><td class=\"n6-20\">–</td>" if unr else _tint6(st.get("ret_5d"), "n6-5") + _tint6(st.get("ret_20d"), "n6-20")}'
             f'{SN.cell(e.get("_since"), _cur(e))}{"<td class=\"ret-c\">–</td>" if unr else SN.ret_cell(e.get("_ret"), e.get("_since"))}<td class="mcol">{MINE.star(e["ticker"])}</td>'
@@ -833,7 +844,7 @@ def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "") -
         f'<tr class="rowlink fe-exited" data-href="{E(href)}" data-cat="" data-t="{E(t)}" '
         f'data-sektor="ukjent-sektor" data-bors="{E(TL.bors_slug(t))}" data-risk="0" data-flag="0" '
         f'data-ny="0" data-onlist="0" data-rounds="{rounds}" data-fe="{E(fe_v)}" hidden>'
-        f'<td class="n6-nm">{link_a}<span class="tn"><span class="nm" title="{lab}">{lab}</span></span></td>'
+        f'<td class="n6-nm">{link_a}<span class="tn"><span class="nm" title="{lab}">{lab}</span></span>{tk_ex(t)}</td>'
         f'<td class="rk-c" data-v=""><span class="mut">Ute</span></td><td class="pt-c"><span class="mut">–</span></td>'
         f'<td class="sg-c"><span class="mut">1. opptak {E(FE._dm(fe.get("first_date")))} ({E(fe.get("first_category") or "–")})</span></td>'
         f'<td class="n6-5">–</td><td class="n6-20">–</td><td class="since-c">–</td><td class="ret-c">–</td>'

@@ -247,6 +247,8 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 {_R}[hidden]{{display:none!important}}
 {_R}>td{{display:block!important;border:0!important;padding:0!important;margin:0!important;min-width:0!important;width:auto!important;max-width:none!important;height:auto!important;background:none!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:16px;position:static}}
 {_R}>td.n6-nm{{grid-area:nm!important}}{_R}>td.n6-tk{{grid-area:tk!important;color:#94a3b8}}{_R}>td.rk-c{{grid-area:rk!important;overflow:visible}}
+{_R}>td.n6-nm:has(.tk-ex){{display:flex!important;align-items:center;gap:4px}}{_R}>td.n6-nm:has(.tk-ex) .tn{{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block!important}}
+{_R} .tk-ex{{flex:none;display:inline-block;margin-left:4px;padding:0 4px;border:1px solid #334155;border-radius:4px;font-size:12px;line-height:14px;color:#94a3b8;white-space:nowrap}}
 {_R}>td.n6-fl{{grid-area:fl!important}}{_R}>td.pt-c{{grid-area:pt!important;text-align:right}}{_R}>td.mcol{{grid-area:st!important;position:relative;z-index:2;overflow:visible}}
 {_R}>td.sg-c{{grid-area:sg!important}}{_R}>td.n6-5{{grid-area:r5!important}}{_R}>td.n6-20{{grid-area:r20!important}}{_R}>td.n6-fe{{grid-area:fe!important;text-align:right;overflow:visible}}{_R}>td.n6-l2{{grid-area:l2!important;color:#94a3b8}}
 {_R}>td.since-c,{_R}>td.ret-c{{display:none!important}}
