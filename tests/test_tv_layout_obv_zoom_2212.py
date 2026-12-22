@@ -148,9 +148,9 @@ def test_axis_zoom_controls():
     css, js = PC.CSS, PC.STYLE_JS
     assert re.search(r"\.pcy,\.pcobv-y\.pcy\{cursor:ns-resize;touch-action:none\}", css)
     assert re.search(r"\.pcx,\.pcobv-x\{cursor:ew-resize;touch-action:none\}", css)
-    # touch-action:none bare på aksestripene; selve grafen beholder vertikal scrolling
+    # touch-action:none på aksestripene, og på selve grafen bare mens et verktøy er aktivt; ellers virker vertikal scrolling
     for sel in re.findall(r"([^{}]+)\{[^{}]*touch-action:none", css):
-        assert "pcarea" not in sel and ".pcobv-a" not in sel
+        assert all(".pcd-active" in q for q in sel.split(",") if "pcarea" in q or ".pcobv-a" in q)
     assert "touch-action:pan-y" in css and "rgba(255,255,255,0.04)" in css and "rgba(59,130,246,0.5)" in css
     assert ".pcauto{min-height:44px" in css
     assert 'class="pcauto" title="Nullstill zoom" aria-label="Auto: nullstill zoom" hidden' in _html()

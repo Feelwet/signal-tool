@@ -401,13 +401,7 @@ def _obv_html(series, vol, n: int, lab: str, ticker: str, k: int, W: int = 600) 
         return ""
     fx = lambda i: PAD_X + i * (W - 2 * PAD_X) / max(1, L - 1)
     dates = [str(d)[:10] for d, _ in s]
-    x_parts = []
-    for target, cls_x in ((5, "pcx-d"), (4, "pcx-m")):
-        xt = _x_ticks(dates, target, lab)
-        for j, (idx, txt) in enumerate(xt):
-            edge = " pcx-first" if j == 0 else (" pcx-last" if j == len(xt) - 1 else "")
-            x_parts.append(f'<span class="pcx-tk {cls_x}{edge}" style="left:{fx(idx) / W * 100:.2f}%">{E(txt)}</span>')
-    xax = f'<div class="pcx pcobv-x" aria-hidden="true">{"".join(x_parts)}</div>'
+    xax = f'<div class="pcx pcobv-x" aria-hidden="true">{_x_ticks_html(dates, fx, W)}</div>'
     ttl = f'<span class="pcobv-t">OBV<span class="pcobv-tk"> ({E(ticker)})</span></span>'
     info = f'<span class="ri pcobv-i" tabindex="0" aria-label="{E(OBV_EXPL)}">ⓘ<span class="tip">{E(OBV_EXPL)}</span></span>'
     if ow["status"] == "hidden":
@@ -800,21 +794,67 @@ def _nice_ticks(lo: float, hi: float, target: int) -> list[float]:
     return [lo + i * span / max(1, target - 1) for i in range(target)]
 
 
-def _x_ticks(dates: list[str], target: int, lab: str) -> list[tuple[int, str]]:
-    """Velg target jevnt fordelte datoer langs X-aksen (dd.mm, eller mm.yy for 5Å)."""
+MND = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"]
+
+
+def x_ticks(dates: list[str], xpx, w: float, gap: float, nmin: int, nmax: int) -> list[tuple[int, str, bool, float]]:
+    """Adaptiv X-akse (UxBot 22.12): [(indeks, tekst, fet, x i px)]. Samme regler som XT i STYLE_JS.
+    > 730 kalenderdager: årstall + kvartal/halvår · 150-730: måneder, årstall ved januar · 45-149: måneder + dag-tall ·
+    < 45: DD.MM. Velger det tetteste trinnet som får plass; dag-tall er alltid den faktiske handelsdagen."""
     L = len(dates)
     if L < 2:
         return []
-    idxs = sorted({round(i * (L - 1) / max(1, target - 1)) for i in range(target)})
-    out: list[tuple[int, str]] = []
-    for idx in idxs:
-        d = str(dates[idx])[:10]
-        if len(d) >= 10:
-            txt = f"{d[5:7]}.{d[2:4]}" if lab == "5Å" else f"{d[8:10]}.{d[5:7]}"
-        else:
-            txt = d
-        out.append((idx, txt))
-    return out
+    ds = [str(d)[:10] for d in dates]
+    span = (date.fromisoformat(ds[-1]) - date.fromisoformat(ds[0])).days
+
+    def put(i, txt, bold=False):
+        hw = len(txt) * 3.6 + 1
+        return (i, txt, bold, max(hw, min(w - hw, xpx(i))))
+
+    def cal(k, anchors=(), bold=False):
+        out = []
+        for i in range(1, L):
+            y, m, d = int(ds[i][:4]), int(ds[i][5:7]), int(ds[i][8:10])
+            if ds[i][:7] != ds[i - 1][:7]:
+                if (y * 12 + m - 1) % k == 0:
+                    out.append(put(i, str(y) if m == 1 else MND[m - 1], m == 1 or bold))
+            elif sum(a <= d for a in anchors) != sum(a <= int(ds[i - 1][8:10]) for a in anchors):
+                out.append(put(i, str(d)))
+        return out
+
+    if span > 730:
+        steps = [cal(k) for k in (3, 6, 12, 24, 60)]
+    elif span >= 150:
+        steps = [cal(1, (15,), True)] + [cal(k) for k in (1, 2, 3, 6, 12)]
+    elif span >= 45:
+        steps = [cal(1, a, True) for a in ((5, 10, 15, 20, 25), (10, 20), (15,), ())]
+    else:
+        steps = [[put(i, f"{ds[i][8:10]}.{ds[i][5:7]}") for i in range(L) if (L - 1 - i) % k == 0] for k in range(1, L)]
+    ok = lambda o, g: all(b[3] - a[3] >= g for a, b in zip(o, o[1:]))
+
+    def trim(o):   # ett merke for mye: ta bort det eldste som ikke er et årstall
+        if len(o) == nmax + 1:
+            q = next((n for n, t in enumerate(o) if len(t[1]) != 4), 0)
+            return o[:q] + o[q + 1:]
+        return o
+    for f, g in ((list, gap), (trim, gap), (list, gap * 0.7), (trim, gap * 0.7)):
+        for o in steps:
+            o = f(o)
+            if nmin <= len(o) <= nmax and ok(o, g):
+                return o
+    for o in steps:
+        if 2 <= len(o) <= nmax and ok(o, gap):
+            return o
+    return [put(0, f"{ds[0][8:10]}.{ds[0][5:7]}"), put(L - 1, f"{ds[-1][8:10]}.{ds[-1][5:7]}")]
+
+
+def _x_ticks_html(dates: list[str], fx, W: int) -> str:
+    """Server-tegnet X-akse (PC- og mobilsett). STYLE_JS tegner på nytt etter faktisk bredde."""
+    out = []
+    for w, gap, lo, hi, cls in ((888, 90, 6, 9, "pcx-d"), (290, 64, 4, 5, "pcx-m")):
+        for _, txt, bold, x in x_ticks(dates, lambda i: fx(i) / W * w, w, gap, lo, hi):
+            out.append(f'<span class="pcx-tk {cls}{" pcx-b" if bold else ""}" style="left:{x / w * 100:.2f}%">{E(txt)}</span>')
+    return "".join(out)
 
 
 def _bench_map(bench_series) -> dict[str, float]:
@@ -1054,15 +1094,7 @@ def _grid_and_axes(
         ltxt = _fmt_pct(last_val) if is_pct else _fmt_price(last_val, pill=True)
         y_parts.append(f'<span class="pcy-last" style="top:{yl_pct:.2f}%">{E(ltxt)}</span>')
 
-    x_parts: list[str] = []
-    for target, cls_x in ((5, "pcx-d"), (4, "pcx-m")):
-        xt = _x_ticks(dates, target, lab)
-        for k, (idx, txt) in enumerate(xt):
-            xp = fx(idx) / W * 100.0
-            edge = " pcx-first" if k == 0 else (" pcx-last" if k == len(xt) - 1 else "")
-            x_parts.append(f'<span class="pcx-tk {cls_x}{edge}" style="left:{xp:.2f}%">{E(txt)}</span>')
-
-    return "".join(grid_parts), f'<div class="pcy" aria-hidden="true">{"".join(y_parts)}</div>', f'<div class="pcx" aria-hidden="true">{"".join(x_parts)}</div>'
+    return "".join(grid_parts), f'<div class="pcy" aria-hidden="true">{"".join(y_parts)}</div>', f'<div class="pcx" aria-hidden="true">{_x_ticks_html(dates, fx, W)}</div>'
 
 
 def events(s, bands) -> list[tuple]:
@@ -1410,6 +1442,18 @@ def html(
                  '<rect x="9.8" y="5" width="3.4" height="5" rx=".5"/>') + '</button></div>'
     )
 
+    # UxBot 22.12: utvidet graf som overlegg i siden (ikke nettleserens fullskjerm). Tittelen fylles fra grafens egne data.
+    fs_btn = (
+        '<span class="pcfsw"><span class="pcsep" aria-hidden="true"></span>'
+        '<button type="button" class="pcfs-b" title="Utvid graf" aria-label="Utvid graf">'
+        + _ico15('<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4M2.4 2.4l3.8 3.8M13.6 2.4L9.8 6.2M13.6 13.6L9.8 9.8M2.4 13.6l3.8-3.8"/>')
+        + '</button></span>'
+    )
+    fs_head = (
+        '<div class="pcfsh"><b class="pcfs-t"></b><button type="button" class="pcfs-x" aria-label="Lukk utvidet graf">'
+        '✕<span class="pcfs-xt"> Lukk (Esc)</span></button></div>'
+    )
+
     # Kompakt inline-legend rett under verktøylinja (viser kun aktive lag)
     leg_items = [
         '<span class="pcil pcil-px"><i class="pcil-l"></i>Kurs</span>',
@@ -1457,10 +1501,10 @@ def html(
     ) if has_cmp else ""
 
     return (
-        f'<div class="card pc nofold{" cdl-on" if has_cdl else ""}" id="kursgraf">{header_html}'
+        f'<div class="card pc nofold{" cdl-on" if has_cdl else ""}" id="kursgraf">{fs_head}{header_html}'
         f'<div class="pch"><h2 class="pct">Kurs</h2>'
         f'<div class="pcleft">{sty_html}</div>'
-        f'<div class="pctogs" role="group" aria-label="Graflag">{sma_btn}{obv_btn}{pb_btn}{onl_btn}{cmp_btn}</div></div>'
+        f'<div class="pctogs" role="group" aria-label="Graflag">{sma_btn}{obv_btn}{pb_btn}{onl_btn}{cmp_btn}</div>{fs_btn}</div>'
         f'<div class="pchint" hidden></div>{inleg}'
         f'<div class="pcbody">{tools_html}<div class="pcmain">{"".join(panes)}'
         f'<div class="pcbot"><div class="pcbs" role="group" aria-label="Periode">{"".join(btns)}</div>'
@@ -1675,7 +1719,7 @@ c.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest(".pcd-hi
 document.addEventListener("click",ev=>{if(c.contains(ev.target)&&ev.target.closest(".pcdelpop"))return;let ch=false;
 if(sel>=0&&!drag){sel=-1;ch=true}if(meas&&!pend&&Date.now()-mT>450&&!(ev.target.closest&&ev.target.closest(".pcdraw,.pcd-mpill"))){meas=null;ch=true}closePop();if(ch)render()});
 document.addEventListener("keydown",ev=>{const tg=ev.target,inp=tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));
-if(ev.key==="Escape"){pend=null;meas=null;sel=-1;closePop();setTool("cursor")}
+if(ev.key==="Escape"){const busy=tool!=="cursor"||!!pend||!!meas||!!drag||!!(pop&&!pop.hidden);if(!busy&&c.pcFs)c.pcFs(false);pend=null;meas=null;sel=-1;closePop();setTool("cursor")}
 else if((ev.key==="Delete"||ev.key==="Backspace")&&!inp&&sel>=0&&!S.locked){ev.preventDefault();S.items.splice(sel,1);sel=-1;save();render()}});
 c.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>{pend=null;meas=null;requestAnimationFrame(render)}));
 const cb=c.querySelector("button[data-bench]");if(cb)cb.addEventListener("click",()=>{if(c.classList.contains("cmp-on")){tool="cursor";pend=null;meas=null}requestAnimationFrame(render)});
@@ -1770,7 +1814,7 @@ CSS = """.pc{padding-top:8px;padding-bottom:8px}.pch{display:flex;align-items:ce
 .pcy-m,.pcg-m,.pcx-m{display:none}
 .pcx{position:relative;grid-column:1;grid-row:2;height:22px;user-select:none}
 .pcx-tk{position:absolute;top:4px;transform:translateX(-50%);font-size:12px;line-height:16px;color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pcx-first{transform:none}.pcx-last{transform:translateX(-100%)}
+.pcx-b{color:#cbd5e1;font-weight:700}
 .pccorner{grid-column:2;grid-row:2;border-left:1px solid rgba(148,163,184,.12)}
 .pcleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 4px;font-size:12px;line-height:16px;color:#cbd5e1}.pcsw{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.pcsw-tk{display:inline-block;width:14px;height:0;border-top:2px solid #58a6ff}.pcsw-bm{display:inline-block;width:14px;height:0;border-top:2px dashed #94a3b8}.pcro{color:#94a3b8;font-variant-numeric:tabular-nums}.pcnocmp{font-size:13px;margin:8px 0}
 .pcdot{position:absolute;z-index:3;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 1.5px #0d1117;pointer-events:none}
@@ -1854,10 +1898,21 @@ V.OY=v=>6+(V.ohi-v)*72/(V.ohi-V.olo);V.OP=y=>V.ohi-(y-6)*(V.ohi-V.olo)/72;
 V.obAt=i=>{if(!Z.ob)return 0;for(let k=0;k<N;k++){if(i-k>=0&&Z.ob[i-k]!=null)return Z.ob[i-k];if(i+k<N&&Z.ob[i+k]!=null)return Z.ob[i+k]}return 0};
 const f1=v=>v.toFixed(1),pc=(v,t)=>(v/t*100).toFixed(2)+"%",NS=' vector-effect="non-scaling-stroke"';
 const ln=(x1,x2,y1,y2,col,w,cs,x)=>'<line'+(cs?' class="'+cs+'"':"")+' x1="'+f1(x1)+'" x2="'+f1(x2)+'" y1="'+f1(y1)+'" y2="'+f1(y2)+'" stroke="'+col+'" stroke-width="'+w+'"'+(x||"")+NS+'/>';
-const xax=()=>{const a=Math.max(0,Math.ceil(V.a)),b=Math.min(N-1,Math.floor(V.b)),n=b-a,ly=D.d[N-1].slice(0,4),old=xr&&D.d[a].slice(0,4)!==ly;
-const f=d=>n>400?d.slice(5,7)+"."+d.slice(2,4):d.slice(8,10)+"."+d.slice(5,7)+(old?"."+d.slice(2,4):"");let h="";
-for(const[t,k]of[[5,"pcx-d"],[4,"pcx-m"]]){const q=[...new Set(Array.from({length:t},(_,i)=>a+Math.round(i*n/(t-1))))];
-q.forEach((i,j)=>{h+='<span class="pcx-tk '+k+(j===0?" pcx-first":j===q.length-1?" pcx-last":"")+'" style="left:'+pc(V.X(i),W)+'">'+f(D.d[i])+'</span>'})}return h};
+/* adaptiv X-akse: samme regler som x_ticks() i Python */
+const MND=["Jan","Feb","Mar","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Des"];
+const XT=(ds,a,b,xp,w,gap,mn,mx)=>{const L=b-a+1;if(L<2)return[];const dn=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5,sp=dn(ds[b])-dn(ds[a]);
+const put=(i,t,f)=>{const hw=t.length*3.6+1;return[i,t,!!f,Math.max(hw,Math.min(w-hw,xp(i)))]},dm=i=>put(i,ds[i].slice(8,10)+"."+ds[i].slice(5,7));
+const cal=(k,an,f)=>{const o=[],n=d=>an.filter(q=>q<=d).length;for(let i=a+1;i<=b;i++){const s=ds[i],p=ds[i-1],y=+s.slice(0,4),m=+s.slice(5,7),d=+s.slice(8,10);
+if(s.slice(0,7)!==p.slice(0,7)){if((y*12+m-1)%k===0)o.push(put(i,m===1?String(y):MND[m-1],m===1||f))}else if(an.length&&n(d)!==n(+p.slice(8,10)))o.push(put(i,String(d)))}return o};
+let S;if(sp>730)S=[3,6,12,24,60].map(k=>cal(k,[]));else if(sp>=150)S=[cal(1,[15],true),...[1,2,3,6,12].map(k=>cal(k,[]))];
+else if(sp>=45)S=[[5,10,15,20,25],[10,20],[15],[]].map(q=>cal(1,q,true));
+else{S=[];for(let k=1;k<L;k++){const o=[];for(let i=a;i<=b;i++)if((ds.length-1-i)%k===0)o.push(dm(i));S.push(o)}}
+const ok=(o,q)=>o.every((t,i)=>!i||t[3]-o[i-1][3]>=q),tr=o=>{if(o.length!==mx+1)return o;const q=o.findIndex(t=>t[1].length!==4);return o.filter((t,i)=>i!==(q<0?0:q))};
+for(const[f,q]of[[o=>o,gap],[tr,gap],[o=>o,gap*.7],[tr,gap*.7]])for(const z of S){const o=f(z);if(o.length>=mn&&o.length<=mx&&ok(o,q))return o}
+for(const o of S)if(o.length>=2&&o.length<=mx&&ok(o,gap))return o;return[dm(a),dm(b)]};
+const mob=()=>matchMedia("(max-width:767px)").matches,fsOn=()=>c.classList.contains("pc-fs");
+const xax=e=>{const w=e.clientWidth||600,a=Math.max(0,Math.ceil(V.a)),b=Math.min(N-1,Math.floor(V.b)),r=mob()?[64,4,5]:fsOn()?[95,8,12]:[90,6,9];
+return XT(D.d,a,b,i=>V.X(i)/W*w,w,...r).map(t=>'<span class="pcx-tk'+(t[2]?" pcx-b":"")+'" data-d="'+D.d[t[0]]+'" style="left:'+pc(t[3],w)+'">'+t[1]+'</span>').join("")};
 const GR="#22c55e",RE="#ef4444",BL="#58a6ff";
 function paint(){const p=pane();if(!p)return;const m=cm(),cd=sty==="candle"&&hasC&&!m,L=plen(p);
 V.a=xr?xr[0]:N-L;V.b=xr?xr[1]:N-1;if(V.b<=V.a)V.b=V.a+1;const a=V.a,b=V.b,ia=Math.max(0,Math.ceil(a)),ib=Math.min(N-1,Math.floor(b));
@@ -1873,14 +1928,14 @@ c.classList.toggle("obv-on",obv);if(OB)OB.setAttribute("aria-pressed",obv?"true"
 if(WK){WK.hidden=m||res==="D";WK.textContent=res==="U"?(cd?"Ukentlige lysestaker":"Ukentlige barer"):(cd?"Månedlige lysestaker":"Månedlige barer")}
 const gr=$(".pcv-px .pcgrid",p)||$(".pcgrid:not(.pcplot)",p);let root=null;if(gr&&!m)root=price(p,gr,cd,bs,ia,ib);obvp(p,ia,ib);
 c.dispatchEvent(new CustomEvent("pcview",{detail:root}))}
-function price(p,gr,cd,bs,ia,ib){const X=V.X,Y=V.Y,a=V.a,b=V.b,ar=$(".pcarea",gr),sv=[...ar.children].find(e=>e.tagName==="svg"&&!e.classList.contains("pcdraw")),lay=$(".pcl",ar);let s="",ov="";
+function price(p,gr,cd,bs,ia,ib){const X=V.X,Y=V.Y,a=V.a,b=V.b,ar=$(".pcarea",gr),sv=[...ar.children].find(e=>e.tagName==="svg"&&!e.classList.contains("pcdraw")),lay=$(".pcl",ar);const F=fsOn(),u=F?H/(ar.clientHeight||H):1;let s="",ov="";
 Z.bands.forEach(([i0,i1,t])=>{const q0=Math.max(i0,a),q1=Math.min(i1,b);if(q0>q1)return;let x0=X(q0),x1=X(q1);if(x1-x0<2){x0-=1;x1+=1}
 s+='<rect'+K("pc"+"band")+' x="'+f1(x0)+'" y="0" width="'+f1(x1-x0)+'" height="240" fill="rgba(148,163,184,0.08)"/>';
 ov+='<span'+K("pcbd")+' tabindex="0" aria-label="'+esc(t)+'" style="left:'+pc(x0,W)+';width:'+pc(x1-x0,W)+'"><span'+K("tip")+'>'+esc(t)+'</span></span>'});
-const td=nice(V.lo,V.hi,5),tm=nice(V.lo,V.hi,4);let y=cur?'<span'+K("pcy-cur")+'>'+esc(cur)+'</span>':"";let lv=null;for(let i=N-1;i>=0;i--)if(D.v[i]!=null){lv=D.v[i];break}
-const yl=lv==null?null:cl(Y(lv),32,216);
+const td=nice(V.lo,V.hi,F?8:5),tm=nice(V.lo,V.hi,F?7:4);let y=cur?'<span'+K("pcy-cur")+'>'+esc(cur)+'</span>':"";let lv=null;for(let i=N-1;i>=0;i--)if(D.v[i]!=null){lv=D.v[i];break}
+const yl=lv==null?null:cl(Y(lv),22+10*u,226-10*u);
 for(const[t,k]of[[td,"d"],[tm,"m"]]){const sp=t.length>1?t[1]-t[0]:0,ns=pz?sp:0;for(const v of t){const q=Y(v);s+=ln(0,W,q,q,"rgba(148,163,184,0.08)",1,"pcg pcg-"+k);
-if((cur&&q/H*100<10.5)||(yl!=null&&Math.abs(q-yl)<14)||(v<0&&V.alo>=0))continue;y+='<span class="pcy-tk pcy-'+k+'" style="top:'+pc(q,H)+'">'+fP(v,false,ns)+'</span>'}}
+if((cur&&q<(F?24*u:25.2))||(yl!=null&&Math.abs(q-yl)<14*u)||(v<0&&V.alo>=0))continue;y+='<span class="pcy-tk pcy-'+k+'" style="top:'+pc(q,H)+'">'+fP(v,false,ns)+'</span>'}}
 if(yl!=null)y+='<span'+K("pcy-last")+' style="top:'+pc(yl,H)+'">'+fP(lv,true)+'</span>';
 Z.gapl.forEach(([g0,g1,w])=>{if(g1<a||g0>b)return;s+=ln(X(g0)-w,X(g1)+w,.5,.5,"#8b949e",1,"pcgap",' stroke-dasharray="3 2"')});
 Z.inn.forEach(([i,d,t])=>{if(i<a||i>b)return;const x=X(i),yb=218;s+=ln(x,x,0,yb,"rgba(148,163,184,0.35)",1,"pcentl",' stroke-dasharray="3 3"');
@@ -1902,7 +1957,7 @@ if(Z.dot!=null&&Z.dot>=a&&Z.dot<=b){const yy=Y(D.v[Z.dot]);if(yy>=0&&yy<=H)ov+='
 const nv=i=>{if(D.v[i]!=null)return D.v[i];for(let k=1;k<6;k++){if(i-k>=0&&D.v[i-k]!=null)return D.v[i-k];if(i+k<N&&D.v[i+k]!=null)return D.v[i+k]}return null};
 const cs=[];for(const kd of["Kjøp","Salg"]){let last=null;for(const[i,k,r]of Z.pm){if(k!==kd||i<a||i>b)continue;const v=nv(i);if(v==null)continue;const pt={x:X(i),y:Y(v),r};
 if(last&&Math.abs(pt.x-last.ax)<14){last.it.push(pt);const md=last.it[last.it.length>>1];last.x=md.x;last.y=md.y}else{last={k:kd,ax:pt.x,x:pt.x,y:pt.y,it:[pt]};cs.push(last)}}}
-const vis=cs.filter(k=>k.y>=-2&&k.y<=242);vis.forEach(k=>k.py=k.k==="Kjøp"?Math.min(234,k.y+10):Math.max(6,k.y-10));
+const vis=cs.filter(k=>k.y>=-2&&k.y<=242);vis.forEach(k=>k.py=k.k==="Kjøp"?Math.min(240-6*u,k.y+10*u):Math.max(6*u,k.y-10*u));
 const gs=[],gd=b-a>400?56:28;Z.hol.forEach(([p0,p1,re,pe])=>{const md=(p0+p1)/2;if(md<a||md>b||D.v[p0]==null||D.v[p1]==null)return;const it={x:X(md),y:(Y(D.v[p0])+Y(D.v[p1]))/2,re,pe},l=gs[gs.length-1];
 if(l&&Math.abs(it.x-l.ax)<gd){l.it.push(it);const m2=l.it[l.it.length>>1];l.x=m2.x;l.y=m2.y}else gs.push({ax:it.x,x:it.x,y:it.y,it:[it]})});
 gs.forEach(k=>{let gy=k.y;if(gy<0||gy>H)return;vis.forEach(q=>{if(Math.abs(k.x-q.x)<18&&Math.abs(gy-q.py)<20)gy=cl(gy>108?gy-18:gy+18,16,224)});
@@ -1911,8 +1966,8 @@ ov+='<button type="button"'+K("pcgap-i"+(gy/H>.62?" pcgap-low":""))+' aria-label
 vis.forEach(k=>{const by=k.k==="Kjøp",n=k.it.length;ov+='<button type="button" class="pcpb '+(by?"pcpb-buy":"pcpb-sell")+(k.py/H>.62?" pcpb-low":"")+'" data-k="'+k.k+'" data-n="'+n+'" aria-label="'+esc(k.it.map(z=>z.r).join(" · "))+'" style="left:'+pc(k.x,W)+';top:'+pc(k.py,H)+'">'
 +'<svg'+K("pcpb-ico")+' width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><polygon points="'+(by?"6,1.5 11,10.5 1,10.5":"1,1.5 11,1.5 6,10.5")+'" fill="'+(by?GR:RE)+'" stroke="#0d1117" stroke-width="1.5" stroke-linejoin="round"/></svg>'
 +(n>1?'<span'+K("pcpb-cnt")+'>×'+n+'</span>':"")+'<span'+K("tip")+' role="tooltip">'+k.it.map(z=>'<span'+K("pcpb-row")+'>'+esc(z.r)+'</span>').join("")+'</span></button>'});
-sv.innerHTML=s;if(lay)lay.innerHTML=ov;const ye=$(".pcy",gr),xe=$(".pcx",gr);if(ye)ye.innerHTML=y;if(xe)xe.innerHTML=xax();return lay}
-function obvp(p,ia,ib){const o=$(".pcobv",p);if(!o)return;const xe=$(".pcobv-x",o);if(xe)xe.innerHTML=xax();const ln_=$(".pcobv-l",o);if(!ln_||!Z.ob)return;
+sv.innerHTML=s;if(lay)lay.innerHTML=ov;const ye=$(".pcy",gr),xe=$(".pcx",gr);if(ye)ye.innerHTML=y;if(xe)xe.innerHTML=xax(xe);return lay}
+function obvp(p,ia,ib){const o=$(".pcobv",p);if(!o)return;const xe=$(".pcobv-x",o);if(xe)xe.innerHTML=xax(xe);const ln_=$(".pcobv-l",o);if(!ln_||!Z.ob)return;
 const L=plen(p);let base=null;for(let i=N-L;i<N;i++)if(Z.ob[i]!=null){base=Z.ob[i];break}V.ob0=base||0;let lo=xr?Infinity:0,hi=xr?-Infinity:0;
 for(let i=ia;i<=ib;i++){const v=Z.ob[i];if(v==null)continue;const r=v-V.ob0;if(r<lo)lo=r;if(r>hi)hi=r}if(!(hi>=lo)){lo=-1;hi=1}if(hi===lo){hi=lo+1;lo-=1}
 V.oalo=lo;V.oahi=hi;[V.olo,V.ohi]=oz||[lo,hi];let d="",pen=false,f=null,l=null;
@@ -1921,10 +1976,13 @@ ln_.setAttribute("d",d);const ae=$(".pcobv-f",o);if(ae)ae.setAttribute("d",d&&f!
 const ok=(t,a,b)=>t.filter(v=>{const q=V.OY(v)/OH*100;return q>=a&&q<=b});let t=ok(nice(V.olo,V.ohi,4),8,92);if(t.length<2)t=ok(nice(V.olo,V.ohi,3),6,94);t=t.slice(0,3);
 const sp=(oz||xr)&&t.length>1?t[1]-t[0]:0,ye=$(".pcobv-y",o);if(ye)ye.innerHTML=t.map(v=>'<span'+K("pcy-tk")+' style="top:'+pc(V.OY(v),OH)+'">'+fO(v,sp)+'</span>').join("")}
 let rq=0;const sch=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;paint()})};
-const setX=(a,b)=>{const lim=N-1,mn=Math.min(lim,10*BD[res]),m=PAD[res];let s=Math.max(mn,b-a);if(s>=lim){xr=[0,lim];return}
+/* luft til høyre for siste kursdato: høyst 8 % av vinduet */
+const air=s=>Math.max(PAD[res],.08*s);
+const setX=(a,b)=>{const lim=N-1,mn=Math.min(lim,10*BD[res]);let s=Math.max(mn,b-a);const m=air(s);if(s>=lim){xr=[0,lim];return}
 const mid=(a+b)/2;if(b-a<mn){a=mid-s/2;b=mid+s/2}if(b>lim+m){b=lim+m;a=b-s}if(a<0){a=0;b=s}xr=[a,b]};
 const reset=()=>{xr=pz=oz=null};
-const zoomR=f=>{const e=V.b>=N-1?N-1+PAD[res]:V.b;setX(e-(V.b-V.a)*f,e)};
+/* zoom fra X-aksen: høyre kant står fast, eldre datoer glir inn fra venstre. Minst 10 barer */
+const zx=(v,f)=>{const s=cl((v[1]-v[0])*f,Math.min(N-1,10*BD[res]),N-1+PAD[res]);xr=[Math.max(0,v[1]-s),Math.min(v[1],N-1+air(s))]};
 SB.forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();if(b.disabled)return;sty=b.dataset.s;st(KS,sty);paint()}));
 if(OB)OB.addEventListener("click",()=>{obv=!obv;if(!obv)oz=null;st(KO,obv?"1":"0");paint()});
 A(".pcb").forEach(b=>b.addEventListener("click",()=>{reset();res=RD[b.dataset.p]||"D";paint()}));
@@ -1934,26 +1992,29 @@ RB.forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;const r=b.dat
 if(AU)AU.addEventListener("click",()=>{reset();paint()});
 if(XB)XB.addEventListener("click",()=>{xr=pz=null;paint()});
 /* akser: dra for zoom, dobbeltklikk/-trykk nullstiller */
-const drag=(el,start,move,dbl,ok)=>{let s=null,lt=0;el.addEventListener("pointerdown",ev=>{if(ev.button||!ok())return;ev.preventDefault();try{el.setPointerCapture(ev.pointerId)}catch(e){}
+const drag=(el,start,move,dbl,ok)=>{let s=null,lastTapMs=-1e9,lx=0,ly=0;const rs=()=>{lastTapMs=-1e9;dbl();paint()};
+el.addEventListener("pointerdown",ev=>{if(ev.button||s||!ok())return;ev.preventDefault();try{el.setPointerCapture(ev.pointerId)}catch(e){}
 s={x:ev.clientX,y:ev.clientY,on:false,id:ev.pointerId,v:start()}});
-el.addEventListener("pointermove",ev=>{if(!s||ev.pointerId!==s.id)return;const dx=ev.clientX-s.x,dy=ev.clientY-s.y;if(!s.on&&Math.hypot(dx,dy)<4)return;s.on=true;move(s.v,dx,dy);sch()});
-el.addEventListener("pointerup",()=>{if(!s)return;const t=Date.now();if(!s.on){if(t-lt<400){dbl();paint();lt=0}else lt=t}s=null});
-el.addEventListener("pointercancel",()=>{s=null});el.addEventListener("click",ev=>ev.stopPropagation())};
+el.addEventListener("pointermove",ev=>{if(!s||ev.pointerId!==s.id)return;const dx=ev.clientX-s.x,dy=ev.clientY-s.y;if(!s.on&&Math.hypot(dx,dy)<(ev.pointerType==="touch"?8:4))return;s.on=true;move(s.v,dx,dy);sch()});
+/* egen dobbelttrykk-måling: mobil sender ikke alltid dblclick når touch-action er none */
+el.addEventListener("pointerup",ev=>{if(!s||ev.pointerId!==s.id)return;const on=s.on,t=ev.timeStamp;s=null;if(on){lastTapMs=-1e9;return}
+if(t-lastTapMs<320&&Math.hypot(ev.clientX-lx,ev.clientY-ly)<24)rs();else{lastTapMs=t;lx=ev.clientX;ly=ev.clientY}});
+el.addEventListener("pointercancel",()=>{s=null});el.addEventListener("dblclick",ev=>{ev.preventDefault();if(ok())rs()});el.addEventListener("click",ev=>ev.stopPropagation())};
 const zy=(v,dy,al,ah)=>{const m=(v[0]+v[1])/2,h=cl((v[1]-v[0])/2*Math.exp(dy/110),(ah-al)*.01,(ah-al)*5);return[m-h,m+h]};
 A(".pcgrid:not(.pcplot)>.pcy").forEach(e=>drag(e,()=>[V.lo,V.hi],(v,dx,dy)=>{pz=zy(v,dy,V.alo,V.ahi)},()=>{pz=null},()=>!cm()));
 A(".pcobv-y.pcy").forEach(e=>drag(e,()=>[V.olo,V.ohi],(v,dx,dy)=>{oz=zy(v,dy,V.oalo,V.oahi)},()=>{oz=null},()=>true));
-A(".pcgrid:not(.pcplot)>.pcx,.pcobv-x").forEach(e=>drag(e,()=>[V.a,V.b>=N-1?N-1+PAD[res]:V.b],(v,dx)=>setX(v[1]-(v[1]-v[0])*Math.exp(-dx/200),v[1]),()=>{xr=null},()=>!cm()));
-/* panorering i Markør-modus når X er zoomet; Ctrl/Cmd + hjul zoomer, vanlig hjul røres ikke */
+A(".pcgrid:not(.pcplot)>.pcx,.pcobv-x").forEach(e=>drag(e,()=>[V.a,V.b>=N-1?Math.max(V.b,N-1+PAD[res]):V.b],(v,dx)=>zx(v,Math.exp(-dx/200)),()=>{xr=null},()=>!cm()));
+/* panorering i Markør-modus, alltid: dra mot høyre = eldre datoer, mot venstre = nyere; Ctrl/Cmd + hjul zoomer, vanlig hjul røres ikke */
 A(".pcgrid:not(.pcplot)>.pcarea,.pcobv-a").forEach(el=>{let s=null;
-el.addEventListener("pointerdown",ev=>{if(ev.button||!xr||cm()||c.classList.contains("pcd-active"))return;s={x:ev.clientX,id:ev.pointerId,v:[V.a,V.b],on:false}});
+el.addEventListener("pointerdown",ev=>{if(ev.button||s||cm()||c.classList.contains("pcd-active"))return;s={x:ev.clientX,id:ev.pointerId,v:[V.a,V.b],on:false}});
 el.addEventListener("pointermove",ev=>{if(!s||ev.pointerId!==s.id)return;const dx=ev.clientX-s.x;if(!s.on){if(Math.abs(dx)<5)return;s.on=true;c.classList.add("x-pan");try{el.setPointerCapture(ev.pointerId)}catch(e){}}
-const k=dx*W/588*(s.v[1]-s.v[0])/(el.clientWidth||1),w=s.v[1]-s.v[0];setX(cl(s.v[0]-k,0,Math.max(0,N-1+PAD[res]-w)),cl(s.v[0]-k,0,Math.max(0,N-1+PAD[res]-w))+w);sch()});
+const k=dx*W/588*(s.v[1]-s.v[0])/(el.clientWidth||1),w=s.v[1]-s.v[0];na=cl(s.v[0]-k,0,Math.max(0,N-1+air(w)-w));if(!xr&&na===V.a)return;xr=[na,na+w];sch()});
 const up=()=>{s=null;c.classList.remove("x-pan")};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
 el.addEventListener("wheel",ev=>{if(!(ev.ctrlKey||ev.metaKey)||cm())return;ev.preventDefault();const R=el.getBoundingClientRect(),q=V.I((ev.clientX-R.left)/R.width*W),f=Math.exp(cl(ev.deltaY,-120,120)*.0025);setX(q-(q-V.a)*f,q+(V.b-q)*f);sch()},{passive:false})});
 /* hover: OHLC-boks, OBV-verdi og felles loddlinje */
 A(".pcp").forEach(p=>{const M=$(".pcgrid:not(.pcplot)>.pcarea",p),VX=A(".pcvx",p),tip=M?$(".pcctip",M):null,ov=$(".pcobv-v",p);
 const dn=d=>d.slice(8,10)+"."+d.slice(5,7)+"."+d.slice(0,4);
-const hv=ev=>{const R=ev.currentTarget.getBoundingClientRect();if(!R.width)return;const i=cl(Math.round(V.I((ev.clientX-R.left)/R.width*W)),Math.max(0,Math.ceil(V.a)),Math.min(N-1,Math.floor(V.b)));
+const hv=ev=>{if(c.classList.contains("x-pan")){lv();return}const R=ev.currentTarget.getBoundingClientRect();if(!R.width)return;const i=cl(Math.round(V.I((ev.clientX-R.left)/R.width*W)),Math.max(0,Math.ceil(V.a)),Math.min(N-1,Math.floor(V.b)));
 if(c.classList.contains("obv-on"))VX.forEach(v=>{v.hidden=false;v.style.left=pc(V.X(i),W)});if(ov&&Z.ob){const v=Z.ob[i];ov.textContent=v==null?"–":fO(v-V.ob0)}
 if(!tip)return;const k=c.classList.contains("cdl-on")&&!cm()?bars(res,true).find(r=>i>=r.i0&&i<=r.i1):null;
 if(!k){tip.hidden=true;return}const d0=D.d[k.i0],d1=D.d[k.i1];tip.hidden=false;tip.innerHTML="";
@@ -1964,7 +2025,21 @@ const lv=()=>{VX.forEach(v=>v.hidden=true);if(ov)ov.textContent=ov.dataset.last|
 A(".pcarea,.pcobv-a",p).forEach(a=>{a.addEventListener("pointermove",hv);a.addEventListener("pointerdown",hv);a.addEventListener("pointerleave",lv)})});
 /* verktøytips til høyre for søylen på PC (egen boks i stedet for title) */
 A(".pctool",T).forEach(b=>{b.dataset.tip=b.title;b.removeAttribute("title")});
-res=RD[per()]||"D";paint()})()"""
+/* utvidet graf: samme kort flyttes inn i et overlegg, så zoom, periode, oppløsning, OBV og tegninger følger med */
+const FB=$(".pcfs-b"),FX=$(".pcfs-x"),MA=$(".pcmain"),HE=document.documentElement;let bd=null,ph=null,inr=[],sy=0,rw=0,rh=0,dn0=false;
+const fs=on=>{if(on===fsOn())return;if(on){sy=scrollY;let lv=null;for(let i=N-1;i>=0;i--)if(D.v[i]!=null){lv=D.v[i];break}
+$(".pcfs-t").textContent=(T.dataset.tk||"")+(lv==null?"":" \u00b7 "+fP(lv,true)+(cur?"\u00a0"+cur:""));
+ph=document.createElement("div");ph.style.height=c.offsetHeight+"px";ph.style.marginBottom=getComputedStyle(c).marginBottom;
+bd=document.createElement("div");bd.className="pcfs-bd";c.replaceWith(ph);(c.ownerDocument.querySelector("main")||document.body).appendChild(bd);bd.appendChild(c);
+bd.addEventListener("pointerdown",ev=>{dn0=ev.target===bd});bd.addEventListener("click",ev=>{if(dn0&&ev.target===bd)fs(false)});
+for(let e=bd;e&&e!==document.body;e=e.parentElement)for(const q of e.parentElement.children)if(q!==e&&!q.inert&&!/^(SCRIPT|STYLE)$/.test(q.tagName)){q.inert=true;inr.push(q)}
+c.classList.add("pc-fs");HE.classList.add("pcfs-lock");c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");c.setAttribute("aria-label","Utvidet graf");paint();FX.focus({preventScroll:true})}
+else{inr.forEach(q=>q.inert=false);inr=[];c.classList.remove("pc-fs");HE.classList.remove("pcfs-lock");["role","aria-modal","aria-label"].forEach(k=>c.removeAttribute(k));
+ph.replaceWith(c);bd.remove();bd=ph=null;scrollTo({top:sy,behavior:"instant"});paint();FB.focus({preventScroll:true})}};
+if(FB&&FX){FB.addEventListener("click",ev=>{ev.stopPropagation();fs(true)});FX.addEventListener("click",ev=>{ev.stopPropagation();fs(false)});c.pcFs=fs}
+res=RD[per()]||"D";paint();
+/* antall X-merker og Y-avstander følger faktisk størrelse */
+if(window.ResizeObserver&&MA){rw=MA.clientWidth;new ResizeObserver(()=>{const w=MA.clientWidth,h=MA.clientHeight;if(!w||(w===rw&&(h===rh||!fsOn())))return;rw=w;rh=h;sch()}).observe(MA)}})()"""
 
 ONL_JS = (
     '(()=>{const c=document.getElementById("kursgraf");if(!c)return;const K="st_chart_onlist_v1";'
@@ -2038,13 +2113,40 @@ TV_CSS = """.pcres{display:inline-flex;border:1px solid rgba(255,255,255,0.10);b
 .pcgrid:not(.pcplot)>.pcx,.pcobv-x{cursor:ew-resize;touch-action:none}
 .pcgrid:not(.pcplot)>.pcy:hover,.pcobv-y.pcy:hover,.pcgrid:not(.pcplot)>.pcx:hover,.pcobv-x:hover{background:rgba(255,255,255,0.04)}
 .cmp-on .pcobv-x{cursor:default;touch-action:auto}.cmp-on .pcobv-x:hover{background:none}
-.x-zoom .pcarea,.x-zoom .pcobv-a{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.x-zoom.x-pan .pcarea,.x-zoom.x-pan .pcobv-a{cursor:grabbing}
+.pcgrid:not(.pcplot)>.pcarea,.pc:not(.cmp-on) .pcobv-a{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pc.x-pan .pcgrid>.pcarea,.pc.x-pan .pcobv-a{cursor:grabbing}
+.pc.pcd-active .pcgrid>.pcarea,.pc.pcd-active .pcobv-a{cursor:crosshair;touch-action:none}.pcd-hit,.pcd-anc{touch-action:none}
+.pctogs{margin-left:auto}.pcfsw{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
+.pcfs-b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid rgba(255,255,255,0.10);border-radius:6px;background:rgba(255,255,255,0.04);color:#cbd5e1;cursor:pointer}
+.pcfs-b:hover,.pcfs-x:hover{background:rgba(255,255,255,0.10)}.pcfsh{display:none}
 .pcobv-y{overflow:hidden}.pcarea>.pcl{overflow:visible}
 @media (min-width:768px){.pch{height:auto;min-height:36px}.pch .pctog,.pch .pccmp{height:32px}.pch .pcres,.pch .pcsty{height:32px;box-sizing:border-box}
 .pcbot .pcb{height:26px;min-height:26px;font-size:12px}}
 @media (min-width:768px) and (hover:hover){.pctool{position:relative}
 .pctool[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:41px;top:50%;transform:translateY(-50%);z-index:21;padding:3px 8px;border-radius:6px;background:#161b22;border:1px solid #30363d;color:#e6edf3;font-size:12px;line-height:16px;white-space:nowrap;pointer-events:none}}
 @media (max-width:767px){.pcbody{flex-direction:column;border-top:0}.pcres-b{width:44px;height:44px}.pcbot{min-height:44px;padding-left:0}
-.pcauto{min-height:44px;min-width:44px;padding:0 6px}.pcbot,.pcbot-r,.pcbot .pcbs{gap:3px}.pcbot .pcs .ri{margin-left:-12px}.pcgrid:not(.pcplot)>.pcx,.pcobv-x{height:28px}}"""
-CSS = CSS + "\n" + TV_CSS
+.pcauto{min-height:44px;min-width:44px;padding:0 6px}.pcbot,.pcbot-r,.pcbot .pcbs{gap:3px}.pcbot .pcs .ri{margin-left:-12px}.pcgrid:not(.pcplot)>.pcx,.pcobv-x{height:28px}
+.pcleft{margin-left:auto}.pctogs{order:3;margin-left:0}.pcfsw .pcsep{display:none}.pcfs-b{width:44px;height:44px}}"""
+
+# UxBot 22.12: utvidet graf (overlegg i siden). Grafen fyller resten av høyden; med OBV deles den 75/25.
+FS_CSS = """.pcfs-lock,.pcfs-lock body{overflow:hidden!important}.pcfs-lock .tip{z-index:9600}
+.pcfs-bd{position:fixed;inset:0;z-index:9500;background:rgba(4,7,15,0.88);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.card.pc.pc-fs{position:fixed;inset:12px;z-index:9500;display:flex;flex-direction:column;margin:0;padding:0 10px;max-width:none;overflow:hidden}
+.pc-fs>:not(.pcfsh):not(.pch):not(.pchint):not(.pcileg):not(.pcbody){display:none!important}
+.pc-fs .pcfsh{display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px;flex:0 0 40px}
+.pcfs-t{font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;color:#e6edf3;white-space:nowrap}
+.pcfs-x{font:inherit;font-size:13px;line-height:18px;height:30px;padding:0 10px;border:1px solid rgba(255,255,255,0.10);border-radius:6px;background:rgba(255,255,255,0.04);color:#e6edf3;cursor:pointer;white-space:nowrap}
+.pc-fs .pcfsw{display:none}.pc-fs .pch{flex:0 0 auto}
+.pc-fs .pcbody{flex:1 1 0;min-height:0}.pc-fs .pcmain{display:flex;flex-direction:column;min-height:0}.pc-fs .pcbot{flex:0 0 auto}
+.pc-fs .pcp:not([hidden]),.pc-fs .pcv:not([hidden]){display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+.pc-fs .pcp>.pcv:not([hidden]),.pc-fs .pcp>.pcgrid{flex:3 1 0}.pc-fs .pcv>.pcgrid{flex:1 1 0}
+.pc-fs .pcgrid{min-height:0;grid-template-rows:minmax(0,1fr) 22px}.pc-fs.obv-on .pcgrid{grid-template-rows:minmax(0,1fr) 0}
+.pc-fs.obv-on .pcobv{display:flex;flex-direction:column;flex:1 1 39px;min-height:159px}
+.pc-fs .pcobv-g{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr) 22px}
+@media (min-width:768px){.pc-fs .pcileg{position:absolute;top:12px;right:140px;margin:0}.pc-fs .pchint{position:absolute;top:10px;left:260px}}
+@media (max-width:767px){.card.pc.pc-fs{inset:0;width:100%;height:100vh;height:100dvh;border:0;border-radius:0;padding:0 10px env(safe-area-inset-bottom,0px)}
+.pc-fs .pcfsh{height:44px;flex-basis:44px}.pcfs-x{width:44px;height:44px;padding:0;font-size:16px}.pcfs-xt,.pc-fs .pct{display:none}
+.pc-fs .pcleft{margin-left:0}.pc-fs .pctogs{flex-wrap:nowrap;overflow-x:auto}.pc-fs .pctogs>*{flex:0 0 auto}
+.pc-fs.obv-on .pcileg{display:none}.pc-fs.obv-on .pcobv{flex-basis:45px;min-height:165px}
+.pc-fs .pcgrid,.pc-fs .pcobv-g{grid-template-rows:minmax(0,1fr) 28px}}"""
+CSS = CSS + "\n" + TV_CSS + "\n" + FS_CSS

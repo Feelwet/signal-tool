@@ -44,9 +44,9 @@ def test_right_y_axis_last_price_pill_currency_and_x_axis():
     assert len(re.findall(r'class="pcg pcg-d"', px_html)) == 5
     assert len(re.findall(r'class="pcg pcg-m"', px_html)) == 4
 
-    # X-akse under grafen: 5 datoer på PC, 4 på mobil
-    assert len(re.findall(r'class="pcx-tk pcx-d', px_html)) == 5
-    assert len(re.findall(r'class="pcx-tk pcx-m', px_html)) == 4
+    # X-akse under grafen: adaptiv (UxBot 22.12), 6-9 merker på PC og høyst 5 på mobil
+    assert 6 <= len(re.findall(r'class="pcx-tk pcx-d', px_html)) <= 9
+    assert 3 <= len(re.findall(r'class="pcx-tk pcx-m', px_html)) <= 5
 
     # Indeks-sammenligning har %-akse, stiplet 0 %-linje og %-pille med ekte minustegn ved negativ utvikling
     neg_ser = _series(60, 100.0, -0.4)
