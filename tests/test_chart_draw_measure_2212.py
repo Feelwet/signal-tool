@@ -83,3 +83,12 @@ def test_colors_in_js_and_touch_action_only_when_active():
 def test_without_bench_still_renders_tools():
     h = _html(bench=False)
     assert h.count('<svg class="pcdraw"') == len(PC.PERIODS) and 'class="pctools"' in h
+
+
+def test_touch_fixes_uxbot_2212():
+    css, js = PC.CSS, PC.DRAW_JS
+    assert ".pcd-mpill{" in css and css.split(".pcd-mpill{")[1].split("}")[0].endswith("pointer-events:none")
+    assert "pointer-events:auto}" in css.split(".pcd-mx{")[1].split("\n")[0]
+    assert ".pcd-active .pcpb" in css and "pointer-events:none}" in css.split(".pcd-active .pcpb")[1].split("\n")[0]
+    assert "Trykk 2 punkter for å måle" in js and "Dra eller klikk 2 punkter for å måle" in js
+    assert "Date.now()-mT>450" in js and "if(Date.now()-mT<450)return;meas=null" in js
