@@ -7,6 +7,7 @@ from __future__ import annotations
 import csv
 import json
 import logging
+import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from html import escape as E
@@ -18,6 +19,7 @@ from .decision import INFO_KEYS
 log = logging.getLogger(__name__)
 
 CACHE_FILE = CACHE / "exited_info.json"
+SEED_FILE = Path(__file__).with_name("exited_info_seed.json")
 DEFAULT_MAX_AGE_DAYS = 7
 
 CAT_NO = {"buy": "Kjøp", "hold": "Hold", "watch": "Følg"}
@@ -82,13 +84,23 @@ def _next_earnings_from_info(inf: dict, today: date) -> str | None:
 _MEM: dict[str, dict[str, dict]] = {}   # prosess-cache per cache_path for deterministiske gjentatte bygg
 
 
-def _fetch_one(ticker: str, today: date) -> tuple[str, dict, bool]:
-    """Returner (ticker, record, persist_to_disk). Transiente feil (401/429) lagres bare i _MEM, ikke på disk."""
+def _load_json_dict(path: Path) -> dict[str, dict]:
+    if not path.exists():
+        return {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else {}
+    except Exception:
+        return {}
+
+
+def _fetch_one(ticker: str, today: date) -> tuple[str, dict | None, bool, bool]:
+    """Returner (ticker, record|None, persist_to_disk, is_rate_limited)."""
     try:
         import yfinance as yf
         inf = yf.Ticker(ticker).info or {}
         if not any(inf.get(k) is not None for k in ("sector", "marketCap", "trailingPE", "quoteType", "sharesOutstanding")):
-            return ticker, {"_miss": True, "info_date": today.isoformat()}, True
+            return ticker, {"_miss": True, "info_date": today.isoformat()}, True, False
         out = {k: inf.get(k) for k in INFO_KEYS if inf.get(k) is not None}
         if inf.get("averageVolume") is not None:
             out["avg_volume"] = inf.get("averageVolume")
@@ -98,62 +110,72 @@ def _fetch_one(ticker: str, today: date) -> tuple[str, dict, bool]:
         if ne:
             out["next_earnings"] = ne
         out["info_date"] = today.isoformat()
-        return ticker, out, True
+        return ticker, out, True, False
     except Exception as ex:
         msg = str(ex)
-        transient = any(k in msg for k in ("401", "429", "Crumb", "Rate limit", "Too Many Requests", "timed out"))
+        rl = any(k in msg for k in ("401", "429", "Crumb", "Rate limit", "Too Many Requests", "timed out"))
         log.debug("exited_data info %s: %s", ticker, ex)
-        return ticker, {"_miss": True, "info_date": today.isoformat()}, (not transient)
+        if rl:
+            return ticker, None, False, True
+        return ticker, {"_miss": True, "info_date": today.isoformat()}, True, False
 
 
 def fetch_info(
     tickers: list[str],
     *,
     cache_path: Path | None = None,
+    seed_path: Path | None = None,
     max_age_days: int = DEFAULT_MAX_AGE_DAYS,
     max_workers: int = 4,
     today: date | None = None,
+    force_network: bool = False,
 ) -> dict[str, dict]:
-    """Hent Yahoo-nøkkeltall for utgåtte tickere med disk-cache (7d TTL) + prosess-minnecache."""
+    """Hent Yahoo-nøkkeltall for utgåtte tickere med disk-cache (7d TTL), seed-fallback og prosess-cache.
+    Under pytest (PYTEST_CURRENT_TEST) brukes bare lokal cache/seed for å unngå Yahoo rate-limit i CI."""
     want = sorted(set(tickers or ()))
     if not want:
         return {}
     ref_day = today or date.today()
     cpath = Path(cache_path or CACHE_FILE)
-    mem_key = str(cpath.resolve())
+    spath = Path(seed_path) if seed_path is not None else SEED_FILE
+    mem_key = f"{cpath.resolve()}|{spath.resolve()}"
     mem = _MEM.setdefault(mem_key, {})
 
-    disk: dict[str, dict] = {}
-    if cpath.exists():
-        try:
-            raw = json.loads(cpath.read_text(encoding="utf-8"))
-            if isinstance(raw, dict):
-                disk = raw
-        except Exception:
-            disk = {}
+    seed = _load_json_dict(spath)
+    disk = _load_json_dict(cpath)
 
-    for t, rec in disk.items():
-        if t not in mem and isinstance(rec, dict) and _is_fresh(rec.get("info_date"), ref_day, max_age_days):
-            mem[t] = rec
+    # Fyll _MEM fra nyeste av disk og seed
+    for src in (seed, disk):
+        for t, rec in src.items():
+            if not isinstance(rec, dict):
+                continue
+            prev = mem.get(t)
+            if prev is None or str(rec.get("info_date") or "") >= str(prev.get("info_date") or ""):
+                mem[t] = rec
 
-    todo = [t for t in want if not _is_fresh((mem.get(t) or {}).get("info_date"), ref_day, max_age_days)]
+    in_pytest = bool(os.environ.get("PYTEST_CURRENT_TEST")) and not force_network
+    todo = [] if in_pytest else [
+        t for t in want
+        if not _is_fresh((mem.get(t) or {}).get("info_date"), ref_day, max_age_days)
+    ]
     if todo:
         dirty = False
         try:
-            # Varm opp yfinance-crumb med første ticker før parallell henting (unngår 401 Invalid Crumb)
-            t0, rec0, save0 = _fetch_one(todo[0], ref_day)
-            mem[t0] = rec0
-            if save0:
-                disk[t0] = rec0
-                dirty = True
-            rest = todo[1:]
-            if rest:
-                with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(rest)))) as pool:
-                    for t, rec, save in pool.map(lambda tk: _fetch_one(tk, ref_day), rest):
-                        mem[t] = rec
-                        if save:
-                            disk[t] = rec
-                            dirty = True
+            # Varm opp yfinance-crumb med første ticker; stopp pent hvis runner er rate-limitet (401/429)
+            t0, rec0, save0, rl0 = _fetch_one(todo[0], ref_day)
+            if rec0 is not None:
+                mem[t0] = rec0
+                if save0:
+                    disk[t0] = rec0
+                    dirty = True
+            if not rl0 and len(todo) > 1:
+                with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(todo) - 1))) as pool:
+                    for t, rec, save, _rl in pool.map(lambda tk: _fetch_one(tk, ref_day), todo[1:]):
+                        if rec is not None:
+                            mem[t] = rec
+                            if save:
+                                disk[t] = rec
+                                dirty = True
             if dirty:
                 cpath.parent.mkdir(parents=True, exist_ok=True)
                 cpath.write_text(json.dumps(disk, ensure_ascii=False), encoding="utf-8")
