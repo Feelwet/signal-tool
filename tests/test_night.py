@@ -176,6 +176,8 @@ def test_every_logged_ticker_has_page_and_no_stray_pages(tmp_path):
     pr = log_page_problems(site, log, snapf)
     assert pr == ["ticker/HAS.html mangler (i loggen 2026-10-25)"]
     (site / "ticker" / "HAS.html").write_text("x"); (site / "ticker" / "OLD.html").write_text("x")
-    assert log_page_problems(site, log, snapf) == ["ticker/OLD.html finnes, men tickeren er ikke i loggen 2026-10-25"]
-    (site / "ticker" / "OLD.html").unlink()
+    assert log_page_problems(site, log, snapf) == []   # OLD er tidligere logget («Ute nå») -> tillatt detaljside
+    (site / "ticker" / "STRAY.html").write_text("x")
+    assert log_page_problems(site, log, snapf) == ["ticker/STRAY.html finnes, men tickeren er ikke i loggen 2026-10-25"]
+    (site / "ticker" / "STRAY.html").unlink()
     assert log_page_problems(site, log, snapf) == []   # SPY: ETF, bevisst ikke logget

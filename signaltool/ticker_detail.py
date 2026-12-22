@@ -210,12 +210,46 @@ def missing_chart_html(header_html: str, note_html: str) -> str:
     )
 
 
-def historical_banner_html(ticker: str) -> str:
-    """AnalBot krav #2: tydelig merking øverst på historisk/solgt ticker som ikke er aktiv kandidat i dag."""
+def stats_from_px(px_series) -> dict:
+    """Beregn ekte siste kurs og 1d/5d/20d-endring direkte fra sluttkursserien (aldri diktet opp z/volum)."""
+    valid = []
+    for d, v in (px_series or ()):
+        if v is None:
+            continue
+        try:
+            fv = float(v)
+        except (TypeError, ValueError):
+            continue
+        if fv == fv and fv > 0:
+            valid.append((str(d)[:10], fv))
+    if not valid:
+        return {}
+    last_d, close = valid[-1]
+    out: dict = {"close": close, "last_date": last_d}
+    if len(valid) >= 2:
+        out["ret_1d"] = (close / valid[-2][1]) - 1.0
+    if len(valid) >= 6:
+        out["ret_5d"] = (close / valid[-6][1]) - 1.0
+    if len(valid) >= 21:
+        out["ret_20d"] = (close / valid[-21][1]) - 1.0
+    return out
+
+
+def historical_banner_html(ticker: str, *, has_pb: bool = True, last_exit: str | None = None) -> str:
+    """AnalBot krav #2: tydelig merking øverst på utgått eller historisk handlet ticker som ikke er aktiv kandidat i dag."""
+    if has_pb:
+        extra = f" (ut av kandidatlista {FE._dmy(last_exit)})" if last_exit else ""
+        return (
+            '<div class="td-hist-banner" role="note">'
+            '<span class="td-hist-pill">Historisk handel</span>'
+            f'<span><strong>{E(ticker)}</strong> er ikke en aktiv kandidat i dag — siden vises fordi aksjen er handlet i en papirportefølje{E(extra)}.</span>'
+            '</div>'
+        )
+    since_txt = f" siden {FE._dmy(last_exit)}" if last_exit else ""
     return (
         '<div class="td-hist-banner" role="note">'
-        '<span class="td-hist-pill">Historisk handel</span>'
-        f'<span><strong>{E(ticker)}</strong> er ikke en aktiv kandidat i dag — siden vises fordi aksjen er handlet i en papirportefølje.</span>'
+        '<span class="td-hist-pill">Ute nå</span>'
+        f'<span><strong>{E(ticker)}</strong> er ikke en aktiv kandidat i dag — ute av kandidatlista{E(since_txt)}.</span>'
         '</div>'
     )
 

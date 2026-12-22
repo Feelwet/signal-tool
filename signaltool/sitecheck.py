@@ -86,6 +86,7 @@ def log_page_problems(site: Path, log: Path, snap: Path | None = None) -> list[s
     from .categories import loggable
     from .paperbook_history import all_traded_tickers
     allowed = ({slug(t) for t, e in snap.items() if not loggable(t, (e.get("decision") or {}).get("quoteType"))}
-               | {slug(t) for t in all_traded_tickers(log.parent)})
+               | {slug(t) for t in all_traded_tickers(log.parent)}
+               | {slug(r["ticker"]) for r in rows if (r.get("category") or "").strip() != "tema"})
     out += [f"ticker/{p}.html finnes, men tickeren er ikke i loggen {last}" for p in sorted(pages - {slug(t) for t in today} - allowed)]
     return out

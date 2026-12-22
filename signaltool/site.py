@@ -1140,7 +1140,8 @@ def build(snap: dict) -> Path:
     except Exception:
         pass
     _pb_map = PBH.load_all(open_pct_by_book=_open_pct_by_book)
-    hist_tickers = sorted(PBH.all_traded_tickers() - _active_set - _tema_set)
+    _cat_tickers = {r["ticker"] for r in FE._load_cat_rows()}
+    hist_tickers = sorted((PBH.all_traded_tickers() | _cat_tickers) - _active_set - _tema_set)
     _all_tks = [e["ticker"] for e in tickers] + [r["ticker"] for r in tema] + hist_tickers
     _bench_syms = sorted({b[0] for t in _all_tks if (b := BORS.benchmark_of(t))})
     pxs = PC.download(_all_tks + _bench_syms)
@@ -1402,28 +1403,45 @@ def tema_ticker_page(e):
 
 
 def historical_ticker_page(e):
-    """Side for historisk handlet/solgt ticker fra papirporteføljene (AnalBot krav #2: tydelig historisk merking, ingen falsk i-dag-status)."""
+    """Side for utgått kandidat eller historisk handlet ticker (AnalBot krav #2: tydelig Ute nå / historisk merking, ingen falsk i-dag-status)."""
     t = e["ticker"]
     _per = CHG.ticker_periods(t)
     _fe = _fe_for_entry(e)
     _pb = _pb_for_entry(e)
-    _cur_s = _cur(e)
+    _cur_s = _cur(e) or next((tr.get("currency") for tr in (_pb or []) if tr.get("currency")), "") or ("NOK" if t.endswith(".OL") else "")
+    _last_exit = next((p.get("ut") for p in reversed(_per) if p.get("ut")), None)
     _chdr = TD.chart_header_html(t, _fe, e.get("_px"), _per, _cur_s, e.get("_since"), None)
     _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
     _chart = (PC.html(t, e.get("_px"), None, e.get("_px_date"), _per,
                       first_entry_date=(_fe or {}).get("first_price_date") or (_fe or {}).get("first_date"),
-                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note, bench=e.get("_bench"), currency=_cur_s or next((tr.get("currency") for tr in (_pb or []) if tr.get("currency")), ""))
+                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note, bench=e.get("_bench"), currency=_cur_s)
               or TD.missing_chart_html(_chdr, _note))
     ov_tab = (
         f'{_chart}'
         f'{PBH.box_html(_pb)}'
         f'{POS.row_html(t, e.get("_px"), _per, _cur_s)}'
+        f'{KJ.section_html(t)}'
     )
-    nk_tab = (NK.html(e["_nk"]) if e.get("_nk") else "") or '<div class="card"><p class="mut" style="margin:0">Nøkkeltall mangler for denne historiske tickeren.</p></div>'
-    ml_tab = '<div class="card"><p class="mut" style="margin:0">Ingen aktive meldinger i dagens kjøring (historisk handel). Se <a href="../portefolje.html">Signal-boka</a> for full handelslogg.</p></div>'
+    st = dict(TD.stats_from_px(e.get("_px")))
+    st.update({k: v for k, v in (e.get("stats") or {}).items() if v is not None})
+    kd = lambda k: NK.info_i(NK.KT_DEFS[k], (e.get("_nk") or {}).get("date") or st.get("last_date"))
+    kt_card = (
+        f'<div class="card"><h2 class="kt-h" style="margin-top:0">{E(kt_title(st))}</h2>'
+        f'<table class="kt"><tr><th>Kurs</th><th>1d{kd("ret")}</th><th>5d{kd("ret")}</th><th>20d{kd("ret")}</th><th>5d-z{kd("z")}</th><th>Volum 5d vs normalt{kd("vol")}</th><th>Sist handlet</th></tr>'
+        f'<tr><td data-k="close" data-d="2">{num_no(st.get("close"))}</td><td data-k="ret_1d" data-d="1" data-p="1">{pct_no(st.get("ret_1d"))}</td><td data-k="ret_5d" data-d="1" data-p="1">{pct_no(st.get("ret_5d"))}</td><td data-k="ret_20d" data-d="1" data-p="1">{pct_no(st.get("ret_20d"))}</td><td data-k="ret5_z" data-d="1">{num_no(st.get("ret5_z"),1)}</td><td data-k="vol_ratio_5d" data-d="1">{num_no(st.get("vol_ratio_5d"),1)}{"x" if st.get("vol_ratio_5d") is not None else ""}</td><td>{E(st.get("last_date") or "–")}</td></tr></table>'
+        f'<p class="mut"><a href="https://finance.yahoo.com/quote/{E(t)}">Yahoo Finance</a></p></div>'
+    )
+    nk_base = (NK.html(e["_nk"]) if e.get("_nk") else "") or '<div class="card"><p class="mut" style="margin:0">Nøkkeltall mangler for denne tickeren.</p></div>'
+    nk_tab = f'{nk_base}{kt_card}'
+    if _pb:
+        ml_msg = 'Ingen aktive meldinger i dagens kjøring (historisk handel). Se <a href="../portefolje.html">Signal-boka</a> for full handelslogg.'
+    else:
+        ml_msg = 'Ingen aktive meldinger i dagens kjøring — aksjen er ute av kandidatlista nå.'
+    ml_tab = f'<div class="card"><p class="mut" style="margin:0">{ml_msg}</p></div>{TM.ticker_html(e)}'
     return (
         f'{TKP_CSS}{NM.header(t, e.get("name"), star=MINE.star(t))}'
-        f'{TD.historical_banner_html(t)}'
+        f'{KJ.jump_html(t)}'
+        f'{TD.historical_banner_html(t, has_pb=bool(_pb), last_exit=_last_exit)}'
         f'{TD.above_fold_strip(e, _cur_s, e.get("_idx_cl"))}'
         f'{TD.tabs_wrap(ov_tab, nk_tab, ml_tab, n_meld=0)}'
     )
