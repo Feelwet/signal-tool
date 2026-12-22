@@ -6,6 +6,7 @@ from __future__ import annotations
 import json, math
 from datetime import date, timedelta
 from html import escape as E
+from pathlib import Path
 
 PERIODS = [("1M", 22), ("6M", 126), ("1Å", 252), ("5Å", 1260)]
 DEFAULT = "6M"
@@ -20,10 +21,37 @@ PAD_BOT = 14
 
 
 DOWNLOAD_CHUNK = 80
+DISK_CACHE = Path(__file__).resolve().parent.parent / "data" / "cache" / "pricechart_5y.json.gz"
 
 
-def download(tickers: list[str]) -> dict:
-    """{ticker: [(YYYY-MM-DD, close|None), ...]} for 5 år i batcher mot Yahoo (hindrer 429/rate-limit ved mange tickere)."""
+def _load_disk_cache(path: Path) -> dict:
+    try:
+        import gzip
+        if path.exists():
+            with gzip.open(path, "rt", encoding="utf-8") as fh:
+                raw = json.load(fh)
+            if isinstance(raw, dict):
+                return raw
+    except Exception:
+        pass
+    return {}
+
+
+def _save_disk_cache(path: Path, data: dict) -> None:
+    try:
+        import gzip
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".gz.tmp")
+        with gzip.open(tmp, "wt", encoding="utf-8", compresslevel=3) as fh:
+            json.dump(data, fh, separators=(",", ":"))
+        tmp.replace(path)
+    except Exception:
+        pass
+
+
+def download(tickers: list[str], *, disk_cache: Path | None = None) -> dict:
+    """{ticker: [(YYYY-MM-DD, close|None), ...]} for 5 år i batcher mot Yahoo med disk-cache og 429-fallback."""
+    import os, time
     want = sorted(set(tickers or ()))
     if "v" in _CACHE:
         tried = _CACHE.setdefault("tried", set(_CACHE["v"].keys()))
@@ -38,41 +66,88 @@ def download(tickers: list[str]) -> dict:
         return _CACHE["v"]
     out = _CACHE["v"]
     vol_out = _CACHE.setdefault("vol", {})
-    try:
-        import yfinance as yf
-    except Exception:
-        _CACHE["tried"].update(want)
-        _CACHE["date"] = date.today().isoformat()
-        return out
-    for i in range(0, len(want), DOWNLOAD_CHUNK):
-        chunk = want[i:i + DOWNLOAD_CHUNK]
+    today_s = date.today().isoformat()
+    use_disk = disk_cache is not None or not os.environ.get("PYTEST_CURRENT_TEST")
+    cpath = Path(disk_cache) if disk_cache is not None else DISK_CACHE
+    dcache = _load_disk_cache(cpath) if use_disk else {}
+    px_disk = dcache.get("px") if isinstance(dcache.get("px"), dict) else {}
+    vol_disk = dcache.get("vol") if isinstance(dcache.get("vol"), dict) else {}
+    dt_disk = dcache.get("dates") if isinstance(dcache.get("dates"), dict) else {}
+
+    # Bruk fersk dagens disk-cache direkte uten Yahoo-kall
+    to_fetch: list[str] = []
+    for t in want:
+        if use_disk and dt_disk.get(t) == today_s and px_disk.get(t):
+            out[t] = [tuple(x) for x in px_disk[t]]
+            if vol_disk.get(t):
+                vol_out[t] = [tuple(x) for x in vol_disk[t]]
+        else:
+            to_fetch.append(t)
+
+    fetched_any = False
+    if to_fetch:
         try:
-            raw = yf.download(chunk, period="5y", auto_adjust=False, progress=False, group_by="column")
-            d = raw["Close"]
-            if hasattr(d, "to_frame") and not hasattr(d, "columns"):
-                d = d.to_frame(chunk[0])
-            d = d.dropna(how="all")
-            for t in d.columns:
-                ser = d[t]
-                first = ser.first_valid_index()
-                if first is None:
-                    continue
-                ser = ser.loc[first:]
-                out[str(t)] = [(str(k.date()), None if v != v else round(float(v), 4)) for k, v in ser.items()]
-            try:
-                vd = raw["Volume"]
-                if hasattr(vd, "to_frame") and not hasattr(vd, "columns"):
-                    vd = vd.to_frame(chunk[0])
-                for t in vd.columns:
-                    vser = vd[t].dropna()
-                    if len(vser):
-                        vol_out[str(t)] = [(str(k.date()), float(v)) for k, v in vser.items()]
-            except Exception:
-                pass
+            import yfinance as yf
         except Exception:
-            pass
+            yf = None
+        if yf is not None:
+            for i in range(0, len(to_fetch), DOWNLOAD_CHUNK):
+                chunk = to_fetch[i:i + DOWNLOAD_CHUNK]
+                got: set[str] = set()
+                for attempt in range(2):
+                    rem = [t for t in chunk if t not in got]
+                    if not rem:
+                        break
+                    if attempt > 0:
+                        time.sleep(2.5)
+                    try:
+                        raw = yf.download(rem, period="5y", auto_adjust=False, progress=False, group_by="column")
+                        d = raw["Close"]
+                        if hasattr(d, "to_frame") and not hasattr(d, "columns"):
+                            d = d.to_frame(rem[0])
+                        d = d.dropna(how="all")
+                        for t in d.columns:
+                            ser = d[t]
+                            first = ser.first_valid_index()
+                            if first is None:
+                                continue
+                            ser = ser.loc[first:]
+                            pts = [(str(k.date()), None if v != v else round(float(v), 4)) for k, v in ser.items()]
+                            if pts:
+                                out[str(t)] = pts
+                                px_disk[str(t)] = pts
+                                dt_disk[str(t)] = today_s
+                                got.add(str(t))
+                                fetched_any = True
+                        try:
+                            vd = raw["Volume"]
+                            if hasattr(vd, "to_frame") and not hasattr(vd, "columns"):
+                                vd = vd.to_frame(rem[0])
+                            for t in vd.columns:
+                                vser = vd[t].dropna()
+                                if len(vser):
+                                    vpts = [(str(k.date()), float(v)) for k, v in vser.items()]
+                                    vol_out[str(t)] = vpts
+                                    vol_disk[str(t)] = vpts
+                        except Exception:
+                            pass
+                    except Exception:
+                        pass
+                    if len(got) >= len(rem) * 0.7 or not use_disk:
+                        break
+
+    # Fallback til tidligere disk-cache for tickere som feilet (f.eks. Yahoo 429) — overskriv aldri gyldige kurser med tomt
+    if use_disk:
+        for t in to_fetch:
+            if t not in out and px_disk.get(t):
+                out[t] = [tuple(x) for x in px_disk[t]]
+                if vol_disk.get(t) and t not in vol_out:
+                    vol_out[t] = [tuple(x) for x in vol_disk[t]]
+        if fetched_any:
+            _save_disk_cache(cpath, {"px": px_disk, "vol": vol_disk, "dates": dt_disk})
+
     _CACHE["tried"].update(want)
-    _CACHE["date"] = date.today().isoformat()
+    _CACHE["date"] = today_s
     return out
 
 

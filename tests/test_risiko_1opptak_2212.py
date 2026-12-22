@@ -73,3 +73,28 @@ def test_pricechart_download_chunks_large_ticker_list(monkeypatch):
     assert [len(c) for c in calls] == [80, 80, 15]
     assert len(out) == 175
     assert PC.volume("T000.OL") is not None
+
+
+def test_pricechart_download_falls_back_to_disk_cache_on_rate_limit(tmp_path, monkeypatch):
+    import yfinance as yf
+
+    cfile = tmp_path / "pricechart_5y.json.gz"
+    PC._save_disk_cache(cfile, {
+        "px": {"2020.OL": [["2026-12-17", 15.0], ["2026-12-18", 15.2]]},
+        "vol": {"2020.OL": [["2026-12-18", 250000.0]]},
+        "dates": {"2020.OL": "2026-12-20"},
+    })
+
+    def fail_dl(*args, **kwargs):
+        raise RuntimeError("YFRateLimitError: Too Many Requests")
+
+    monkeypatch.setattr(yf, "download", fail_dl)
+    monkeypatch.setattr(PC, "_CACHE", {})
+    out = PC.download(["2020.OL"], disk_cache=cfile)
+    assert out["2020.OL"] == [("2026-12-17", 15.0), ("2026-12-18", 15.2)]
+    assert PC.volume("2020.OL") == [("2026-12-18", 250000.0)]
+
+
+def test_site_build_active_risk_falls_back_to_csv_when_refresh_empty():
+    src = (S.Path(S.__file__).resolve()).read_text(encoding="utf-8")
+    assert 'rk.get(e["ticker"]) or _risk_csv.get(e["ticker"])' in src

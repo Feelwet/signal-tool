@@ -992,8 +992,9 @@ def _prep(snap: dict) -> dict:
         rk = risk.refresh([e["ticker"] for e in snap.get("tickers", [])])
     except Exception as ex:
         print(f"risk: {ex}"); rk = {}
+    _risk_csv = EXD.load_latest_risk()
     for e in snap.get("tickers", []):
-        e["_risk"] = rk.get(e["ticker"])
+        e["_risk"] = rk.get(e["ticker"]) or _risk_csv.get(e["ticker"])
         e["_congress"] = CG.rows_for(snap, e["ticker"])
         e["_srcline"] = SS.line(e, snap.get("status") or {})
     _factor_fix(snap)
