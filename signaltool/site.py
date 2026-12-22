@@ -832,7 +832,7 @@ def alt_a(rows_html: str) -> tuple[str, str]:
     return re.sub(r'<span class="sg-l2"[^>]*>.*?</span>', "", rows_html), f'<p class="sg-note mut">{E(SG_NOTE)}</p>'
 
 
-def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "") -> str:
+def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "", risk: dict | None = None) -> str:
     """Rad for utgått ticker fra logs/categories.csv (vises under statusbryter 'Ute nå' / 'Alle')."""
     nm = NM.name(t) or t
     lab = E(nm)
@@ -841,12 +841,19 @@ def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "") -
     link_a = f'<a class="row-a" href="{E(href)}">{lab}</a>' if href else ""
     fe_v = f'{fe["ret"]:.6f}' if fe.get("ret") is not None else ""
     rounds = int(fe.get("rounds") or 1)
+    _rk = risk if isinstance(risk, dict) else None
+    _lv = RK.shown_level(_rk, t)
+    _rk_td = (
+        f'<td class="rk-c" data-v="{RK.ORDER[_lv]}">{RK.chip(_rk, small=True, bare=True, ticker=t)}</td>'
+        if _lv in RK.ORDER
+        else '<td class="rk-c" data-v=""><span class="mut">Ute</span></td>'
+    )
     return (
-        f'<tr class="rowlink fe-exited" data-href="{E(href)}" data-cat="" data-t="{E(t)}" '
-        f'data-sektor="ukjent-sektor" data-bors="{E(TL.bors_slug(t))}" data-risk="0" data-flag="0" '
+        f'<tr class="rowlink fe-exited" data-href="{E(href)}" data-cat="{E(_lv or "")}" data-t="{E(t)}" '
+        f'data-sektor="ukjent-sektor" data-bors="{E(TL.bors_slug(t))}" data-risk="{"1" if _lv in RK.ORDER else "0"}" data-flag="0" '
         f'data-ny="0" data-onlist="0" data-rounds="{rounds}" data-fe="{E(fe_v)}" hidden>'
         f'<td class="n6-nm">{link_a}<span class="tn"><span class="nm" title="{lab}">{lab}</span></span>{tk_ex(t)}</td>'
-        f'<td class="rk-c" data-v=""><span class="mut">Ute</span></td><td class="pt-c"><span class="mut">–</span></td>'
+        f'{_rk_td}<td class="pt-c"><span class="mut">–</span></td>'
         f'<td class="sg-c"><span class="mut">1. opptak {E(FE._dm(fe.get("first_date")))} ({E(fe.get("first_category") or "–")})</span></td>'
         f'<td class="n6-5">–</td><td class="n6-20">–</td><td class="since-c">–</td><td class="ret-c">–</td>'
         f'<td class="mcol"></td><td class="n6-tk">{tk}</td><td class="n6-fl"></td>'
@@ -1208,13 +1215,15 @@ def build(snap: dict) -> Path:
     # ---------- tickers ----------
     lf = "".join(f'<li>{E(x["date"])} {E(x["form"])}: <a href="{E(x["url"])}">{E(x["company"])}</a></li>' for x in snap.get("late_filings", [])[:20])
     ins = "".join(f'<tr><td>{E(r["ticker"])}</td><td><a href="{E(r["url"])}">{E(r["issuer"])}</a></td><td>{r["n_insiders"]}</td><td>${r["total_value"]:,.0f}</td><td class="mut">{E(r["roles"])}</td></tr>' for r in snap.get("insider_clusters", [])[:20])
-    listed = TL.listed_tickers(snap)   # AnalBot 20:53: samme sett som Oversikt (ranked_candidates)
+    _seen_l: set[str] = set()
+    listed = [e for e in TL.listed_tickers(snap) if not (e["ticker"] in _seen_l or _seen_l.add(e["ticker"]))]   # AnalBot 20:53: samme sett som Oversikt (deduplisert på ticker)
+    _ex_risk = EXD.load_latest_risk()
     _sgr, _sgn = alt_a("".join(ticker_row(e) for e in listed if not e.get("unranked")))
     _sgu = alt_a("".join(ticker_row(e) for e in listed if e.get("unranked")))[0] if not _sgn and False else ("".join(ticker_row(e) for e in listed if e.get("unranked")) if not _sgn else alt_a("".join(ticker_row(e) for e in listed if e.get("unranked")))[0])   # samme valg også for «Ikke rangert»
     _tk_page = (page("Tickere", fold_tables(f'<h1>Tickere</h1>{TL.tickere_intro(snap)}' + (f'<p class="frz-line">{E(frz_text(snap["frozen_from"]))}</p>' if snap.get("frozen_from") else "")
                                             + TL.filter_row(snap, colhead=NAV6.colhead(ES.legend(dnb=True), ES.RISK_TIP, "Rangering, ikke testet")) + TL.flag_block(snap) + '<div id="tf-table">' + RK.status() + TL.empties() + '<div class="card">' + ES.legend(dnb=True).replace('class="evleg"', 'class="evleg evleg-pc"', 1) + '<div class="tw"><table class="n6t">' + TICKER_HEAD.replace('<tr>', '<tr class="n6-th">', 1) + ''
                                             + _sgr + "</tbody>"
-                                            + '<tbody id="tf-exited" hidden>' + "".join(exited_ticker_row(t, fe, has_page=(t in _all_page_tickers)) for t, fe in sorted(_fe_map.items()) if not fe.get("on_list") and t not in {e["ticker"] for e in listed}) + "</tbody></table></div>"
+                                            + '<tbody id="tf-exited" hidden>' + "".join(exited_ticker_row(t, fe, has_page=(t in _all_page_tickers), risk=_ex_risk.get(t)) for t, fe in sorted(_fe_map.items()) if not fe.get("on_list") and t not in {e["ticker"] for e in listed}) + "</tbody></table></div>"
                                             # UxBot 25.10: overskrift + (i)-tekst utenfor scrollboksen, full bredde, bryter linjer
                                             + ('<div class="ur-head"><b>Ikke rangert</b> <span class="mut">· for lite data (under 4/7 grunnfelt)</span>' + UR_I + "</div>"
                                                + '<div class="tw"><table class="ur-tab n6t">' + _sgu + "</table></div>" + UR_SYNC if any(e.get("unranked") for e in listed) else "")
@@ -1248,7 +1257,6 @@ def build(snap: dict) -> Path:
         (SITE / "ticker" / f"{slug(t)}.html").write_text(page(t, sec(t, tema_ticker_page, e), 1, snap))
     # Utgåtte kandidater og historisk handlede tickere (AnalBot/UxBot 21.12 + Feelwet 22.12)
     _ex_infos = EXD.fetch_info(hist_tickers)
-    _ex_risk = EXD.load_latest_risk()
     _ex_an = AN.load(universe=hist_tickers)
     _ex_sig = EXD.load_signal_history()
     for t in hist_tickers:

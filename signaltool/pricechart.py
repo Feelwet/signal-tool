@@ -19,8 +19,11 @@ PAD_TOP = 22
 PAD_BOT = 14
 
 
+DOWNLOAD_CHUNK = 80
+
+
 def download(tickers: list[str]) -> dict:
-    """{ticker: [(YYYY-MM-DD, close|None), ...]} for 5 år, ett samlet Yahoo-kall. Feil: tomt (grafen utelates)."""
+    """{ticker: [(YYYY-MM-DD, close|None), ...]} for 5 år i batcher mot Yahoo (hindrer 429/rate-limit ved mange tickere)."""
     want = sorted(set(tickers or ()))
     if "v" in _CACHE:
         tried = _CACHE.setdefault("tried", set(_CACHE["v"].keys()))
@@ -37,30 +40,37 @@ def download(tickers: list[str]) -> dict:
     vol_out = _CACHE.setdefault("vol", {})
     try:
         import yfinance as yf
-        raw = yf.download(want, period="5y", auto_adjust=False, progress=False, group_by="column")
-        d = raw["Close"]
-        if hasattr(d, "to_frame") and not hasattr(d, "columns"):
-            d = d.to_frame(want[0])
-        d = d.dropna(how="all")
-        for t in d.columns:
-            ser = d[t]
-            first = ser.first_valid_index()
-            if first is None:
-                continue
-            ser = ser.loc[first:]
-            out[str(t)] = [(str(k.date()), None if v != v else round(float(v), 4)) for k, v in ser.items()]
+    except Exception:
+        _CACHE["tried"].update(want)
+        _CACHE["date"] = date.today().isoformat()
+        return out
+    for i in range(0, len(want), DOWNLOAD_CHUNK):
+        chunk = want[i:i + DOWNLOAD_CHUNK]
         try:
-            vd = raw["Volume"]
-            if hasattr(vd, "to_frame") and not hasattr(vd, "columns"):
-                vd = vd.to_frame(want[0])
-            for t in vd.columns:
-                vser = vd[t].dropna()
-                if len(vser):
-                    vol_out[str(t)] = [(str(k.date()), float(v)) for k, v in vser.items()]
+            raw = yf.download(chunk, period="5y", auto_adjust=False, progress=False, group_by="column")
+            d = raw["Close"]
+            if hasattr(d, "to_frame") and not hasattr(d, "columns"):
+                d = d.to_frame(chunk[0])
+            d = d.dropna(how="all")
+            for t in d.columns:
+                ser = d[t]
+                first = ser.first_valid_index()
+                if first is None:
+                    continue
+                ser = ser.loc[first:]
+                out[str(t)] = [(str(k.date()), None if v != v else round(float(v), 4)) for k, v in ser.items()]
+            try:
+                vd = raw["Volume"]
+                if hasattr(vd, "to_frame") and not hasattr(vd, "columns"):
+                    vd = vd.to_frame(chunk[0])
+                for t in vd.columns:
+                    vser = vd[t].dropna()
+                    if len(vser):
+                        vol_out[str(t)] = [(str(k.date()), float(v)) for k, v in vser.items()]
+            except Exception:
+                pass
         except Exception:
             pass
-    except Exception:
-        pass
     _CACHE["tried"].update(want)
     _CACHE["date"] = date.today().isoformat()
     return out
