@@ -66,6 +66,7 @@ def download(tickers: list[str], *, disk_cache: Path | None = None) -> dict:
         return _CACHE["v"]
     out = _CACHE["v"]
     vol_out = _CACHE.setdefault("vol", {})
+    ohlc_out = _CACHE.setdefault("ohlc", {})
     today_s = date.today().isoformat()
     use_disk = disk_cache is not None or not os.environ.get("PYTEST_CURRENT_TEST")
     cpath = Path(disk_cache) if disk_cache is not None else DISK_CACHE
@@ -73,14 +74,17 @@ def download(tickers: list[str], *, disk_cache: Path | None = None) -> dict:
     px_disk = dcache.get("px") if isinstance(dcache.get("px"), dict) else {}
     vol_disk = dcache.get("vol") if isinstance(dcache.get("vol"), dict) else {}
     dt_disk = dcache.get("dates") if isinstance(dcache.get("dates"), dict) else {}
+    ohlc_disk = dcache.get("ohlc") if isinstance(dcache.get("ohlc"), dict) else {}
 
     # Bruk fersk dagens disk-cache direkte uten Yahoo-kall
     to_fetch: list[str] = []
     for t in want:
-        if use_disk and dt_disk.get(t) == today_s and px_disk.get(t):
+        if use_disk and dt_disk.get(t) == today_s and px_disk.get(t) and ohlc_disk.get(t):
             out[t] = [tuple(x) for x in px_disk[t]]
             if vol_disk.get(t):
                 vol_out[t] = [tuple(x) for x in vol_disk[t]]
+            if ohlc_disk.get(t):
+                ohlc_out[t] = [tuple(x) for x in ohlc_disk[t]]
         else:
             to_fetch.append(t)
 
@@ -131,6 +135,12 @@ def download(tickers: list[str], *, disk_cache: Path | None = None) -> dict:
                                     vol_disk[str(t)] = vpts
                         except Exception:
                             pass
+                        try:
+                            for t, rows in _ohlc_from_raw(raw, rem).items():
+                                ohlc_out[t] = rows
+                                ohlc_disk[t] = rows
+                        except Exception:
+                            pass
                     except Exception:
                         pass
                     if len(got) >= len(rem) * 0.7 or not use_disk:
@@ -143,12 +153,281 @@ def download(tickers: list[str], *, disk_cache: Path | None = None) -> dict:
                 out[t] = [tuple(x) for x in px_disk[t]]
                 if vol_disk.get(t) and t not in vol_out:
                     vol_out[t] = [tuple(x) for x in vol_disk[t]]
+                if ohlc_disk.get(t) and t not in ohlc_out:
+                    ohlc_out[t] = [tuple(x) for x in ohlc_disk[t]]
         if fetched_any:
-            _save_disk_cache(cpath, {"px": px_disk, "vol": vol_disk, "dates": dt_disk})
+            _save_disk_cache(cpath, {"px": px_disk, "vol": vol_disk, "dates": dt_disk, "ohlc": ohlc_disk})
 
     _CACHE["tried"].update(want)
     _CACHE["date"] = today_s
     return out
+
+
+def _ohlc_from_raw(raw, rem) -> dict:
+    """Plukk splittjustert Open/High/Low/Close fra samme yf.download-svar (0 ekstra kall)."""
+    cols = {}
+    for k in ("Open", "High", "Low", "Close"):
+        d = raw[k]
+        if hasattr(d, "to_frame") and not hasattr(d, "columns"):
+            d = d.to_frame(rem[0])
+        cols[k] = d
+    res: dict = {}
+    for t in cols["Close"].columns:
+        rows = []
+        for k_, c in cols["Close"][t].items():
+            try:
+                o, h, l_ = cols["Open"][t].get(k_), cols["High"][t].get(k_), cols["Low"][t].get(k_)
+                vals = [float(o), float(h), float(l_), float(c)]
+            except Exception:
+                continue
+            if any(v != v for v in vals):
+                continue
+            rows.append((str(k_.date()), *[round(v, 4) for v in vals]))
+        if rows:
+            res[str(t)] = rows
+    return res
+
+
+def ohlc(ticker: str) -> list[tuple] | None:
+    """[(YYYY-MM-DD, open, high, low, close), ...] fra siste download(), eller None."""
+    return (_CACHE.get("ohlc") or {}).get(ticker)
+
+
+def _okf(v) -> float | None:
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) else None
+
+
+def compute_obv(closes, volumes) -> list[float | None]:
+    """OBV_t = OBV_{t-1} + sign(Close_t − Close_{t-1}) · Volume_t på samme (splittjusterte) serie.
+    Dager med manglende kurs gir None (hoppes over, ingen falsk kursendring); manglende/0 volum gir +0."""
+    out: list[float | None] = []
+    obv = 0.0
+    prev = None
+    for c, v in zip(closes, volumes):
+        cf = _okf(c)
+        if cf is None:
+            out.append(None)
+            continue
+        vf = _okf(v)
+        if prev is not None and vf is not None and vf > 0:
+            if cf > prev:
+                obv += vf
+            elif cf < prev:
+                obv -= vf
+        prev = cf
+        out.append(obv)
+    return out
+
+
+OBV_EXPL = ("OBV (kumulativt volum, nullstilt ved periodestart): legger til volum på dager med oppgang og "
+            "trekker fra på dager med nedgang. Kun visuell indikator – ikke testet som signal.")
+OBV_HIDE_TXT = "For lite volumdata for OBV i valgt periode."
+
+
+def obv_window(series, vol, n: int) -> dict:
+    """OBV for vinduet series[-n:], beregnet over hele serien og nullstilt til 0 ved første gyldige dag i vinduet.
+    status: "ok" | "partial" (0,50 ≤ andel < 0,80) | "hidden" (< 0,50 eller < 10 gyldige volumdager)."""
+    vmap: dict[str, float] = {}
+    items = vol.items() if isinstance(vol, dict) else (vol or ())
+    for d, v in items:
+        vf = _okf(v)
+        if vf is not None:
+            vmap[str(d)[:10]] = vf
+    dates = [str(d)[:10] for d, _ in series]
+    closes = [v for _, v in series]
+    vols = [vmap.get(d) for d in dates]
+    full = compute_obv(closes, vols)
+    w0 = max(0, len(series) - n)
+    win = full[w0:]
+    base = next((x for x in win if x is not None), None)
+    vals = [None if (x is None or base is None) else x - base for x in win]
+    total = sum(1 for c in closes[w0:] if _okf(c) is not None)
+    valid = sum(1 for c, v in zip(closes[w0:], vols[w0:]) if _okf(c) is not None and v is not None and v > 0)
+    ratio = valid / total if total else 0.0
+    if valid < 10 or ratio < 0.5:
+        status, msg = "hidden", OBV_HIDE_TXT
+    elif ratio < 0.8:
+        status, msg = "partial", f"Ufullstendig volumdata ({total - valid} av {total} handelsdager mangler volum)."
+    else:
+        status, msg = "ok", ""
+    return {"vals": vals, "valid": valid, "total": total, "ratio": ratio, "status": status, "msg": msg}
+
+
+def fmt_obv(v: float, *, signed: bool = True) -> str:
+    """Kompakt antall aksjer: +1,2M / −450k / +2,1B, norsk komma, ekte minustegn, aldri %."""
+    f = float(v)
+    a = abs(f)
+    if a >= 1e9:
+        body = f"{a / 1e9:.1f}B"
+    elif a >= 1e6:
+        body = f"{a / 1e6:.1f}M"
+    elif a >= 1e4:
+        body = f"{a / 1e3:.0f}k"
+    elif a >= 1e3:
+        body = f"{a / 1e3:.1f}k"
+    else:
+        body = f"{a:.0f}"
+    body = body.replace(".", ",")
+    if body in ("0", "0,0k"):
+        return "0"
+    if f < 0:
+        return "−" + body
+    return ("+" + body) if signed else body
+
+
+def aggregate_weekly_ohlc(rows) -> list[dict]:
+    """Slå sammen daglige (dato, open, high, low, close[, volum]) til ISO-uker: første open, max high, min low,
+    siste close, sum volum. i0/i1 er posisjoner i rows."""
+    out: list[dict] = []
+    for i, r in enumerate(rows):
+        d = date.fromisoformat(str(r[0])[:10])
+        wk = d.isocalendar()[:2]
+        vol = _okf(r[5]) if len(r) > 5 else None
+        if out and out[-1]["wk"] == wk:
+            w = out[-1]
+            w["h"] = max(w["h"], float(r[2]))
+            w["l"] = min(w["l"], float(r[3]))
+            w["c"] = float(r[4])
+            w["end"] = str(r[0])[:10]
+            w["i1"] = i
+            if vol is not None:
+                w["v"] = (w["v"] or 0.0) + vol
+        else:
+            out.append({"wk": wk, "start": str(r[0])[:10], "end": str(r[0])[:10], "o": float(r[1]), "h": float(r[2]),
+                        "l": float(r[3]), "c": float(r[4]), "v": vol, "i0": i, "i1": i})
+    return out
+
+
+def _ohlc_map(rows) -> dict[str, tuple]:
+    m: dict[str, tuple] = {}
+    for r in rows or ():
+        try:
+            vals = tuple(float(x) for x in r[1:5])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if all(math.isfinite(x) for x in vals):
+            m[str(r[0])[:10]] = vals
+    return m
+
+
+def _candles(s, omap, lab: str) -> list[dict]:
+    """Lysestaker for vinduet s (kun dager med både sluttkurs og OHLC; ingen falske lys på stengte dager).
+    5Å: ukentlige. Hvert lys: i0/i1 = indekser i s."""
+    if not omap:
+        return []
+    rows, idx = [], []
+    for i, (d, v) in enumerate(s):
+        k = str(d)[:10]
+        if v is None or k not in omap:
+            continue
+        rows.append((k, *omap[k]))
+        idx.append(i)
+    if len(rows) < 2:
+        return []
+    if lab == "5Å":
+        res = []
+        for w in aggregate_weekly_ohlc(rows):
+            res.append({**w, "i0": idx[w["i0"]], "i1": idx[w["i1"]], "weekly": True})
+        return res
+    return [{"start": r[0], "end": r[0], "o": r[1], "h": r[2], "l": r[3], "c": r[4], "i0": i, "i1": i, "weekly": False}
+            for r, i in zip(rows, idx)]
+
+
+CDL_UP, CDL_DN, CDL_DOJI = "#22c55e", "#ef4444", "#94a3b8"
+
+
+def _candles_svg(cds, fx, fy, W: int) -> tuple[str, list]:
+    if not cds:
+        return "", []
+    step = (W - 2 * PAD_X) / max(1, len(cds))
+    bw = max(2.0, min(step * 0.65, 10.0))
+    parts, tip = [], []
+    prev_c = None
+    for k in cds:
+        x = (fx(k["i0"]) + fx(k["i1"])) / 2.0
+        o, h, l_, c = k["o"], k["h"], k["l"], k["c"]
+        if c == o:
+            col = CDL_DOJI
+        else:
+            col = CDL_UP if c >= o else CDL_DN
+        parts.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{fy(h):.1f}" y2="{fy(l_):.1f}" stroke="{col}" stroke-width="1" vector-effect="non-scaling-stroke"/>')
+        if c == o:
+            parts.append(f'<line class="pcdoji" x1="{x - bw / 2:.1f}" x2="{x + bw / 2:.1f}" y1="{fy(c):.1f}" y2="{fy(c):.1f}" stroke="{CDL_DOJI}" stroke-width="1" vector-effect="non-scaling-stroke"/>')
+        else:
+            y0, y1 = fy(max(o, c)), fy(min(o, c))
+            parts.append(f'<rect class="{"pccu" if c > o else "pccd"}" x="{x - bw / 2:.1f}" y="{y0:.1f}" width="{bw:.1f}" height="{max(0.8, y1 - y0):.1f}" fill="{col}"/>')
+        st, en = k["start"], k["end"]
+        dl = f"{st[8:10]}.{st[5:7]}.{st[0:4]}" if not k["weekly"] else f"Uke {st[8:10]}.{st[5:7]}–{en[8:10]}.{en[5:7]}.{en[0:4]}"
+        chg = _fmt_pct((c / prev_c - 1.0) * 100.0) if prev_c else "–"
+        tip.append([k["i0"], k["i1"], dl, _fmt_price(o), _fmt_price(h), _fmt_price(l_), _fmt_price(c),
+                    ("Ukeendring " if k["weekly"] else "Dagsendring ") + chg])
+        prev_c = c
+    return f'<g class="pccdl">{"".join(parts)}</g>', tip
+
+
+OBV_H = 84
+
+
+def _obv_html(series, vol, n: int, lab: str, ticker: str, k: int, W: int = 600) -> str:
+    """Valgfritt OBV-underpanel (standard skjult via CSS; .obv-on viser)."""
+    ow = obv_window(series, vol, n)
+    s = series[-n:]
+    L = len(s)
+    if L < 2:
+        return ""
+    fx = lambda i: PAD_X + i * (W - 2 * PAD_X) / max(1, L - 1)
+    dates = [str(d)[:10] for d, _ in s]
+    x_parts = []
+    for target, cls_x in ((5, "pcx-d"), (4, "pcx-m")):
+        xt = _x_ticks(dates, target, lab)
+        for j, (idx, txt) in enumerate(xt):
+            edge = " pcx-first" if j == 0 else (" pcx-last" if j == len(xt) - 1 else "")
+            x_parts.append(f'<span class="pcx-tk {cls_x}{edge}" style="left:{fx(idx) / W * 100:.2f}%">{E(txt)}</span>')
+    xax = f'<div class="pcx pcobv-x" aria-hidden="true">{"".join(x_parts)}</div>'
+    ttl = f'<span class="pcobv-t">OBV<span class="pcobv-tk"> ({E(ticker)})</span></span>'
+    info = f'<span class="ri pcobv-i" tabindex="0" aria-label="{E(OBV_EXPL)}">ⓘ<span class="tip">{E(OBV_EXPL)}</span></span>'
+    if ow["status"] == "hidden":
+        return (f'<div class="pcobv pcobv-hid" data-p="{E(lab)}"><div class="pcobv-h">{ttl}{info}</div>'
+                f'<div class="pcobv-g"><div class="pcobv-a"><p class="pcobv-msg">{E(ow["msg"])}</p></div>'
+                f'<div class="pcobv-y"></div>{xax}<div class="pccorner"></div></div></div>')
+    vals = ow["vals"]
+    ok = [v for v in vals if v is not None]
+    lo, hi = min(ok + [0.0]), max(ok + [0.0])
+    if hi == lo:
+        hi, lo = lo + 1.0, lo - 1.0
+    H = OBV_H
+    fy = lambda v: 6 + (hi - v) * (H - 12) / (hi - lo)
+    line = _path(range(L), vals, fx, fy)
+    pts = [(fx(i), fy(v)) for i, v in enumerate(vals) if v is not None]
+    area = ""
+    if len(pts) >= 2:
+        area = (f'M{pts[0][0]:.1f},{H}' + "".join(f'L{x:.1f},{y:.1f}' for x, y in pts) + f'L{pts[-1][0]:.1f},{H}Z')
+    gid = f"pcobvg{k}"
+    ticks = [t for t in _nice_ticks(lo, hi, 4) if 8.0 <= fy(t) / H * 100 <= 92.0]
+    if len(ticks) < 2:
+        ticks = [t for t in _nice_ticks(lo, hi, 3) if 6.0 <= fy(t) / H * 100 <= 94.0]
+    y_parts = "".join(
+        f'<span class="pcy-tk" style="top:{fy(t) / H * 100:.2f}%">{E(fmt_obv(t))}</span>' for t in ticks[:3]
+    )
+    last = fmt_obv(ok[-1]) if ok else "–"
+    txt = json.dumps([None if v is None else fmt_obv(v) for v in vals], ensure_ascii=False, separators=(",", ":"))
+    note = f'<span class="pcobv-note">{E(ow["msg"])}</span>' if ow["status"] == "partial" else ""
+    return (
+        f'<div class="pcobv" data-p="{E(lab)}"><div class="pcobv-h">{ttl}'
+        f'<span class="pcobv-v" data-last="{E(last)}">{E(last)}</span>{info}{note}</div>'
+        f'<div class="pcobv-g"><div class="pcobv-a" data-v="{E(txt)}">'
+        f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="OBV {E(lab)}">'
+        f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(168,85,247,0.10)"/>'
+        f'<stop offset="1" stop-color="rgba(168,85,247,0)"/></linearGradient></defs>'
+        f'<path class="pcobv-f" d="{area}" fill="url(#{gid})" stroke="none"/>'
+        f'<path class="pcobv-l" d="{line}" fill="none" stroke="#a855f7" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>'
+        f'<span class="pcvx" hidden></span></div>'
+        f'<div class="pcobv-y pcy" aria-hidden="true">{y_parts}</div>{xax}<div class="pccorner" aria-hidden="true"></div></div></div>'
+    )
 
 
 def volume(ticker: str) -> list[tuple[str, float]] | None:
@@ -796,6 +1075,7 @@ def svg(
     currency: str = "",
     lab: str = "",
     ticker: str = "",
+    ohlc_map: dict | None = None,
 ):
     full = series
     sm = _sma([v for _, v in full])
@@ -804,6 +1084,9 @@ def svg(
     if len(okv) < 2:
         return ""
     vals = okv + [v for v in m if v is not None]
+    cds = _candles(s, ohlc_map, lab)
+    if cds:
+        vals = vals + [k["h"] for k in cds] + [k["l"] for k in cds]
     lo, hi = min(vals), max(vals)
     if hi == lo:
         hi = lo + 1.0
@@ -812,6 +1095,7 @@ def svg(
     fy = lambda v: PAD_TOP + (hi - v) * (H - PAD_TOP - PAD_BOT) / (hi - lo)
     xs = range(L)
     dates = [str(d)[:10] for d, _ in s]
+    cdl_svg, cdl_tip = _candles_svg(cds, fx, fy, W)
     p1, p1_gap, gaps = _price_paths(dates, [v for _, v in s], fx, fy, ticker)
     p2 = _path(xs, m, fx, fy)
 
@@ -835,12 +1119,14 @@ def svg(
         if p1_gap else ""
     )
 
+    cdl_attr = (f' data-c="{E(json.dumps(cdl_tip, ensure_ascii=False, separators=(",", ":")))}"' if cdl_tip else "")
     return (
-        f'<div class="pcgrid"><div class="pcarea">'
+        f'<div class="pcgrid"><div class="pcarea{" has-cdl" if cdl_svg else ""}"{cdl_attr}>'
         f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="Sluttkurs siste {n} handelsdager">'
         f'{bd}{grid_svg}{gp}'
         f'<path class="pcsma" d="{p2}" fill="none" stroke="{COL}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7" vector-effect="non-scaling-stroke"/>'
-        f'<path class="pcpx" d="{p1}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>{gap_path}</svg>'
+        f'<path class="pcpx" d="{p1}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>{gap_path}{cdl_svg}</svg>'
+        f'<span class="pcvx" hidden></span><div class="pcctip" hidden></div>'
         f'<div class="pcl">{ov_b}{ov}{ov_gap}{ov_pb}</div>'
         f'<svg class="pcdraw" data-p="{E(lab)}" data-n="{L}" data-lo="{lo:.6g}" data-hi="{hi:.6g}" aria-hidden="true"></svg>'
         f'<div class="pcdl" aria-hidden="true"></div></div>'
@@ -951,9 +1237,16 @@ def html(
     note_html: str = "",
     bench: tuple[str, list] | None = None,
     currency: str = "",
+    ohlc=None,
+    vol=None,
 ) -> str:
     if not series:
         return ""
+    if ohlc is None:
+        ohlc = globals()["ohlc"](ticker)
+    if vol is None:
+        vol = volume(ticker)
+    omap = _ohlc_map(ohlc)
     mark_date = entry_point(series, periods, mark_date)
     b_name, b_ser = (bench[0], bench[1]) if (bench and len(bench) == 2 and bench[0] and bench[1]) else (None, None)
     pms = list(paper_markers or ())
@@ -966,7 +1259,7 @@ def html(
     for lab, n in PERIODS:
         g = svg(
             series, n, mark_date, bands=periods, first_entry_date=first_entry_date,
-            paper_markers=pms, currency=currency, lab=lab, ticker=ticker,
+            paper_markers=pms, currency=currency, lab=lab, ticker=ticker, ohlc_map=omap,
         )
         if not g:
             continue
@@ -979,12 +1272,14 @@ def html(
         )
         if gc:
             has_cmp = True
-        rows.append((lab, g, gc))
+        rows.append((lab, g, gc, n))
     if not rows:
         return ""
+    has_cdl = any("has-cdl" in r[1] for r in rows)
+    has_obv = bool(vol)
 
     panes, btns = [], []
-    for lab, g, gc in rows:
+    for k_i, (lab, g, gc, n) in enumerate(rows):
         on = lab == DEFAULT
         btns.append(f'<button type="button" class="pcb" aria-pressed="{"true" if on else "false"}" data-p="{lab}">{lab}</button>')
         if has_cmp:
@@ -992,6 +1287,8 @@ def html(
             inner = f'<div class="pcv pcv-px">{g}</div><div class="pcv pcv-cmp" hidden>{cmp_body}</div>'
         else:
             inner = g
+        if has_obv:
+            inner += _obv_html(series, vol, n, lab, ticker, k_i)
         panes.append(f'<div class="pcp" data-p="{lab}"{"" if on else " hidden"}>{inner}</div>')
     if not any(b for b in btns if 'aria-pressed="true"' in b):
         btns[-1] = btns[-1].replace('aria-pressed="false"', 'aria-pressed="true"')
@@ -1004,9 +1301,25 @@ def html(
         if has_paper else ""
     )
     cmp_btn = (
-        f'<button type="button" class="pccmp" aria-pressed="false" data-bench="{E(b_name)}">'
-        f'Sammenlign med {E(b_name)}</button>'
+        f'<button type="button" class="pccmp" aria-pressed="false" data-bench="{E(b_name)}" '
+        f'aria-label="Sammenlign med {E(b_name)}" title="Sammenlign med {E(b_name)}">'
+        f'vs {E(b_name)}</button>'
         if has_cmp else ""
+    )
+    obv_btn = (
+        '<button type="button" class="pctog pctog-obv" aria-pressed="false" '
+        'title="On-Balance Volume — eget volum-underpanel" aria-label="OBV: On-Balance Volume — eget volum-underpanel">OBV</button>'
+        if has_obv else ""
+    )
+    sty_html = (
+        '<span class="pcsep" aria-hidden="true"></span>'
+        '<div class="pcsty" role="group" aria-label="Graftype">'
+        '<button type="button" class="pcsty-b" data-s="line" aria-pressed="true" aria-label="Linjegraf" title="Linjegraf">'
+        + _ico15('<path d="M1.5 11.5l3.5-4 3 2.5 5-6.5"/>') + '</button>'
+        f'<button type="button" class="pcsty-b" data-s="cdl" aria-pressed="false" aria-label="Lysestaker (OHLC)" '
+        f'title="{"Lysestaker (OHLC)" if has_cdl else "Lysestaker mangler OHLC-data"}"{"" if has_cdl else " disabled"}>'
+        + _ico15('<path d="M4.5 1.5v13M11.5 2.5v11"/><rect x="2.8" y="4" width="3.4" height="7" rx=".5" fill="currentColor"/>'
+                 '<rect x="9.8" y="5" width="3.4" height="5" rx=".5"/>') + '</button></div>'
     )
 
     # Kompakt inline-legend rett under verktøylinja (viser kun aktive lag)
@@ -1022,6 +1335,8 @@ def html(
         leg_items.append('<span class="pcil pcil-buy"><i class="pcil-up">▲</i>Kjøp</span>')
     if has_sell:
         leg_items.append('<span class="pcil pcil-sell"><i class="pcil-dn">▼</i>Salg</span>')
+    if has_cdl:
+        leg_items.append('<span class="pcil pcil-wk">Ukentlige lysestaker (5Å)</span>')
     inleg = f'<div class="pcileg" aria-label="Tegnforklaring">{"".join(leg_items)}</div>'
 
     tools_html = _tools_html(ticker, series, currency)
@@ -1056,8 +1371,8 @@ def html(
         f'<div class="card pc nofold" id="kursgraf">{header_html}'
         f'<div class="pch"><h2 class="pct">Kurs</h2>'
         f'<div class="pcleft"><div class="pcbs" role="group" aria-label="Periode">{"".join(btns)}</div>'
-        f'<span class="pcsep" aria-hidden="true"></span>{tools_html}</div>'
-        f'<div class="pctogs" role="group" aria-label="Graflag">{sma_btn}{pb_btn}{cmp_btn}</div></div>'
+        f'{sty_html}<span class="pcsep" aria-hidden="true"></span>{tools_html}</div>'
+        f'<div class="pctogs" role="group" aria-label="Graflag">{sma_btn}{obv_btn}{pb_btn}{cmp_btn}</div></div>'
         f'<div class="pchint" hidden></div>{inleg}{"".join(panes)}'
         f'{_periods_html(periods)}{note_html}'
         f'<p class="mut pcs">Yahoo{u} <span class="ri" tabindex="0" aria-expanded="false" aria-label="{full}">ⓘ<span class="tip">{full}</span></span></p>'
@@ -1079,8 +1394,13 @@ def html(
         'x.addEventListener("click",ev=>{ev.stopPropagation();const was=x.classList.contains("is-open");clsPop();'
         'if(!was){x.classList.add("is-open");pcTip({currentTarget:x})}})});'
         'document.addEventListener("click",clsPop)})()</script>'
-        '<script>' + DRAW_JS + '</script></div>'
+        '<script>' + DRAW_JS + '</script><script>' + STYLE_JS + '</script></div>'
     )
+
+
+def _ico15(body: str) -> str:
+    return ('<svg class="pcti" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" '
+            f'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{body}</svg>')
 
 
 def _ico(body: str) -> str:
@@ -1235,3 +1555,66 @@ def write_json(ticker, series, path, upd=None):
     path.write_text(json.dumps({"ticker": ticker, "source": "Yahoo Finance", "updated": upd, "close": series}, separators=(",", ":")))
 
 CSS += "\n" + DRAW_CSS
+
+
+STYLE_JS = (
+    '(()=>{const c=document.getElementById("kursgraf");if(!c)return;'
+    'const KS="st_chart_style_v1",KO="st_chart_obv_v1";'
+    'const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},st=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};'
+    'const SB=[...c.querySelectorAll(".pcsty-b")],CB=c.querySelector(\'.pcsty-b[data-s="cdl"]\'),OB=c.querySelector(".pctog-obv"),'
+    'XB=c.querySelector("button[data-bench]"),hasC=!!c.querySelector(".pccdl");'
+    'let sty=(g(KS)==="cdl"&&hasC)?"cdl":"line",obv=!!OB&&g(KO)==="1";'
+    'const per=()=>{const b=c.querySelector(\'.pcb[aria-pressed="true"]\');c.dataset.per=b?b.dataset.p:""};'
+    'const cm=()=>!!XB&&XB.getAttribute("aria-pressed")==="true";'
+    'const ap=()=>{const m=cm(),e=(sty==="cdl"&&!m&&hasC)?"cdl":"line";c.classList.toggle("cdl-on",e==="cdl");'
+    'SB.forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===e?"true":"false"));'
+    'if(CB){CB.disabled=m||!hasC;CB.title=m?"Lysestaker er av i sammenligningsmodus":(hasC?"Lysestaker (OHLC)":"Lysestaker mangler OHLC-data")}'
+    'c.classList.toggle("obv-on",obv);if(OB)OB.setAttribute("aria-pressed",obv?"true":"false");per()};'
+    'SB.forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();if(b.disabled)return;sty=b.dataset.s;st(KS,sty);ap()}));'
+    'if(OB)OB.addEventListener("click",()=>{obv=!obv;st(KO,obv?"1":"0");ap()});'
+    'c.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>setTimeout(ap,0)));'
+    'if(XB)XB.addEventListener("click",ap);'
+    'c.querySelectorAll(".pcp").forEach(p=>{const dr=p.querySelector(".pcdraw");if(!dr)return;const L=+dr.dataset.n||0;if(L<2)return;'
+    'const M=p.querySelector(".pcv-px .pcarea")||p.querySelector(".pcarea"),O=p.querySelector(".pcobv-a"),'
+    'VX=[...p.querySelectorAll(".pcvx")],tip=M?M.querySelector(".pcctip"):null,ov=p.querySelector(".pcobv-v");'
+    'let C=null,V=null;try{if(M&&M.dataset.c)C=JSON.parse(M.dataset.c)}catch(e){}try{if(O&&O.dataset.v)V=JSON.parse(O.dataset.v)}catch(e){}'
+    'const hv=ev=>{const R=ev.currentTarget.getBoundingClientRect();if(!R.width)return;'
+    'let i=Math.round(((ev.clientX-R.left)/R.width*600-6)/588*(L-1));i=Math.max(0,Math.min(L-1,i));'
+    'const xp=((6+i*588/(L-1))/600*100).toFixed(2)+"%";'
+    'if(c.classList.contains("obv-on"))VX.forEach(v=>{v.hidden=false;v.style.left=xp});'
+    'if(ov&&V){const v=V[i];ov.textContent=v==null?"–":v}'
+    'if(tip&&C&&c.classList.contains("cdl-on")&&!cm()){const k=C.find(r=>i>=r[0]&&i<=r[1]);'
+    'if(k){tip.hidden=false;tip.innerHTML="";const a=[k[2],"Åpning "+k[3],"Høy "+k[4],"Lav "+k[5],"Slutt "+k[6],k[7]];'
+    'a.forEach((t,j)=>{const s=document.createElement("span");s.textContent=t;if(j===0)s.className="pcct-d";tip.appendChild(s)})}'
+    'else tip.hidden=true}};'
+    'const lv=()=>{VX.forEach(v=>v.hidden=true);if(ov)ov.textContent=ov.dataset.last||"–";if(tip)tip.hidden=true};'
+    'p.querySelectorAll(".pcarea,.pcobv-a").forEach(a=>{a.addEventListener("pointermove",hv);a.addEventListener("pointerdown",hv);'
+    'a.addEventListener("pointerleave",lv)})});'
+    'ap()})()'
+)
+
+STYLE_CSS = """.pcsty{display:inline-flex;gap:0;border:1px solid rgba(255,255,255,0.10);border-radius:6px;overflow:hidden}
+.pcsty-b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;background:rgba(255,255,255,0.04);color:#cbd5e1;cursor:pointer}
+.pcsty-b+.pcsty-b{border-left:1px solid rgba(255,255,255,0.10)}
+.pcsty-b[aria-pressed="true"]{background:rgba(59,130,246,0.22);color:#93c5fd}
+.pcsty-b:disabled{opacity:.35;cursor:not-allowed}
+.pccdl{display:none}.cdl-on .pcarea.has-cdl .pccdl{display:inline}
+.cdl-on .pcarea.has-cdl .pcpx,.cdl-on .pcarea.has-cdl .pcpx-gap{display:none}
+.pcil-wk{display:none}.cdl-on[data-per="5Å"]:not(.cmp-on) .pcil-wk{display:inline-flex}
+.pcctip{position:absolute;top:2px;left:4px;z-index:6;display:flex;flex-wrap:wrap;gap:2px 10px;max-width:calc(100% - 8px);padding:3px 8px;border-radius:6px;background:rgba(13,17,23,.92);border:1px solid #30363d;font-size:12px;line-height:16px;color:#e6edf3;font-variant-numeric:tabular-nums;pointer-events:none}
+.pcctip[hidden]{display:none}.pcct-d{color:#94a3b8;font-weight:600}
+.pcvx{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed rgba(148,163,184,.55);pointer-events:none;z-index:3}.pcvx[hidden]{display:none}
+.pcobv{display:none}.obv-on .pcobv{display:block;border-top:1px solid rgba(255,255,255,0.10)}
+.obv-on .pcgrid{grid-template-rows:240px 0}.obv-on .pcgrid>.pcx{visibility:hidden;overflow:hidden}
+.pcobv-h{display:flex;align-items:center;gap:8px;height:16px;font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap;overflow:visible;position:relative}
+.pcobv-t{font-weight:600}.pcobv-tk{display:none}.cmp-on .pcobv-tk{display:inline}
+.pcobv-v{color:#c4b5fd;font-variant-numeric:tabular-nums}.pcobv-note{color:#f59e0b;white-space:normal}
+.pcobv-g{display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-template-rows:84px 22px}
+.pcobv-a{position:relative;grid-column:1;grid-row:1;min-width:0}.pcobv-a>svg{display:block;width:100%;height:100%}
+.pcobv-y{grid-column:2;grid-row:1}.pcobv-x{grid-column:1;grid-row:2}.pcobv-g>.pccorner{grid-column:2;grid-row:2}
+.pcobv-msg{margin:0;padding:28px 8px 0;font-size:12px;color:#94a3b8}
+@media(max-width:599px){.pcsty-b{width:44px;height:44px}.pcobv-h{height:auto;min-height:16px;flex-wrap:wrap}
+.pcobv-g{grid-template-columns:minmax(0,1fr) 50px;grid-template-rows:84px 22px}.obv-on .pcgrid{grid-template-rows:170px 0}}"""
+
+_di = CSS.rindex(DRAW_CSS)
+CSS = CSS[:_di] + STYLE_CSS + "\n" + CSS[_di:]
