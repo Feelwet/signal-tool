@@ -210,8 +210,9 @@ def missing_chart_html(header_html: str, note_html: str) -> str:
     )
 
 
-def stats_from_px(px_series) -> dict:
-    """Beregn ekte siste kurs og 1d/5d/20d-endring direkte fra sluttkursserien (aldri diktet opp z/volum)."""
+def stats_from_px(px_series, vol_series=None) -> dict:
+    """Beregn ekte siste kurs, 1d/5d/20d-endring, 5d-z, volumratio og 20d snitt dagsomsetning fra kurs-/volumserie."""
+    import math
     valid = []
     for d, v in (px_series or ()):
         if v is None:
@@ -230,8 +231,41 @@ def stats_from_px(px_series) -> dict:
         out["ret_1d"] = (close / valid[-2][1]) - 1.0
     if len(valid) >= 6:
         out["ret_5d"] = (close / valid[-6][1]) - 1.0
+        r5 = [(valid[i][1] / valid[i - 5][1]) - 1.0 for i in range(5, len(valid))]
+        hist5 = r5[-260:-5]
+        if len(hist5) > 50:
+            mu = sum(hist5) / len(hist5)
+            var = sum((x - mu) ** 2 for x in hist5) / (len(hist5) - 1)
+            if var > 0:
+                out["ret5_z"] = (r5[-1] - mu) / math.sqrt(var)
     if len(valid) >= 21:
         out["ret_20d"] = (close / valid[-21][1]) - 1.0
+    if vol_series:
+        vmap: dict[str, float] = {}
+        pos_v: list[float] = []
+        for d, v in vol_series:
+            if v is None:
+                continue
+            try:
+                fv = float(v)
+            except (TypeError, ValueError):
+                continue
+            if fv == fv and fv >= 0:
+                ds = str(d)[:10]
+                vmap[ds] = fv
+                if fv > 0:
+                    pos_v.append(fv)
+        if len(pos_v) > 70:
+            lv = [math.log(x) for x in pos_v]
+            base = lv[-66:-6]
+            recent = sum(lv[-5:]) / 5.0
+            out["vol_ratio_5d"] = math.exp(recent - (sum(base) / len(base)))
+        dvs = [px * vmap[d] for d, px in valid[-20:] if d in vmap and vmap[d] >= 0]
+        if len(dvs) >= 10:
+            out["avg_turnover_20d"] = sum(dvs) / len(dvs)
+            s_dvs = sorted(dvs)
+            mid = len(s_dvs) // 2
+            out["median_turnover_20d"] = s_dvs[mid] if len(s_dvs) % 2 else (s_dvs[mid - 1] + s_dvs[mid]) / 2.0
     return out
 
 

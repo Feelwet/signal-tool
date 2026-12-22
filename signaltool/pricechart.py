@@ -34,9 +34,11 @@ def download(tickers: list[str]) -> dict:
     if not want:
         return _CACHE["v"]
     out = _CACHE["v"]
+    vol_out = _CACHE.setdefault("vol", {})
     try:
         import yfinance as yf
-        d = yf.download(want, period="5y", auto_adjust=False, progress=False, group_by="column")["Close"]
+        raw = yf.download(want, period="5y", auto_adjust=False, progress=False, group_by="column")
+        d = raw["Close"]
         if hasattr(d, "to_frame") and not hasattr(d, "columns"):
             d = d.to_frame(want[0])
         d = d.dropna(how="all")
@@ -47,11 +49,26 @@ def download(tickers: list[str]) -> dict:
                 continue
             ser = ser.loc[first:]
             out[str(t)] = [(str(k.date()), None if v != v else round(float(v), 4)) for k, v in ser.items()]
+        try:
+            vd = raw["Volume"]
+            if hasattr(vd, "to_frame") and not hasattr(vd, "columns"):
+                vd = vd.to_frame(want[0])
+            for t in vd.columns:
+                vser = vd[t].dropna()
+                if len(vser):
+                    vol_out[str(t)] = [(str(k.date()), float(v)) for k, v in vser.items()]
+        except Exception:
+            pass
     except Exception:
         pass
     _CACHE["tried"].update(want)
     _CACHE["date"] = date.today().isoformat()
     return out
+
+
+def volume(ticker: str) -> list[tuple[str, float]] | None:
+    """Daglig omsetningsvolum fra siste download()-kall (0 ekstra nettverkskall)."""
+    return (_CACHE.get("vol") or {}).get(ticker)
 
 
 def _sma(vals, n=50):

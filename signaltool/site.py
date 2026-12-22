@@ -53,6 +53,7 @@ from . import nav0612 as NAV6
 from . import first_entry as FE
 from . import paperbook_history as PBH
 from . import ticker_detail as TD
+from . import exited_data as EXD
 from . import bors as BORS
 
 SITE = ROOT / "site"
@@ -1245,11 +1246,24 @@ def build(snap: dict) -> Path:
         e["_idx_cl"] = _idx_cl
         e["_bench"] = _bench_for(t, pxs, _idx_cl)
         (SITE / "ticker" / f"{slug(t)}.html").write_text(page(t, sec(t, tema_ticker_page, e), 1, snap))
-    # Historisk handlede/solgte tickere fra papirbøkene (AnalBot/UxBot 21.12: 0 stk 404 på portefolje.html)
+    # Utgåtte kandidater og historisk handlede tickere (AnalBot/UxBot 21.12 + Feelwet 22.12)
+    _ex_infos = EXD.fetch_info(hist_tickers)
+    _ex_risk = EXD.load_latest_risk()
+    _ex_an = AN.load(universe=hist_tickers)
+    _ex_sig = EXD.load_signal_history()
     for t in hist_tickers:
+        _px_t, _vol_t = pxs.get(t), PC.volume(t)
+        _st_t = TD.stats_from_px(_px_t, _vol_t)
+        _dec_t = dict(_ex_infos.get(t) or {})
+        if _st_t.get("close") is not None and _dec_t.get("close") is None:
+            _dec_t["close"] = _st_t["close"]
+        if _st_t.get("avg_turnover_20d") is not None:
+            _dec_t["avg_turnover_20d"] = _st_t["avg_turnover_20d"]
         e = {"ticker": t, "name": NM.name(t), "_since": (snap.get("_sin") or {}).get(t),
-             "_px": pxs.get(t), "_px_date": PC._CACHE.get("date"), "_fe": _fe_map.get(t),
-             "_pb_trades": _pb_map.get(t), "_idx_cl": _idx_cl, "_bench": _bench_for(t, pxs, _idx_cl), "stats": {}}
+             "_px": _px_t, "_vol": _vol_t, "_px_date": PC._CACHE.get("date"), "_fe": _fe_map.get(t),
+             "_pb_trades": _pb_map.get(t), "_idx_cl": _idx_cl, "_bench": _bench_for(t, pxs, _idx_cl),
+             "stats": _st_t, "decision": _dec_t, "_risk": _ex_risk.get(t), "_analyst": _ex_an.get(t),
+             "_sig_hist": _ex_sig.get(t)}
         if e["_px"]:
             PC.write_json(t, e["_px"], SITE / "data" / "kurs" / f"{slug(t)}.json", e["_px_date"])
         e["_nk"] = NK.compute(e)
@@ -1410,6 +1424,14 @@ def historical_ticker_page(e):
     _pb = _pb_for_entry(e)
     _cur_s = _cur(e) or next((tr.get("currency") for tr in (_pb or []) if tr.get("currency")), "") or ("NOK" if t.endswith(".OL") else "")
     _last_exit = next((p.get("ut") for p in reversed(_per) if p.get("ut")), None)
+    _rk = e.get("_risk") if isinstance(e.get("_risk"), dict) else None
+    evs_risk = (f'<span class="evs-unit">{ES.for_key("risk", short=True)}</span>'
+                if RK.shown_level(_rk, t) is not None else "")
+    _rk_line = (
+        SN.line_rk(None, SC.chip(e) + RK.chip(_rk, ticker=t) + RK.date_after(_rk, t) + RK.info_btn() + evs_risk, None)
+        .replace('class="since mut rk-line"', 'class="since mut rk-line has-sec"', 1)
+        + RK.tip()
+    )
     _chdr = TD.chart_header_html(t, _fe, e.get("_px"), _per, _cur_s, e.get("_since"), None)
     _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
     _chart = (PC.html(t, e.get("_px"), None, e.get("_px_date"), _per,
@@ -1420,9 +1442,10 @@ def historical_ticker_page(e):
         f'{_chart}'
         f'{PBH.box_html(_pb)}'
         f'{POS.row_html(t, e.get("_px"), _per, _cur_s)}'
+        f'<div class="src-grey">{RK.src(_rk, ticker=t)}{SC.SRC}{RK.status()}</div>'
         f'{KJ.section_html(t)}'
     )
-    st = dict(TD.stats_from_px(e.get("_px")))
+    st = dict(TD.stats_from_px(e.get("_px"), e.get("_vol")))
     st.update({k: v for k, v in (e.get("stats") or {}).items() if v is not None})
     kd = lambda k: NK.info_i(NK.KT_DEFS[k], (e.get("_nk") or {}).get("date") or st.get("last_date"))
     kt_card = (
@@ -1432,18 +1455,20 @@ def historical_ticker_page(e):
         f'<p class="mut"><a href="https://finance.yahoo.com/quote/{E(t)}">Yahoo Finance</a></p></div>'
     )
     nk_base = (NK.html(e["_nk"]) if e.get("_nk") else "") or '<div class="card"><p class="mut" style="margin:0">Nøkkeltall mangler for denne tickeren.</p></div>'
-    nk_tab = f'{nk_base}{kt_card}'
+    nk_tab = f'{nk_base}{AN.line_html(e.get("_analyst"), st.get("close"))}{kt_card}'
+    _sig_hist = e.get("_sig_hist") or []
     if _pb:
         ml_msg = 'Ingen aktive meldinger i dagens kjøring (historisk handel). Se <a href="../portefolje.html">Signal-boka</a> for full handelslogg.'
     else:
         ml_msg = 'Ingen aktive meldinger i dagens kjøring — aksjen er ute av kandidatlista nå.'
-    ml_tab = f'<div class="card"><p class="mut" style="margin:0">{ml_msg}</p></div>{TM.ticker_html(e)}'
+    ml_tab = f'<div class="card"><p class="mut" style="margin:0">{ml_msg}</p></div>{EXD.signal_history_html(_sig_hist)}{TM.ticker_html(e)}'
     return (
         f'{TKP_CSS}{NM.header(t, e.get("name"), star=MINE.star(t))}'
         f'{KJ.jump_html(t)}'
         f'{TD.historical_banner_html(t, has_pb=bool(_pb), last_exit=_last_exit)}'
+        f'{_rk_line}'
         f'{TD.above_fold_strip(e, _cur_s, e.get("_idx_cl"))}'
-        f'{TD.tabs_wrap(ov_tab, nk_tab, ml_tab, n_meld=0)}'
+        f'{TD.tabs_wrap(ov_tab, nk_tab, ml_tab, n_meld=len(_sig_hist))}{RK.JS}'
     )
 
 
