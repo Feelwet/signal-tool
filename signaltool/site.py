@@ -44,6 +44,7 @@ from . import site_sources as SS
 from . import site_sector as SC
 from . import nokkeltall as NK
 from . import pricechart as PC
+from . import earn_marks as EQ
 PC.STALE = _CBARS.refetch   # disk-cache hentet før stengetid hentes på nytt
 from . import evidens_status as ES
 from . import rowfresh as RF
@@ -1426,7 +1427,7 @@ def tema_ticker_page(e):
     _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
     _chart = (PC.html(e["ticker"], e.get("_px"), SN.dot_date(s), e.get("_px_date"), _per,
                       first_entry_date=(_fe or {}).get("first_price_date") or (_fe or {}).get("first_date"),
-                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note, bench=e.get("_bench"), currency=_cur_s or next((tr.get("currency") for tr in (_pb or []) if tr.get("currency")), ""))
+                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note, q_events=EQ.load(e["ticker"]), bench=e.get("_bench"), currency=_cur_s or next((tr.get("currency") for tr in (_pb or []) if tr.get("currency")), ""))
               or TD.missing_chart_html(_chdr, _note))
     ov_tab = (
         f'{_chart}'
@@ -1460,7 +1461,7 @@ def historical_ticker_page(e):
     _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
     _chart = (PC.html(t, e.get("_px"), None, e.get("_px_date"), _per,
                       first_entry_date=(_fe or {}).get("first_price_date") or (_fe or {}).get("first_date"),
-                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note, bench=e.get("_bench"), currency=_cur_s)
+                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note, q_events=EQ.load(t), bench=e.get("_bench"), currency=_cur_s)
               or TD.missing_chart_html(_chdr, _note))
     ov_tab = (
         f'{_chart}'
@@ -1523,7 +1524,7 @@ def ticker_page(e, tmap):
     _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
     _chart = (PC.html(e["ticker"], e.get("_px"), SN.dot_date(e.get("_since"), e.get("_ret")), e.get("_px_date"), _per,
                       first_entry_date=(_fe or {}).get("first_price_date") or (_fe or {}).get("first_date"),
-                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note, bench=e.get("_bench"), currency=_cur_s or next((tr.get("currency") for tr in (_pb or []) if tr.get("currency")), ""))
+                      paper_markers=PBH.chart_markers(_pb), header_html=_chdr, note_html=_note, q_events=EQ.load(e["ticker"]), bench=e.get("_bench"), currency=_cur_s or next((tr.get("currency") for tr in (_pb or []) if tr.get("currency")), ""))
               or TD.missing_chart_html(_chdr, _note))
     _n_meld = len(e.get("evidence") or []) + len(e.get("flags") or [])
 

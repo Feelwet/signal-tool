@@ -8,6 +8,7 @@ import numpy as np
 from . import names as NM
 from . import portfolio as P
 from .portfolio_rules import RULES, RULES_VERSION
+from .testbooks_page import result_rules
 
 RULES_LOCKED = "25.10.2026"
 # AnalBots tekst, ordrett (25.10.2026)
@@ -16,7 +17,8 @@ RULES_TEXT = [
     "Hver posisjon er 5 % av kontoverdien når den kjøpes, og kontoen har maks 20 posisjoner. Det kjøpes ikke mer i en posisjon den allerede har. Kontanter gir 0 % rente.",
     "Den selger etter 60 handelsdager, ved rødt flagg, eller når kategorien faller til Følg eller lavere. Den bruker ikke kursmål eller stopp-loss.",
     "Hver handel koster 0,2 % hver vei, og 0,5 % for lite omsatte aksjer. Amerikanske aksjer regnes om til NOK med dagskurs, og valutaeffekten vises for seg.",
-    "Avkastningen sammenlignes med en blanding av OSEBX og S&P 500, vektet slik porteføljen faktisk er fordelt. Resultatet vises først når kontoen har minst 30 lukkede handler.",
+    "Avkastningen sammenlignes med en blanding av OSEBX og S&P 500, vektet slik porteføljen faktisk er fordelt.",
+    *result_rules(),   # AnalBot 22.12 (CLEAR): sporing kontra vurdering
     "Handler kan ikke endres i etterkant. Endres reglene, blir det en ny versjon og en ny konto.",
 ]
 RULES_FOOT = "Fiktive penger. Ikke investeringsråd."
@@ -78,7 +80,7 @@ def html(snap: dict, trades_path=P.TRADES, nav_path=P.NAV) -> str:
     _intro_block = intro_html("Signal-boka")
     top = ('<h2 class="pf-h1">Signal-boka · hovedbok</h2>'
            '<p class="pf-sub mut">Fiktive penger · ikke investeringsråd · <a href="#regler">Regler ›</a></p>'
-           f'<div class="card pf-status">' + (f'<p class="mut pf-empty" style="margin:0;font-size:12px;line-height:20px;color:#8b949e">For få handler (n=0). Resultater vises fra 30 lukkede handler.</p>' if not n_closed else '') + (f'<b>{E(status)}</b>' if trades else '') + f'<div class="pf-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{need}" aria-valuenow="{n_closed}"><i style="width:{w:.0f}%"></i></div></div>'
+           f'<div class="card pf-status">' + (f'<p class="mut pf-empty" style="margin:0;font-size:12px;line-height:20px;color:#8b949e">For få handler (n=0). Vurdering krever minst 30 lukkede handler.</p>' if not n_closed else '') + (f'<b>{E(status)}</b>' if trades else '') + f'<div class="pf-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{need}" aria-valuenow="{n_closed}"><i style="width:{w:.0f}%"></i></div></div>'
            f'<div class="pf-k3"><div class="card"><span>Kontoverdi</span><b>{_nok(nav)}</b></div>'
            f'<div class="card"><span>Kontanter</span><b>{cash / nav * 100 if nav else 100:.0f} %</b></div>'
            f'<div class="card"><span>Åpne posisjoner</span><b>{len(s["open"])} av {RULES["max_positions"]}</b></div></div>')

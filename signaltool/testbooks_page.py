@@ -37,7 +37,7 @@ BOOK_SUBTITLES = {
 }
 
 CSS = """
-.tb-sec{margin:0 0 14px}.tb-sec>h2{margin:0 0 4px;font-size:18px}.tb-sec>.tb-lead{margin:0 0 10px;font-size:13px;line-height:18px;color:#cbd5e1}
+.tb-sec{margin:0 0 14px}.tb-sec>h2{margin:0 0 4px;font-size:18px}.tb-sec>.tb-lead{margin:0 0 10px;font-size:13px;line-height:18px;color:#cbd5e1}.tb-sec>.tb-when{padding-left:18px}
 .tb-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 @media(min-width:900px){.tb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tb-card{background:#1c2430;border:1px solid #3b4757;border-top:3px solid #58a6ff;border-radius:12px;padding:12px;min-width:0;box-sizing:border-box}
@@ -161,6 +161,16 @@ def _pct(x: float) -> str:
     return f"{x * 100:.1f}".rstrip("0").rstrip(",.").replace(".", ",") + " %"
 
 
+def result_rules(n_eval: int = MIN_CLOSED) -> list[str]:
+    """AnalBot 22.12 (CLEAR): skiller løpende sporing fra statistisk vurdering. Samme grenser som portefølje-detaljsidene
+    (portfolio_detail.MIN_DAYS_FALL = 20 og MIN_CLOSED_KPI = 10; låst i tests/test_chart_indicators_2212.py)."""
+    return [
+        "Løpende avkastning og maks fall: vises fra dag 2 («–» på oppstartsdagen), merket kort historikk under 20 handelsdager.",
+        "Treffrate og snitt gevinst/tap: vises fra 10 lukkede handler. Under 10 vises «–» og bare antall vunnet og tapt.",
+        f"Vurdering mot kontroll og indeks: krever minst {n_eval} lukkede handler. Tall under {n_eval} er bare tidlig sporing, ikke en konklusjon om effekt.",
+    ]
+
+
 def rules_items(book: str, start: str | None) -> list[str]:
     """Regeltekst lest fra konfigurasjonen (portfolio_books.BOOKS). Endrer ingen regler."""
     R = B.BOOKS[book]
@@ -180,7 +190,7 @@ def rules_items(book: str, start: str | None) -> list[str]:
             f"Kostnad {_pct(R['cost_each_way'])} hver vei, {_pct(R['cost_each_way_illiquid'])} for lite omsatte aksjer. "
             "Utenlandske aksjer regnes om til NOK med dagskurs.",
             f"Kjøpsordre uten kurs i {R['order_expiry_runs']} kjøringer kanselleres. Salgsordre kanselleres aldri.",
-            f"Resultater og grafer vises først fra {R['min_closed_for_returns']} lukkede handler. Start: {_dt(start)}.",
+            *result_rules(R["min_closed_for_returns"]), f"Start: {_dt(start)}.",
         ]
     if book == "hypotese1_v1":
         sl = _pct(abs(R["stop_loss"]))
@@ -195,7 +205,7 @@ def rules_items(book: str, start: str | None) -> list[str]:
             NO_PRICE_RULE,
             f"Handelskostnad {_pct(R['cost_each_way'])} hver vei (samme kostnadsmodell som øvrige bøker). Utenlandske aksjer regnes om til NOK med dagskurs.",
             f"Kjøpsordre uten kurs i {R['order_expiry_runs']} kjøringer kanselleres. Salgsordre kanselleres aldri.",
-            f"Resultater og grafer er låst og vises først fra {R['min_closed_for_returns']} lukkede handler. Start: {_dt(start)}.",
+            *result_rules(R["min_closed_for_returns"]), f"Start: {_dt(start)}.",
         ]
     if book == "hoy_risiko_v1":
         buy = (f"Hver kjøring velges topp {R['top_n']} etter score blant Følg og Hold der 20-dagers avkastning er over 0. "
@@ -218,7 +228,8 @@ def rules_items(book: str, start: str | None) -> list[str]:
         "Amerikanske aksjer regnes om til NOK med dagskurs. "
         f"Kjøpsordre som ikke får kurs innen {R['order_expiry_runs']} kjøringer, kanselleres. Salgsordre kanselleres aldri.",
         "Referanse: OSEBX og S&P 500 vektet slik porteføljen faktisk er investert. Kontanter teller 0.",
-        f"Start: {_dt(start)} med {_n(R['start_nok'], 0)} kr i fiktive penger. Resultat vises fra {R['min_closed_for_returns']} lukkede handler.",
+        f"Start: {_dt(start)} med {_n(R['start_nok'], 0)} kr i fiktive penger.",
+        *result_rules(R["min_closed_for_returns"]),
     ] + (["Eksperimentell. Teller bare hvis den slår kontrollporteføljen."] if book == "hoy_risiko_v1" else [])
 
 
@@ -256,6 +267,6 @@ def section_html(logs: Path = LOGS, gs_path: Path = G.OUT, snap: dict | None = N
     all_dates = sorted({x for d in data for x in d["dates"]})
     cards = [book_card(d, all_dates, logs=logs, href=((snap or {}).get("_pf_links") or {}).get(d["book"])) for d in data if d["dates"] or d["book"] in ("signal_stoploss_v1", "hypotese1_v1")] + [gs_card(gs_path)]
     return (f'<style>{CSS}</style><section class="tb-sec" id="testportefoljer"><h2>Testporteføljer (under måling)</h2>'
-            '<p class="tb-lead">Papirporteføljer med fiktive 1 000 000 kr. Ingen resultater vises før 30 lukkede handler per portefølje. '
-            'Ikke investeringsråd.</p>'
+            '<p class="tb-lead">Papirporteføljer med fiktive 1 000 000 kr. Ikke investeringsråd.</p>'
+            '<ul class="tb-lead tb-when">' + "".join(f"<li>{E(x)}</li>" for x in result_rules()) + '</ul>'
             f'<div class="tb-grid">{"".join(c for c in cards if c)}</div></section>')

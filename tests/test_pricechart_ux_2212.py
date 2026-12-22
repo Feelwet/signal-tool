@@ -1,6 +1,6 @@
 """UxBot 22.12 — oppgradert kursgraf på tickersiden:
 1. Ren høyre Y-akse i egen marg (60 px PC / 50 px mobil), valuta i aksehodet, 5/4 jevne nivåer, siste-kurs-pille, X-akse under.
-2. Kompakt verktøylinje med 50d snitt-, Papirhandler- og Sammenlign-brytere + inline-legend (viser kun aktive lag).
+2. Kompakt verktøylinje med Indikatorer-, Papirhandler- og Sammenlign-brytere + inline-legend (viser kun aktive lag).
 3. Triangelmarkører (▲ under kurven for kjøp, ▼ over kurven for salg) med klynging (×2/×3) innenfor 14 px og popover (maks 260 px),
    uten vertikale stiplede porteføljelinjer eller flytende min/maks-tall oppå grafen.
 """
@@ -62,7 +62,7 @@ def test_right_y_axis_last_price_pill_currency_and_x_axis():
     css = PC.CSS
     assert "grid-template-columns:minmax(0,1fr) 60px" in css
     assert "grid-template-columns:minmax(0,1fr) 50px" in css
-    assert "grid-template-rows:240px 22px" in css
+    assert "grid-template-rows:var(--ph) var(--xh)" in css and ".pc{--ph:360px;--sh:84px;--xh:22px" in css
     assert "border-left:1px solid rgba(148,163,184,.12)" in css
     assert "background:#2563eb;color:#fff" in css
     assert "stroke=\"rgba(148,163,184,0.08)\"" in h
@@ -79,21 +79,21 @@ def test_toolbar_toggles_and_inline_legend():
 
     # Med papirhandler og indeks
     h = PC.html("DFENS.OL", ser, None, ser[-1][0], periods, paper_markers=markers, bench=("OSEBX", bm), currency="NOK")
-    assert 'class="pctog pctog-sma" aria-pressed="true"' in h and "50d snitt" in h
+    assert 'class="pctog pctog-ind"' in h and ">Indikatorer</span>" in h and "pctog-sma" not in h
     assert 'class="pctog pctog-pb" aria-pressed="true"' in h and "Papirhandler" in h
     assert 'class="pccmp" aria-pressed="false"' in h and "Sammenlign med OSEBX" in h
-    assert 'title="Kun i kursmodus"' in h  # JS deaktiverer 50d snitt i indeks-modus
+    assert '"Kun i kursmodus"' in h  # JS deaktiverer D/U/M i indeks-modus
 
     # Inline-legend med aktive lag
     assert 'class="pcileg"' in h
-    assert ">Kurs<" in h and ">50d snitt<" in h and ">På lista<" in h and ">Kjøp<" in h and ">Salg<" in h and ">OSEBX<" in h
+    assert ">Kurs<" in h and ">50d snitt<" not in h and ">På lista<" in h and ">Kjøp<" in h and ">Salg<" in h and ">OSEBX<" in h
 
     # Uten papirhandler: Papirhandler-bryteren og Kjøp/Salg i legend skal være skjult (ikke rendret)
     h_nopb = PC.html("NVDA", ser, None, ser[-1][0], None, paper_markers=[], bench=("S&P 500", bm), currency="USD")
     assert 'class="pctog pctog-pb"' not in h_nopb
     assert "Papirhandler" not in h_nopb
     assert "pcil-buy" not in h_nopb and "pcil-sell" not in h_nopb and "pcil-band" not in h_nopb
-    assert "pctog-sma" in h_nopb
+    assert "pctog-ind" in h_nopb
 
 
 def test_triangle_markers_clustering_and_no_vertical_portfolio_lines():

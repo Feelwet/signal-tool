@@ -118,7 +118,7 @@ def test_page_empty_and_with_trades(tmp_path):
     h = PP.html({"tickers": []}, tmp_path / "t.csv", tmp_path / "n.csv")
     assert "Signal-boka · hovedbok" in h and "ikke investeringsråd" in h.lower()
     assert "For få handler (n=0)" in h and "0 av 20" in h and 'id="regler"' in h
-    assert "%" in h and "avkastning" not in h.split('id="regler"')[0].lower()
+    assert "%" in h and "avkastning" not in h.split('id="testportefoljer"')[0].lower()
     run(tmp_path, "2026-10-02", tk("A.OL", d="2026-10-01"))
     run(tmp_path, "2026-10-03", tk("A.OL", d="2026-10-02"))
     h = PP.html(snap("2026-10-03", tk("A.OL", d="2026-10-02")), tmp_path / "t.csv", tmp_path / "n.csv")

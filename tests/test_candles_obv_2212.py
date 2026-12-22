@@ -108,13 +108,13 @@ def test_fallback_without_ohlc_and_vol():
     h = PC.html("TST.OL", ser, None, None, None, ohlc=[], vol=[])
     assert "pccdl" not in h.split("<script>")[0]
     assert 'data-s="candle" aria-pressed="false" aria-label="Lysestaker (OHLC)" title="Lysestaker mangler OHLC-data" disabled' in h
-    assert "pctog-obv" not in h.split("<script>")[0]
+    assert "pcobv" not in h.split("<script>")[0] and "Mangler volumdata" in PC.STYLE_JS
 
 
 def test_obv_panel_texts_and_controls():
     ser, oh, vol = _data()
     h = PC.html("TST.OL", ser, None, None, None, ohlc=oh, vol=vol, bench=("OSEBX", ser))
-    assert h.count('class="pcobv"') == 4
+    assert h.count('class="pcobv pcsp"') == 4
     assert PC.OBV_EXPL == ("OBV (kumulativt volum, nullstilt ved periodestart): legger til volum på dager med oppgang og "
                            "trekker fra på dager med nedgang. Kun visuell indikator – ikke testet som signal.")
     assert PC.OBV_EXPL in h and "OBV (TST.OL)" not in h  # tk-span skjules/vises via CSS
@@ -129,11 +129,12 @@ def test_obv_panel_texts_and_controls():
     itools = head.index('class="pctools"')
     assert ires < isty < itools < i5
     togs = head[head.index('class="pctogs"'):]
-    assert togs.index("pctog-sma") < togs.index("pctog-obv") < togs.index("pccmp")
+    assert "pctog-sma" not in head and "pctog-obv" not in head
+    assert isty < head.index("pctog-ind") < head.index('class="pctogs"') and "pccmp" in togs
     assert ">vs OSEBX</button>" in head and 'aria-label="Sammenlign med OSEBX"' in head
-    assert 'title="On-Balance Volume — eget volum-underpanel"' in head
+    assert 'data-off="obv" aria-label="Skru av OBV (Volumflyt)"' in head
     assert 'aria-label="Linjegraf"' in head and 'aria-label="Lysestaker (OHLC)"' in head
-    assert '"st_chart_style_v1"' in PC.STYLE_JS and '"st_chart_obv_v1"' in PC.STYLE_JS
+    assert '"st_chart_style_v1"' in PC.STYLE_JS and '"st_chart_ind_v1"' in PC.STYLE_JS and "st_chart_obv_v1" not in PC.STYLE_JS
     assert "Lysestaker er av i sammenligningsmodus" in PC.STYLE_JS
     # OBV-verdier aldri i %
     for m in re.findall(r'data-v="([^"]+)"', h):
@@ -145,6 +146,6 @@ def test_css_specs():
     assert "font-size:11px" not in css
     assert ".pcsty-b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px" in css
     assert ".pcsty-b{width:44px;height:44px}" in css
-    assert "grid-template-rows:84px 22px" in css
+    assert "grid-template-rows:var(--sh) var(--xh)" in css
     assert "border-top:1px solid rgba(255,255,255,0.10)" in css
     assert "#a855f7" in PC._obv_html(*_data(60)[::2], 22, "1M", "X", 0)

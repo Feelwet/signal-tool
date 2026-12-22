@@ -23,6 +23,7 @@ PAD_BOT = 14
 PILL_CLAMP = 10   # px fra plotTop/plotBottom (UxBot 22.12)
 TICK_GAP = 14     # px: Y-ticks nærmere enn dette til en pille skjules
 INN_COL = "#60a5fa"
+SMA50_COL = "#60a5fa"
 
 
 DOWNLOAD_CHUNK = 80
@@ -401,13 +402,14 @@ def _obv_html(series, vol, n: int, lab: str, ticker: str, k: int, W: int = 600) 
         return ""
     fx = lambda i: PAD_X + i * (W - 2 * PAD_X) / max(1, L - 1)
     dates = [str(d)[:10] for d, _ in s]
-    xax = f'<div class="pcx pcobv-x" aria-hidden="true">{_x_ticks_html(dates, fx, W)}</div>'
+    xax = f'<div class="pcx pcobv-x pcsp-x" aria-hidden="true">{_x_ticks_html(dates, fx, W)}</div>'
     ttl = f'<span class="pcobv-t">OBV<span class="pcobv-tk"> ({E(ticker)})</span></span>'
-    info = f'<span class="ri pcobv-i" tabindex="0" aria-label="{E(OBV_EXPL)}">ⓘ<span class="tip">{E(OBV_EXPL)}</span></span>'
+    info = f'<span class="pcsp-i pcobv-i" tabindex="0" role="button" aria-label="{E(OBV_EXPL)}">ⓘ<span class="tip">{E(OBV_EXPL)}</span></span>'
+    off = '<button type="button" class="pcoff" data-off="obv" aria-label="Skru av OBV (Volumflyt)" title="Skru av">×</button>'
     if ow["status"] == "hidden":
-        return (f'<div class="pcobv pcobv-hid" data-p="{E(lab)}"><div class="pcobv-h">{ttl}{info}</div>'
-                f'<div class="pcobv-g"><div class="pcobv-a"><p class="pcobv-msg">{E(ow["msg"])}</p></div>'
-                f'<div class="pcobv-y"></div>{xax}<div class="pccorner"></div></div></div>')
+        return (f'<div class="pcobv pcsp pcobv-hid" data-k="obv" data-p="{E(lab)}"><div class="pcobv-h pcsp-h">{ttl}{off}{info}</div>'
+                f'<div class="pcobv-g pcsp-g"><div class="pcobv-a pcsp-a"><p class="pcobv-msg">{E(ow["msg"])}</p></div>'
+                f'<div class="pcobv-y pcsp-y"></div>{xax}<div class="pccorner"></div></div></div>')
     vals = ow["vals"]
     ok = [v for v in vals if v is not None]
     lo, hi = min(ok + [0.0]), max(ok + [0.0])
@@ -431,9 +433,9 @@ def _obv_html(series, vol, n: int, lab: str, ticker: str, k: int, W: int = 600) 
     txt = json.dumps([None if v is None else fmt_obv(v) for v in vals], ensure_ascii=False, separators=(",", ":"))
     note = f'<span class="pcobv-note">{E(ow["msg"])}</span>' if ow["status"] == "partial" else ""
     return (
-        f'<div class="pcobv" data-p="{E(lab)}"><div class="pcobv-h">{ttl}'
-        f'<span class="pcobv-v" data-last="{E(last)}">{E(last)}</span>{info}{note}</div>'
-        f'<div class="pcobv-g"><div class="pcobv-a" data-v="{E(txt)}">'
+        f'<div class="pcobv pcsp" data-k="obv" data-p="{E(lab)}"><div class="pcobv-h pcsp-h">{ttl}'
+        f'<span class="pcobv-v" data-last="{E(last)}">{E(last)}</span>{off}{info}{note}</div>'
+        f'<div class="pcobv-g pcsp-g"><div class="pcobv-a pcsp-a" data-v="{E(txt)}">'
         f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="OBV {E(lab)}">'
         f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(168,85,247,0.10)"/>'
         f'<stop offset="1" stop-color="rgba(168,85,247,0)"/></linearGradient></defs>'
@@ -441,7 +443,7 @@ def _obv_html(series, vol, n: int, lab: str, ticker: str, k: int, W: int = 600) 
         f'<path class="pcobv-l" d="{line}" fill="none" stroke="#a855f7" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>'
         f'<span class="pcvx" hidden></span><svg class="pcdraw pcdraw-o" data-k="obv" data-p="{E(lab)}" data-n="{L}" aria-hidden="true"></svg>'
         f'<div class="pcdl" aria-hidden="true"></div></div>'
-        f'<div class="pcobv-y pcy" aria-hidden="true">{y_parts}</div>{xax}<div class="pccorner" aria-hidden="true"></div></div></div>'
+        f'<div class="pcobv-y pcsp-y pcy" aria-hidden="true">{y_parts}</div>{xax}<div class="pccorner" aria-hidden="true"></div></div></div>'
     )
 
 
@@ -1235,7 +1237,7 @@ def svg(
         f'<div class="pcgrid"><div class="pcarea{" has-cdl" if cdl_svg else ""}"{cdl_attr}>'
         f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="Sluttkurs siste {n} handelsdager">'
         f'{bd}{grid_svg}{gp}{inn_l}'
-        f'<path class="pcsma" d="{p2}" fill="none" stroke="{COL}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7" vector-effect="non-scaling-stroke"/>'
+        f'<path class="pcsma" d="{p2}" fill="none" stroke="{SMA50_COL}" stroke-width="1.4" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>'
         f'<path class="pcpx" d="{p1}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>{gap_path}{cdl_svg}</svg>'
         f'<span class="pcvx" hidden></span><div class="pcctip" hidden></div>'
         f'<div class="pcl">{ov_b}{ov}{ov_gap}{ov_pb}{ov_inn}</div>'
@@ -1350,9 +1352,12 @@ def html(
     currency: str = "",
     ohlc=None,
     vol=None,
+    q_events=None,
 ) -> str:
     if not series:
         return ""
+    # AnalBot 22.12: Q-merker bare for amerikanske aksjer; .OL får aldri Q uansett hva kalleren sender inn
+    qev = [(str(d)[:10], str(t)) for d, t in (q_events or ()) if str(d)[:10] <= str(series[-1][0])[:10]] if _chart_exchange(ticker) == "US" else []
     if ohlc is None:
         ohlc = globals()["ohlc"](ticker)
     if vol is None:
@@ -1407,7 +1412,12 @@ def html(
         panes[-1] = panes[-1].replace(" hidden", "", 1)
 
     # Av/på-brytere i verktøylinja
-    sma_btn = '<button type="button" class="pctog pctog-sma" aria-pressed="true"><span class="pctog-d" aria-hidden="true">┄</span> 50d snitt</button>'
+    n_def = 1 + (1 if has_obv else 0) + (1 if qev else 0)   # standard på: SMA 50, volum og Q (der data finnes); STYLE_JS teller på nytt
+    ind_btn = (
+        '<button type="button" class="pctog pctog-ind" aria-haspopup="dialog" aria-expanded="false" title="Indikatorer">'
+        + _ico15('<path d="M1.5 4.5h7M12 4.5h2.5M1.5 11.5H4M7.5 11.5h7"/><circle cx="10.2" cy="4.5" r="1.7"/><circle cx="5.8" cy="11.5" r="1.7"/>')
+        + f'<span class="pcib-t">Indikatorer</span><span class="pcib-c"><span class="pcib-p">(</span><span class="pcib-n">{n_def}</span><span class="pcib-p">)</span></span></button>'
+    )
     pb_btn = (
         '<button type="button" class="pctog pctog-pb" aria-pressed="true"><span class="pctog-tri" aria-hidden="true">▲▼</span> Papirhandler</button>'
         if has_paper else ""
@@ -1422,11 +1432,6 @@ def html(
         f'aria-label="Sammenlign med {E(b_name)}" title="Sammenlign med {E(b_name)}">'
         f'vs {E(b_name)}</button>'
         if has_cmp else ""
-    )
-    obv_btn = (
-        '<button type="button" class="pctog pctog-obv" aria-pressed="false" '
-        'title="On-Balance Volume — eget volum-underpanel" aria-label="OBV: On-Balance Volume — eget volum-underpanel">OBV</button>'
-        if has_obv else ""
     )
     sty_html = (
         '<div class="pcres" role="group" aria-label="Oppløsning">'
@@ -1457,7 +1462,6 @@ def html(
     # Kompakt inline-legend rett under verktøylinja (viser kun aktive lag)
     leg_items = [
         '<span class="pcil pcil-px"><i class="pcil-l"></i>Kurs</span>',
-        '<span class="pcil pcil-sma"><i class="pcil-d"></i>50d snitt</span>',
     ]
     if has_cmp and b_name:
         leg_items.append(f'<span class="pcil pcil-bm"><i class="pcil-dbm"></i>{E(b_name)}</span>')
@@ -1472,7 +1476,8 @@ def html(
     inleg = f'<div class="pcileg" aria-label="Tegnforklaring">{"".join(leg_items)}</div>'
 
     tools_html = _tools_html(ticker, series, currency)
-    data_json = _view_json(ticker, series, omap, vol, periods, inn_reasons, pms, mark_date, currency)
+    data_json = _view_json(ticker, series, omap, vol, periods, inn_reasons, pms, mark_date, currency,
+                           bench=(b_name, b_ser) if b_name else None, anchor=first_entry_date, q_events=qev)
     u = f" · {upd[8:10]}.{upd[5:7]}" if upd else ""
     full = f"Kilde: Yahoo Finance, daglige sluttkurser{' · oppdatert ' + upd[8:10] + '.' + upd[5:7] if upd else ''}"
 
@@ -1482,8 +1487,7 @@ def html(
         'cb.setAttribute("aria-pressed",on?"true":"false");c.classList.toggle("cmp-on",on);'
         'c.querySelectorAll(".pcv-px").forEach(v=>v.hidden=on);'
         'c.querySelectorAll(".pcv-cmp").forEach(v=>v.hidden=!on);'
-        'if(sb){sb.disabled=on;if(on){sb.setAttribute("aria-disabled","true");sb.title="Kun i kursmodus"}'
-        'else{sb.removeAttribute("aria-disabled");sb.removeAttribute("title")}}clsPop()});'
+        'clsPop()});'
         'const fP=v=>v==null?"–":(Math.abs(Math.round(v*10)/10)===0?"0,0\u00a0%":(v<0?"\u2212":"+")+(Math.abs(v).toFixed(1).replace(".",","))+"\u00a0%");'
         'const fD=v=>v==null?"–":(Math.abs(Math.round(v*10)/10)===0?"0,0\u00a0pp":(v<0?"\u2212":"+")+(Math.abs(v).toFixed(1).replace(".",","))+"\u00a0pp");'
         'c.querySelectorAll(".pcv-cmp").forEach(v=>{const lg=v.querySelector(".pcleg"),pl=v.querySelector(".pcarea");'
@@ -1503,8 +1507,8 @@ def html(
     return (
         f'<div class="card pc nofold{" cdl-on" if has_cdl else ""}" id="kursgraf">{fs_head}{header_html}'
         f'<div class="pch"><h2 class="pct">Kurs</h2>'
-        f'<div class="pcleft">{sty_html}</div>'
-        f'<div class="pctogs" role="group" aria-label="Graflag">{sma_btn}{obv_btn}{pb_btn}{onl_btn}{cmp_btn}</div>{fs_btn}</div>'
+        f'<div class="pcleft">{sty_html}{ind_btn}</div>'
+        f'<div class="pctogs" role="group" aria-label="Graflag">{pb_btn}{onl_btn}{cmp_btn}</div>{fs_btn}</div>'
         f'<div class="pchint" hidden></div>{inleg}'
         f'<div class="pcbody">{tools_html}<div class="pcmain">{"".join(panes)}'
         f'<div class="pcbot"><div class="pcbs" role="group" aria-label="Periode">{"".join(btns)}</div>'
@@ -1514,19 +1518,16 @@ def html(
         f'<script type="application/json" class="pcdata">{data_json}</script>'
         f'{_periods_html(periods)}{note_html}'
         '<script>(()=>{const c=document.getElementById("kursgraf");if(!c)return;'
-        'const clsPop=()=>c.querySelectorAll(".pcpb.is-open,.pcgap-i.is-open").forEach(x=>x.classList.remove("is-open"));'
+        'const clsPop=()=>c.querySelectorAll(".pcpb.is-open").forEach(x=>x.classList.remove("is-open"));'
         'c.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>{'
         'c.querySelectorAll(".pcb").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));'
         'c.querySelectorAll(".pcp").forEach(p=>p.hidden=p.dataset.p!==b.dataset.p);clsPop()}));'
-        'const sb=c.querySelector(".pctog-sma");'
-        'if(sb)sb.addEventListener("click",()=>{if(sb.disabled)return;const on=sb.getAttribute("aria-pressed")!=="true";'
-        'sb.setAttribute("aria-pressed",on?"true":"false");c.classList.toggle("sma-off",!on)});'
         'const pb=c.querySelector(".pctog-pb");'
         'if(pb)pb.addEventListener("click",()=>{const on=pb.getAttribute("aria-pressed")!=="true";'
         'pb.setAttribute("aria-pressed",on?"true":"false");c.classList.toggle("pb-off",!on);clsPop()});'
         + TIP_JS + cmp_js +
         'c.pcWire=r=>{r.querySelectorAll(".pcbd").forEach(x=>{x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip)});'
-        'r.querySelectorAll(".pcpb,.pcgap-i").forEach(x=>{'
+        'r.querySelectorAll(".pcpb").forEach(x=>{'
         'x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip);'
         'x.addEventListener("click",ev=>{ev.stopPropagation();const was=x.classList.contains("is-open");clsPop();'
         'if(!was){x.classList.add("is-open");pcTip({currentTarget:x})}})})};c.pcWire(c);c.addEventListener("pcview",e=>{if(e.detail)c.pcWire(e.detail)});'
@@ -1535,16 +1536,23 @@ def html(
     )
 
 
-def _view_json(ticker, series, omap, vol, bands, reasons, pms, mark_date, currency) -> str:
+def _view_json(ticker, series, omap, vol, bands, reasons, pms, mark_date, currency, *, bench=None, anchor=None, q_events=None) -> str:
     """Dagsdata for STYLE_JS (samme 1260-dagers hale som data-ser). Indekser peker inn i halen; bare ekte verdier, null der data mangler."""
     s = [(str(d)[:10], v) for d, v in series][-1260:]
     n = len(s)
     col = lambda k: [None if (v is None or d not in omap) else round(omap[d][k], 4) for d, v in s]
-    ob = None
+    ob = vo = None
     if vol:
         vm = {str(d)[:10]: v for d, v in (vol.items() if isinstance(vol, dict) else vol)}
         ob = [None if x is None else round(x) for x in
               compute_obv([v for _, v in series], [vm.get(str(d)[:10]) for d, _ in series])[-1260:]]
+        vo = [None if (x := _okf(vm.get(d))) is None else round(x) for d, _ in s]
+    bmap = _bench_map(bench[1]) if bench else {}
+    bm = [round(bmap[d], 4) if d in bmap else None for d, _ in s] if bmap else None
+    # ankret VWAP: bare fra en opptaksdato som ligger inne i grafens data
+    a0 = str(anchor)[:10] if anchor else ""
+    anc = _idx_ge(s, a0) if (a0 and s and s[0][0] <= a0 <= s[-1][0]) else None
+    qx = [[_idx_ge(s, d), t] for d, t in q_events or () if s and s[0][0] <= d <= s[-1][0]]
     bd, gapl = [], []
     for b in bands or ():
         ix = [i for i, (dd, _) in enumerate(s) if dd >= b["inn"] and (b["ut"] is None or dd < b["ut"])]
@@ -1571,7 +1579,8 @@ def _view_json(ticker, series, omap, vol, bands, reasons, pms, mark_date, curren
         pm.append([_idx_ge(s, dd), kind, str(m.get("reason") or f"{kind} {dd[8:10]}.{dd[5:7]}")])
     _, _, gaps = _price_paths([d for d, _ in s], [v for _, v in s], float, float, ticker)
     out = {"cur": currency or "", "o": col(0) if omap else None, "h": col(1) if omap else None, "l": col(2) if omap else None,
-           "pre": [v for _, v in series[:-1260] if v is not None][-49:], "ob": ob, "bands": bd, "gapl": gapl, "inn": inn, "pm": pm,
+           "pre": [v for _, v in series[:-1260] if v is not None][-199:], "ob": ob, "vo": vo,
+           "bm": bm, "bn": bench[0] if bm else "", "anc": anc, "us": _chart_exchange(ticker) == "US", "q": qx, "bands": bd, "gapl": gapl, "inn": inn, "pm": pm,
            "hol": [[g["i0"], g["i1"], g["reason"], g["period"]] for g in gaps],
            "dot": next((i for i, (dd, v) in enumerate(s) if mark_date and bands and dd == mark_date and v is not None), None)}
     return json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
@@ -1652,7 +1661,7 @@ const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.set
 const pt=(ev,o,G,snap)=>{const x=ev.clientX-G.r.left,y=ev.clientY-G.r.top,i=G.I(x);let p=G.P(y);const cv=G.ob?(V.ob&&V.ob[i]!=null?V.ob[i]-V.ob0:null):D.v[i];if(snap&&cv!=null&&Math.abs(G.Y(cv)-y)<=12)p=cv;return{d:D.d[i],p:p}};
 const fmtP=p=>fN(p,p>=1000?0:2);
 function render(){c.querySelectorAll(".pcdraw").forEach(o=>{o.innerHTML="";const l=o.parentNode.querySelector(".pcdl");if(l)l.innerHTML=""});
-panes().forEach(rone);sync();if(c.pcYfix)c.pcYfix()}
+panes().forEach(rone);c.classList.toggle("pcd-meas",!!meas);sync();if(c.pcYfix)c.pcYfix()}
 function rone(o){const G=geo(o);if(!G.w||!G.h)return;const K=kd(o),fv=v=>G.ob?V.fO(v):fmtP(v);const m=mob(),lay=o.parentNode.querySelector(".pcdl");
 o.setAttribute("viewBox","0 0 "+G.w+" "+G.h);const cid="pcclip-"+K+"-"+o.dataset.p;
 const df=el("defs",{},o),cp=el("clipPath",{id:cid},df);el("rect",{x:0,y:0,width:G.w,height:G.h},cp);
@@ -1678,14 +1687,14 @@ const l1=document.createElement("b");l1.textContent=G.ob?V.fO(dv)+" aksjer":sg(d
 const l2=document.createElement("span");l2.className="pcd-ml2";l2.textContent=nd+" handelsdager"+(G.w>=480?" \u00b7 "+d1.slice(8,10)+"."+d1.slice(5,7)+"\u2013"+d2.slice(8,10)+"."+d2.slice(5,7):"");
 pl.appendChild(l1);pl.appendChild(l2);
 if(m){const x=document.createElement("button");x.type="button";x.className="pcd-mx";x.setAttribute("aria-label","Fjern måling");x.textContent="\u00d7";x.addEventListener("click",ev=>{ev.stopPropagation();if(Date.now()-mT<450)return;meas=null;pend=null;render()});pl.appendChild(x)}
-lay.appendChild(pl);const pw=pl.offsetWidth,ph=pl.offsetHeight;let L=x0+bw/2-pw/2,Tp=up?y0-ph-6:y0+bh+6;
+lay.appendChild(pl);const pw=pl.offsetWidth,ph=pl.offsetHeight;let L=x0+bw/2-pw/2,Tp=up&&y0>=48?y0-ph-6:y0+bh+6;
 L=Math.max(0,Math.min(G.w-pw,L));Tp=Math.max(0,Math.min(G.h-ph,Tp));pl.style.left=L+"px";pl.style.top=Tp+"px"}}
 function sync(){const cmp=c.classList.contains("cmp-on");
 T.querySelectorAll(".pctool[data-tool]").forEach(b=>{const t=b.dataset.tool;if(["cursor","trend","hline","measure"].includes(t))b.setAttribute("aria-pressed",t===tool?"true":"false")});
 const dis=(n,v)=>{const b=B(n);if(b)b.disabled=v};dis("trend",S.locked||cmp);dis("hline",S.locked||cmp);dis("measure",cmp);
 const lk=B("lock");if(lk){lk.setAttribute("aria-pressed",S.locked?"true":"false");lk.classList.toggle("is-locked",S.locked)}
 dis("delete",S.locked||!S.items.length);
-const act=tool!=="cursor"||!!drag;c.classList.toggle("pcd-active",act);if(act)c.querySelectorAll(".pcpb.is-open,.pcgap-i.is-open,.pcent.is-open").forEach(x=>x.classList.remove("is-open"));c.classList.toggle("pcd-locked",S.locked);
+const act=tool!=="cursor"||!!drag;c.classList.toggle("pcd-active",act);if(act&&c.pcPopX)c.pcPopX();if(act)c.querySelectorAll(".pcpb.is-open,.pcgap-i.is-open,.pcent.is-open").forEach(x=>x.classList.remove("is-open"));c.classList.toggle("pcd-locked",S.locked);
 c.querySelectorAll(".pcdraw").forEach(o=>{o.style.touchAction=act?"none":"";o.style.pointerEvents=tool!=="cursor"?"all":"none";o.style.cursor=tool!=="cursor"?"crosshair":""});
 if(hint){const tx=tool==="trend"?(mob()?"Trykk start- og sluttpunkt":"Klikk start- og sluttpunkt \u00b7 Esc avbryter"):tool==="hline"?"Klikk kursnivå i grafen":tool==="measure"?(mob()?"Trykk 2 punkter for å måle":"Dra eller klikk 2 punkter for å måle"):"";hint.textContent=tx;hint.hidden=!tx}}
 const setTool=t=>{tool=t;pend=null;if(t!=="measure")meas=null;closePop();render()};
@@ -1746,7 +1755,7 @@ DRAW_CSS = """.pch{min-height:36px;gap:6px 8px}.pcleft{display:flex;align-items:
 .pcd-mpill.up{background:#16a34a}.pcd-mpill.dn{background:#dc2626}.pcd-mpill b{font-weight:700}.pcd-ml2{opacity:.9}
 .pcd-mx{position:absolute;top:-10px;right:-10px;width:22px;height:22px;border-radius:11px;border:0;background:#0f172a;color:#fff;font-size:14px;line-height:22px;padding:0;cursor:pointer;pointer-events:auto}
 .pcd-active .pcarea>svg.pcdraw,.pcd-active .pcobv-a>svg.pcdraw{cursor:crosshair}
-.pcd-active .pcpb,.pcd-active .pcgap-i,.pcd-active .pcbd,.pcd-active .pcent{pointer-events:none}
+.pcd-active .pcpb,.pcd-active .pcgap-i,.pcd-active .pcbd,.pcd-active .pcent,.pcd-active .pcq,.pcd-active .pcis button{pointer-events:none}.pcd-meas .pcctip{display:none!important}
 @media(max-width:767px){.pcleft{gap:8px}
 .pctools{width:100%;flex:0 0 auto;flex-direction:row;align-items:center;border-right:0;gap:6px;overflow-x:auto;padding:4px 0;flex-wrap:nowrap}.pcsep-t{width:1px;height:24px}
 .pctool{width:44px;min-width:44px;min-height:44px;height:44px}.pctool .pcti{width:18px;height:18px}
@@ -1801,10 +1810,10 @@ CSS = """.pc{padding-top:8px;padding-bottom:8px}.pch{display:flex;align-items:ce
 .pcil-dbm{display:inline-block;width:14px;height:0;border-top:1.5px dashed #94a3b8}
 .pcil-b{display:inline-block;width:12px;height:10px;border-radius:2px;background:rgba(148,163,184,.22)}
 .pcil-up{font-style:normal;font-size:12px;color:#22c55e;line-height:1}.pcil-dn{font-style:normal;font-size:12px;color:#ef4444;line-height:1}
-.pcil-bm{display:none}.cmp-on .pcil-bm{display:inline-flex}.cmp-on .pcil-sma,.sma-off .pcil-sma{display:none}.pb-off .pcil-buy,.pb-off .pcil-sell{display:none}
-.sma-off .pcsma{display:none}.pb-off .pcpb{display:none}
+.pcil-bm{display:none}.cmp-on .pcil-bm{display:inline-flex}.pb-off .pcil-buy,.pb-off .pcil-sell{display:none}
+.pb-off .pcpb{display:none}
 .pcp{position:relative;overflow-x:clip}.pcv-cmp{position:relative}
-.pcgrid{display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-template-rows:240px 22px;align-items:stretch}
+.pcgrid{display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-template-rows:var(--ph) var(--xh);align-items:stretch}
 .pcarea{position:relative;grid-column:1;grid-row:1;min-width:0;height:100%}
 .pcarea>svg{display:block;width:100%;height:100%}.pcl{position:absolute;inset:0}
 .pcy{position:relative;grid-column:2;grid-row:1;border-left:1px solid rgba(148,163,184,.12);user-select:none}
@@ -1830,16 +1839,15 @@ CSS = """.pc{padding-top:8px;padding-bottom:8px}.pch{display:flex;align-items:ce
 .pcgap-i{position:absolute;z-index:4;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#e2e8f0}
 .pcgap-dot{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#161b22;border:1px solid rgba(148,163,184,.65);font-size:12px;line-height:1;font-weight:700;color:#e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}
 .pcgap-i:hover .pcgap-dot,.pcgap-i:focus .pcgap-dot,.pcgap-i.is-open .pcgap-dot{border-color:#58a6ff;color:#58a6ff}
-.pcgap-i .tip{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:8;width:max-content;max-width:240px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;font-size:12px;line-height:17px;color:#e6edf3;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:6px 8px;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-.pcgap-i.pcgap-low .tip{top:auto;bottom:calc(100% + 4px)}
+.pcgap-i .tip,.pcsp-i .tip,.pcq .tip{display:none!important}
 .pcgap-row{display:block}.pcgap-row strong{display:block;font-weight:600;color:#f1f5f9}.pcgap-per{display:block;color:#94a3b8;font-variant-numeric:tabular-nums}
 .pcgap-row+.pcgap-row{margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,.16)}
-.pcbd .tip{top:28px}.pcbd:hover .tip,.pcbd:focus .tip,.pcpb:hover .tip,.pcpb:focus .tip,.pcpb.is-open .tip{display:block}.pcgap-i:hover .tip,.pcgap-i:focus .tip,.pcgap-i.is-open .tip{display:block}
+.pcbd .tip{top:28px}.pcbd:hover .tip,.pcbd:focus .tip,.pcpb:hover .tip,.pcpb:focus .tip,.pcpb.is-open .tip{display:block}
 @media(max-width:767px){.card.pc{padding:4px 10px;margin:0 0 12px}
 .pch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;height:auto;gap:6px;margin-bottom:4px}.pct{display:block;font-size:14px;margin:0}
 .pcbs{margin:0;gap:4px}.pcb{min-height:44px;height:44px;min-width:44px;padding:0 10px;font-size:13px}
 .pctogs{width:100%;gap:6px}.pctog,.pccmp{min-height:44px;height:44px;padding:0 12px;font-size:13px}
-.pcgrid{grid-template-columns:minmax(0,1fr) 50px;grid-template-rows:170px 28px}
+.pcgrid{grid-template-columns:minmax(0,1fr) 50px}
 .pcy-d,.pcg-d,.pcx-d{display:none}.pcy-m,.pcg-m,.pcx-m{display:block}
 .pcpb{width:44px;height:44px;margin:-22px 0 0 -22px}.pcgap-i{width:44px;height:44px;margin:-22px 0 0 -22px}
 .pcs{font-size:12px;margin:4px 0 0;line-height:13.2px}}"""
@@ -1855,15 +1863,15 @@ CSS += "\n" + DRAW_CSS
 # UxBot 22.12 (TradingView-løftet): én visningsmotor for kurs + OBV. Eier stil (lysestaker standard), oppløsning D/U/M,
 # X-/Y-zoom og panorering, og tegner det synlige panelet fra de samme dagsdataene (0 ekstra Yahoo-kall).
 STYLE_JS = r"""(()=>{const c=document.getElementById("kursgraf");if(!c)return;
-const KS="st_chart_style_v1",KO="st_chart_obv_v1",T=c.querySelector(".pctools"),J=c.querySelector("script.pcdata");
+const KS="st_chart_style_v1",T=c.querySelector(".pctools"),J=c.querySelector("script.pcdata");
 if(!T||!J)return;let D,Z;try{D=JSON.parse(T.dataset.ser);Z=JSON.parse(J.textContent)}catch(e){return}
 const $=(s,r)=>(r||c).querySelector(s),A=(s,r)=>[...(r||c).querySelectorAll(s)];
 const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},st=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const N=D.d.length,W=600,H=240,OH=84,cur=Z.cur||"";
-const SB=A(".pcsty-b"),CB=$('.pcsty-b[data-s="candle"]'),OB=$(".pctog-obv"),XB=$("button[data-bench]"),RB=A(".pcres-b"),AU=$(".pcauto"),WK=$(".pcil-wk");
+const SB=A(".pcsty-b"),CB=$('.pcsty-b[data-s="candle"]'),XB=$("button[data-bench]"),RB=A(".pcres-b"),AU=$(".pcauto"),WK=$(".pcil-wk");
 const hasC=!!(Z.o&&Z.o.some(v=>v!=null));
 /* standard er lysestaker; "line" bare når brukeren har valgt det eller OHLC mangler */
-let sty=(g(KS)==="line"||!hasC)?"line":"candle",obv=!!OB&&g(KO)==="1",res="D",xr=null,pz=null,oz=null;
+let sty=(g(KS)==="line"||!hasC)?"line":"candle",res="D",xr=null,pz=null,oz=null;
 const RD={"5Å":"U"},BD={D:1,U:5,M:21},PAD={D:.6,U:2,M:7};
 const cm=()=>!!XB&&XB.getAttribute("aria-pressed")==="true";
 const per=()=>{const b=$('.pcb[aria-pressed="true"]');return b?b.dataset.p:""};
@@ -1883,7 +1891,96 @@ const nice=(lo,hi,t)=>{if(hi<=lo)return[lo];const sp=hi-lo,ex=Math.floor(Math.lo
 for(const e of[ex-1,ex,ex+1])for(const m of[1,1.5,2,2.5,5]){const s=m*10**e,k=[];for(let q=Math.ceil((lo-1e-9)/s)*s;q<=hi+1e-9&&k.length<=12;q+=s)k.push(+q.toFixed(8));
 if(k.length<2)continue;const sc=Math.abs(k.length-t)*10+1-(k[k.length-1]-k[0])/sp;if(sc<bs){bs=sc;best=k}}
 if(best&&best.length>2)return best;return Array.from({length:t},(_,i)=>lo+i*sp/Math.max(1,t-1))};
-const SMA=(()=>{const o=[],w=[...(Z.pre||[])];let s=w.reduce((a,b)=>a+b,0);for(const v of D.v){if(v==null){o.push(null);continue}w.push(v);s+=v;if(w.length>50)s-=w.shift();o.push(w.length===50?s/50:null)}return o})();
+/* INDIKATORER: rene beregninger på dagsdata (også i ukes-/månedsvisning). Rader uten kurs hoppes over, ingen verdier fylles inn */
+const CI=[];for(let i=0;i<N;i++)if(D.v[i]!=null)CI.push(i);
+const PR=Z.pre||[],CC=PR.concat(CI.map(i=>D.v[i]));
+const bk=(o,ix,k0)=>{const r=Array(N).fill(null);ix.forEach((i,k)=>{const v=o[k+k0];if(v!=null)r[i]=v});return r};
+const smaK=(v,n)=>{let s=0;return v.map((x,i)=>{s+=x;if(i>=n)s-=v[i-n];return i>=n-1?s/n:null})};
+const emaK=(v,n)=>{const a=2/(n+1);let s=0,e=null;return v.map((x,i)=>{if(i<n){s+=x;if(i===n-1)e=s/n}else e+=a*(x-e);return i>=n-1?e:null})};
+const bbK=(v,n,m)=>{const mid=smaK(v,n),sd=v.map((x,i)=>{if(i<n-1)return null;let q=0;for(let k=i-n+1;k<=i;k++)q+=(v[k]-mid[i])**2;return Math.sqrt(q/n)});
+return[mid.map((x,i)=>x==null?null:x+m*sd[i]),mid,mid.map((x,i)=>x==null?null:x-m*sd[i])]};
+const rsiK=(v,n)=>{let g=0,l=0;return v.map((x,i)=>{if(!i)return null;const d=x-v[i-1],u=Math.max(d,0),w=Math.max(-d,0);if(i<=n){g+=u/n;l+=w/n;if(i<n)return null}else{g=(g*(n-1)+u)/n;l=(l*(n-1)+w)/n}return l===0?(g===0?50:100):100-100/(1+g/l)})};
+const macdK=v=>{const a=emaK(v,12),b=emaK(v,26),m=v.map((x,i)=>b[i]==null?null:a[i]-b[i]),k0=m.findIndex(x=>x!=null);if(k0<0)return[m,m,m];
+const s=Array(k0).fill(null).concat(emaK(m.slice(k0),9));return[m,s,m.map((x,i)=>s[i]==null?null:x-s[i])]};
+const donK=(h,l,n)=>[h.map((x,i)=>i<n-1?null:Math.max(...h.slice(i-n+1,i+1))),l.map((x,i)=>i<n-1?null:Math.min(...l.slice(i-n+1,i+1)))];
+const atrK=(h,l,v,n)=>{let a=0;return h.map((x,i)=>{const t=i?Math.max(x-l[i],Math.abs(x-v[i-1]),Math.abs(l[i]-v[i-1])):x-l[i];if(i<n){a+=t/n;return i===n-1?a:null}return a=(a*(n-1)+t)/n})};
+/* 20d snitt av volum: minst 16 av de 20 siste handelsdagene må ha volum */
+const vmK=(v,n)=>v.map((x,i)=>{if(i<n-1)return null;const q=v.slice(i-n+1,i+1).filter(y=>y>0);return q.length>=n*.8?q.reduce((a,b)=>a+b,0)/q.length:null});
+const vwK=(tp,v,k0)=>{let a=0,b=0;return tp.map((x,i)=>{if(i<k0)return null;if(v[i]>0){a+=x*v[i];b+=v[i]}return b?a/b:null})};
+const rsK=(v,b,i0,i1)=>{const r=Array(v.length).fill(null);let k=null;for(let i=i0;i<=i1;i++){if(v[i]==null||b[i]==null)continue;const q=v[i]/b[i];if(k==null)k=q;r[i]=q/k*100}return r};
+/* høyst mx underpaneler: det eldste faller ut */
+const fifo=(on,sp,mx)=>{const a=on.filter(k=>sp.includes(k)),ut=a.slice(0,Math.max(0,a.length-mx));return on.filter(k=>!ut.includes(k))};
+const QI=CI.filter(i=>Z.h&&Z.h[i]!=null&&Z.l[i]!=null),VO=Z.vo||null,memo={};
+const qh=()=>[QI.map(i=>Z.h[i]),QI.map(i=>Z.l[i]),QI.map(i=>D.v[i])],cb=o=>bk(o,CI,PR.length),qb=o=>bk(o,QI,0),va=()=>CI.map(i=>VO[i]);
+const CF={ema20:()=>[cb(emaK(CC,20))],sma50:()=>[cb(smaK(CC,50))],sma200:()=>[cb(smaK(CC,200))],bb:()=>bbK(CC,20,2).map(cb),
+don20:()=>donK(...qh().slice(0,2),20).map(qb),don55:()=>donK(...qh().slice(0,2),55).map(qb),
+vwap:()=>[bk(vwK(CI.map(i=>Z.h&&Z.h[i]!=null&&Z.l[i]!=null?(Z.h[i]+Z.l[i]+D.v[i])/3:D.v[i]),va(),CI.findIndex(i=>i>=Z.anc)),CI,0)],
+vol:()=>[VO,bk(vmK(va(),20),CI,0)],rvol:()=>{const m=calc("vol")[1];return[VO.map((v,i)=>v>0&&m[i]?v/m[i]:null)]},
+rsi:()=>[cb(rsiK(CC,14))],macd:()=>macdK(CC).map(cb),atr:()=>[qb(atrK(...qh(),14))]};
+const calc=k=>memo[k]||(memo[k]=CF[k]());
+const KI="st_chart_ind_v1",OV=["ema20","sma50","sma200","bb","don","vwap"],SP=["rvol","obv","rsi","macd","atr","rs"];
+const NOSIG=" Kun visuell indikator \u2013 ikke testet som signal.";
+const ID={ema20:["EMA 20","#facc15"],sma50:["SMA 50","#60a5fa"],sma200:["SMA 200","#fb923c"],bb:["Bollinger (20, 2\u03c3)","#38bdf8"],don:["Donchian","#2dd4bf"],vwap:["Ankret VWAP","#f472b6"],
+vol:["Volum + 20d snitt","#94a3b8"],rvol:["Relativt volum (RVOL)","#64748b","Dagens volum delt på snittet av de siste 20 handelsdagene. Lyseblå stolper er 2,0\u00d7 eller mer."],obv:["OBV (Volumflyt)","#a855f7"],
+rsi:["RSI (14)","#818cf8","Forholdet mellom gjennomsnittlig oppgang og nedgang siste 14 handelsdager (Wilder), skala 0\u2013100. Stiplede linjer ved 70 og 30."],
+macd:["MACD (12, 26, 9)","#3b82f6","EMA 12 minus EMA 26 (blå), 9-dagers EMA av denne (oransje) og differansen mellom dem (stolper)."],
+atr:["ATR (14)","#eab308","Gjennomsnittlig daglig svingningsrom siste 14 handelsdager (Wilder), i aksjens valuta."],
+rs:["Relativ styrke (vs indeks)","#34d399","Aksjens kurs delt på "+(Z.bn||"indeksen")+", satt til 100 ved starten av vinduet. Over 100: aksjen har gått bedre enn indeksen siden da."],
+q:["Kvartalsrapporter (Q)","#94a3b8"]};
+const ALL=OV.concat(["vol"],SP,["q"]),DEF=["vol","sma50","q"];
+let ion=DEF.slice(),don=20;
+try{const o=JSON.parse(g(KI)||"null");if(o&&Array.isArray(o.on)){ion=[...new Set(o.on)].filter(k=>ALL.includes(k));don=o.don===55?55:20}}catch(e){}
+const isave=()=>st(KI,JSON.stringify({on:ion,don}));
+/* tom streng = kan vises; ellers kort grunn til at raden er av */
+const why=k=>{if((OV.includes(k)||k==="vol"||k==="q")&&cm())return"Kun i kursmodus";if(k==="vwap"&&Z.anc==null)return"Ingen opptaksdato";
+if((k==="vol"||k==="rvol"||k==="vwap"||k==="obv")&&!(VO&&VO.some(v=>v>0)))return"Mangler volumdata";if((k==="don"||k==="atr")&&!QI.length)return"Mangler OHLC-data";
+if(k==="rs"&&!Z.bm)return"Mangler indeksdata";if(k==="q"&&!Z.us)return"Kun amerikanske aksjer";if(k==="q"&&!(Z.q||[]).length)return"Ingen rapportdatoer";return""};
+const ac=k=>ion.includes(k)&&!why(k),spMax=()=>fsOn()?3:2,lim=()=>{ion=fifo(ion,SP.filter(k=>!why(k)),spMax())};
+const setInd=(k,on)=>{ion=ion.filter(x=>x!==k);if(on)ion.push(k);if(!on&&k==="obv")oz=null;lim();isave();paint()};
+const LN=k=>calc(k==="don"?"don"+don:k),SY={ema20:[1.5,""],sma50:[1.4,"4 3"],sma200:[1.5,""],bb:[1.2,""],don:[1.2,"3 3"],vwap:[1.75,""]};
+const lst=(o,i)=>{if(!o)return null;if(i!=null)return o[i];for(let k=N-1;k>=0;k--)if(o[k]!=null)return o[k];return null};
+const fV=v=>v==null?"\u2013":fO(v).replace("+",""),f0=v=>v==null?"\u2013":fP(v,true),f1k=(v,s)=>v==null?"\u2013":(v<0?MN:"")+th(Math.abs(v).toFixed(1))+(s||""),fS=v=>v==null?"\u2013":(v>0?"+":"")+fP(v,true);
+const VT={vol:i=>{const[v,m]=calc("vol"),k=i!=null&&res!=="D"&&hasC?bars(res,true).find(r=>i>=r.i0&&i<=r.i1):null;return k?fV(vavg(k))+"/dag \u00b7 20d "+fV(lst(m,i)):fV(lst(v,i))+" \u00b7 20d "+fV(lst(m,i))},rvol:i=>f1k(lst(calc("rvol")[0],i),"\u00d7"),
+rsi:i=>f1k(lst(calc("rsi")[0],i)),macd:i=>{const[m,s,h]=calc("macd");return fS(lst(m,i))+" \u00b7 snitt "+fS(lst(s,i))+" \u00b7 diff. "+fS(lst(h,i))},atr:i=>f0(lst(calc("atr")[0],i)),rs:i=>f1k(lst(V.rs,i))};
+const ovT=(k,i)=>VT[k]?VT[k](i):LN(k).map(o=>f0(lst(o,i))).join(" / ");
+const vavg=k=>{let s=0,n=0;for(let i=k.i0;i<=k.i1;i++)if(VO[i]>0){s+=VO[i];n++}return n?s/n:null};
+const lp=(o,Y,ia,ib)=>{let q="",pen=false;for(let i=Math.max(0,ia-(xr?1:0));i<=Math.min(N-1,ib+(xr?1:0));i++){const v=o[i];if(v==null){if(D.v[i]!=null)pen=false;continue}q+=(pen?"L":"M")+f1(V.X(i))+","+f1(Y(v));pen=true}return q};
+const pth=(d,col,w,ds,x)=>'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"'+(ds?' stroke-dasharray="'+ds+'"':"")+(x||"")+NS+'/>';
+/* overlegg i hovedgrafen: volum nederst (18 %), deretter bånd og linjer */
+const ovl=(ia,ib)=>{let s="";if(ac("vol")){const[,m]=calc("vol"),bs=bars(res,hasC).filter(k=>k.i1>=V.a&&k.i0<=V.b).map(k=>({x:(V.X(k.i0)+V.X(k.i1))/2,v:vavg(k),up:hasC?k.c>=k.o:k.p==null||k.c>=k.p})).filter(k=>k.v!=null);
+let mx=0;bs.forEach(k=>mx=Math.max(mx,k.v));for(let i=ia;i<=ib;i++)mx=Math.max(mx,m[i]||0);
+if(mx>0){const y=v=>240-v/mx*43.2,w=Math.max(.6,Math.min(26,588/Math.max(1,bs.length)*.65));let a="",b="";
+bs.forEach(k=>{const q="M"+f1(k.x-w/2)+",240V"+f1(y(k.v))+"h"+w.toFixed(2)+"V240Z";if(k.up)a+=q;else b+=q});
+s+='<g class="pcvol" opacity="0.28"><path d="'+a+'" fill="'+GR+'"/><path d="'+b+'" fill="'+RE+'"/></g>'+pth(lp(m,y,ia,ib),"#94a3b8",1.2,"",' class="pcvol-m" opacity="0.8"')}}
+OV.filter(ac).forEach(k=>{const L=LN(k),[w,ds]=SY[k],co=ID[k][1],op=k==="bb"?' opacity="0.65"':"";
+if(k==="bb"){let u="",d="";for(let i=Math.max(0,ia-1);i<=Math.min(N-1,ib+1);i++)if(L[0][i]!=null){const x=f1(V.X(i));u+=(u?"L":"M")+x+","+f1(V.Y(L[0][i]));d="L"+x+","+f1(V.Y(L[2][i]))+d}if(u)s+='<path class="pcbbf" d="'+u+d+'Z" fill="rgba(56,189,248,0.06)"/>'}
+L.forEach(o=>s+=pth(lp(o,V.Y,ia,ib),co,w,ds,' class="pcov pcov-'+k+(k==="sma50"?" "+"pcsma":"")+'"'+op))});return s};
+/* live-stripe øverst til venstre: navn, verdi og x per aktivt overlegg */
+const strip=p=>{const ar=$(".pcgrid:not(.pcplot)>.pcarea",p);if(!ar)return;let e=$(".pcis",ar);if(!e){e=document.createElement("div");e.className="pcis";ar.appendChild(e);
+e.addEventListener("pointerdown",ev=>{if(ev.target.closest("button"))ev.stopPropagation()})}
+const ks=OV.concat(["vol"]).filter(ac),sg=ks.join()+don;if(e.dataset.s!==sg){e.dataset.s=sg;e.innerHTML=ks.map(k=>'<span class="pcis-i" data-k="'+k+'"><i style="background:'+ID[k][1]+'"></i>'+(k==="vol"?"Volum":k==="bb"?"Bollinger":k==="don"?"Donchian "+don:ID[k][0])+': <b></b>'+offB(k)+'</span>').join("")}};
+const offB=k=>'<button type="button" class="pcoff" data-off="'+k+'" aria-label="Skru av '+ID[k][0]+'" title="Skru av">\u00d7</button>';
+const vals=(p,i)=>{A(".pcis-i",p).forEach(e=>{$("b",e).textContent=ovT(e.dataset.k,i)});A(".pcsp.on",p).forEach(e=>{const k=e.dataset.k,v=$(".pcsp-v",e);if(v&&VT[k])v.textContent=VT[k](i)})};
+/* underpaneler: bygges ved første bruk i perioden, fast rekkefølge, bare nederste viser datoer */
+const panel=(p,k)=>{let e=A(".pcsp",p).find(q=>q.dataset.k===k);if(e||k==="obv")return e;e=document.createElement("div");e.className="pcsp";e.dataset.k=k;
+e.innerHTML='<div class="pcsp-h"><span class="pcsp-t">'+ID[k][0]+'<span'+K("pcobv-tk")+'> ('+esc(T.dataset.tk||"")+')</span></span><span class="pcsp-v" style="color:'+(k==="rvol"?"#cbd5e1":ID[k][1])+'"></span>'+offB(k)
++'<span class="pcsp-i" tabindex="0" role="button" aria-label="'+esc(ID[k][2]+NOSIG)+'">\u24d8<span'+K("tip")+'>'+esc(ID[k][2]+NOSIG)+'</span></span></div>'
++'<div class="pcsp-g"><div class="pcsp-a"><svg viewBox="0 0 600 84" preserveAspectRatio="none" role="img" aria-label="'+ID[k][0]+'"></svg><span'+K("pcvx")+' hidden></span></div><div class="pcsp-y pcy" aria-hidden="true"></div><div class="pcx pcsp-x" aria-hidden="true"></div><div'+K("pccorner")+'></div></div>';
+const nx=A(".pcsp",p).find(q=>SP.indexOf(q.dataset.k)>SP.indexOf(k));p.insertBefore(e,nx||null);wPan($(".pcsp-a",e));wX($(".pcsp-x",e));if(p.pcHv)p.pcHv($(".pcsp-a",e));return e};
+const layout=p=>{const a=SP.filter(k=>ac(k)&&panel(p,k));A(".pcsp",p).forEach(e=>{e.classList.toggle("on",a.includes(e.dataset.k));e.classList.toggle("last",a[a.length-1]===e.dataset.k)});
+c.classList.toggle("sp-on",a.length>0);[1,2,3].forEach(n=>c.classList.toggle("sp-"+n,a.length===n));return a};
+const REF="rgba(148,163,184,0.45)";
+const spp=(p,k,ia,ib)=>{const e=panel(p,k),o=k==="rs"?[V.rs=rsK(D.v,Z.bm,ia,ib)]:calc(k);let lo=Infinity,hi=-Infinity,s="";for(const q of o)for(let i=ia;i<=ib;i++){const v=q[i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v}}
+const xe=$(".pcsp-x",e);xe.innerHTML=xax(xe);const sv=$("svg",e),ye=$(".pcsp-y",e);if(!(hi>=lo)){sv.innerHTML="";ye.innerHTML="";return}
+if(k==="rsi"){lo=0;hi=100}else if(k==="rvol"){lo=0;hi=Math.max(hi,2)}else if(k==="macd"){lo=Math.min(lo,0);hi=Math.max(hi,0)}else if(k==="rs"){lo=Math.min(lo,100);hi=Math.max(hi,100)}if(hi===lo){hi+=1;lo-=1}
+const Y=v=>6+(hi-v)*72/(hi-lo),bw=Math.max(.6,Math.min(10,588/Math.max(1,V.b-V.a)*.65)),bar=(i,v)=>"M"+f1(V.X(i)-bw/2)+","+f1(Y(0))+"V"+f1(Y(v))+"h"+bw.toFixed(2)+"V"+f1(Y(0))+"Z",ref=v=>ln(0,W,Y(v),Y(v),REF,1,"pcref",' stroke-dasharray="4 4"');
+if(k==="rsi")s+=ref(70)+ref(30);if(k==="rs")s+=ref(100);
+if(k==="rvol"){let a="",b="";for(let i=ia;i<=ib;i++){const v=o[0][i];if(v==null)continue;if(v>=2)b+=bar(i,v);else a+=bar(i,v)}s+='<path d="'+a+'" fill="#64748b"/><path class="pcrv2" d="'+b+'" fill="#38bdf8"/>'}
+else if(k==="macd"){let a="",b="";for(let i=ia;i<=ib;i++){const v=o[2][i];if(v==null)continue;if(v>=0)a+=bar(i,v);else b+=bar(i,v)}s+=ln(0,W,Y(0),Y(0),REF,1)+'<g opacity="0.45"><path d="'+a+'" fill="'+GR+'"/><path d="'+b+'" fill="'+RE+'"/></g>'+pth(lp(o[0],Y,ia,ib),"#3b82f6",1.5)+pth(lp(o[1],Y,ia,ib),"#fb923c",1.3)}
+else s+=pth(lp(o[0],Y,ia,ib),ID[k][1],1.5);sv.innerHTML=s;
+let t=k==="rsi"?[70,30]:tkY(nice(lo,hi,4),nice(lo,hi,3),Y);const sp=t.length>1?Math.abs(t[1]-t[0]):0;
+ye.innerHTML=t.map(v=>'<span'+K("pcy-tk")+' style="top:'+pc(Y(v),84)+'">'+(k==="rvol"?f1k(v,"\u00d7"):k==="rsi"?v:fP(v,false,sp))+'</span>').join("")};
+const tkY=(a,b,Y)=>{const ok=(t,x,y)=>t.filter(v=>{const q=Y(v)/84*100;return q>=x&&q<=y});let t=ok(a,8,92);if(t.length<2)t=ok(b,6,94);return t.length>3?t.filter((v,i)=>i%2===(t.length>4?1:0)).slice(0,3):t};
 /* D/U/M-barer fra de samme dagsdataene: første open, max high, min low, siste close */
 const key=(ds,r)=>r==="M"?ds.slice(0,7):r==="U"?Math.floor((Date.UTC(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10))/864e5+3)/7):ds;
 const BC={};const bars=(r,cd)=>{const kk=r+(cd?"c":"l");if(BC[kk])return BC[kk];const o=[];let lk=null;
@@ -1917,32 +2014,30 @@ const GR="#22c55e",RE="#ef4444",BL="#58a6ff";
 function paint(){const p=pane();if(!p)return;const m=cm(),cd=sty==="candle"&&hasC&&!m,L=plen(p);
 V.a=xr?xr[0]:N-L;V.b=xr?xr[1]:N-1;if(V.b<=V.a)V.b=V.a+1;const a=V.a,b=V.b,ia=Math.max(0,Math.ceil(a)),ib=Math.min(N-1,Math.floor(b));
 const bs=cd?bars(res,true).filter(k=>k.i1>=a&&k.i0<=b):[];
-let lo=Infinity,hi=-Infinity;const ex=v=>{if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v}};
-for(let i=ia;i<=ib;i++){ex(D.v[i]);ex(SMA[i]);if(hasC&&Z.o[i]!=null){ex(Z.h[i]);ex(Z.l[i])}}
+lim();const spa=layout(p),ova=OV.filter(ac).flatMap(LN);let lo=Infinity,hi=-Infinity;const ex=v=>{if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v}};
+for(let i=ia;i<=ib;i++){ex(D.v[i]);ova.forEach(o=>ex(o[i]));if(hasC&&Z.o[i]!=null){ex(Z.h[i]);ex(Z.l[i])}}
 bs.forEach(k=>{ex(k.h);ex(k.l)});if(!(hi>=lo)){lo=0;hi=1}if(hi===lo)hi=lo+1;V.alo=lo;V.ahi=hi;[V.lo,V.hi]=pz||[lo,hi];
 const zoomed=!!(xr||pz||oz);if(AU)AU.hidden=!zoomed;c.classList.toggle("x-zoom",!!xr&&!m);c.classList.toggle("cdl-on",cd);c.dataset.per=per();
 SB.forEach(q=>q.setAttribute("aria-pressed",q.dataset.s===(cd?"candle":"line")?"true":"false"));
 if(CB){CB.disabled=m||!hasC;CB.title=m?"Lysestaker er av i sammenligningsmodus":(hasC?"Lysestaker (OHLC)":"Lysestaker mangler OHLC-data")}
 RB.forEach(q=>{q.setAttribute("aria-pressed",q.dataset.r===res?"true":"false");q.disabled=m;q.title=m?"Kun i kursmodus":q.getAttribute("aria-label")});
-c.classList.toggle("obv-on",obv);if(OB)OB.setAttribute("aria-pressed",obv?"true":"false");
+c.classList.toggle("obv-on",spa.includes("obv"));
 if(WK){WK.hidden=m||res==="D";WK.textContent=res==="U"?(cd?"Ukentlige lysestaker":"Ukentlige barer"):(cd?"Månedlige lysestaker":"Månedlige barer")}
-const gr=$(".pcv-px .pcgrid",p)||$(".pcgrid:not(.pcplot)",p);let root=null;if(gr&&!m)root=price(p,gr,cd,bs,ia,ib);obvp(p,ia,ib);
+const gr=$(".pcv-px .pcgrid",p)||$(".pcgrid:not(.pcplot)",p);let root=null;if(gr&&!m)root=price(p,gr,cd,bs,ia,ib);spa.forEach(k=>k==="obv"?obvp(p,ia,ib):spp(p,k,ia,ib));strip(p);vals(p,null);imUp();if(pT&&!pT.isConnected)pCl();
 c.dispatchEvent(new CustomEvent("pcview",{detail:root}))}
-function price(p,gr,cd,bs,ia,ib){const X=V.X,Y=V.Y,a=V.a,b=V.b,ar=$(".pcarea",gr),sv=[...ar.children].find(e=>e.tagName==="svg"&&!e.classList.contains("pcdraw")),lay=$(".pcl",ar);const F=fsOn(),u=F?H/(ar.clientHeight||H):1;let s="",ov="";
+function price(p,gr,cd,bs,ia,ib){const X=V.X,Y=V.Y,a=V.a,b=V.b,ar=$(".pcarea",gr),sv=[...ar.children].find(e=>e.tagName==="svg"&&!e.classList.contains("pcdraw")),lay=$(".pcl",ar);const F=fsOn(),u=H/(ar.clientHeight||H);let s="",ov="";
 Z.bands.forEach(([i0,i1,t])=>{const q0=Math.max(i0,a),q1=Math.min(i1,b);if(q0>q1)return;let x0=X(q0),x1=X(q1);if(x1-x0<2){x0-=1;x1+=1}
 s+='<rect'+K("pc"+"band")+' x="'+f1(x0)+'" y="0" width="'+f1(x1-x0)+'" height="240" fill="rgba(148,163,184,0.08)"/>';
 ov+='<span'+K("pcbd")+' tabindex="0" aria-label="'+esc(t)+'" style="left:'+pc(x0,W)+';width:'+pc(x1-x0,W)+'"><span'+K("tip")+'>'+esc(t)+'</span></span>'});
 const td=nice(V.lo,V.hi,F?8:5),tm=nice(V.lo,V.hi,F?7:4);let y=cur?'<span'+K("pcy-cur")+'>'+esc(cur)+'</span>':"";let lv=null;for(let i=N-1;i>=0;i--)if(D.v[i]!=null){lv=D.v[i];break}
 const yl=lv==null?null:cl(Y(lv),22+10*u,226-10*u);
 for(const[t,k]of[[td,"d"],[tm,"m"]]){const sp=t.length>1?t[1]-t[0]:0,ns=pz?sp:0;for(const v of t){const q=Y(v);s+=ln(0,W,q,q,"rgba(148,163,184,0.08)",1,"pcg pcg-"+k);
-if((cur&&q<(F?24*u:25.2))||(yl!=null&&Math.abs(q-yl)<14*u)||(v<0&&V.alo>=0))continue;y+='<span class="pcy-tk pcy-'+k+'" style="top:'+pc(q,H)+'">'+fP(v,false,ns)+'</span>'}}
+if((cur&&q<25.2*u)||(yl!=null&&Math.abs(q-yl)<14*u)||(v<0&&V.alo>=0))continue;y+='<span class="pcy-tk pcy-'+k+'" style="top:'+pc(q,H)+'">'+fP(v,false,ns)+'</span>'}}
 if(yl!=null)y+='<span'+K("pcy-last")+' style="top:'+pc(yl,H)+'">'+fP(lv,true)+'</span>';
 Z.gapl.forEach(([g0,g1,w])=>{if(g1<a||g0>b)return;s+=ln(X(g0)-w,X(g1)+w,.5,.5,"#8b949e",1,"pcgap",' stroke-dasharray="3 2"')});
-Z.inn.forEach(([i,d,t])=>{if(i<a||i>b)return;const x=X(i),yb=218;s+=ln(x,x,0,yb,"rgba(148,163,184,0.35)",1,"pcentl",' stroke-dasharray="3 3"');
+Z.inn.forEach(([i,d,t])=>{if(i<a||i>b)return;const x=X(i),yb=Math.min(218,240-30*u);s+=ln(x,x,0,yb,"rgba(148,163,184,0.35)",1,"pcentl",' stroke-dasharray="3 3"');
 ov+='<span class="pcent'+(x/W>.7?" pcent-r":x/W<.3?" pcent-l":"")+'" tabindex="0" role="img" aria-label="'+esc(t)+'" data-d="'+d+'" style="left:'+pc(x,W)+';top:'+pc(yb,H)+'"><span'+K("tip")+'>'+esc(t)+'</span></span>'});
-const i0=Math.max(0,ia-(xr?1:0)),i1=Math.min(N-1,ib+(xr?1:0));let q="",pen=false;
-for(let i=i0;i<=i1;i++){const v=SMA[i];if(v==null){if(D.v[i]!=null)pen=false;continue}q+=(pen?"L":"M")+f1(X(i))+","+f1(Y(v));pen=true}
-s+='<path'+K("pcsma")+' d="'+q+'" fill="none" stroke="'+BL+'" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7"'+NS+'/>';
+const i0=Math.max(0,ia-(xr?1:0)),i1=Math.min(N-1,ib+(xr?1:0));s+=ovl(ia,ib);
 if(cd){const st_=bs.length>1?588/Math.max(1,(b-a)/((bs[bs.length-1].i1-bs[0].i0+1)/bs.length)):40,bw=Math.max(xr?1.2:(bs.length>400?1.2:2),Math.min(st_*.65,xr||res!=="D"?26:10));s+='<g'+K("pccdl")+'>';
 for(const k of bs){const x=(X(k.i0)+X(k.i1))/2,col=k.c===k.o?"#94a3b8":k.c>k.o?GR:RE;s+=ln(x,x,Y(k.h),Y(k.l),col,1);
 if(k.c===k.o)s+=ln(x-bw/2,x+bw/2,Y(k.c),Y(k.c),col,1,"pcdoji");
@@ -1966,6 +2061,8 @@ ov+='<button type="button"'+K("pcgap-i"+(gy/H>.62?" pcgap-low":""))+' aria-label
 vis.forEach(k=>{const by=k.k==="Kjøp",n=k.it.length;ov+='<button type="button" class="pcpb '+(by?"pcpb-buy":"pcpb-sell")+(k.py/H>.62?" pcpb-low":"")+'" data-k="'+k.k+'" data-n="'+n+'" aria-label="'+esc(k.it.map(z=>z.r).join(" · "))+'" style="left:'+pc(k.x,W)+';top:'+pc(k.py,H)+'">'
 +'<svg'+K("pcpb-ico")+' width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><polygon points="'+(by?"6,1.5 11,10.5 1,10.5":"1,1.5 11,1.5 6,10.5")+'" fill="'+(by?GR:RE)+'" stroke="#0d1117" stroke-width="1.5" stroke-linejoin="round"/></svg>'
 +(n>1?'<span'+K("pcpb-cnt")+'>×'+n+'</span>':"")+'<span'+K("tip")+' role="tooltip">'+k.it.map(z=>'<span'+K("pcpb-row")+'>'+esc(z.r)+'</span>').join("")+'</span></button>'});
+/* Q: levert kvartalsrapport, bare i vinduer på inntil 1Å */
+if(ac("q")&&b-a<=275)Z.q.forEach(([i,t])=>{if(i<a||i>b)return;ov+='<button type="button" class="pcq" aria-label="'+esc(t)+'" style="left:'+pc(X(i),W)+';top:'+pc(240-11*u,H)+'"><span aria-hidden="true">Q</span><span'+K("tip")+' role="tooltip">'+esc(t)+'</span></button>'});
 sv.innerHTML=s;if(lay)lay.innerHTML=ov;const ye=$(".pcy",gr),xe=$(".pcx",gr);if(ye)ye.innerHTML=y;if(xe)xe.innerHTML=xax(xe);return lay}
 function obvp(p,ia,ib){const o=$(".pcobv",p);if(!o)return;const xe=$(".pcobv-x",o);if(xe)xe.innerHTML=xax(xe);const ln_=$(".pcobv-l",o);if(!ln_||!Z.ob)return;
 const L=plen(p);let base=null;for(let i=N-L;i<N;i++)if(Z.ob[i]!=null){base=Z.ob[i];break}V.ob0=base||0;let lo=xr?Infinity:0,hi=xr?-Infinity:0;
@@ -1974,17 +2071,16 @@ V.oalo=lo;V.oahi=hi;[V.olo,V.ohi]=oz||[lo,hi];let d="",pen=false,f=null,l=null;
 for(let i=Math.max(0,ia-(xr?1:0));i<=Math.min(N-1,ib+(xr?1:0));i++){const v=Z.ob[i];if(v==null){pen=false;continue}const x=f1(V.X(i)),y=f1(V.OY(v-V.ob0));d+=(pen?"L":"M")+x+","+y;pen=true;if(f==null)f=x;l=x}
 ln_.setAttribute("d",d);const ae=$(".pcobv-f",o);if(ae)ae.setAttribute("d",d&&f!==l?"M"+f+",84"+d.replace(/M/g,"L")+"L"+l+",84Z":"");
 const ok=(t,a,b)=>t.filter(v=>{const q=V.OY(v)/OH*100;return q>=a&&q<=b});let t=ok(nice(V.olo,V.ohi,4),8,92);if(t.length<2)t=ok(nice(V.olo,V.ohi,3),6,94);t=t.slice(0,3);
-const sp=(oz||xr)&&t.length>1?t[1]-t[0]:0,ye=$(".pcobv-y",o);if(ye)ye.innerHTML=t.map(v=>'<span'+K("pcy-tk")+' style="top:'+pc(V.OY(v),OH)+'">'+fO(v,sp)+'</span>').join("")}
+const sp=t.length>1?t[1]-t[0]:0,ye=$(".pcobv-y",o);if(ye)ye.innerHTML=t.map(v=>'<span'+K("pcy-tk")+' style="top:'+pc(V.OY(v),OH)+'">'+fO(v,sp)+'</span>').join("")}
 let rq=0;const sch=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;paint()})};
 /* luft til høyre for siste kursdato: høyst 8 % av vinduet */
 const air=s=>Math.max(PAD[res],.08*s);
 const setX=(a,b)=>{const lim=N-1,mn=Math.min(lim,10*BD[res]);let s=Math.max(mn,b-a);const m=air(s);if(s>=lim){xr=[0,lim];return}
 const mid=(a+b)/2;if(b-a<mn){a=mid-s/2;b=mid+s/2}if(b>lim+m){b=lim+m;a=b-s}if(a<0){a=0;b=s}xr=[a,b]};
 const reset=()=>{xr=pz=oz=null};
-/* zoom fra X-aksen: høyre kant står fast, eldre datoer glir inn fra venstre. Minst 10 barer */
+/* zoom fra X-aksen: høyre kant står fast. Dra mot høyre = zoom ut (eldre datoer inn fra venstre), mot venstre = zoom inn. Minst 10 barer */
 const zx=(v,f)=>{const s=cl((v[1]-v[0])*f,Math.min(N-1,10*BD[res]),N-1+PAD[res]);xr=[Math.max(0,v[1]-s),Math.min(v[1],N-1+air(s))]};
 SB.forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();if(b.disabled)return;sty=b.dataset.s;st(KS,sty);paint()}));
-if(OB)OB.addEventListener("click",()=>{obv=!obv;if(!obv)oz=null;st(KO,obv?"1":"0");paint()});
 A(".pcb").forEach(b=>b.addEventListener("click",()=>{reset();res=RD[b.dataset.p]||"D";paint()}));
 /* for få barer i vinduet: ukentlig på 1M -> 1Å, månedlig på 1M/6M -> 5Å */
 const WIDE={U:{"1M":"1Å"},M:{"1M":"5Å","6M":"5Å"}};
@@ -2003,40 +2099,73 @@ el.addEventListener("pointercancel",()=>{s=null});el.addEventListener("dblclick"
 const zy=(v,dy,al,ah)=>{const m=(v[0]+v[1])/2,h=cl((v[1]-v[0])/2*Math.exp(dy/110),(ah-al)*.01,(ah-al)*5);return[m-h,m+h]};
 A(".pcgrid:not(.pcplot)>.pcy").forEach(e=>drag(e,()=>[V.lo,V.hi],(v,dx,dy)=>{pz=zy(v,dy,V.alo,V.ahi)},()=>{pz=null},()=>!cm()));
 A(".pcobv-y.pcy").forEach(e=>drag(e,()=>[V.olo,V.ohi],(v,dx,dy)=>{oz=zy(v,dy,V.oalo,V.oahi)},()=>{oz=null},()=>true));
-A(".pcgrid:not(.pcplot)>.pcx,.pcobv-x").forEach(e=>drag(e,()=>[V.a,V.b>=N-1?Math.max(V.b,N-1+PAD[res]):V.b],(v,dx)=>zx(v,Math.exp(-dx/200)),()=>{xr=null},()=>!cm()));
+const wX=e=>drag(e,()=>[V.a,V.b>=N-1?Math.max(V.b,N-1+PAD[res]):V.b],(v,dx)=>zx(v,Math.exp(dx/200)),()=>{xr=null},()=>!cm());A(".pcgrid:not(.pcplot)>.pcx,.pcobv-x").forEach(wX);
 /* panorering i Markør-modus, alltid: dra mot høyre = eldre datoer, mot venstre = nyere; Ctrl/Cmd + hjul zoomer, vanlig hjul røres ikke */
-A(".pcgrid:not(.pcplot)>.pcarea,.pcobv-a").forEach(el=>{let s=null;
+const wPan=el=>{let s=null;
 el.addEventListener("pointerdown",ev=>{if(ev.button||s||cm()||c.classList.contains("pcd-active"))return;s={x:ev.clientX,id:ev.pointerId,v:[V.a,V.b],on:false}});
 el.addEventListener("pointermove",ev=>{if(!s||ev.pointerId!==s.id)return;const dx=ev.clientX-s.x;if(!s.on){if(Math.abs(dx)<5)return;s.on=true;c.classList.add("x-pan");try{el.setPointerCapture(ev.pointerId)}catch(e){}}
 const k=dx*W/588*(s.v[1]-s.v[0])/(el.clientWidth||1),w=s.v[1]-s.v[0];na=cl(s.v[0]-k,0,Math.max(0,N-1+air(w)-w));if(!xr&&na===V.a)return;xr=[na,na+w];sch()});
 const up=()=>{s=null;c.classList.remove("x-pan")};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
-el.addEventListener("wheel",ev=>{if(!(ev.ctrlKey||ev.metaKey)||cm())return;ev.preventDefault();const R=el.getBoundingClientRect(),q=V.I((ev.clientX-R.left)/R.width*W),f=Math.exp(cl(ev.deltaY,-120,120)*.0025);setX(q-(q-V.a)*f,q+(V.b-q)*f);sch()},{passive:false})});
+el.addEventListener("wheel",ev=>{if(!(ev.ctrlKey||ev.metaKey)||cm())return;ev.preventDefault();const R=el.getBoundingClientRect(),q=V.I((ev.clientX-R.left)/R.width*W),f=Math.exp(cl(ev.deltaY,-120,120)*.0025);setX(q-(q-V.a)*f,q+(V.b-q)*f);sch()},{passive:false})};A(".pcgrid:not(.pcplot)>.pcarea,.pcobv-a").forEach(wPan);
 /* hover: OHLC-boks, OBV-verdi og felles loddlinje */
-A(".pcp").forEach(p=>{const M=$(".pcgrid:not(.pcplot)>.pcarea",p),VX=A(".pcvx",p),tip=M?$(".pcctip",M):null,ov=$(".pcobv-v",p);
+A(".pcp").forEach(p=>{const M=$(".pcgrid:not(.pcplot)>.pcarea",p),tip=M?$(".pcctip",M):null,ov=$(".pcobv-v",p);
 const dn=d=>d.slice(8,10)+"."+d.slice(5,7)+"."+d.slice(0,4);
 const hv=ev=>{if(c.classList.contains("x-pan")){lv();return}const R=ev.currentTarget.getBoundingClientRect();if(!R.width)return;const i=cl(Math.round(V.I((ev.clientX-R.left)/R.width*W)),Math.max(0,Math.ceil(V.a)),Math.min(N-1,Math.floor(V.b)));
-if(c.classList.contains("obv-on"))VX.forEach(v=>{v.hidden=false;v.style.left=pc(V.X(i),W)});if(ov&&Z.ob){const v=Z.ob[i];ov.textContent=v==null?"–":fO(v-V.ob0)}
+A(".pcvx",p).forEach(v=>{v.hidden=false;v.style.left=pc(V.X(i),W)});if(ov&&Z.ob){const v=Z.ob[i];ov.textContent=v==null?"–":fO(v-V.ob0)}vals(p,i);
 if(!tip)return;const k=c.classList.contains("cdl-on")&&!cm()?bars(res,true).find(r=>i>=r.i0&&i<=r.i1):null;
 if(!k){tip.hidden=true;return}const d0=D.d[k.i0],d1=D.d[k.i1];tip.hidden=false;tip.innerHTML="";
 const lb=res==="D"?dn(d0):res==="U"?"Uke "+d0.slice(8,10)+"."+d0.slice(5,7)+"–"+dn(d1):"Måned "+d1.slice(5,7)+"."+d1.slice(0,4);
 [lb,"Åpning "+fP(k.o),"Høy "+fP(k.h),"Lav "+fP(k.l),"Slutt "+fP(k.c),(res==="D"?"Dagsendring ":res==="U"?"Ukeendring ":"Månedsendring ")+(k.p?fPct((k.c/k.p-1)*100):"–")]
 .forEach((t,j)=>{const s=document.createElement("span");s.textContent=t;if(j===0)s.className="pcct-d";tip.appendChild(s)})};
-const lv=()=>{VX.forEach(v=>v.hidden=true);if(ov)ov.textContent=ov.dataset.last||"–";if(tip)tip.hidden=true};
-A(".pcarea,.pcobv-a",p).forEach(a=>{a.addEventListener("pointermove",hv);a.addEventListener("pointerdown",hv);a.addEventListener("pointerleave",lv)})});
+const lv=()=>{A(".pcvx",p).forEach(v=>v.hidden=true);vals(p,null);if(ov)ov.textContent=ov.dataset.last||"–";if(tip)tip.hidden=true};
+p.pcHv=a=>{a.addEventListener("pointermove",hv);a.addEventListener("pointerdown",hv);a.addEventListener("pointerleave",lv)};A(".pcarea,.pcobv-a",p).forEach(p.pcHv)});
 /* verktøytips til høyre for søylen på PC (egen boks i stedet for title) */
 A(".pctool",T).forEach(b=>{b.dataset.tip=b.title;b.removeAttribute("title")});
 /* utvidet graf: samme kort flyttes inn i et overlegg, så zoom, periode, oppløsning, OBV og tegninger følger med */
 const FB=$(".pcfs-b"),FX=$(".pcfs-x"),MA=$(".pcmain"),HE=document.documentElement;let bd=null,ph=null,inr=[],sy=0,rw=0,rh=0,dn0=false;
-const fs=on=>{if(on===fsOn())return;if(on){sy=scrollY;let lv=null;for(let i=N-1;i>=0;i--)if(D.v[i]!=null){lv=D.v[i];break}
+const fs=on=>{if(on===fsOn())return;pCl();imCl(false);if(on){sy=scrollY;let lv=null;for(let i=N-1;i>=0;i--)if(D.v[i]!=null){lv=D.v[i];break}
 $(".pcfs-t").textContent=(T.dataset.tk||"")+(lv==null?"":" \u00b7 "+fP(lv,true)+(cur?"\u00a0"+cur:""));
 ph=document.createElement("div");ph.style.height=c.offsetHeight+"px";ph.style.marginBottom=getComputedStyle(c).marginBottom;
 bd=document.createElement("div");bd.className="pcfs-bd";c.replaceWith(ph);(c.ownerDocument.querySelector("main")||document.body).appendChild(bd);bd.appendChild(c);
 bd.addEventListener("pointerdown",ev=>{dn0=ev.target===bd});bd.addEventListener("click",ev=>{if(dn0&&ev.target===bd)fs(false)});
 for(let e=bd;e&&e!==document.body;e=e.parentElement)for(const q of e.parentElement.children)if(q!==e&&!q.inert&&!/^(SCRIPT|STYLE)$/.test(q.tagName)){q.inert=true;inr.push(q)}
 c.classList.add("pc-fs");HE.classList.add("pcfs-lock");c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");c.setAttribute("aria-label","Utvidet graf");paint();FX.focus({preventScroll:true})}
-else{inr.forEach(q=>q.inert=false);inr=[];c.classList.remove("pc-fs");HE.classList.remove("pcfs-lock");["role","aria-modal","aria-label"].forEach(k=>c.removeAttribute(k));
+else{inr.forEach(q=>q.inert=false);inr=[];c.classList.remove("pc-fs");lim();isave();HE.classList.remove("pcfs-lock");["role","aria-modal","aria-label"].forEach(k=>c.removeAttribute(k));
 ph.replaceWith(c);bd.remove();bd=ph=null;scrollTo({top:sy,behavior:"instant"});paint();FB.focus({preventScroll:true})}};
 if(FB&&FX){FB.addEventListener("click",ev=>{ev.stopPropagation();fs(true)});FX.addEventListener("click",ev=>{ev.stopPropagation();fs(false)});c.pcFs=fs}
+/* faste popovere for (i) og Q: ligger i body, minst 12 px fra alle skjermkanter */
+const PQ=".pcgap-i,.pcsp-i,.pcq",cw=()=>HE.clientWidth;let pT=null,pB=null,pin=false;
+const pCl=()=>{if(pB)pB.remove();if(pT)pT.classList.remove("is-open");pT=pB=null;pin=false};c.pcPopX=pCl;
+const pOp=(q,k)=>{if(pT===q){pin=pin||k;return}pCl();const t=$(".tip",q);if(!t)return;pT=q;pin=k;pB=document.createElement("div");pB.className="pcpopf";pB.setAttribute("role","tooltip");pB.innerHTML=t.innerHTML;document.body.appendChild(pB);q.classList.add("is-open");
+const r=q.getBoundingClientRect(),w=pB.offsetWidth,h=pB.offsetHeight,x=r.left<cw()*.3?r.left:r.left+r.width/2-w/2;let y=r.bottom+6;if(y+h>innerHeight-12)y=r.top-h-6;
+pB.style.left=cl(x,12,Math.max(12,cw()-w-12))+"px";pB.style.top=cl(y,12,Math.max(12,innerHeight-h-12))+"px"};
+c.addEventListener("pointerover",ev=>{const q=ev.pointerType!=="touch"&&ev.target.closest(PQ);if(q)pOp(q,false)});
+c.addEventListener("pointerout",ev=>{if(pT&&!pin&&pT.contains(ev.target)&&!pT.contains(ev.relatedTarget))pCl()});
+c.addEventListener("focusin",ev=>{const q=ev.target.closest(PQ);if(q&&q.matches(":focus-visible"))pOp(q,false)});c.addEventListener("focusout",ev=>{if(pT&&ev.target===pT)pCl()});
+c.addEventListener("click",ev=>{const o=ev.target.closest(".pcoff");if(o){ev.stopPropagation();setInd(o.dataset.off,false);return}const q=ev.target.closest(PQ);if(!q)return;if(pT===q&&pin)pCl();else pOp(q,true)});
+document.addEventListener("pointerdown",ev=>{if(pT&&!pT.contains(ev.target)&&!pB.contains(ev.target))pCl()},true);
+addEventListener("scroll",ev=>{if(pB&&!pB.contains(ev.target))pCl()},{passive:true,capture:true});
+/* indikatormeny: popover på PC og i utvidet graf, bunnskuff på mobil */
+const IB=$(".pctog-ind");let im=null,ib_=null;
+const rowH=k=>'<div class="pcim-r"><button type="button" role="switch" class="pcim-b" data-k="'+k+'"><i style="background:'+ID[k][1]+'"></i><span class="pcim-t">'+ID[k][0]+'</span><span class="pcim-n"></span><span class="pcim-w"></span></button>'
++(k==="don"?'<span class="pcim-g" role="group" aria-label="Antall dager"><button type="button" data-d="20">20</button><button type="button" data-d="55">55</button></span>':"")+'</div>';
+const imUp=()=>{const n=ALL.filter(ac).length;if(IB){$(".pcib-n",IB).textContent=n;IB.setAttribute("aria-label","Indikatorer, "+n+" aktive")}if(!im)return;
+A(".pcim-b",im).forEach(b=>{const k=b.dataset.k,w=why(k);b.disabled=!!w;b.setAttribute("aria-checked",ac(k)?"true":"false");$(".pcim-n",b).textContent=w});
+A(".pcim-g button",im).forEach(b=>{b.setAttribute("aria-pressed",+b.dataset.d===don?"true":"false");b.disabled=!!why("don")})};
+const imPos=()=>{if(!im)return;if(mob()){im.style.left=im.style.top="";return}const r=IB.getBoundingClientRect();im.style.left=cl(r.left,12,Math.max(12,cw()-im.offsetWidth-12))+"px";im.style.top=cl(r.bottom+6,12,Math.max(12,innerHeight-im.offsetHeight-12))+"px"};
+const imCl=f=>{if(!im)return;im.remove();ib_.remove();im=ib_=null;IB.setAttribute("aria-expanded","false");if(f)IB.focus({preventScroll:true})};
+const imOp=()=>{pCl();ib_=document.createElement("div");ib_.className="pcim-bd";im=document.createElement("div");im.className="pcim";im.setAttribute("role","dialog");im.setAttribute("aria-label","Indikatorer");
+im.innerHTML='<div class="pcim-h"><b>Indikatorer</b><button type="button" class="pcim-ok">Ferdig</button></div><div class="pcim-s">Pris-overlegg</div>'+OV.map(rowH).join("")
++'<div class="pcim-s">Volum &amp; underpaneler<small>Maks 2 underpaneler \u00b7 3 i fullskjerm</small></div>'+["vol"].concat(SP).map(rowH).join("")+'<div class="pcim-s">Faktamarkører</div>'+rowH("q")+'<button type="button" class="pcim-rs">Nullstill til standard</button>';
+document.body.append(ib_,im);im.addEventListener("click",ev=>{ev.stopPropagation();const b=ev.target.closest("button");if(!b||b.disabled)return;if(b.className==="pcim-ok")imCl(true);else if(b.className==="pcim-rs"){ion=DEF.slice();don=20;oz=null;isave();paint()}
+else if(b.dataset.d){don=+b.dataset.d;isave();paint()}else setInd(b.dataset.k,b.getAttribute("aria-checked")!=="true")});
+ib_.addEventListener("click",ev=>{ev.stopPropagation();imCl(true)});IB.setAttribute("aria-expanded","true");imUp();imPos();im.setAttribute("tabindex","-1");im.focus({preventScroll:true})};
+if(IB){IB.addEventListener("click",ev=>{ev.stopPropagation();im?imCl(true):imOp()});
+document.addEventListener("pointerdown",ev=>{if(im&&!im.contains(ev.target)&&!IB.contains(ev.target)&&!ib_.contains(ev.target)){imCl(false);if(ev.target.classList.contains("pcfs-bd"))ev.stopPropagation()}},true);
+addEventListener("resize",()=>{pCl();imPos()});addEventListener("scroll",ev=>{if(im&&!im.contains(ev.target))imPos()},{passive:true,capture:true})}
+/* Esc: først meny eller popover, deretter tegning, til slutt utvidet graf */
+addEventListener("keydown",ev=>{if(ev.key==="Escape"&&(im||pB)){ev.stopPropagation();if(im)imCl(true);else pCl()}
+else if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("pcsp-i")){ev.preventDefault();ev.target.click()}},true);
 res=RD[per()]||"D";paint();
 /* antall X-merker og Y-avstander følger faktisk størrelse */
 if(window.ResizeObserver&&MA){rw=MA.clientWidth;new ResizeObserver(()=>{const w=MA.clientWidth,h=MA.clientHeight;if(!w||(w===rw&&(h===rh||!fsOn())))return;rw=w;rh=h;sch()}).observe(MA)}})()"""
@@ -2080,17 +2209,16 @@ STYLE_CSS = """.pcsty{display:inline-flex;gap:0;border:1px solid rgba(255,255,25
 .pcctip{position:absolute;top:2px;left:4px;z-index:6;display:flex;flex-wrap:wrap;gap:2px 10px;max-width:calc(100% - 8px);padding:3px 8px;border-radius:6px;background:rgba(13,17,23,.92);border:1px solid #30363d;font-size:12px;line-height:16px;color:#e6edf3;font-variant-numeric:tabular-nums;pointer-events:none}
 .pcctip[hidden]{display:none}.pcct-d{color:#94a3b8;font-weight:600}
 .pcvx{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed rgba(148,163,184,.55);pointer-events:none;z-index:3}.pcvx[hidden]{display:none}
-.pcobv{display:none}.obv-on .pcobv{display:block;border-top:1px solid rgba(255,255,255,0.10)}
-.obv-on .pcgrid{grid-template-rows:240px 0}.obv-on .pcgrid>.pcx{visibility:hidden;overflow:hidden}
-.pcobv-h{display:flex;align-items:center;gap:8px;height:16px;font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap;overflow:visible;position:relative}
-.pcobv-t{font-weight:600}.pcobv-tk{display:none}.cmp-on .pcobv-tk{display:inline}
-.pcobv-v{color:#c4b5fd;font-variant-numeric:tabular-nums}.pcobv-note{color:#f59e0b;white-space:normal}
-.pcobv-g{display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-template-rows:84px 22px}
-.pcobv-a{position:relative;grid-column:1;grid-row:1;min-width:0}.pcobv-a>svg{display:block;width:100%;height:100%}
-.pcobv-y{grid-column:2;grid-row:1}.pcobv-x{grid-column:1;grid-row:2}.pcobv-g>.pccorner{grid-column:2;grid-row:2}
+.pcsp{display:none}.pcsp.on{display:block;border-top:1px solid rgba(255,255,255,0.10)}.pcsp:not(.last)>.pcsp-g>.pcx{visibility:hidden;overflow:hidden}
+.sp-on .pcgrid{grid-template-rows:var(--ph) 0}.sp-on .pcgrid>.pcx{visibility:hidden;overflow:hidden}
+.pcsp-h{display:flex;align-items:center;gap:8px;height:16px;font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap;overflow:hidden;position:relative;z-index:5}
+.pcobv-t,.pcsp-t{font-weight:600}.pcobv-tk{display:none}.cmp-on .pcobv-tk{display:inline}
+.pcsp-v{font-variant-numeric:tabular-nums}.pcobv-v{color:#c4b5fd;font-variant-numeric:tabular-nums}.pcobv-note{color:#f59e0b;overflow:hidden;text-overflow:ellipsis}
+.pcsp-g{display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-template-rows:var(--sh) 0}.pcsp.last .pcsp-g{grid-template-rows:var(--sh) var(--xh)}
+.pcsp-a{position:relative;grid-column:1;grid-row:1;min-width:0;height:100%}.pcsp-a>svg{display:block;width:100%;height:100%}
+.pcsp-y{grid-column:2;grid-row:1}.pcsp-x{grid-column:1;grid-row:2}.pcsp-g>.pccorner{grid-column:2;grid-row:2}
 .pcobv-msg{margin:0;padding:28px 8px 0;font-size:12px;color:#94a3b8}
-@media(max-width:767px){.pcsty-b{width:44px;height:44px}.pcobv-h{height:auto;min-height:16px;flex-wrap:wrap}
-.pcobv-g{grid-template-columns:minmax(0,1fr) 50px;grid-template-rows:84px 28px}.obv-on .pcgrid{grid-template-rows:170px 0}}"""
+@media(max-width:767px){.pcsty-b{width:44px;height:44px}.pcsp-g{grid-template-columns:minmax(0,1fr) 50px}}"""
 
 _di = CSS.rindex(DRAW_CSS)
 CSS = CSS[:_di] + STYLE_CSS + "\n" + CSS[_di:]
@@ -2110,22 +2238,22 @@ TV_CSS = """.pcres{display:inline-flex;border:1px solid rgba(255,255,255,0.10);b
 .pcauto[hidden]{display:none}.pcauto{white-space:nowrap;flex:0 0 auto}
 .pctools:has(.pcdelpop:not([hidden])) .pctool::after{display:none}
 .pcgrid:not(.pcplot)>.pcy,.pcobv-y.pcy{cursor:ns-resize;touch-action:none}
-.pcgrid:not(.pcplot)>.pcx,.pcobv-x{cursor:ew-resize;touch-action:none}
-.pcgrid:not(.pcplot)>.pcy:hover,.pcobv-y.pcy:hover,.pcgrid:not(.pcplot)>.pcx:hover,.pcobv-x:hover{background:rgba(255,255,255,0.04)}
-.cmp-on .pcobv-x{cursor:default;touch-action:auto}.cmp-on .pcobv-x:hover{background:none}
-.pcgrid:not(.pcplot)>.pcarea,.pc:not(.cmp-on) .pcobv-a{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.pc.x-pan .pcgrid>.pcarea,.pc.x-pan .pcobv-a{cursor:grabbing}
+.pcgrid:not(.pcplot)>.pcx,.pcsp-x{cursor:ew-resize;touch-action:none}
+.pcgrid:not(.pcplot)>.pcy:hover,.pcobv-y.pcy:hover,.pcgrid:not(.pcplot)>.pcx:hover,.pcsp-x:hover{background:rgba(255,255,255,0.04)}
+.cmp-on .pcsp-x{cursor:default;touch-action:auto}.cmp-on .pcsp-x:hover{background:none}
+.pcgrid:not(.pcplot)>.pcarea,.pc:not(.cmp-on) .pcsp-a{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pc.x-pan .pcgrid>.pcarea,.pc.x-pan .pcsp-a{cursor:grabbing}
 .pc.pcd-active .pcgrid>.pcarea,.pc.pcd-active .pcobv-a{cursor:crosshair;touch-action:none}.pcd-hit,.pcd-anc{touch-action:none}
 .pctogs{margin-left:auto}.pcfsw{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
 .pcfs-b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid rgba(255,255,255,0.10);border-radius:6px;background:rgba(255,255,255,0.04);color:#cbd5e1;cursor:pointer}
 .pcfs-b:hover,.pcfs-x:hover{background:rgba(255,255,255,0.10)}.pcfsh{display:none}
-.pcobv-y{overflow:hidden}.pcarea>.pcl{overflow:visible}
+.pcsp-y{overflow:hidden}.pcarea>.pcl{overflow:visible}
 @media (min-width:768px){.pch{height:auto;min-height:36px}.pch .pctog,.pch .pccmp{height:32px}.pch .pcres,.pch .pcsty{height:32px;box-sizing:border-box}
 .pcbot .pcb{height:26px;min-height:26px;font-size:12px}}
 @media (min-width:768px) and (hover:hover){.pctool{position:relative}
 .pctool[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:41px;top:50%;transform:translateY(-50%);z-index:21;padding:3px 8px;border-radius:6px;background:#161b22;border:1px solid #30363d;color:#e6edf3;font-size:12px;line-height:16px;white-space:nowrap;pointer-events:none}}
 @media (max-width:767px){.pcbody{flex-direction:column;border-top:0}.pcres-b{width:44px;height:44px}.pcbot{min-height:44px;padding-left:0}
-.pcauto{min-height:44px;min-width:44px;padding:0 6px}.pcbot,.pcbot-r,.pcbot .pcbs{gap:3px}.pcbot .pcs .ri{margin-left:-12px}.pcgrid:not(.pcplot)>.pcx,.pcobv-x{height:28px}
+.pcauto{min-height:44px;min-width:44px;padding:0 6px}.pcbot,.pcbot-r,.pcbot .pcbs{gap:3px}.pcbot .pcs .ri{margin-left:-12px}.pcx{height:28px}
 .pcleft{margin-left:auto}.pctogs{order:3;margin-left:0}.pcfsw .pcsep{display:none}.pcfs-b{width:44px;height:44px}}"""
 
 # UxBot 22.12: utvidet graf (overlegg i siden). Grafen fyller resten av høyden; med OBV deles den 75/25.
@@ -2139,14 +2267,37 @@ FS_CSS = """.pcfs-lock,.pcfs-lock body{overflow:hidden!important}.pcfs-lock .tip
 .pc-fs .pcfsw{display:none}.pc-fs .pch{flex:0 0 auto}
 .pc-fs .pcbody{flex:1 1 0;min-height:0}.pc-fs .pcmain{display:flex;flex-direction:column;min-height:0}.pc-fs .pcbot{flex:0 0 auto}
 .pc-fs .pcp:not([hidden]),.pc-fs .pcv:not([hidden]){display:flex;flex-direction:column;flex:1 1 0;min-height:0}
-.pc-fs .pcp>.pcv:not([hidden]),.pc-fs .pcp>.pcgrid{flex:3 1 0}.pc-fs .pcv>.pcgrid{flex:1 1 0}
-.pc-fs .pcgrid{min-height:0;grid-template-rows:minmax(0,1fr) 22px}.pc-fs.obv-on .pcgrid{grid-template-rows:minmax(0,1fr) 0}
-.pc-fs.obv-on .pcobv{display:flex;flex-direction:column;flex:1 1 39px;min-height:159px}
-.pc-fs .pcobv-g{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr) 22px}
+.pc-fs .pcp>.pcv:not([hidden]),.pc-fs .pcp>.pcgrid{flex:var(--fp) 1 0}.pc-fs .pcv>.pcgrid{flex:1 1 0}
+.pc-fs .pcgrid{min-height:0;grid-template-rows:minmax(0,1fr) var(--xh)}.pc-fs.sp-on .pcgrid{grid-template-rows:minmax(0,1fr) 0}
+.pc-fs .pcsp.on{display:flex;flex-direction:column;flex:var(--sf) 1 0;min-height:80px}.pc-fs .pcsp.on.last{flex-basis:var(--xh);min-height:calc(80px + var(--xh))}.pc-fs .pcsp-h{flex:0 0 16px}
+.pc-fs .pcsp-g{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr) 0}.pc-fs .pcsp.last .pcsp-g{grid-template-rows:minmax(0,1fr) var(--xh)}
 @media (min-width:768px){.pc-fs .pcileg{position:absolute;top:12px;right:140px;margin:0}.pc-fs .pchint{position:absolute;top:10px;left:260px}}
 @media (max-width:767px){.card.pc.pc-fs{inset:0;width:100%;height:100vh;height:100dvh;border:0;border-radius:0;padding:0 10px env(safe-area-inset-bottom,0px)}
 .pc-fs .pcfsh{height:44px;flex-basis:44px}.pcfs-x{width:44px;height:44px;padding:0;font-size:16px}.pcfs-xt,.pc-fs .pct{display:none}
 .pc-fs .pcleft{margin-left:0}.pc-fs .pctogs{flex-wrap:nowrap;overflow-x:auto}.pc-fs .pctogs>*{flex:0 0 auto}
-.pc-fs.obv-on .pcileg{display:none}.pc-fs.obv-on .pcobv{flex-basis:45px;min-height:165px}
-.pc-fs .pcgrid,.pc-fs .pcobv-g{grid-template-rows:minmax(0,1fr) 28px}}"""
-CSS = CSS + "\n" + TV_CSS + "\n" + FS_CSS
+.pc-fs.sp-on .pcileg{display:none}}"""
+
+# UxBot 22.12: samlet indikatormeny, live-stripe, underpaneler og Q-merker. Høyder: pris/panel per antall paneler (panel = 16 px etikett + plott)
+IND_CSS = """.pc{--ph:360px;--sh:84px;--xh:22px;--fp:1;--sf:1}.pc.sp-1{--ph:320px;--fp:75;--sf:25}.pc.sp-2{--ph:290px;--sh:74px;--fp:60;--sf:20}.pc.sp-3{--ph:290px;--sh:74px;--fp:52;--sf:16}
+.pch .pctog-ind{height:30px;min-height:30px}.pctog-ind[aria-expanded=true]{border-color:#58a6ff;color:#93c5fd;background:rgba(88,166,255,.12)}.pcib-c{margin-left:-1px;font-variant-numeric:tabular-nums}
+.pcoff{position:relative;flex:0 0 auto;width:16px;height:16px;padding:0;border:0;border-radius:4px;background:none;color:#94a3b8;font:inherit;font-size:14px;line-height:14px;cursor:pointer;pointer-events:auto}.pcoff:hover{color:#e6edf3;background:rgba(255,255,255,0.12)}
+.pcis{position:absolute;top:4px;left:4px;z-index:6;display:flex;flex-wrap:wrap;gap:2px 6px;max-width:calc(100% - 8px);font-size:12px;line-height:18px;color:#cbd5e1;font-variant-numeric:tabular-nums;pointer-events:none}
+.cdl-on .pcis{top:28px}.pcis-i{display:inline-flex;align-items:center;gap:4px;padding:0 2px 0 5px;border-radius:4px;background:rgba(13,17,23,.66);white-space:nowrap}.pcis-i i,.pcim-b i{width:8px;height:8px;border-radius:50%;flex:0 0 8px}.pcis-i b{font-weight:600;color:#e6edf3}
+.pcsp-i{flex:0 0 auto;cursor:pointer;color:#94a3b8;padding:0 2px}.pcsp-i:hover,.pcsp-i:focus,.pcsp-i.is-open{color:#93c5fd}
+.pcq{position:absolute;z-index:4;width:18px;height:18px;margin:-9px 0 0 -9px;padding:0;border:1px solid rgba(148,163,184,.55);border-radius:5px;background:#1e293b;color:#cbd5e1;font:inherit;font-size:12px;line-height:16px;font-weight:700;text-align:center;cursor:pointer}.pcq:hover,.pcq.is-open{border-color:#94a3b8;color:#fff}
+.pcpopf{position:fixed;z-index:9650;width:max-content;max-width:min(280px,calc(100vw - 24px));box-sizing:border-box;padding:6px 8px;border:1px solid #30363d;border-radius:6px;background:#161b22;color:#e6edf3;font-size:12px;line-height:17px;overflow-wrap:anywhere;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.pcim-bd{display:none}.pcim{position:fixed;z-index:9600;box-sizing:border-box;width:300px;max-height:min(440px,calc(100vh - 24px));overflow-y:auto;overscroll-behavior:contain;padding:6px 0 8px;border:1px solid #334155;border-radius:10px;background:#0f172a;color:#e2e8f0;font-size:13px;line-height:18px;box-shadow:0 12px 32px rgba(0,0,0,.55);outline:0}
+.pcim button{font:inherit;color:inherit;cursor:pointer}.pcim-h{display:none}.pcim-s{padding:8px 12px 4px;font-size:12px;line-height:16px;font-weight:600;color:#94a3b8}.pcim-s small{display:block;font-size:12px;font-weight:400}
+.pcim-r{display:flex;align-items:center}.pcim-b{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:0;background:none;text-align:left}.pcim-b:hover:not(:disabled){background:rgba(255,255,255,0.05)}
+.pcim-t{white-space:nowrap}.pcim-n{margin-left:auto;font-size:12px;line-height:15px;color:#94a3b8;text-align:right}.pcim .pcim-b:disabled{cursor:not-allowed;color:#64748b}
+.pcim-w{position:relative;flex:0 0 30px;height:16px;border-radius:8px;background:#334155}.pcim-w::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#cbd5e1}.pcim-b[aria-checked=true] .pcim-w{background:#2563eb}.pcim-b[aria-checked=true] .pcim-w::after{left:16px;background:#fff}.pcim-b:disabled .pcim-w{opacity:.4}
+.pcim-g{display:inline-flex;flex:0 0 auto;order:-1;margin:0}.pcim-r:has(.pcim-g){position:relative}.pcim-g{position:absolute;right:54px}.pcim-g button{height:24px;min-width:30px;padding:0 6px;border:1px solid #334155;background:none;font-size:12px}.pcim-g button:first-child{border-radius:5px 0 0 5px}.pcim-g button+button{border-left:0;border-radius:0 5px 5px 0}.pcim-g button[aria-pressed=true]{background:rgba(59,130,246,0.22);color:#93c5fd}.pcim-r:has(.pcim-b:disabled) .pcim-g{display:none}
+.pcim-rs{display:block;margin:6px 12px 0;padding:4px 0;border:0;background:none;font-size:12px!important;line-height:16px;color:#93c5fd!important;text-decoration:underline}
+@media (max-width:767px){.pc{--ph:260px;--sh:68px;--xh:28px}.pc.sp-1{--ph:230px}.pc.sp-2,.pc.sp-3{--ph:210px;--sh:60px}
+.pch .pctog-ind{position:relative;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;gap:0}.pcib-t,.pcib-p{display:none}.pcib-c{position:absolute;top:2px;right:4px;margin:0}.pch .pct{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pc .pcleft{margin-left:0;gap:5px;flex-wrap:nowrap}.pcib-n{font-size:12px;line-height:14px;font-weight:700}
+.pcis,.cdl-on .pcis{top:2px}.pcarea:has(>.pcctip:not([hidden]))>.pcis{visibility:hidden}.pcoff::after{content:"";position:absolute;inset:-12px -8px}.pcsp-i{position:relative}.pcsp-i::after{content:"";position:absolute;inset:-14px -12px}.pcsp-h{overflow:visible}.pcobv-note{max-width:40%}.pcq::before{content:"";position:absolute;inset:-6px -10px}
+.pcsp-y .pcy-tk,.pcgrid>.pcy .pcy-tk{right:2px}
+.pcim-bd{display:block;position:fixed;inset:0;z-index:9599;background:rgba(4,7,15,0.5);touch-action:none}.pcim{inset:auto 0 0 0;width:100%;max-height:72vh;max-height:72dvh;border-radius:14px 14px 0 0;border-width:1px 0 0;padding:0 0 calc(12px + env(safe-area-inset-bottom,0px));font-size:14px}
+.pcim-h{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;height:48px;padding:0 4px 0 16px;background:#0f172a;border-bottom:1px solid #1e293b}.pcim-ok{height:44px;min-width:64px;border:0;background:none;color:#93c5fd!important;font-weight:600!important}
+.pcim-s{padding:10px 16px 4px}.pcim-b{min-height:44px;padding:0 16px}.pcim-g{right:58px}.pcim-g button{height:44px;min-width:44px}.pcim-rs{min-height:44px;margin:4px 16px 0}}"""
+CSS = CSS + "\n" + TV_CSS + "\n" + FS_CSS + "\n" + IND_CSS

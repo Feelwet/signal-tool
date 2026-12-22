@@ -191,11 +191,11 @@ def test_pan_without_zoom(pg, per):
 
 def test_x_axis_drag_anchored_right_and_double_tap(pg):
     a = _v(pg)
-    _drag(pg, XAX, 0.6, 0.5, -90)
+    _drag(pg, XAX, 0.4, 0.5, 90)                            # høyre = zoom ut (Feelwet 22.12)
     b = _v(pg)
     assert b[0] < a[0] - 20 and abs(b[1] - a[1]) < 1
     for _ in range(4):
-        _drag(pg, XAX, 0.1, 0.5, 250)
+        _drag(pg, XAX, 0.95, 0.5, -250)                     # venstre = zoom inn til 10 barer
     c = _v(pg)
     assert abs(c[1] - b[1]) < 1e-6 and abs((c[1] - c[0]) - 10) < 1e-6
     x, y = _at(pg, XAX, 0.5, 0.5)
@@ -246,9 +246,10 @@ def test_fullscreen_shares_state_and_esc_order(pg):
     assert pg.locator(".pcfs-t").inner_text().replace("\u00a0", " ") == f"TST.OL · {last} NOK"
     assert pg.evaluate("()=>getComputedStyle(document.body).overflow") == "hidden"
     h1 = pg.evaluate(f"()=>{VIS}.querySelector('.pcarea').clientHeight")
-    assert h1 > 2 * h0 and (pg.mob or abs(h1 - 640) <= 12)
-    _click(pg, ".pctog-obv")
-    p, o = pg.evaluate(f"()=>['.pcarea','.pcobv-a'].map(s=>{VIS}.querySelector(s).clientHeight)")
+    assert h1 > 1.7 * h0 and (pg.mob or abs(h1 - 640) <= 12)
+    _click(pg, ".pctog-ind"); _click(pg, '.pcim-b[data-k="obv"]'); pg.keyboard.press("Escape")   # Esc lukker først menyen
+    assert fs() and pg.locator(".pcim").count() == 0
+    p, o = pg.evaluate(f"()=>[{VIS}.querySelector('.pcarea').clientHeight,{VIS}.querySelector('.pcobv').offsetHeight-{VIS}.querySelector('.pcobv-x').offsetHeight]")
     assert o >= 120 and abs(o / (p + o) - 0.25) < 0.02
     assert pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
     # 1. Esc avbryter tegningen, 2. Esc lukker

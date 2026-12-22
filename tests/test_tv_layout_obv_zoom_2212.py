@@ -57,7 +57,7 @@ def test_candle_default_with_line_fallback():
 # ---------------------------------------------------------------- 2. layout
 def test_layout_order_and_css():
     h = _head(_html())
-    ix = [h.index(x) for x in ('class="pcres"', 'class="pcsty"', "pctog-sma", "pctog-obv", 'class="pccmp"', 'class="pcbody"',
+    ix = [h.index(x) for x in ('class="pcres"', 'class="pcsty"', "pctog-ind", 'class="pctogs"', 'class="pccmp"', 'class="pcbody"',
                                'class="pctools"', 'class="pcmain"', 'class="pcbot"', 'class="pcbs"', 'class="pcauto"', 'class="mut pcs"')]
     assert ix == sorted(ix)
     assert re.findall(r'class="pcres-b" data-r="(\w)" aria-pressed="\w+" aria-label="([^"]+)"', h) == [
@@ -79,7 +79,7 @@ def test_paper_toggle_before_onlist_toggle():
     per = [{"inn": ser[-20][0], "ut": None, "tip": "x", "lead": "Inn", "why": "", "title": "Inn", "gap": "", "gap_ranges": [], "text": "Inn"}]
     h = _head(PC.html("TST.OL", ser, None, None, per, ohlc=oh, vol=vol,
                       paper_markers=[{"kind": "Kjøp", "date": ser[-5][0], "book": "A", "reason": "A: Kjøpt"}]))
-    assert h.index("pctog-obv") < h.index("pctog-pb") < h.index("pctog-onl")
+    assert h.index("pctog-ind") < h.index("pctog-pb") < h.index("pctog-onl")
 
 
 # ---------------------------------------------------------------- 3. OBV-tegning
@@ -147,7 +147,7 @@ def test_js_obv_format_equals_python_and_never_pct():
 def test_axis_zoom_controls():
     css, js = PC.CSS, PC.STYLE_JS
     assert re.search(r"\.pcy,\.pcobv-y\.pcy\{cursor:ns-resize;touch-action:none\}", css)
-    assert re.search(r"\.pcx,\.pcobv-x\{cursor:ew-resize;touch-action:none\}", css)
+    assert re.search(r"\.pcx,\.pcsp-x\{cursor:ew-resize;touch-action:none\}", css)
     # touch-action:none på aksestripene, og på selve grafen bare mens et verktøy er aktivt; ellers virker vertikal scrolling
     for sel in re.findall(r"([^{}]+)\{[^{}]*touch-action:none", css):
         assert all(".pcd-active" in q for q in sel.split(",") if "pcarea" in q or ".pcobv-a" in q)
