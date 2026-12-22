@@ -1197,13 +1197,14 @@ def build(snap: dict) -> Path:
     ins = "".join(f'<tr><td>{E(r["ticker"])}</td><td><a href="{E(r["url"])}">{E(r["issuer"])}</a></td><td>{r["n_insiders"]}</td><td>${r["total_value"]:,.0f}</td><td class="mut">{E(r["roles"])}</td></tr>' for r in snap.get("insider_clusters", [])[:20])
     listed = TL.listed_tickers(snap)   # AnalBot 20:53: samme sett som Oversikt (ranked_candidates)
     _sgr, _sgn = alt_a("".join(ticker_row(e) for e in listed if not e.get("unranked")))
+    _sgu = alt_a("".join(ticker_row(e) for e in listed if e.get("unranked")))[0] if not _sgn and False else ("".join(ticker_row(e) for e in listed if e.get("unranked")) if not _sgn else alt_a("".join(ticker_row(e) for e in listed if e.get("unranked")))[0])   # samme valg også for «Ikke rangert»
     _tk_page = (page("Tickere", fold_tables(f'<h1>Tickere</h1>{TL.tickere_intro(snap)}' + (f'<p class="frz-line">{E(frz_text(snap["frozen_from"]))}</p>' if snap.get("frozen_from") else "")
                                             + TL.filter_row(snap, colhead=NAV6.colhead(ES.legend(dnb=True), ES.RISK_TIP, "Rangering, ikke testet")) + TL.flag_block(snap) + '<div id="tf-table">' + RK.status() + TL.empties() + '<div class="card">' + ES.legend(dnb=True).replace('class="evleg"', 'class="evleg evleg-pc"', 1) + '<div class="tw"><table class="n6t">' + TICKER_HEAD.replace('<tr>', '<tr class="n6-th">', 1) + ''
                                             + _sgr + "</tbody>"
                                             + '<tbody id="tf-exited" hidden>' + "".join(exited_ticker_row(t, fe, has_page=(t in _all_page_tickers)) for t, fe in sorted(_fe_map.items()) if not fe.get("on_list") and t not in {e["ticker"] for e in listed}) + "</tbody></table></div>"
                                             # UxBot 25.10: overskrift + (i)-tekst utenfor scrollboksen, full bredde, bryter linjer
                                             + ('<div class="ur-head"><b>Ikke rangert</b> <span class="mut">· for lite data (under 4/7 grunnfelt)</span>' + UR_I + "</div>"
-                                               + '<div class="tw"><table class="ur-tab n6t">' + "".join(ticker_row(e) for e in listed if e.get("unranked")) + "</table></div>" + UR_SYNC if any(e.get("unranked") for e in listed) else "")
+                                               + '<div class="tw"><table class="ur-tab n6t">' + _sgu + "</table></div>" + UR_SYNC if any(e.get("unranked") for e in listed) else "")
                                             + _sgn + f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>' + RET_NOTE + "</div></div>"
                                             + '<div id="treffsikkerhet"></div>'
                                             + (f'<div class="card tw"><h2 style="margin-top:0">Innsidekjøp i USA (SEC Form 4, 7 dager)</h2><table><tr><th>Ticker</th><th>Selskap</th><th>Innsidere</th><th>Verdi</th><th>Roller</th></tr>{ins}</table></div>' if ins else "")
