@@ -47,6 +47,7 @@ CSS = """
 .tb-sub{margin:4px 0 0;font-size:12px;line-height:16px;color:#cbd5e1}
 .tb-k .v{display:block;font-size:20px;line-height:24px;font-weight:600;overflow-wrap:anywhere}.tb-k .s{display:block;font-size:12px;line-height:16px;color:#94a3b8}
 .tb-u{margin:6px 0 0;font-size:12px;line-height:16px;color:#cbd5e1}
+.tb-open{display:inline-flex;align-items:center;min-height:44px;font-size:13px}
 .tb-rules ul{margin:0 0 8px;padding-left:18px}.tb-rules li{margin:0 0 4px}
 @media(max-width:599px){.tb-k .v{font-size:16px;line-height:20px}.tb-k>div{padding:6px}}
 """
@@ -114,7 +115,7 @@ def cash_line(book: str = "rules_v1", logs: Path = LOGS) -> str:
     return f'<p class="tb-cash" style="font-size:13px;line-height:18px;color:var(--mut);margin:4px 0">100 % kontanter: {E(why)}</p>'
 
 
-def book_card(d: dict, all_dates: list[str], today: str | None = None, logs: Path | None = None) -> str:
+def book_card(d: dict, all_dates: list[str], today: str | None = None, logs: Path | None = None, href: str | None = None) -> str:
     """AnalBot 02.11: ingen grafer, ingen NAV-tall, ingen tall mot referansen. Kjøringer, åpne/lukkede, univers, hull, regler."""
     book = d["book"]
     own = set(d["dates"])
@@ -145,7 +146,8 @@ def book_card(d: dict, all_dates: list[str], today: str | None = None, logs: Pat
     return (f'<div class="tb-card" id="tb-{E(book)}"><div class="tb-h"><b>{E(BOOK_TITLES.get(book, book))}</b>'
             f'<a href="#{"regler" if book == "rules_v1" else "regler-" + E(book)}">Regler</a></div>{sub_h}'
             f'{cash_line(book, logs) if logs and book == "rules_v1" else ""}{k}'
-            + "".join(f'<p class="tb-u">{E(x)}</p>' for x in u) + "</div>")
+            + "".join(f'<p class="tb-u">{E(x)}</p>' for x in u)
+            + (f'<a class="tb-open" href="{E(href)}">Se porteføljen ›</a>' if href else "") + "</div>")
 
 
 def gs_card(path: Path = G.OUT) -> str:
@@ -252,7 +254,7 @@ def rules_html(logs: Path = LOGS, gs_path: Path = G.OUT) -> str:
 def section_html(logs: Path = LOGS, gs_path: Path = G.OUT, snap: dict | None = None) -> str:
     data = [book_data(b, logs, snap) for b in ("rules_v1", "signal_stoploss_v1", "hoy_risiko_v1", "kontroll_tilfeldig_v1", "hypotese1_v1")]
     all_dates = sorted({x for d in data for x in d["dates"]})
-    cards = [book_card(d, all_dates, logs=logs) for d in data if d["dates"] or d["book"] in ("signal_stoploss_v1", "hypotese1_v1")] + [gs_card(gs_path)]
+    cards = [book_card(d, all_dates, logs=logs, href=((snap or {}).get("_pf_links") or {}).get(d["book"])) for d in data if d["dates"] or d["book"] in ("signal_stoploss_v1", "hypotese1_v1")] + [gs_card(gs_path)]
     return (f'<style>{CSS}</style><section class="tb-sec" id="testportefoljer"><h2>Testporteføljer (under måling)</h2>'
             '<p class="tb-lead">Papirporteføljer med fiktive 1 000 000 kr. Ingen resultater vises før 30 lukkede handler per portefølje. '
             'Ikke investeringsråd.</p>'

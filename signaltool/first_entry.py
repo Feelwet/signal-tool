@@ -321,38 +321,29 @@ def is_day1(entry_px_date, last_px_date) -> bool:
     return bool(a) and a == b
 
 
-def kpi_tile_html(fe: dict | None, cur: str = "", show_status: bool = True) -> str:
-    """KPI-flis 'Siden 1. opptak' for grafheaderen på Ticker-detalj (rett ved siden av 'Siden siste inn')."""
+def since_item_html(label: str, val: str, cls: str, parts: list[str]) -> str:
+    """Ett felt i den smale stripa: «Siden 1. opptak +14,2 % · Inn 02.11.2026 (Følg) · 10,00 → 11,42 NOK · 1 runde» (UxBot 22.12)."""
+    return (f'<div class="td-si"><span class="td-si-l">{E(label)}</span><strong class="td-si-v{" " + cls if cls else ""}">{E(val)}</strong>'
+            f'<span class="td-si-d">{" · ".join(f"<span>{E(p)}</span>" for p in parts if p)}</span></div>')
+
+
+def px_arrow(a: float | None, b: float | None, cur: str = "") -> str:
+    return f"{_px_str(a)} → {_px_str(b, cur)}"
+
+
+def kpi_tile_html(fe: dict | None, cur: str = "") -> str:
+    """«Siden 1. opptak» i stripa over grafen på tickersiden."""
     if not fe:
-        return (
-            '<div class="td-kpi td-kpi-fe">'
-            '<div class="td-kpi-lbl">Siden 1. opptak</div>'
-            '<div class="td-kpi-val">–</div>'
-            '<div class="td-kpi-sub">Ikke logget i kandidatlista</div>'
-            '</div>'
-        )
+        return since_item_html("Siden 1. opptak", "–", "", ["Ikke logget i kandidatlista"])
     txt, cls = fmt_pct(fe.get("ret"))
-    if fe.get("entry_price") is not None and is_day1(fe.get("first_price_date"), fe.get("last_price_date")):
+    ep, lp = fe.get("entry_price"), fe.get("last_price")
+    if ep is not None and is_day1(fe.get("first_price_date"), fe.get("last_price_date")):
         txt, cls = DAY1_TXT, ""
-    dmy = _dmy(fe.get("first_date"))
-    cat = fe.get("first_category") or "–"
-    ep = _px_str(fe.get("entry_price"), cur)
-    lp = _px_str(fe.get("last_price"), cur)
-    px_line = f"{ep} → {lp}" if fe.get("entry_price") is not None and fe.get("last_price") is not None else (fe.get("reason") or "kurs mangler")
     r = int(fe.get("rounds") or 1)
-    d = int(fe.get("days_on_list") or 1)
-    rnd_lbl = "1 runde" if r == 1 else f"{r} runder"
-    st_cls = "td-st-on" if fe.get("on_list") else "td-st-off"
-    st_txt = fe.get("status") or ("På lista nå" if fe.get("on_list") else "Ute nå")
-    return (
-        '<div class="td-kpi td-kpi-fe">'
-        f'<div class="td-kpi-top"><span class="td-kpi-lbl">Siden 1. opptak</span>'
-        + (f'<span class="td-st {st_cls}">{E(st_txt)}</span>' if show_status else "") + '</div>'
-        f'<div class="td-kpi-val {cls}">{E(txt)}</div>'
-        f'<div class="td-kpi-sub">1. opptak {E(dmy)} ({E(cat)})</div>'
-        f'<div class="td-kpi-sub">{E(px_line)} · {E(rnd_lbl)} · {d} d</div>'
-        '</div>'
-    )
+    return since_item_html("Siden 1. opptak", txt, cls, [
+        f'Inn {_dmy(fe.get("first_date"))} ({fe.get("first_category") or "–"})',
+        px_arrow(ep, lp, cur) if ep is not None and lp is not None else (fe.get("reason") or "kurs mangler"),
+        "1 runde" if r == 1 else f"{r} runder"])
 
 
 CSS = """

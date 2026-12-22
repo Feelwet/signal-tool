@@ -629,7 +629,8 @@ def pf_legend(pd_: dict | None = None) -> str:
             f'<ul class="pf6-leg pf6-leg-i" aria-label="Forklaring indekser">{"".join(idx_li)}</ul></div>')
 
 
-def portfolio_html(pd_: dict, kjort: str) -> str:
+def portfolio_html(pd_: dict, kjort: str, links: dict | None = None) -> str:
+    """links = {bok: detaljside} (portfolio_detail.write); bare sider som finnes lenkes."""
     def pc(v, col=True):
         t, c = pct_signed(v)
         return f'<span class="{c}">{t}</span>' if col else t
@@ -650,7 +651,8 @@ def portfolio_html(pd_: dict, kjort: str) -> str:
             h = handler if handler is not None else "–"
         v = "–" if verdi is None else _kr(verdi)
         vt = f' title="{_kr(verdi)}"' if verdi is not None else ""
-        return (f'<tr class="{extra_cls}" title="{title}"><td title="{E(tech)}">{_navn_html(key) if key == "indeks" else E(lab)}</td><td{vt}>{v}</td>'
+        navn = f'<a class="pf6-dl" href="{E(links[key])}">{E(lab)} ›</a>' if (links or {}).get(key) else _navn_html(key) if key == "indeks" else E(lab)
+        return (f'<tr class="{extra_cls}" title="{title}"><td title="{E(tech)}">{navn}</td><td{vt}>{v}</td>'
                 f'<td>{pc(siden)}</td>{fall_td(fall, mangler)}<td class="pf6-ap">{ap}</td><td>{h}</td></tr>')
 
     rows = []
@@ -781,7 +783,7 @@ polyline.pf6-l,.pf6-grid,.pf6-sw line{{stroke-linecap:butt;stroke-linejoin:miter
 .pf6-legw{{display:flex;flex-wrap:wrap;gap:0 16px}}
 .pf6-dot{{display:inline-block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-right:6px}}.pf6-leg li::before{{content:'';flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--c)}}
 .pf6-lp{{font-size:13px;line-height:18px;font-weight:700}}
-.pf6-t td[title^="Mangler"]{{color:#94a3b8}}.pf6-up{{color:#4ade80}}.pf6-dn{{color:#f87171}}.pf6-z{{color:#94a3b8}}
+.pf6-dl{{display:inline-flex;align-items:center}}@media(max-width:768px){{.pf6-dl{{min-height:44px;min-width:44px}}.pf6-t tr:has(.pf6-dl) td{{vertical-align:middle}}}}.pf6-t td[title^="Mangler"]{{color:#94a3b8}}.pf6-up{{color:#4ade80}}.pf6-dn{{color:#f87171}}.pf6-z{{color:#94a3b8}}
 .pf6-vl{{position:absolute;top:0;bottom:0;width:0;border-left:1px solid {GREY};pointer-events:none}}
 .pf6-box{{position:absolute;top:4px;z-index:2;flex-direction:column;gap:2px;padding:6px 8px;border:1px solid #3b4757;border-radius:6px;background:#1c2430;font-size:12px;line-height:16px;color:#e6edf3;white-space:nowrap}}
 .pf6-box:not([hidden]){{display:flex}}

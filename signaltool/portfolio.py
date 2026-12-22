@@ -171,6 +171,7 @@ def last_complete(navs: list[dict]) -> dict | None:
 
 def state(trades: list[dict], corr: dict | None = None) -> dict:
     """Kontanter, åpne posisjoner, ventende ordre og lukkede handler fra loggen. `corr` = korreksjoner (load_corrections)."""
+    from .portfolio_books import exit_reason
     cash, opn, pend, closed = RULES["start_nok"], {}, {}, []
     for r in trades:
         k = corr.get((r.get("rules_version"), r.get("order_id"), r.get("event"))) if corr else None
@@ -192,7 +193,8 @@ def state(trades: list[dict], corr: dict | None = None) -> dict:
                 cash += v - c
                 p = opn.pop(t, None)
                 closed.append({"ticker": t, "pnl_nok": _f(r["pnl_nok"]), "fx_effect_nok": _f(r["fx_effect_nok"]),
-                               "entry": p["date"] if p else None, "exit": r["price_date"], "reason": r["reason"]})
+                               "entry": p["date"] if p else None, "exit": r["price_date"], "reason": r["reason"],
+                               "exit_reason": exit_reason(r["reason"], r.get("exit_reason"))})
     return {"cash": cash, "open": opn, "pending": pend, "closed": closed}
 
 

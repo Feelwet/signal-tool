@@ -50,7 +50,7 @@ def test_header_has_price_status_and_why_in_and_single_tile_for_one_round(monkey
     assert 'class="td-hd"' in h
     assert "311,46" in h and "USD" in h and "sluttkurs 21.12" in h
     assert "På lista nå" in h and "Hvorfor inn" in h and "Hold" in h and "sterk kvartalsrapport" in h
-    assert "td-kpis-1" in h and h.count('class="td-kpi ') == 1
+    assert 'class="td-since"' in h and h.count('class="td-si"') == 1
     assert "Siden siste inn" not in h
     # statuspillen står én gang (i headeren, ikke i kortet)
     assert h.count("På lista nå") == 1
@@ -61,7 +61,7 @@ def test_two_rounds_show_both_tiles(monkeypatch):
     fe = dict(FE1, rounds=2, first_date="2026-11-02", first_price_date="2026-11-02", ret=0.1)
     per = [{"inn": "2026-11-02", "ut": "2026-11-20"}, {"inn": "2026-12-01", "ut": None}]
     h = TD.chart_header_html("AAPL", fe, _series(), per, "USD")
-    assert "td-kpis-1" not in h and "Siden 1. opptak" in h and "Siden siste inn" in h
+    assert 'class="td-since two"' in h and h.count('class="td-si"') == 2 and "Siden 1. opptak" in h and "Siden siste inn" in h
     assert "+5,0" in h and "opptaksdag" not in h
 
 
@@ -75,7 +75,7 @@ def test_out_ticker_status_pill_says_ute_av_lista(monkeypatch):
 def test_day1_text_on_both_tiles(monkeypatch):
     assert FE.DAY1_TXT == "\u2013 (opptaksdag)"
     t1 = FE.kpi_tile_html(FE1, "USD")
-    assert FE.DAY1_TXT in t1 and "0,0" not in t1.split("td-kpi-val")[1].split("</div>")[0]
+    assert FE.DAY1_TXT in t1 and "0,0" not in t1.split("td-si-v")[1].split("</strong>")[0]
     # siste inn: inngangens kursdato == siste kursdato (0 handelsdager målt)
     monkeypatch.setattr(POS, "compute", _fake_pos("2026-12-21", "2026-12-21"))
     t2 = TD._since_last_in_tile("AAPL", _series(), [{"inn": "2026-12-21", "ut": None}], "USD", None, None)

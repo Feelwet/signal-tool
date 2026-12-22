@@ -12,7 +12,7 @@ Logger (samme format som bok 1, egne filer – eksisterende lesere/tester av bok
   logs/portfolio_candidates.csv – én rad per bok og dato: seed, universstørrelse, antall og tickere."""
 from __future__ import annotations
 
-import csv, hashlib, logging, random
+import csv, hashlib, logging, random, re
 from pathlib import Path
 
 from .config import LOGS
@@ -42,6 +42,29 @@ BOOKS = {"signal_stoploss_v1": SIGNAL_STOPLOSS, "hypotese1_v1": HYPOTESE1,
 WHY_COLS = ["score", "signal_types", "risk_level", "risk_date", "sector", "category", "ret_20d", "bench", "bench_signal", "bench_entry"]
 B_COLS = P.T_COLS + WHY_COLS
 HYP1_COLS = B_COLS + ["marked", "strukket", "adv20"]
+# Standardisert utgangsårsak (AnalBot 22.12). Utledes av loggens reason, som er uendret; de gamle loggradene skrives aldri om.
+EXIT_LABELS = {"time_exit": "Tidsutgang", "stop_loss": "Stop-loss", "red_flag": "Rødt flagg", "score_drop": "Score-fall",
+               "data_missing": "Datamangel", "manual_other": "Manuell/Annet"}
+_EXIT_RULES = (("stop_loss", r"stop[ _-]?loss"), ("red_flag", r"rødt flagg|red[ _]flag"), ("time_exit", r"\d+ handelsdager|hold_days"),
+               ("score_drop", r"under hold"), ("data_missing", r"uten kurs"), ("manual_other", r"manuell|manual"))
+_exit_warned: set = set()
+
+
+def exit_reason(reason, logged=None) -> str:
+    """reason fra en salgsrad -> én av EXIT_LABELS, aldri tom. Et gyldig logget exit_reason-felt vinner. Ukjent eller tom reason: manual_other
+    med advarsel i loggen (én gang per tekst)."""
+    if logged in EXIT_LABELS:
+        return logged
+    r = str(reason or "").split(";")[0].strip().lower()
+    for code, pat in _EXIT_RULES:
+        if re.search(pat, r):
+            return code
+    if r not in _exit_warned:
+        _exit_warned.add(r)
+        log.warning("ukjent utgangsårsak %r: føres som manual_other", reason)
+    return "manual_other"
+
+
 CANDS = LOGS / "portfolio_candidates.csv"
 C_COLS = ["date", "book_id", "seed", "universe_n", "n", "tickers"]
 

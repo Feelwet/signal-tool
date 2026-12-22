@@ -109,7 +109,7 @@ def _same_day_round(per: dict, pos_data: dict | None) -> bool:
 
 
 def _since_last_in_tile(ticker: str, px_series, periods, cur: str, since_dict: dict | None, ret_dict: dict | None) -> str:
-    """KPI-flis 'Siden siste inn' rett ved siden av 'Siden 1. opptak' (samme prisgrunnlag som grafen)."""
+    """«Siden siste inn» rett ved siden av «Siden 1. opptak» i stripa (samme prisgrunnlag som grafen)."""
     cur_per = periods[-1] if periods else None
     is_open = bool(cur_per and cur_per.get("ut") is None)
     # Hent fra posisjon.py når mulig for eksakt samsvar med grafen
@@ -143,7 +143,7 @@ def _since_last_in_tile(ticker: str, px_series, periods, cur: str, since_dict: d
             ep = ((pos_data or {}).get("inn") or {}).get("price") or (since_dict or {}).get("price")
             lp = ((pos_data or {}).get("end") or {}).get("price")
             if ep is not None and lp is not None:
-                sub2 = f"{FE._px_str(ep, cur)} → {FE._px_str(lp, cur)}"
+                sub2 = FE.px_arrow(ep, lp, cur)
             elif (ret_dict or {}).get("new"):
                 sub2 = "Inntatt i dag · venter på sluttkurs"
             else:
@@ -152,14 +152,7 @@ def _since_last_in_tile(ticker: str, px_series, periods, cur: str, since_dict: d
             sub1 = f"Siste runde {FE._dm(inn_d)}–{FE._dm(ut_d)}"
             sub2 = "Ute av kandidatlista nå"
 
-    return (
-        '<div class="td-kpi td-kpi-last">'
-        '<div class="td-kpi-top"><span class="td-kpi-lbl">Siden siste inn</span></div>'
-        f'<div class="td-kpi-val {val_cls}">{E(val_txt)}</div>'
-        f'<div class="td-kpi-sub">{E(sub1)}</div>'
-        + (f'<div class="td-kpi-sub">{E(sub2)}</div>' if sub2 else "")
-        + '</div>'
-    )
+    return FE.since_item_html("Siden siste inn", val_txt, val_cls, [sub1, sub2])
 
 
 def above_fold_strip(e: dict, cur: str, idx_closes: dict | None = None) -> str:
@@ -223,14 +216,13 @@ def price_head_html(ticker: str, fe: dict | None, px_series, periods, cur: str) 
 
 def chart_header_html(ticker: str, fe: dict | None, px_series, periods, cur: str, since_dict: dict | None = None, ret_dict: dict | None = None) -> str:
     """Grafheader over bretten: kurs + status + «Hvorfor inn» øverst, så «Siden 1. opptak» og (ved 2+ runder) «Siden siste inn».
-    UxBot 22.12: ved 1 runde (1. opptak == siste inn) vises ett kompakt nøkkelkort."""
+    UxBot 22.12: én smal horisontal stripe; ved 1 runde (1. opptak == siste inn) bare «Siden 1. opptak»."""
     head = price_head_html(ticker, fe, px_series, periods, cur)
-    t1 = FE.kpi_tile_html(fe, cur, show_status=False)
+    items = FE.kpi_tile_html(fe, cur)
     n_rounds = max(len(periods or []), int((fe or {}).get("rounds") or 0))
     if n_rounds >= 2:
-        t2 = _since_last_in_tile(ticker, px_series, periods, cur, since_dict, ret_dict)
-        return f'{head}<div class="td-kpis" aria-label="Kursutvikling på kandidatlista">{t1}{t2}</div>'
-    return f'{head}<div class="td-kpis td-kpis-1" aria-label="Kursutvikling på kandidatlista">{t1}</div>'
+        items += _since_last_in_tile(ticker, px_series, periods, cur, since_dict, ret_dict)
+    return f'{head}<div class="td-since{" two" if n_rounds >= 2 else ""}" aria-label="Kursutvikling på kandidatlista">{items}</div>'
 
 
 def tabs_wrap(oversikt_html: str, nokkeltall_html: str, meldinger_html: str, *, n_meld: int = 0) -> str:
@@ -364,13 +356,13 @@ CSS = """
 .td-tab:hover{color:#e6edf3}
 .td-tab.is-on{color:#6cb6ff;border-bottom-color:#6cb6ff}
 .td-tcnt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;font-size:12px;background:rgba(148,163,184,0.16);color:#cbd5e1}
-.td-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
-.td-kpi{background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:8px 10px;min-width:0}
-.td-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.td-kpi-lbl{font-size:12px;line-height:16px;color:#94a3b8;font-weight:600}
-.td-kpi-val{font-size:18px;line-height:24px;font-weight:700;color:#e6edf3;font-variant-numeric:tabular-nums;margin:2px 0}
-.td-kpi-val.up{color:#4ade80}.td-kpi-val.down{color:#f87171}
-.td-kpi-sub{font-size:12px;line-height:16px;color:#94a3b8;overflow-wrap:anywhere}
+.td-since{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:8px 12px;min-height:36px;box-sizing:border-box;margin:0 0 10px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);border-radius:8px}
+.td-si{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;min-width:0}
+.td-si-l{font-size:12px;line-height:18px;color:#94a3b8}
+.td-si-v{font-size:15px;line-height:18px;font-weight:700;color:#e6edf3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.td-si-v.up{color:#4ade80}.td-si-v.down{color:#f87171}
+.td-si-d{font-size:12px;line-height:18px;color:#cbd5e1;font-variant-numeric:tabular-nums}.td-si-d>span{white-space:nowrap}
+.td-since.two{padding:3px 12px;align-items:center;min-height:44px}.td-since.two .td-si{flex:1 1 280px;gap:0 8px}.td-since.two .td-si-d{flex-basis:100%}
 .td-st{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .td-st-on{background:rgba(74,222,128,0.16);color:#4ade80;border:1px solid rgba(74,222,128,0.35)}
 .td-st-off{background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.28)}
@@ -380,10 +372,9 @@ CSS = """
 .td-hd-why{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:12px;line-height:16px;color:#94a3b8}
 .td-hd-wl{font-weight:600}
 .td-hd .pos-chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:12px;line-height:16px;background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.28);white-space:nowrap}
-.td-kpis.td-kpis-1{grid-template-columns:minmax(0,1fr)}
 .td-nodata-msg{margin:8px 0;font-size:14px;line-height:20px;color:#cbd5e1}
 @media(max-width:640px){
   .td-strip{grid-template-columns:1fr}
-  .td-kpis{grid-template-columns:1fr}
+  .td-since.two{padding:8px 12px}
 }
 """

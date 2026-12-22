@@ -218,7 +218,7 @@ def _tile(monkeypatch, per, val, inn_pd="2026-12-11", ut_pd="2026-12-14"):
 def test_same_day_round_shows_dash(monkeypatch):
     assert TD.SAME_DAY_TXT == "\u2013 (samme dag)"
     h = _tile(monkeypatch, {"inn": "2026-12-14", "ut": "2026-12-14"}, 0.0)
-    assert '<div class="td-kpi-val ">\u2013 (samme dag)</div>' in h and "0,0" not in h
+    assert '<strong class="td-si-v">\u2013 (samme dag)</strong>' in h and "0,0" not in h
     assert TD.SAME_DAY_TXT in _tile(monkeypatch, {"inn": "2026-12-12", "ut": "2026-12-14"}, 0.0, "2026-12-11", "2026-12-11")
     # ekte 0,0 % over flere dager og vanlige runder er uendret
     assert "samme dag" not in _tile(monkeypatch, {"inn": "2026-12-10", "ut": "2026-12-14"}, 0.0)

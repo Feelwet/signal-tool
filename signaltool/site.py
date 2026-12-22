@@ -586,7 +586,9 @@ def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = 
     if cur is None:
         # Theme/ticker detail pages: no top-level match; highlight parent section.
         low = title.lower()
-        if low.startswith("sektor"):
+        if low.startswith("portefølje:"):
+            cur = "portefolje.html"
+        elif low.startswith("sektor"):
             cur = "sektorer.html"
         elif "tema" in low:
             cur = "temaer.html"
@@ -1320,7 +1322,13 @@ def build(snap: dict) -> Path:
         from . import portfolio_pos as PP
         _pfd = G6.portfolio_data()
         _pages = {f.stem for f in (SITE / "ticker").glob("*.html")}   # lenk bare til tickersider som finnes i dette bygget
-        _pf6 = (G6.portfolio_html(_pfd, gen_short(snap.get("generated")) if snap.get("generated") else "")      # UxBot/AnalBot 06.12 (C)
+        try:
+            from . import portfolio_detail as PFD   # UxBot 22.12: én detaljside per portefølje; feiler den, bygges portefolje.html uten lenker
+            snap["_pf_links"] = PFD.write(SITE, page, snap, _pfd, _pages)
+        except Exception as ex:
+            snap["_pf_links"] = {}
+            print(f"porteføljesider: {ex}")
+        _pf6 = (G6.portfolio_html(_pfd, gen_short(snap.get("generated")) if snap.get("generated") else "", snap["_pf_links"])      # UxBot/AnalBot 06.12 (C)
                 + PP.section(PP.build_data(_pfd), _pages) + G6.PF_JS)   # 14.12: «Posisjoner og handler»; PosInvariantError feiler bygget
         (SITE / "portefolje.html").write_text(page("Signal-boka", _pf6 + sec("Signal-boka", portfolio_page.html, snap), 0, snap))
     except PP_InvariantError:
