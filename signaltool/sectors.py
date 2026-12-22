@@ -336,7 +336,7 @@ CSS = """<style>
   .sec-pills button,.sec-tf button,.sec-tabs button,.flt button,.sec-back{min-height:44px;min-width:44px}
   .sec-desk-tbl{display:none}
   .sec-mob-cards{display:flex}
-  .tvcell a{display:inline-flex;align-items:center;min-height:44px}
+  .tvcell a,.scard-head a.scard-l,.sec-mcard a.tv{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 }
 </style>"""
 from .sector_index import CSS as _SIDX_CSS

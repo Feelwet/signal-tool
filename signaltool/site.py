@@ -1615,7 +1615,8 @@ def makro_page(snap):
 .mk-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
 .mk-kpi{background:rgba(15,21,36,.72);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .mk-kpi-l{font-size:12px;color:var(--mut)}.mk-kpi-v{font-size:19px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}.mk-kpi-s{font-size:12px;color:var(--mut);line-height:1.35}
-@media(max-width:768px){.mk-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-tab{min-height:44px;min-width:44px}}
+#inflasjon .chip button{font-size:12px!important}
+@media(max-width:768px){.mk-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-tab,#inflasjon .chip button{min-height:44px!important;min-width:44px!important}}
 </style>"""
     mk_js = """<script>(()=>{
 function setMk(k){

@@ -48,7 +48,7 @@ body.pg-nyheter .ny{min-width:0;max-width:100%;overflow-x:hidden}
 .ny-chip{flex:none;display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:4px;border:1px solid var(--line,#2d333b);background:var(--pill,#262d38);font:500 12px/16px system-ui,-apple-system,sans-serif;color:var(--ink,#e6edf3)}
 .ny-src{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ny-empty{height:48px;min-height:48px;display:flex;align-items:center;margin:0 12px;font:400 14px/20px system-ui,-apple-system,sans-serif;color:#94a3b8}
-.ny-ft{margin:10px 12px 16px;font:400 11px/16px system-ui,-apple-system,sans-serif;color:#94a3b8}
+.ny-ft{margin:10px 12px 16px;font:400 12px/16px system-ui,-apple-system,sans-serif;color:#94a3b8}
 .ny-kilder{display:none}
 .ny-sheet-bg{display:block;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5)}
 .ny-sheet-bg[hidden]{display:none}
