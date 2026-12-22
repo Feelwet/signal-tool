@@ -4,7 +4,7 @@ kandidatlista, triangelmarkører (▲/▼) rett på kurslinjen for papirhandler 
 sammenligning mot hjemmebørsens hovedindeks (rebasert til 0,0 % i valgt periode)."""
 from __future__ import annotations
 import json, math
-from datetime import date
+from datetime import date, timedelta
 from html import escape as E
 
 PERIODS = [("1M", 22), ("6M", 126), ("1Å", 252), ("5Å", 1260)]
@@ -77,6 +77,227 @@ def _path(xs, ys, fx, fy):
         d.append(f'{"L" if pen else "M"}{fx(x):.1f},{fy(y):.1f}')
         pen = True
     return "".join(d)
+
+
+
+_HOL_CACHE: dict[tuple[str, int], dict[date, str]] = {}
+
+
+def _easter(y: int) -> date:
+    """Påskedag (anonym gregoriansk algoritme)."""
+    a, b, c = y % 19, y // 100, y % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = ((h + l - 7 * m + 114) % 31) + 1
+    return date(y, month, day)
+
+
+def _nth_weekday(y: int, m: int, wd: int, n: int) -> date:
+    """n-te ukedag wd (0=man..6=søn) i måned m (n > 0 fra start, n == -1 siste i måneden)."""
+    if n > 0:
+        d = date(y, m, 1)
+        off = (wd - d.weekday()) % 7
+        return d + timedelta(days=off + 7 * (n - 1))
+    nxt = date(y + (1 if m == 12 else 0), 1 if m == 12 else m + 1, 1) - timedelta(days=1)
+    off = (nxt.weekday() - wd) % 7
+    return nxt - timedelta(days=off)
+
+
+def _observed_us(d: date) -> date:
+    if d.weekday() == 5:
+        return d - timedelta(days=1)
+    if d.weekday() == 6:
+        return d + timedelta(days=1)
+    return d
+
+
+def _exchange_holidays(ex: str, y: int) -> dict[date, str]:
+    key = (ex, y)
+    if key in _HOL_CACHE:
+        return _HOL_CACHE[key]
+    ea = _easter(y)
+    out: dict[date, str] = {}
+    if ex == "OSLO":
+        out = {
+            date(y, 1, 1): "1. nyttårsdag",
+            ea - timedelta(days=3): "Skjærtorsdag",
+            ea - timedelta(days=2): "Langfredag",
+            ea + timedelta(days=1): "2. påskedag",
+            date(y, 5, 1): "1. mai",
+            date(y, 5, 17): "17. mai",
+            ea + timedelta(days=39): "Kristi himmelfartsdag",
+            ea + timedelta(days=50): "2. pinsedag",
+            date(y, 12, 24): "Julaften",
+            date(y, 12, 25): "1. juledag",
+            date(y, 12, 26): "2. juledag",
+            date(y, 12, 31): "Nyttårsaften",
+        }
+    elif ex == "US":
+        ny = date(y, 1, 1)
+        if ny.weekday() == 6:
+            ny = date(y, 1, 2)
+        if ny.weekday() < 5:
+            out[ny] = "Nyttårsdag"
+        out[_nth_weekday(y, 1, 0, 3)] = "Martin Luther King Jr.-dagen"
+        out[_nth_weekday(y, 2, 0, 3)] = "Presidents' Day"
+        out[ea - timedelta(days=2)] = "Langfredag"
+        out[_nth_weekday(y, 5, 0, -1)] = "Memorial Day"
+        if y >= 2022:
+            out[_observed_us(date(y, 6, 19))] = "Juneteenth"
+        out[_observed_us(date(y, 7, 4))] = "Independence Day"
+        out[_nth_weekday(y, 9, 0, 1)] = "Labor Day"
+        out[_nth_weekday(y, 11, 3, 4)] = "Thanksgiving"
+        out[_observed_us(date(y, 12, 25))] = "Jul"
+        if y == 2025:
+            out[date(2025, 1, 9)] = "Nasjonal sørgedag"
+    _HOL_CACHE[key] = out
+    return out
+
+
+def _chart_exchange(ticker: str) -> str | None:
+    s = str(ticker or "").strip()
+    if not s or "=" in s:
+        return None
+    if s.endswith(".OL"):
+        return "OSLO"
+    if "." not in s and not s.startswith("^"):
+        return "US"
+    return None
+
+
+def _fmt_gap_period(days: list[date]) -> str:
+    a, b = days[0], days[-1]
+    if a == b:
+        return f"{a.day:02d}.{a.month:02d}.{a.year}"
+    if a.year == b.year:
+        return f"{a.day:02d}.{a.month:02d}–{b.day:02d}.{b.month:02d}.{b.year}"
+    return f"{a.day:02d}.{a.month:02d}.{a.year}–{b.day:02d}.{b.month:02d}.{b.year}"
+
+
+def closed_gap_info(ticker: str, missing_wdays: list[date]) -> tuple[str, str]:
+    """Returner (årsak, periode) for stengte hverdager. AnalBots bindende fallback ved ukjent opphold eller børs uten kalender:
+    «Ingen handel / kursdata mangler» (aldri gjettet helligdag)."""
+    period = _fmt_gap_period(missing_wdays)
+    ex = _chart_exchange(ticker)
+    if ex not in ("OSLO", "US"):
+        return "Ingen handel / kursdata mangler", period
+    names: list[str] = []
+    for d in missing_wdays:
+        nm = _exchange_holidays(ex, d.year).get(d)
+        if not nm:
+            return "Ingen handel / kursdata mangler", period
+        if nm not in names:
+            names.append(nm)
+    prefix = "Oslo Børs stengt" if ex == "OSLO" else "NYSE/Nasdaq stengt"
+    if len(names) > 1 and set(names) <= {"Skjærtorsdag", "Langfredag", "2. påskedag"}:
+        return f"{prefix} — Påske", period
+    if len(names) > 1 and set(names) <= {"Julaften", "1. juledag", "2. juledag"}:
+        return f"{prefix} — Jul", period
+    return f"{prefix} — {', '.join(names)}", period
+
+
+def _price_paths(dates: list[str], vals: list[float | None], fx, fy, ticker: str) -> tuple[str, str, list[dict]]:
+    """Del kurslinjen i heltrukken blå path (normale handelsdager + vanlige helger fre→man) og
+    blå stiplet path (minst én hverdag man–fre uten handel), samt liste over stengte strekk for (i)-ikoner."""
+    solid: list[str] = []
+    dashed: list[str] = []
+    gaps: list[dict] = []
+    prev: tuple[int, date, float] | None = None
+    pen_solid = False
+    for i, (ds, v) in enumerate(zip(dates, vals)):
+        if v is None:
+            continue
+        try:
+            d = date.fromisoformat(str(ds)[:10])
+        except ValueError:
+            continue
+        x, y = float(fx(i)), float(fy(v))
+        if prev is None:
+            solid.append(f"M{x:.1f},{y:.1f}")
+            pen_solid = True
+            prev = (i, d, float(v))
+            continue
+        pi, pd_, pv = prev
+        # Finn hverdager (man–fre) strengt mellom pd_ og d
+        missing: list[date] = []
+        if (d - pd_).days > 1:
+            cur = pd_ + timedelta(days=1)
+            while cur < d:
+                if cur.weekday() < 5:
+                    missing.append(cur)
+                cur += timedelta(days=1)
+        if not missing:
+            if not pen_solid:
+                px, py = float(fx(pi)), float(fy(pv))
+                solid.append(f"M{px:.1f},{py:.1f}")
+            solid.append(f"L{x:.1f},{y:.1f}")
+            pen_solid = True
+        else:
+            px, py = float(fx(pi)), float(fy(pv))
+            dashed.append(f"M{px:.1f},{py:.1f}L{x:.1f},{y:.1f}")
+            pen_solid = False
+            reason, period = closed_gap_info(ticker, missing)
+            gaps.append({
+                "x": (px + x) / 2.0,
+                "y": (py + y) / 2.0,
+                "reason": reason,
+                "period": period,
+                "days": [m.isoformat() for m in missing],
+            })
+        prev = (i, d, float(v))
+    return "".join(solid), "".join(dashed), gaps
+
+
+def _gap_markers_html(gaps: list[dict], W: int, H: int, *, lab: str = "", pb_clusters: list[dict] | None = None) -> str:
+    """Render (i)-sirkel midt på blått stiplet strekk. Klynger tette strekk så (i)-ikoner aldri overlapper hverandre eller ▲/▼."""
+    if not gaps:
+        return ""
+    min_dx = 56.0 if lab == "5Å" else 28.0
+    grouped: list[dict] = []
+    for g in sorted(gaps, key=lambda z: z["x"]):
+        if grouped and abs(g["x"] - grouped[-1]["anchor_x"]) < min_dx:
+            c = grouped[-1]
+            c["items"].append(g)
+            mid = c["items"][len(c["items"]) // 2]
+            c["x"], c["y"] = mid["x"], mid["y"]
+        else:
+            grouped.append({"anchor_x": g["x"], "x": g["x"], "y": g["y"], "items": [g]})
+
+    pb_pts: list[tuple[float, float]] = []
+    for c in pb_clusters or ():
+        is_buy = c["kind"] == "Kjøp"
+        py = min(H - 6.0, c["y"] + 10.0) if is_buy else max(6.0, c["y"] - 10.0)
+        pb_pts.append((c["x"], py))
+
+    out: list[str] = []
+    for c in grouped:
+        gx, gy = c["x"], c["y"]
+        # Unngå overlapp med ▲/▼ papirhandel-markører
+        for px, py in pb_pts:
+            if abs(gx - px) < 18.0 and abs(gy - py) < 20.0:
+                gy = gy - 18.0 if gy > H * 0.45 else gy + 18.0
+                gy = max(16.0, min(H - 16.0, gy))
+        x_pct = gx / W * 100.0
+        y_pct = gy / H * 100.0
+        below = " pcgap-low" if y_pct > 62.0 else ""
+        rows = "".join(
+            f'<span class="pcgap-row"><strong>{E(it["reason"])}</strong><span class="pcgap-per">{E(it["period"])}</span></span>'
+            for it in c["items"]
+        )
+        aria = " · ".join(f'{it["reason"]} ({it["period"]})' for it in c["items"])
+        out.append(
+            f'<button type="button" class="pcgap-i{below}" aria-label="{E(aria)}" '
+            f'style="left:{x_pct:.2f}%;top:{y_pct:.2f}%">'
+            f'<span class="pcgap-dot" aria-hidden="true">i</span>'
+            f'<span class="tip" role="tooltip">{rows}</span></button>'
+        )
+    return "".join(out)
 
 
 def _fmt_price(v: float, *, pill: bool = False) -> str:
@@ -472,6 +693,7 @@ def svg(
     paper_markers=None,
     currency: str = "",
     lab: str = "",
+    ticker: str = "",
 ):
     full = series
     sm = _sma([v for _, v in full])
@@ -487,7 +709,8 @@ def svg(
     fx = lambda i: PAD_X + i * (W - 2 * PAD_X) / max(1, L - 1)
     fy = lambda v: PAD_TOP + (hi - v) * (H - PAD_TOP - PAD_BOT) / (hi - lo)
     xs = range(L)
-    p1 = _path(xs, [v for _, v in s], fx, fy)
+    dates = [str(d)[:10] for d, _ in s]
+    p1, p1_gap, gaps = _price_paths(dates, [v for _, v in s], fx, fy, ticker)
     p2 = _path(xs, m, fx, fy)
 
     ov = ""
@@ -498,11 +721,16 @@ def svg(
     bd, gp, ov_b = _bands(s, bands, fx, W, H)
     clusters = cluster_paper_markers(paper_markers, s, fx, fy, W=W, H=H)
     ov_pb = _paper_markers_html(clusters, W, H)
+    ov_gap = _gap_markers_html(gaps, W, H, lab=lab, pb_clusters=clusters)
 
-    dates = [str(d)[:10] for d, _ in s]
     last_val = next((v for _, v in reversed(s) if v is not None), None)
     grid_svg, y_axis, x_axis = _grid_and_axes(
         lo, hi, fy, fx, dates, W, H, last_val=last_val, currency=currency, is_pct=False, lab=lab
+    )
+    gap_path = (
+        f'<path class="pcpx-gap" d="{p1_gap}" fill="none" stroke="{COL}" stroke-width="1.8" '
+        f'stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>'
+        if p1_gap else ""
     )
 
     return (
@@ -510,8 +738,8 @@ def svg(
         f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="Sluttkurs siste {n} handelsdager">'
         f'{bd}{grid_svg}{gp}'
         f'<path class="pcsma" d="{p2}" fill="none" stroke="{COL}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7" vector-effect="non-scaling-stroke"/>'
-        f'<path class="pcpx" d="{p1}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>'
-        f'<div class="pcl">{ov_b}{ov}{ov_pb}</div></div>'
+        f'<path class="pcpx" d="{p1}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>{gap_path}</svg>'
+        f'<div class="pcl">{ov_b}{ov}{ov_gap}{ov_pb}</div></div>'
         f'{y_axis}{x_axis}<div class="pccorner" aria-hidden="true"></div></div>'
     )
 
@@ -546,7 +774,7 @@ def svg_compare(
     fx = lambda i: PAD_X + i * (W - 2 * PAD_X) / max(1, L - 1)
     fy = lambda v: PAD_TOP + (hi - v) * (H - PAD_TOP - PAD_BOT) / (hi - lo)
     xs = range(L)
-    p_tk = _path(xs, tk, fx, fy)
+    p_tk, p_tk_gap, gaps_c = _price_paths(dates, tk, fx, fy, ticker)
     p_bm = _path(xs, bm, fx, fy)
     y0 = fy(0.0)
     zline = (
@@ -561,6 +789,12 @@ def svg_compare(
     bd, gp, ov_b = _bands(s, bands, fx, W, H)
     clusters = cluster_paper_markers(paper_markers, s, fx, fy, W=W, H=H, values=tk)
     ov_pb = _paper_markers_html(clusters, W, H)
+    ov_gap_c = _gap_markers_html(gaps_c, W, H, lab=lab, pb_clusters=clusters)
+    gap_path_c = (
+        f'<path class="pcpx-gap" d="{p_tk_gap}" fill="none" stroke="{COL}" stroke-width="1.8" '
+        f'stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>'
+        if p_tk_gap else ""
+    )
 
     last_tk_v = next((v for v in reversed(tk) if v is not None), cmp["last_tk"])
     grid_svg, y_axis, x_axis = _grid_and_axes(
@@ -585,8 +819,8 @@ def svg_compare(
         f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="Utvikling i prosent mot {E(bench_name)} siste {n} handelsdager">'
         f'{bd}{grid_svg}{gp}{zline}'
         f'<path class="pcbm" d="{p_bm}" fill="none" stroke="{BENCH_COL}" stroke-width="1.5" stroke-dasharray="5 3" opacity=".9" vector-effect="non-scaling-stroke"/>'
-        f'<path class="pctk" d="{p_tk}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>'
-        f'<div class="pcl"><span class="pcxh" aria-hidden="true" hidden></span>{ov_b}{ov}{ov_pb}</div></div>'
+        f'<path class="pctk" d="{p_tk}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>{gap_path_c}</svg>'
+        f'<div class="pcl"><span class="pcxh" aria-hidden="true" hidden></span>{ov_b}{ov}{ov_gap_c}{ov_pb}</div></div>'
         f'{y_axis}{x_axis}<div class="pccorner" aria-hidden="true"></div></div>'
     )
 
@@ -628,7 +862,7 @@ def html(
     for lab, n in PERIODS:
         g = svg(
             series, n, mark_date, bands=periods, first_entry_date=first_entry_date,
-            paper_markers=pms, currency=currency, lab=lab,
+            paper_markers=pms, currency=currency, lab=lab, ticker=ticker,
         )
         if not g:
             continue
@@ -722,7 +956,7 @@ def html(
         f'{_periods_html(periods)}{note_html}'
         f'<p class="mut pcs">Yahoo{u} <span class="ri" tabindex="0" aria-expanded="false" aria-label="{full}">ⓘ<span class="tip">{full}</span></span></p>'
         '<script>(()=>{const c=document.getElementById("kursgraf");if(!c)return;'
-        'const clsPop=()=>c.querySelectorAll(".pcpb.is-open").forEach(x=>x.classList.remove("is-open"));'
+        'const clsPop=()=>c.querySelectorAll(".pcpb.is-open,.pcgap-i.is-open").forEach(x=>x.classList.remove("is-open"));'
         'c.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>{'
         'c.querySelectorAll(".pcb").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));'
         'c.querySelectorAll(".pcp").forEach(p=>p.hidden=p.dataset.p!==b.dataset.p);clsPop()}));'
@@ -734,7 +968,7 @@ def html(
         'pb.setAttribute("aria-pressed",on?"true":"false");c.classList.toggle("pb-off",!on);clsPop()});'
         + TIP_JS + cmp_js +
         'c.querySelectorAll(".pcbd").forEach(x=>{x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip)});'
-        'c.querySelectorAll(".pcpb").forEach(x=>{'
+        'c.querySelectorAll(".pcpb,.pcgap-i").forEach(x=>{'
         'x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip);'
         'x.addEventListener("click",ev=>{ev.stopPropagation();const was=x.classList.contains("is-open");clsPop();'
         'if(!was){x.classList.add("is-open");pcTip({currentTarget:x})}})});'
@@ -797,14 +1031,21 @@ CSS = """.pc{padding-top:8px;padding-bottom:8px}.pch{display:flex;align-items:ce
 .pcbd .tip,.pcpb .tip{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:8;width:max-content;max-width:240px;white-space:pre-line;overflow-wrap:anywhere;box-sizing:border-box;font-size:12px;line-height:17px;color:#e6edf3;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:6px 8px;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .pcpb .tip{max-width:260px}.pcpb.pcpb-low .tip{top:auto;bottom:calc(100% + 4px)}
 .pcpb-row{display:block}.pcpb-row+.pcpb-row{margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,.16)}
-.pcbd .tip{top:28px}.pcbd:hover .tip,.pcbd:focus .tip,.pcpb:hover .tip,.pcpb:focus .tip,.pcpb.is-open .tip{display:block}
+.pcgap-i{position:absolute;z-index:4;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#e2e8f0}
+.pcgap-dot{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#161b22;border:1px solid rgba(148,163,184,.65);font-size:12px;line-height:1;font-weight:700;color:#e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}
+.pcgap-i:hover .pcgap-dot,.pcgap-i:focus .pcgap-dot,.pcgap-i.is-open .pcgap-dot{border-color:#58a6ff;color:#58a6ff}
+.pcgap-i .tip{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:8;width:max-content;max-width:240px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;font-size:12px;line-height:17px;color:#e6edf3;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:6px 8px;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.pcgap-i.pcgap-low .tip{top:auto;bottom:calc(100% + 4px)}
+.pcgap-row{display:block}.pcgap-row strong{display:block;font-weight:600;color:#f1f5f9}.pcgap-per{display:block;color:#94a3b8;font-variant-numeric:tabular-nums}
+.pcgap-row+.pcgap-row{margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,.16)}
+.pcbd .tip{top:28px}.pcbd:hover .tip,.pcbd:focus .tip,.pcpb:hover .tip,.pcpb:focus .tip,.pcpb.is-open .tip{display:block}.pcgap-i:hover .tip,.pcgap-i:focus .tip,.pcgap-i.is-open .tip{display:block}
 @media(max-width:599px){.card.pc{padding:4px 10px;margin:0 0 12px}
 .pch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;height:auto;gap:6px;margin-bottom:4px}.pct{display:block;font-size:14px;margin:0}
 .pcbs{margin:0;gap:4px}.pcb{min-height:44px;height:44px;min-width:44px;padding:0 10px;font-size:13px}
 .pctogs{width:100%;gap:6px}.pctog,.pccmp{min-height:44px;height:44px;padding:0 12px;font-size:13px}
 .pcgrid{grid-template-columns:minmax(0,1fr) 50px;grid-template-rows:170px 22px}
 .pcy-d,.pcg-d,.pcx-d{display:none}.pcy-m,.pcg-m,.pcx-m{display:block}
-.pcpb{width:44px;height:44px;margin:-22px 0 0 -22px}
+.pcpb{width:44px;height:44px;margin:-22px 0 0 -22px}.pcgap-i{width:44px;height:44px;margin:-22px 0 0 -22px}
 .pcs{font-size:12px;margin:4px 0 0;line-height:13.2px}}"""
 
 

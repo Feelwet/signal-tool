@@ -144,3 +144,71 @@ def test_triangle_markers_clustering_and_no_vertical_portfolio_lines():
     m_sell = re.search(r'class="pcpb pcpb-sell[^"]*" data-k="Salg" data-n="1"[^>]*style="left:([\d.]+)%;top:([\d.]+)%"', p_html)
     assert m_buy and m_sell
     assert float(m_buy.group(2)) > float(m_sell.group(2))
+
+
+def test_weekend_fre_to_man_stays_solid_blue_without_gap_icon():
+    """(a) Vanlig helg fre → man skal aldri gi stiplet kurslinje eller (i)-ikon."""
+    # 10 sammenhengende hverdager over 2 vanlige helger (ingen helligdager i aug 2026)
+    ser = _series(15, 100.0, 1.0)
+    h = PC.html("DFENS.OL", ser, None, ser[-1][0], None, currency="NOK")
+    assert 'class="pcpx"' in h
+    assert 'class="pcpx-gap"' not in h
+    assert 'class="pcgap-i' not in h
+
+
+def test_weekday_holiday_oslo_and_us_dashed_blue_and_info_popover():
+    """(b) Hverdags-helligdag på .OL og US -> blå stiplet linje (stroke-dasharray="4 4") + (i)-ikon med helligdagsnavn + periode."""
+    # Oslo Børs: påske 2026 (Skjærtorsdag 02.04, Langfredag 03.04, 2. påskedag 06.04)
+    oslo_ser = [
+        ("2026-03-30", 10.0), ("2026-03-31", 10.5), ("2026-04-01", 11.0),
+        # 02.04 (tor), 03.04 (fre), 06.04 (man) mangler (påske)
+        ("2026-04-07", 11.4), ("2026-04-08", 11.8), ("2026-04-09", 12.0),
+    ]
+    h_ol = PC.html("DFENS.OL", oslo_ser, None, "2026-04-09", None, currency="NOK")
+    assert 'class="pcpx-gap"' in h_ol
+    assert 'stroke="#58a6ff" stroke-width="1.8" stroke-dasharray="4 4"' in h_ol
+    assert 'class="pcgap-i' in h_ol and '<span class="pcgap-dot" aria-hidden="true">i</span>' in h_ol
+    assert "Oslo Børs stengt — Påske" in h_ol
+    assert "02.04–06.04.2026" in h_ol
+
+    # USA (NYSE/Nasdaq): Thanksgiving torsdag 26.11.2026
+    us_ser = [
+        ("2026-11-23", 120.0), ("2026-11-24", 122.0), ("2026-11-25", 123.0),
+        # 26.11.2026 (tor) mangler (Thanksgiving)
+        ("2026-11-27", 125.0), ("2026-11-30", 126.0),
+    ]
+    h_us = PC.html("NVDA", us_ser, None, "2026-11-30", None, currency="USD")
+    assert 'class="pcpx-gap"' in h_us
+    assert 'stroke="#58a6ff" stroke-width="1.8" stroke-dasharray="4 4"' in h_us
+    assert "NYSE/Nasdaq stengt — Thanksgiving" in h_us
+    assert "26.11.2026" in h_us
+    # Mobil trykkflate >= 44 px og synlig 18 px sirkel i CSS
+    assert ".pcgap-i{width:44px;height:44px;margin:-22px 0 0 -22px}" in PC.CSS
+    assert "width:18px;height:18px;border-radius:50%" in PC.CSS
+
+
+def test_unknown_weekday_gap_and_other_exchange_uses_neutral_fallback():
+    """(c) Ukjent hverdags-gap på .OL/US eller annen børs uten kalender -> AnalBots bindende nøytrale fallback."""
+    # Vanlig onsdag 19.08.2026 mangler for .OL (ingen helligdag) -> aldri gjettet helligdag
+    ol_unknown = [
+        ("2026-08-17", 50.0), ("2026-08-18", 51.0),
+        # 19.08.2026 (ons) mangler
+        ("2026-08-20", 52.0), ("2026-08-21", 53.0),
+    ]
+    h_u = PC.html("DFENS.OL", ol_unknown, None, "2026-08-21", None, currency="NOK")
+    assert 'class="pcpx-gap"' in h_u
+    assert "Ingen handel / kursdata mangler" in h_u
+    assert "19.08.2026" in h_u
+    assert "Oslo Børs stengt" not in h_u
+
+    # Annen børs (.L / London) på Thanksgiving eller 17. mai -> ingen kalender -> nøytral fallback
+    uk_gap = [
+        ("2026-11-24", 10.0), ("2026-11-25", 10.2),
+        # 26.11 mangler
+        ("2026-11-27", 10.5),
+    ]
+    h_uk = PC.html("BA.L", uk_gap, None, "2026-11-27", None, currency="GBp")
+    assert 'class="pcpx-gap"' in h_uk
+    assert "Ingen handel / kursdata mangler" in h_uk
+    assert "26.11.2026" in h_uk
+    assert "Thanksgiving" not in h_uk
