@@ -79,12 +79,16 @@ def _next_earnings_from_info(inf: dict, today: date) -> str | None:
     return None
 
 
-def _fetch_one(ticker: str, today: date) -> tuple[str, dict]:
+_MEM: dict[str, dict[str, dict]] = {}   # prosess-cache per cache_path for deterministiske gjentatte bygg
+
+
+def _fetch_one(ticker: str, today: date) -> tuple[str, dict, bool]:
+    """Returner (ticker, record, persist_to_disk). Transiente feil (401/429) lagres bare i _MEM, ikke på disk."""
     try:
         import yfinance as yf
         inf = yf.Ticker(ticker).info or {}
         if not any(inf.get(k) is not None for k in ("sector", "marketCap", "trailingPE", "quoteType", "sharesOutstanding")):
-            return ticker, {"_miss": True, "info_date": today.isoformat()}
+            return ticker, {"_miss": True, "info_date": today.isoformat()}, True
         out = {k: inf.get(k) for k in INFO_KEYS if inf.get(k) is not None}
         if inf.get("averageVolume") is not None:
             out["avg_volume"] = inf.get("averageVolume")
@@ -94,10 +98,12 @@ def _fetch_one(ticker: str, today: date) -> tuple[str, dict]:
         if ne:
             out["next_earnings"] = ne
         out["info_date"] = today.isoformat()
-        return ticker, out
+        return ticker, out, True
     except Exception as ex:
+        msg = str(ex)
+        transient = any(k in msg for k in ("401", "429", "Crumb", "Rate limit", "Too Many Requests", "timed out"))
         log.debug("exited_data info %s: %s", ticker, ex)
-        return ticker, {"_miss": True, "info_date": today.isoformat()}
+        return ticker, {"_miss": True, "info_date": today.isoformat()}, (not transient)
 
 
 def fetch_info(
@@ -105,39 +111,59 @@ def fetch_info(
     *,
     cache_path: Path | None = None,
     max_age_days: int = DEFAULT_MAX_AGE_DAYS,
-    max_workers: int = 8,
+    max_workers: int = 4,
     today: date | None = None,
 ) -> dict[str, dict]:
-    """Hent Yahoo-nøkkeltall for utgåtte tickere med disk-cache (7d TTL). Returnerer {ticker: decision_dict}."""
+    """Hent Yahoo-nøkkeltall for utgåtte tickere med disk-cache (7d TTL) + prosess-minnecache."""
     want = sorted(set(tickers or ()))
     if not want:
         return {}
     ref_day = today or date.today()
     cpath = Path(cache_path or CACHE_FILE)
-    cache: dict[str, dict] = {}
+    mem_key = str(cpath.resolve())
+    mem = _MEM.setdefault(mem_key, {})
+
+    disk: dict[str, dict] = {}
     if cpath.exists():
         try:
             raw = json.loads(cpath.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
-                cache = raw
+                disk = raw
         except Exception:
-            cache = {}
+            disk = {}
 
-    todo = [t for t in want if not _is_fresh((cache.get(t) or {}).get("info_date"), ref_day, max_age_days)]
+    for t, rec in disk.items():
+        if t not in mem and isinstance(rec, dict) and _is_fresh(rec.get("info_date"), ref_day, max_age_days):
+            mem[t] = rec
+
+    todo = [t for t in want if not _is_fresh((mem.get(t) or {}).get("info_date"), ref_day, max_age_days)]
     if todo:
+        dirty = False
         try:
-            with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(todo)))) as pool:
-                for t, rec in pool.map(lambda tk: _fetch_one(tk, ref_day), todo):
-                    cache[t] = rec
-            cpath.parent.mkdir(parents=True, exist_ok=True)
-            cpath.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+            # Varm opp yfinance-crumb med første ticker før parallell henting (unngår 401 Invalid Crumb)
+            t0, rec0, save0 = _fetch_one(todo[0], ref_day)
+            mem[t0] = rec0
+            if save0:
+                disk[t0] = rec0
+                dirty = True
+            rest = todo[1:]
+            if rest:
+                with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(rest)))) as pool:
+                    for t, rec, save in pool.map(lambda tk: _fetch_one(tk, ref_day), rest):
+                        mem[t] = rec
+                        if save:
+                            disk[t] = rec
+                            dirty = True
+            if dirty:
+                cpath.parent.mkdir(parents=True, exist_ok=True)
+                cpath.write_text(json.dumps(disk, ensure_ascii=False), encoding="utf-8")
         except Exception as ex:
             log.warning("exited_data fetch_info: %s", ex)
 
     return {
-        t: dict(cache[t])
+        t: dict(mem[t])
         for t in want
-        if isinstance(cache.get(t), dict) and not cache[t].get("_miss")
+        if isinstance(mem.get(t), dict) and not mem[t].get("_miss")
     }
 
 
