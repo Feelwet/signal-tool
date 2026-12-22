@@ -112,7 +112,11 @@ def _since_last_in_tile(ticker: str, px_series, periods, cur: str, since_dict: d
 
     _pr = (pos_data or {}).get("ret")
     _pv = _pr.get("value") if isinstance(_pr, dict) else _pr
-    if _pv is not None:
+    _inn_pd = ((pos_data or {}).get("inn") or {}).get("px_date")
+    _end_pd = ((pos_data or {}).get("end") or {}).get("date")
+    if is_open and ((pos_data or {}).get("inn") or {}).get("price") is not None and FE.is_day1(_inn_pd, _end_pd):
+        val_txt, val_cls = FE.DAY1_TXT, ""   # AnalBot + UxBot CLEAR 22.12: 0 handelsdager målt
+    elif _pv is not None:
         val_txt, val_cls = FE.fmt_pct(_pv)
     elif ret_dict and ret_dict.get("r") is not None and not ret_dict.get("new"):
         val_txt, val_cls = FE.fmt_pct(ret_dict["r"])
@@ -175,11 +179,44 @@ def above_fold_strip(e: dict, cur: str, idx_closes: dict | None = None) -> str:
     )
 
 
+def price_head_html(ticker: str, fe: dict | None, px_series, periods, cur: str) -> str:
+    """UxBot 22.12 (Feelwet-godkjent): siste sluttkurs + statuspille + «Hvorfor inn»-piller i toppen over grafen
+    (erstatter den dupliserte «Posisjon»-boksen under grafen). Mangler kurs: «–»."""
+    try:
+        d = POS.compute(ticker, px_series, periods, cur)
+    except Exception:
+        d = {}
+    now = d.get("now")
+    c = d.get("cur") or cur
+    if now:
+        px = (f'<span class="td-hd-px">{E(POS._px(now[0], c))}</span>'
+              f'<span class="td-hd-d">sluttkurs {E(POS._dm(now[1]))}</span>')
+    else:
+        px = '<span class="td-hd-px td-hd-na" title="ingen lukket sluttkurs i Yahoo-serien">–</span>'
+    p = d.get("period")
+    if fe is not None:
+        on = bool(fe.get("on_list"))
+    else:
+        on = bool(p and p.get("ut") is None)
+    st = (f'<span class="td-st {"td-st-on" if on else "td-st-off"}">{"På lista nå" if on else "Ute av lista"}</span>'
+          if (p or fe) else "")
+    why = ""
+    w = d.get("why_in")
+    if p and w:
+        why = f'<span class="td-hd-why"><span class="td-hd-wl">Hvorfor inn</span>{POS._chips(w)}</span>'
+    return f'<div class="td-hd" aria-label="Siste kurs og status">{px}{st}{why}</div>'
+
+
 def chart_header_html(ticker: str, fe: dict | None, px_series, periods, cur: str, since_dict: dict | None = None, ret_dict: dict | None = None) -> str:
-    """Grafheader over bretten: «Siden 1. opptak» rett ved siden av «Siden siste inn»."""
-    t1 = FE.kpi_tile_html(fe, cur)
-    t2 = _since_last_in_tile(ticker, px_series, periods, cur, since_dict, ret_dict)
-    return f'<div class="td-kpis" aria-label="Kursutvikling på kandidatlista">{t1}{t2}</div>'
+    """Grafheader over bretten: kurs + status + «Hvorfor inn» øverst, så «Siden 1. opptak» og (ved 2+ runder) «Siden siste inn».
+    UxBot 22.12: ved 1 runde (1. opptak == siste inn) vises ett kompakt nøkkelkort."""
+    head = price_head_html(ticker, fe, px_series, periods, cur)
+    t1 = FE.kpi_tile_html(fe, cur, show_status=False)
+    n_rounds = max(len(periods or []), int((fe or {}).get("rounds") or 0))
+    if n_rounds >= 2:
+        t2 = _since_last_in_tile(ticker, px_series, periods, cur, since_dict, ret_dict)
+        return f'{head}<div class="td-kpis" aria-label="Kursutvikling på kandidatlista">{t1}{t2}</div>'
+    return f'{head}<div class="td-kpis td-kpis-1" aria-label="Kursutvikling på kandidatlista">{t1}</div>'
 
 
 def tabs_wrap(oversikt_html: str, nokkeltall_html: str, meldinger_html: str, *, n_meld: int = 0) -> str:
@@ -323,6 +360,13 @@ CSS = """
 .td-st{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .td-st-on{background:rgba(74,222,128,0.16);color:#4ade80;border:1px solid rgba(74,222,128,0.35)}
 .td-st-off{background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.28)}
+.td-hd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 8px}
+.td-hd-px{font-size:20px;line-height:26px;font-weight:700;color:#e6edf3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.td-hd-d{font-size:12px;line-height:16px;color:#94a3b8;white-space:nowrap}
+.td-hd-why{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:12px;line-height:16px;color:#94a3b8}
+.td-hd-wl{font-weight:600}
+.td-hd .pos-chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:12px;line-height:16px;background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.28);white-space:nowrap}
+.td-kpis.td-kpis-1{grid-template-columns:minmax(0,1fr)}
 .td-nodata-msg{margin:8px 0;font-size:14px;line-height:20px;color:#cbd5e1}
 @media(max-width:640px){
   .td-strip{grid-template-columns:1fr}

@@ -18,6 +18,9 @@ _CACHE: dict = {}
 PAD_X = 6
 PAD_TOP = 22
 PAD_BOT = 14
+PILL_CLAMP = 10   # px fra plotTop/plotBottom (UxBot 22.12)
+TICK_GAP = 14     # px: Y-ticks nærmere enn dette til en pille skjules
+INN_COL = "#60a5fa"
 
 
 DOWNLOAD_CHUNK = 80
@@ -988,6 +991,10 @@ def _grid_and_axes(
     if head_txt:
         y_parts.append(f'<span class="pcy-cur">{E(head_txt)}</span>')
 
+    # UxBot 22.12: siste-kurs-pillen clampes til [plotTop + 10 px, plotBottom - 10 px]; ticks innen ±14 px skjules
+    yl_px = None
+    if last_val is not None and math.isfinite(last_val):
+        yl_px = max(PAD_TOP + PILL_CLAMP, min(H - PAD_BOT - PILL_CLAMP, fy(last_val)))
     for ticks, cls_g, cls_y, dec in ((td, "pcg-d", "pcy-d", dec_d), (tm, "pcg-m", "pcy-m", dec_m)):
         for v in ticks:
             yv = fy(v)
@@ -1000,11 +1007,12 @@ def _grid_and_axes(
             # Unngå at øverste tick krasjer med valuta-hodet
             if head_txt and yp < 10.5:
                 continue
+            if yl_px is not None and abs(yv - yl_px) < TICK_GAP:
+                continue
             y_parts.append(f'<span class="pcy-tk {cls_y}" style="top:{yp:.2f}%">{E(txt)}</span>')
 
     if last_val is not None and math.isfinite(last_val):
-        yl = fy(last_val)
-        yl_pct = max(10.0, min(94.0, yl / H * 100.0))
+        yl_pct = yl_px / H * 100.0
         ltxt = _fmt_pct(last_val) if is_pct else _fmt_price(last_val, pill=True)
         y_parts.append(f'<span class="pcy-last" style="top:{yl_pct:.2f}%">{E(ltxt)}</span>')
 
@@ -1062,6 +1070,34 @@ def _bands(s, bands, fx, W, H):
     return bd, gp, ov
 
 
+def _inn_markers(s, bands, fx, W, H, currency: str = "", reasons: dict | None = None):
+    """UxBot 22.12: diskret «Inn»-markør langs X-aksen (y = plotBottom - 8 px) + tynn stiplet vertikal strek opp
+    gjennom inngangsdatoen. Samme på linjegraf og lysestaker. Tooltip: «Tatt inn dd.mm.åååå · kurs valuta · grunn»."""
+    line_svg, ov = "", ""
+    yb = H - PAD_BOT - 8
+    for typ, dd, b in events(s, bands):
+        if typ != "Inn":
+            continue
+        i = _idx_ge(s, dd)
+        if i is None:
+            continue
+        x = fx(i)
+        v = s[i][1]
+        parts = [f"Tatt inn {dd[8:10]}.{dd[5:7]}.{dd[0:4]}"]
+        if v is not None:
+            parts.append((_fmt_price(v, pill=True) + (" " + currency if currency else "")).strip())
+        why = (reasons or {}).get(dd)
+        if why:
+            parts.append(why)
+        tip = E(" · ".join(parts))
+        line_svg += (f'<line class="pcentl" x1="{x:.1f}" x2="{x:.1f}" y1="0" y2="{yb:.1f}" stroke="rgba(148,163,184,0.35)" '
+                     f'stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>')
+        edge = " pcent-r" if x / W > 0.7 else (" pcent-l" if x / W < 0.3 else "")
+        ov += (f'<span class="pcent{edge}" tabindex="0" role="img" aria-label="{tip}" data-d="{E(dd)}" '
+               f'style="left:{x / W * 100:.2f}%;top:{yb / H * 100:.2f}%"><span class="tip">{tip}</span></span>')
+    return line_svg, ov
+
+
 def svg(
     series,
     n,
@@ -1076,6 +1112,7 @@ def svg(
     lab: str = "",
     ticker: str = "",
     ohlc_map: dict | None = None,
+    inn_reasons: dict | None = None,
 ):
     full = series
     sm = _sma([v for _, v in full])
@@ -1105,6 +1142,7 @@ def svg(
             if dd == mark_date and v is not None:
                 ov = f'<span class="pcdot" aria-hidden="true" style="left:{fx(i) / W * 100:.2f}%;top:{fy(v) / H * 100:.2f}%"></span>'
     bd, gp, ov_b = _bands(s, bands, fx, W, H)
+    inn_l, ov_inn = _inn_markers(s, bands, fx, W, H, currency=currency, reasons=inn_reasons)
     clusters = cluster_paper_markers(paper_markers, s, fx, fy, W=W, H=H)
     ov_pb = _paper_markers_html(clusters, W, H)
     ov_gap = _gap_markers_html(gaps, W, H, lab=lab, pb_clusters=clusters)
@@ -1123,11 +1161,11 @@ def svg(
     return (
         f'<div class="pcgrid"><div class="pcarea{" has-cdl" if cdl_svg else ""}"{cdl_attr}>'
         f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="Sluttkurs siste {n} handelsdager">'
-        f'{bd}{grid_svg}{gp}'
+        f'{bd}{grid_svg}{gp}{inn_l}'
         f'<path class="pcsma" d="{p2}" fill="none" stroke="{COL}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7" vector-effect="non-scaling-stroke"/>'
         f'<path class="pcpx" d="{p1}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>{gap_path}{cdl_svg}</svg>'
         f'<span class="pcvx" hidden></span><div class="pcctip" hidden></div>'
-        f'<div class="pcl">{ov_b}{ov}{ov_gap}{ov_pb}</div>'
+        f'<div class="pcl">{ov_b}{ov}{ov_gap}{ov_pb}{ov_inn}</div>'
         f'<svg class="pcdraw" data-p="{E(lab)}" data-n="{L}" data-lo="{lo:.6g}" data-hi="{hi:.6g}" aria-hidden="true"></svg>'
         f'<div class="pcdl" aria-hidden="true"></div></div>'
         f'{y_axis}{x_axis}<div class="pccorner" aria-hidden="true"></div></div>'
@@ -1254,12 +1292,13 @@ def html(
     has_buy = any((m.get("kind") or "Kjøp") == "Kjøp" for m in pms)
     has_sell = any((m.get("kind") or "") == "Salg" for m in pms)
 
+    inn_reasons = _inn_reasons(ticker, periods)
     rows = []
     has_cmp = False
     for lab, n in PERIODS:
         g = svg(
             series, n, mark_date, bands=periods, first_entry_date=first_entry_date,
-            paper_markers=pms, currency=currency, lab=lab, ticker=ticker, ohlc_map=omap,
+            paper_markers=pms, currency=currency, lab=lab, ticker=ticker, ohlc_map=omap, inn_reasons=inn_reasons,
         )
         if not g:
             continue
@@ -1300,6 +1339,11 @@ def html(
         '<button type="button" class="pctog pctog-pb" aria-pressed="true"><span class="pctog-tri" aria-hidden="true">▲▼</span> Papirhandler</button>'
         if has_paper else ""
     )
+    onl_btn = (
+        '<button type="button" class="pctog pctog-onl" aria-pressed="true" '
+        'title="Vis/skjul På lista-felt og Inn-markører" aria-label="På lista: vis/skjul felt og Inn-markører">På lista</button>'
+        if periods else ""
+    )
     cmp_btn = (
         f'<button type="button" class="pccmp" aria-pressed="false" data-bench="{E(b_name)}" '
         f'aria-label="Sammenlign med {E(b_name)}" title="Sammenlign med {E(b_name)}">'
@@ -1331,6 +1375,7 @@ def html(
         leg_items.append(f'<span class="pcil pcil-bm"><i class="pcil-dbm"></i>{E(b_name)}</span>')
     if periods:
         leg_items.append('<span class="pcil pcil-band"><i class="pcil-b"></i>På lista</span>')
+        leg_items.append('<span class="pcil pcil-inn"><i class="pcil-inn-i">▲</i>Inn</span>')
     if has_buy:
         leg_items.append('<span class="pcil pcil-buy"><i class="pcil-up">▲</i>Kjøp</span>')
     if has_sell:
@@ -1372,7 +1417,7 @@ def html(
         f'<div class="pch"><h2 class="pct">Kurs</h2>'
         f'<div class="pcleft"><div class="pcbs" role="group" aria-label="Periode">{"".join(btns)}</div>'
         f'{sty_html}<span class="pcsep" aria-hidden="true"></span>{tools_html}</div>'
-        f'<div class="pctogs" role="group" aria-label="Graflag">{sma_btn}{obv_btn}{pb_btn}{cmp_btn}</div></div>'
+        f'<div class="pctogs" role="group" aria-label="Graflag">{sma_btn}{obv_btn}{onl_btn}{pb_btn}{cmp_btn}</div></div>'
         f'<div class="pchint" hidden></div>{inleg}{"".join(panes)}'
         f'{_periods_html(periods)}{note_html}'
         f'<p class="mut pcs">Yahoo{u} <span class="ri" tabindex="0" aria-expanded="false" aria-label="{full}">ⓘ<span class="tip">{full}</span></span></p>'
@@ -1394,7 +1439,7 @@ def html(
         'x.addEventListener("click",ev=>{ev.stopPropagation();const was=x.classList.contains("is-open");clsPop();'
         'if(!was){x.classList.add("is-open");pcTip({currentTarget:x})}})});'
         'document.addEventListener("click",clsPop)})()</script>'
-        '<script>' + DRAW_JS + '</script><script>' + STYLE_JS + '</script></div>'
+        '<script>' + DRAW_JS + '</script><script>' + STYLE_JS + '</script><script>' + ONL_JS + '</script></div>'
     )
 
 
@@ -1448,7 +1493,7 @@ def _tools_html(ticker: str, series, currency: str) -> str:
             f"data-ser='{E(ser)}'>{''.join(btn)}{pop}</div>")
 
 
-DRAW_JS = '(()=>{const c=document.getElementById("kursgraf");if(!c)return;const T=c.querySelector(".pctools");if(!T)return;\nlet D;try{D=JSON.parse(T.dataset.ser)}catch(e){return}\nconst tk=T.dataset.tk||"",cur=T.dataset.cur||"",K="st_chart_drawings_v1_"+tk,N=D.d.length,NS="http://www.w3.org/2000/svg";\nconst hint=c.querySelector(".pchint"),pop=c.querySelector(".pcdelpop"),mob=()=>matchMedia("(max-width:599px)").matches;\nlet S={locked:false,items:[]};try{const o=JSON.parse(localStorage.getItem(K)||"null");if(o&&Array.isArray(o.items))S={locked:!!o.locked,items:o.items}}catch(e){}\nconst save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};\nlet mT=0,tool="cursor",sel=-1,pend=null,meas=null,drag=null,mdown=null;\nconst B=n=>T.querySelector(\'[data-tool="\'+n+\'"]\');\nconst fN=(v,d)=>Math.abs(v).toFixed(d).replace(".",",").replace(/\\B(?=(\\d{3})+(?!\\d))/g,"\\u00a0");\nconst sg=v=>v<0?"\\u2212":"+";\nconst idxOf=ds=>{let lo=0,hi=N-1;if(ds<=D.d[0])return 0;if(ds>=D.d[N-1])return N-1;while(hi-lo>1){const m=(lo+hi)>>1;if(D.d[m]<=ds)lo=m;else hi=m}return(ds.localeCompare(D.d[lo])===0)?lo:lo};\nconst pane=()=>{const p=[...c.querySelectorAll(".pcp")].find(x=>!x.hidden);if(!p)return null;const o=p.querySelector(".pcv-px .pcdraw")||p.querySelector(".pcdraw");if(!o||o.closest("[hidden]"))return null;return o};\nconst geo=o=>{const r=o.getBoundingClientRect(),L=+o.dataset.n,lo=+o.dataset.lo,hi=+o.dataset.hi,off=N-L,w=r.width,h=r.height;\nconst X=i=>(6+(i-off)*588/Math.max(1,L-1))/600*w,Y=p=>(22+(hi-p)*204/(hi-lo))/240*h;\nconst I=x=>Math.max(off,Math.min(N-1,Math.round(off+(x/w*600-6)*(L-1)/588))),P=y=>hi-(y/h*240-22)*(hi-lo)/204;\nreturn{r,w,h,off,L,X,Y,I,P}};\nconst el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};\nconst pt=(ev,o,G,snap)=>{const x=ev.clientX-G.r.left,y=ev.clientY-G.r.top,i=G.I(x);let p=G.P(y);const cv=D.v[i];if(snap&&cv!=null&&Math.abs(G.Y(cv)-y)<=12)p=cv;return{d:D.d[i],p:p}};\nconst fmtP=p=>fN(p,p>=1000?0:2);\nfunction render(){c.querySelectorAll(".pcdraw").forEach(o=>{o.innerHTML="";const l=o.parentNode.querySelector(".pcdl");if(l)l.innerHTML=""});\nconst o=pane();if(!o)return;const G=geo(o);if(!G.w||!G.h)return;const m=mob(),lay=o.parentNode.querySelector(".pcdl");\no.setAttribute("viewBox","0 0 "+G.w+" "+G.h);const cid="pcclip-"+o.dataset.p;\nconst df=el("defs",{},o),cp=el("clipPath",{id:cid},df);el("rect",{x:0,y:0,width:G.w,height:G.h},cp);\nconst g=el("g",{"clip-path":"url(#"+cid+")"},o);\nS.items.forEach((it,k)=>{const on=k===sel&&!S.locked;\nif(it.t==="trend"){const x1=G.X(idxOf(it.a[0])),y1=G.Y(it.a[1]),x2=G.X(idxOf(it.b[0])),y2=G.Y(it.b[1]);\nel("line",{x1,y1,x2,y2,stroke:"#f59e0b","stroke-width":on?2.25:1.75,class:"pcd-tr"},g);\nconst hit=el("line",{x1,y1,x2,y2,stroke:"transparent","stroke-width":m?22:14,class:"pcd-hit","data-k":k},g);\nif(on)[[x1,y1,"a"],[x2,y2,"b"]].forEach(([x,y,w])=>el("circle",{cx:x,cy:y,r:m?7:5,fill:"#0f172a",stroke:"#f59e0b","stroke-width":2,class:"pcd-anc","data-k":k,"data-a":w},g))}\nelse if(it.t==="hline"){const y=G.Y(it.p);\nel("line",{x1:0,x2:G.w,y1:y,y2:y,stroke:"#38bdf8","stroke-width":on?2:1.5,"stroke-dasharray":on?"none":"5 3",class:"pcd-hl"},g);\nel("line",{x1:0,x2:G.w,y1:y,y2:y,stroke:"transparent","stroke-width":m?22:14,class:"pcd-hit","data-k":k},g);\nif(lay&&y>=0&&y<=G.h){const s=document.createElement("span");s.className="pcd-pill";s.style.top=y+"px";s.textContent=fmtP(it.p);lay.appendChild(s)}}});\nif(pend&&(tool==="trend")&&pend.b){el("line",{x1:G.X(idxOf(pend.d)),y1:G.Y(pend.p),x2:G.X(idxOf(pend.b.d)),y2:G.Y(pend.b.p),stroke:"#f59e0b","stroke-width":1.75,"stroke-dasharray":"4 4",opacity:.75},g)}\nif(meas&&lay){const ia=idxOf(meas.a.d),ib=idxOf(meas.b.d),xa=G.X(ia),xb=G.X(ib),ya=G.Y(meas.a.p),yb=G.Y(meas.b.p),dv=meas.b.p-meas.a.p,up=dv>=0,\nfc=up?"rgba(34,197,94,0.16)":"rgba(239,68,68,0.16)",sc=up?"#22c55e":"#ef4444",mc=up?"rgba(34,197,94,0.55)":"rgba(239,68,68,0.55)";\nconst x0=Math.min(xa,xb),y0=Math.min(ya,yb),bw=Math.abs(xb-xa),bh=Math.abs(yb-ya);\nel("rect",{x:x0,y:y0,width:bw,height:bh,fill:fc,stroke:sc,"stroke-width":1,class:"pcd-mbox"},g);\nel("line",{x1:x0+bw/2,x2:x0+bw/2,y1:y0,y2:y0+bh,stroke:mc,"stroke-width":1},g);el("line",{x1:x0,x2:x0+bw,y1:y0+bh/2,y2:y0+bh/2,stroke:mc,"stroke-width":1},g);\nconst pc=meas.a.p?dv/meas.a.p*100:0,nd=Math.abs(ib-ia),d1=D.d[Math.min(ia,ib)],d2=D.d[Math.max(ia,ib)];\nconst pl=document.createElement("div");pl.className="pcd-mpill "+(up?"up":"dn");\nconst l1=document.createElement("b");l1.textContent=sg(dv)+fN(pc,1)+"\\u00a0% ("+sg(dv)+fN(dv,2)+(cur?"\\u00a0"+cur:"")+")";\nconst l2=document.createElement("span");l2.className="pcd-ml2";l2.textContent=nd+" handelsdager"+(G.w>=480?" \\u00b7 "+d1.slice(8,10)+"."+d1.slice(5,7)+"\\u2013"+d2.slice(8,10)+"."+d2.slice(5,7):"");\npl.appendChild(l1);pl.appendChild(l2);\nif(m){const x=document.createElement("button");x.type="button";x.className="pcd-mx";x.setAttribute("aria-label","Fjern måling");x.textContent="\\u00d7";x.addEventListener("click",ev=>{ev.stopPropagation();if(Date.now()-mT<450)return;meas=null;pend=null;render()});pl.appendChild(x)}\nlay.appendChild(pl);const pw=pl.offsetWidth,ph=pl.offsetHeight;let L=x0+bw/2-pw/2,Tp=up?y0-ph-6:y0+bh+6;\nL=Math.max(0,Math.min(G.w-pw,L));Tp=Math.max(0,Math.min(G.h-ph,Tp));pl.style.left=L+"px";pl.style.top=Tp+"px"}\nsync()}\nfunction sync(){const cmp=c.classList.contains("cmp-on");\nT.querySelectorAll(".pctool[data-tool]").forEach(b=>{const t=b.dataset.tool;if(["cursor","trend","hline","measure"].includes(t))b.setAttribute("aria-pressed",t===tool?"true":"false")});\nconst dis=(n,v)=>{const b=B(n);if(b)b.disabled=v};dis("trend",S.locked||cmp);dis("hline",S.locked||cmp);dis("measure",cmp);\nconst lk=B("lock");if(lk){lk.setAttribute("aria-pressed",S.locked?"true":"false");lk.classList.toggle("is-locked",S.locked)}\ndis("delete",S.locked||!S.items.length);\nconst act=tool!=="cursor"||!!drag;c.classList.toggle("pcd-active",act);c.classList.toggle("pcd-locked",S.locked);\nc.querySelectorAll(".pcdraw").forEach(o=>{o.style.touchAction=act?"none":"";o.style.pointerEvents=tool!=="cursor"?"all":"none";o.style.cursor=tool!=="cursor"?"crosshair":""});\nif(hint){const tx=tool==="trend"?(mob()?"Trykk start- og sluttpunkt":"Klikk start- og sluttpunkt \\u00b7 Esc avbryter"):tool==="hline"?"Klikk kursnivå i grafen":tool==="measure"?(mob()?"Trykk 2 punkter for å måle":"Dra eller klikk 2 punkter for å måle"):"";hint.textContent=tx;hint.hidden=!tx}}\nconst setTool=t=>{tool=t;pend=null;if(t!=="measure")meas=null;closePop();render()};\nconst closePop=()=>{if(pop)pop.hidden=true};\nT.addEventListener("click",ev=>ev.stopPropagation());\nT.querySelectorAll(".pctool[data-tool]").forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;const t=b.dataset.tool;\nif(t==="lock"){S.locked=!S.locked;if(S.locked)sel=-1;save();closePop();render();return}\nif(t==="delete"){if(S.locked||!S.items.length)return;if(sel>=0){S.items.splice(sel,1);sel=-1;save();render();return}\nif(pop){pop.querySelector(".pcdel-n").textContent=S.items.length;pop.hidden=!pop.hidden}return}\nsetTool(tool===t&&t!=="cursor"?"cursor":t)}));\nif(pop){pop.querySelector(".pcdel-ok").addEventListener("click",()=>{S.items=[];sel=-1;save();closePop();render()});pop.querySelector(".pcdel-no").addEventListener("click",closePop)}\nc.querySelectorAll(".pcdraw").forEach(o=>{\no.addEventListener("pointerdown",ev=>{const G=geo(o);if(tool==="cursor")return;ev.preventDefault();ev.stopPropagation();\nif(tool==="hline"){if(S.locked)return;const q=pt(ev,o,G,true);S.items.push({t:"hline",p:q.p});sel=S.items.length-1;save();setTool("cursor");return}\nif(tool==="trend"){if(S.locked)return;const q=pt(ev,o,G,true);if(!pend){pend={d:q.d,p:q.p,b:q};render()}else{S.items.push({t:"trend",a:[pend.d,pend.p],b:[q.d,q.p]});sel=S.items.length-1;save();setTool("cursor")}return}\nif(tool==="measure"){const q=pt(ev,o,G,true);if(!pend){pend=q;meas={a:q,b:q};mdown={x:ev.clientX,y:ev.clientY,t:ev.pointerType};try{o.setPointerCapture(ev.pointerId)}catch(e){}}else{meas.b=q;pend=null;mdown=null;mT=Date.now()}render()}});\no.addEventListener("pointermove",ev=>{if(tool==="cursor")return;const G=geo(o);\nif(tool==="trend"&&pend){pend.b=pt(ev,o,G,true);render()}\nelse if(tool==="measure"&&pend&&(ev.pointerType!=="touch")){meas.b=pt(ev,o,G,true);render()}});\no.addEventListener("pointerup",ev=>{if(tool==="measure"&&pend&&mdown&&mdown.t!=="touch"&&Math.hypot(ev.clientX-mdown.x,ev.clientY-mdown.y)>5){meas.b=pt(ev,o,geo(o),true);pend=null;mT=Date.now();render()}mdown=null});\no.addEventListener("click",ev=>ev.stopPropagation())});\nc.addEventListener("pointerdown",ev=>{const h=ev.target.closest&&ev.target.closest(".pcd-hit,.pcd-anc");if(!h||tool!=="cursor"||S.locked)return;\nev.preventDefault();ev.stopPropagation();const k=+h.dataset.k,o=h.closest(".pcdraw"),G=geo(o);sel=k;closePop();\nconst q0=pt(ev,o,G,false);drag={k,a:h.dataset.a||null,i0:idxOf(q0.d),p0:q0.p,orig:JSON.parse(JSON.stringify(S.items[k])),o};render();\nconst mv=e=>{const G2=geo(o),q=pt(e,o,G2,!!drag.a),it=S.items[k],di=idxOf(q.d)-drag.i0,dp=q.p-drag.p0,O=drag.orig;\nconst sh=ds=>D.d[Math.max(0,Math.min(N-1,idxOf(ds)+di))];\nif(it.t==="hline")it.p=O.p+dp;else if(drag.a)it[drag.a]=[q.d,q.p];else{it.a=[sh(O.a[0]),O.a[1]+dp];it.b=[sh(O.b[0]),O.b[1]+dp]}render()};\nconst up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);drag=null;save();render()};\ndocument.addEventListener("pointermove",mv);document.addEventListener("pointerup",up)},true);\nc.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest(".pcd-hit,.pcd-anc"))ev.stopPropagation()},true);\ndocument.addEventListener("click",ev=>{if(c.contains(ev.target)&&ev.target.closest(".pcdelpop"))return;let ch=false;\nif(sel>=0&&!drag){sel=-1;ch=true}if(meas&&!pend&&Date.now()-mT>450&&!(ev.target.closest&&ev.target.closest(".pcdraw,.pcd-mpill"))){meas=null;ch=true}closePop();if(ch)render()});\ndocument.addEventListener("keydown",ev=>{const tg=ev.target,inp=tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));\nif(ev.key==="Escape"){pend=null;meas=null;sel=-1;closePop();setTool("cursor")}\nelse if((ev.key==="Delete"||ev.key==="Backspace")&&!inp&&sel>=0&&!S.locked){ev.preventDefault();S.items.splice(sel,1);sel=-1;save();render()}});\nc.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>{pend=null;meas=null;requestAnimationFrame(render)}));\nconst cb=c.querySelector("button[data-bench]");if(cb)cb.addEventListener("click",()=>{if(c.classList.contains("cmp-on")){tool="cursor";pend=null;meas=null}requestAnimationFrame(render)});\nlet rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,80)});render()})()'
+DRAW_JS = '(()=>{const c=document.getElementById("kursgraf");if(!c)return;const T=c.querySelector(".pctools");if(!T)return;\nlet D;try{D=JSON.parse(T.dataset.ser)}catch(e){return}\nconst tk=T.dataset.tk||"",cur=T.dataset.cur||"",K="st_chart_drawings_v1_"+tk,N=D.d.length,NS="http://www.w3.org/2000/svg";\nconst hint=c.querySelector(".pchint"),pop=c.querySelector(".pcdelpop"),mob=()=>matchMedia("(max-width:599px)").matches;\nlet S={locked:false,items:[]};try{const o=JSON.parse(localStorage.getItem(K)||"null");if(o&&Array.isArray(o.items))S={locked:!!o.locked,items:o.items}}catch(e){}\nconst save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};\nlet mT=0,tool="cursor",sel=-1,pend=null,meas=null,drag=null,mdown=null;\nconst B=n=>T.querySelector(\'[data-tool="\'+n+\'"]\');\nconst fN=(v,d)=>Math.abs(v).toFixed(d).replace(".",",").replace(/\\B(?=(\\d{3})+(?!\\d))/g,"\\u00a0");\nconst sg=v=>v<0?"\\u2212":"+";\nconst idxOf=ds=>{let lo=0,hi=N-1;if(ds<=D.d[0])return 0;if(ds>=D.d[N-1])return N-1;while(hi-lo>1){const m=(lo+hi)>>1;if(D.d[m]<=ds)lo=m;else hi=m}return(ds.localeCompare(D.d[lo])===0)?lo:lo};\nconst pane=()=>{const p=[...c.querySelectorAll(".pcp")].find(x=>!x.hidden);if(!p)return null;const o=p.querySelector(".pcv-px .pcdraw")||p.querySelector(".pcdraw");if(!o||o.closest("[hidden]"))return null;return o};\nconst geo=o=>{const r=o.getBoundingClientRect(),L=+o.dataset.n,lo=+o.dataset.lo,hi=+o.dataset.hi,off=N-L,w=r.width,h=r.height;\nconst X=i=>(6+(i-off)*588/Math.max(1,L-1))/600*w,Y=p=>(22+(hi-p)*204/(hi-lo))/240*h;\nconst I=x=>Math.max(off,Math.min(N-1,Math.round(off+(x/w*600-6)*(L-1)/588))),P=y=>hi-(y/h*240-22)*(hi-lo)/204;\nreturn{r,w,h,off,L,X,Y,I,P}};\nconst el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};\nconst pt=(ev,o,G,snap)=>{const x=ev.clientX-G.r.left,y=ev.clientY-G.r.top,i=G.I(x);let p=G.P(y);const cv=D.v[i];if(snap&&cv!=null&&Math.abs(G.Y(cv)-y)<=12)p=cv;return{d:D.d[i],p:p}};\nconst fmtP=p=>fN(p,p>=1000?0:2);\nfunction render(){c.querySelectorAll(".pcdraw").forEach(o=>{o.innerHTML="";const l=o.parentNode.querySelector(".pcdl");if(l)l.innerHTML=""});\nconst o=pane();if(!o)return;const G=geo(o);if(!G.w||!G.h)return;const m=mob(),lay=o.parentNode.querySelector(".pcdl");\no.setAttribute("viewBox","0 0 "+G.w+" "+G.h);const cid="pcclip-"+o.dataset.p;\nconst df=el("defs",{},o),cp=el("clipPath",{id:cid},df);el("rect",{x:0,y:0,width:G.w,height:G.h},cp);\nconst g=el("g",{"clip-path":"url(#"+cid+")"},o);\nS.items.forEach((it,k)=>{const on=k===sel&&!S.locked;\nif(it.t==="trend"){const x1=G.X(idxOf(it.a[0])),y1=G.Y(it.a[1]),x2=G.X(idxOf(it.b[0])),y2=G.Y(it.b[1]);\nel("line",{x1,y1,x2,y2,stroke:"#f59e0b","stroke-width":on?2.25:1.75,class:"pcd-tr"},g);\nconst hit=el("line",{x1,y1,x2,y2,stroke:"transparent","stroke-width":m?22:14,class:"pcd-hit","data-k":k},g);\nif(on)[[x1,y1,"a"],[x2,y2,"b"]].forEach(([x,y,w])=>el("circle",{cx:x,cy:y,r:m?7:5,fill:"#0f172a",stroke:"#f59e0b","stroke-width":2,class:"pcd-anc","data-k":k,"data-a":w},g))}\nelse if(it.t==="hline"){const y=G.Y(it.p);\nel("line",{x1:0,x2:G.w,y1:y,y2:y,stroke:"#38bdf8","stroke-width":on?2:1.5,"stroke-dasharray":on?"none":"5 3",class:"pcd-hl"},g);\nel("line",{x1:0,x2:G.w,y1:y,y2:y,stroke:"transparent","stroke-width":m?22:14,class:"pcd-hit","data-k":k},g);\nif(lay&&y>=0&&y<=G.h){const s=document.createElement("span");s.className="pcd-pill";s.style.top=y+"px";s.textContent=fmtP(it.p);lay.appendChild(s)}}});\nif(pend&&(tool==="trend")&&pend.b){el("line",{x1:G.X(idxOf(pend.d)),y1:G.Y(pend.p),x2:G.X(idxOf(pend.b.d)),y2:G.Y(pend.b.p),stroke:"#f59e0b","stroke-width":1.75,"stroke-dasharray":"4 4",opacity:.75},g)}\nif(meas&&lay){const ia=idxOf(meas.a.d),ib=idxOf(meas.b.d),xa=G.X(ia),xb=G.X(ib),ya=G.Y(meas.a.p),yb=G.Y(meas.b.p),dv=meas.b.p-meas.a.p,up=dv>=0,\nfc=up?"rgba(34,197,94,0.16)":"rgba(239,68,68,0.16)",sc=up?"#22c55e":"#ef4444",mc=up?"rgba(34,197,94,0.55)":"rgba(239,68,68,0.55)";\nconst x0=Math.min(xa,xb),y0=Math.min(ya,yb),bw=Math.abs(xb-xa),bh=Math.abs(yb-ya);\nel("rect",{x:x0,y:y0,width:bw,height:bh,fill:fc,stroke:sc,"stroke-width":1,class:"pcd-mbox"},g);\nel("line",{x1:x0+bw/2,x2:x0+bw/2,y1:y0,y2:y0+bh,stroke:mc,"stroke-width":1},g);el("line",{x1:x0,x2:x0+bw,y1:y0+bh/2,y2:y0+bh/2,stroke:mc,"stroke-width":1},g);\nconst pc=meas.a.p?dv/meas.a.p*100:0,nd=Math.abs(ib-ia),d1=D.d[Math.min(ia,ib)],d2=D.d[Math.max(ia,ib)];\nconst pl=document.createElement("div");pl.className="pcd-mpill "+(up?"up":"dn");\nconst l1=document.createElement("b");l1.textContent=sg(dv)+fN(pc,1)+"\\u00a0% ("+sg(dv)+fN(dv,2)+(cur?"\\u00a0"+cur:"")+")";\nconst l2=document.createElement("span");l2.className="pcd-ml2";l2.textContent=nd+" handelsdager"+(G.w>=480?" \\u00b7 "+d1.slice(8,10)+"."+d1.slice(5,7)+"\\u2013"+d2.slice(8,10)+"."+d2.slice(5,7):"");\npl.appendChild(l1);pl.appendChild(l2);\nif(m){const x=document.createElement("button");x.type="button";x.className="pcd-mx";x.setAttribute("aria-label","Fjern måling");x.textContent="\\u00d7";x.addEventListener("click",ev=>{ev.stopPropagation();if(Date.now()-mT<450)return;meas=null;pend=null;render()});pl.appendChild(x)}\nlay.appendChild(pl);const pw=pl.offsetWidth,ph=pl.offsetHeight;let L=x0+bw/2-pw/2,Tp=up?y0-ph-6:y0+bh+6;\nL=Math.max(0,Math.min(G.w-pw,L));Tp=Math.max(0,Math.min(G.h-ph,Tp));pl.style.left=L+"px";pl.style.top=Tp+"px"}\nsync()}\nfunction sync(){const cmp=c.classList.contains("cmp-on");\nT.querySelectorAll(".pctool[data-tool]").forEach(b=>{const t=b.dataset.tool;if(["cursor","trend","hline","measure"].includes(t))b.setAttribute("aria-pressed",t===tool?"true":"false")});\nconst dis=(n,v)=>{const b=B(n);if(b)b.disabled=v};dis("trend",S.locked||cmp);dis("hline",S.locked||cmp);dis("measure",cmp);\nconst lk=B("lock");if(lk){lk.setAttribute("aria-pressed",S.locked?"true":"false");lk.classList.toggle("is-locked",S.locked)}\ndis("delete",S.locked||!S.items.length);\nconst act=tool!=="cursor"||!!drag;c.classList.toggle("pcd-active",act);if(act)c.querySelectorAll(".pcpb.is-open,.pcgap-i.is-open,.pcent.is-open").forEach(x=>x.classList.remove("is-open"));c.classList.toggle("pcd-locked",S.locked);\nc.querySelectorAll(".pcdraw").forEach(o=>{o.style.touchAction=act?"none":"";o.style.pointerEvents=tool!=="cursor"?"all":"none";o.style.cursor=tool!=="cursor"?"crosshair":""});\nif(hint){const tx=tool==="trend"?(mob()?"Trykk start- og sluttpunkt":"Klikk start- og sluttpunkt \\u00b7 Esc avbryter"):tool==="hline"?"Klikk kursnivå i grafen":tool==="measure"?(mob()?"Trykk 2 punkter for å måle":"Dra eller klikk 2 punkter for å måle"):"";hint.textContent=tx;hint.hidden=!tx}}\nconst setTool=t=>{tool=t;pend=null;if(t!=="measure")meas=null;closePop();render()};\nconst closePop=()=>{if(pop)pop.hidden=true};\nT.addEventListener("click",ev=>ev.stopPropagation());\nT.querySelectorAll(".pctool[data-tool]").forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;const t=b.dataset.tool;\nif(t==="lock"){S.locked=!S.locked;if(S.locked)sel=-1;save();closePop();render();return}\nif(t==="delete"){if(S.locked||!S.items.length)return;if(sel>=0){S.items.splice(sel,1);sel=-1;save();render();return}\nif(pop){pop.querySelector(".pcdel-n").textContent=S.items.length;pop.hidden=!pop.hidden}return}\nsetTool(tool===t&&t!=="cursor"?"cursor":t)}));\nif(pop){pop.querySelector(".pcdel-ok").addEventListener("click",()=>{S.items=[];sel=-1;save();closePop();render()});pop.querySelector(".pcdel-no").addEventListener("click",closePop)}\nc.querySelectorAll(".pcdraw").forEach(o=>{\no.addEventListener("pointerdown",ev=>{const G=geo(o);if(tool==="cursor")return;ev.preventDefault();ev.stopPropagation();\nif(tool==="hline"){if(S.locked)return;const q=pt(ev,o,G,true);S.items.push({t:"hline",p:q.p});sel=S.items.length-1;save();setTool("cursor");return}\nif(tool==="trend"){if(S.locked)return;const q=pt(ev,o,G,true);if(!pend){pend={d:q.d,p:q.p,b:q};render()}else{S.items.push({t:"trend",a:[pend.d,pend.p],b:[q.d,q.p]});sel=S.items.length-1;save();setTool("cursor")}return}\nif(tool==="measure"){const q=pt(ev,o,G,true);if(!pend){pend=q;meas={a:q,b:q};mdown={x:ev.clientX,y:ev.clientY,t:ev.pointerType};try{o.setPointerCapture(ev.pointerId)}catch(e){}}else{meas.b=q;pend=null;mdown=null;mT=Date.now()}render()}});\no.addEventListener("pointermove",ev=>{if(tool==="cursor")return;const G=geo(o);\nif(tool==="trend"&&pend){pend.b=pt(ev,o,G,true);render()}\nelse if(tool==="measure"&&pend&&(ev.pointerType!=="touch")){meas.b=pt(ev,o,G,true);render()}});\no.addEventListener("pointerup",ev=>{if(tool==="measure"&&pend&&mdown&&mdown.t!=="touch"&&Math.hypot(ev.clientX-mdown.x,ev.clientY-mdown.y)>5){meas.b=pt(ev,o,geo(o),true);pend=null;mT=Date.now();render()}mdown=null});\no.addEventListener("click",ev=>ev.stopPropagation())});\nc.addEventListener("pointerdown",ev=>{const h=ev.target.closest&&ev.target.closest(".pcd-hit,.pcd-anc");if(!h||tool!=="cursor"||S.locked)return;\nev.preventDefault();ev.stopPropagation();const k=+h.dataset.k,o=h.closest(".pcdraw"),G=geo(o);sel=k;closePop();\nconst q0=pt(ev,o,G,false);drag={k,a:h.dataset.a||null,i0:idxOf(q0.d),p0:q0.p,orig:JSON.parse(JSON.stringify(S.items[k])),o};render();\nconst mv=e=>{const G2=geo(o),q=pt(e,o,G2,!!drag.a),it=S.items[k],di=idxOf(q.d)-drag.i0,dp=q.p-drag.p0,O=drag.orig;\nconst sh=ds=>D.d[Math.max(0,Math.min(N-1,idxOf(ds)+di))];\nif(it.t==="hline")it.p=O.p+dp;else if(drag.a)it[drag.a]=[q.d,q.p];else{it.a=[sh(O.a[0]),O.a[1]+dp];it.b=[sh(O.b[0]),O.b[1]+dp]}render()};\nconst up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);drag=null;save();render()};\ndocument.addEventListener("pointermove",mv);document.addEventListener("pointerup",up)},true);\nc.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest(".pcd-hit,.pcd-anc"))ev.stopPropagation()},true);\ndocument.addEventListener("click",ev=>{if(c.contains(ev.target)&&ev.target.closest(".pcdelpop"))return;let ch=false;\nif(sel>=0&&!drag){sel=-1;ch=true}if(meas&&!pend&&Date.now()-mT>450&&!(ev.target.closest&&ev.target.closest(".pcdraw,.pcd-mpill"))){meas=null;ch=true}closePop();if(ch)render()});\ndocument.addEventListener("keydown",ev=>{const tg=ev.target,inp=tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));\nif(ev.key==="Escape"){pend=null;meas=null;sel=-1;closePop();setTool("cursor")}\nelse if((ev.key==="Delete"||ev.key==="Backspace")&&!inp&&sel>=0&&!S.locked){ev.preventDefault();S.items.splice(sel,1);sel=-1;save();render()}});\nc.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>{pend=null;meas=null;requestAnimationFrame(render)}));\nconst cb=c.querySelector("button[data-bench]");if(cb)cb.addEventListener("click",()=>{if(c.classList.contains("cmp-on")){tool="cursor";pend=null;meas=null}requestAnimationFrame(render)});\nlet rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,80)});render()})()'
 
 DRAW_CSS = """.pch{min-height:36px;gap:6px 8px}.pcleft{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative}
 .pcsep{display:inline-block;width:1px;height:18px;background:rgba(255,255,255,0.12);flex:0 0 1px}
@@ -1470,7 +1515,7 @@ DRAW_CSS = """.pch{min-height:36px;gap:6px 8px}.pcleft{display:flex;align-items:
 .pcd-mpill.up{background:#16a34a}.pcd-mpill.dn{background:#dc2626}.pcd-mpill b{font-weight:700}.pcd-ml2{opacity:.9}
 .pcd-mx{position:absolute;top:-10px;right:-10px;width:22px;height:22px;border-radius:11px;border:0;background:#0f172a;color:#fff;font-size:14px;line-height:22px;padding:0;cursor:pointer;pointer-events:auto}
 .pcd-active .pcarea>svg.pcdraw{cursor:crosshair}
-.pcd-active .pcpb,.pcd-active .pcgap-i,.pcd-active .pcbd{pointer-events:none}
+.pcd-active .pcpb,.pcd-active .pcgap-i,.pcd-active .pcbd,.pcd-active .pcent{pointer-events:none}
 @media(max-width:599px){.pcleft{width:100%}.pcleft>.pcsep{display:none}
 .pctools{width:100%;display:flex;gap:6px;overflow-x:auto;padding:4px 0;flex-wrap:nowrap}
 .pctool{min-width:44px;min-height:44px;height:44px}.pctool .pcti{width:18px;height:18px}
@@ -1485,6 +1530,25 @@ TIP_JS = (
     'const tw=Math.min(t.getBoundingClientRect().width||lim,W),x0=a.left-P.left,cx=x0+a.width/2;'
     'let L=cx-tw/2;if(L+tw>W)L=W-tw;if(L<0)L=0;t.style.left=(L-x0)+"px"}'
 )
+
+
+def _inn_reasons(ticker: str, periods) -> dict:
+    """{inn-dato: «Hold · sterk kvartalsrapport»} fra Inn-raden i loggen (posisjon.why_in). Mangler: ingen grunn i tooltip."""
+    out: dict = {}
+    if not periods:
+        return out
+    try:
+        from . import posisjon as _P
+        c = _P.ctx()
+        for b in periods:
+            if b.get("first") or not b.get("inn"):
+                continue
+            w = _P.why_in(ticker, b["inn"], c)
+            if w.get("chips"):
+                out[b["inn"]] = " · ".join(x for x, _ in w["chips"])
+    except Exception:
+        return {}
+    return out
 
 
 def _periods_html(periods) -> str:
@@ -1593,6 +1657,34 @@ STYLE_JS = (
     'ap()})()'
 )
 
+ONL_JS = (
+    '(()=>{const c=document.getElementById("kursgraf");if(!c)return;const K="st_chart_onlist_v1";'
+    'const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},st=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};'
+    'const B=c.querySelector(".pctog-onl");let on=g(K)!=="0";'
+    'const ap=()=>{c.classList.toggle("onl-off",!on);if(B)B.setAttribute("aria-pressed",on?"true":"false")};'
+    'if(B)B.addEventListener("click",()=>{on=!on;st(K,on?"1":"0");ap()});'
+    'c.querySelectorAll(".pcent").forEach(x=>x.addEventListener("click",ev=>{ev.stopPropagation();if(c.classList.contains("pcd-active"))return;'
+    'const w=x.classList.contains("is-open");c.querySelectorAll(".pcent.is-open").forEach(y=>y.classList.remove("is-open"));if(!w)x.classList.add("is-open")}));'
+    'document.addEventListener("click",()=>c.querySelectorAll(".pcent.is-open").forEach(x=>x.classList.remove("is-open")));'
+    'const yfix=()=>{c.querySelectorAll(".pcgrid").forEach(gr=>{if(!gr.offsetParent)return;'
+    'const P=[...gr.querySelectorAll(".pcy-last,.pcd-pill")].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0).map(r=>r.top+r.height/2);'
+    'gr.querySelectorAll(".pcy-tk").forEach(t=>{t.classList.remove("pcy-hid");const r=t.getBoundingClientRect();if(!r.height)return;'
+    'const m=r.top+r.height/2;if(P.some(y=>Math.abs(y-m)<14))t.classList.add("pcy-hid")})})};'
+    'let q=0;const sch=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;yfix()})};'
+    'try{new MutationObserver(sch).observe(c,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","style"]})}catch(e){}'
+    'window.addEventListener("resize",sch);ap();sch()})()'
+)
+
+ONL_CSS = """.onl-off .pcband,.onl-off .pcbd,.onl-off .pcent,.onl-off .pcentl,.onl-off .pcil-band,.onl-off .pcil-inn{display:none}
+.pcent{position:absolute;z-index:4;width:12px;height:12px;margin:-6px 0 0 -6px;display:flex;align-items:center;justify-content:center;cursor:default}
+.pcent::before{content:"";width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #60a5fa}
+.pcent .tip{display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:8;width:max-content;max-width:240px;white-space:normal;padding:4px 8px;border-radius:6px;background:#161b22;border:1px solid #30363d;color:#e6edf3;font-size:12px;line-height:16px}
+.pcent-r .tip{left:auto;right:-6px;transform:none}.pcent-l .tip{left:-6px;transform:none}
+.pcent:hover .tip,.pcent:focus .tip,.pcent.is-open .tip{display:block}
+.pcil-inn-i{font-style:normal;font-size:12px;color:#60a5fa;line-height:1}
+.pcy-hid{visibility:hidden}
+@media (max-width:599px){.pcent{width:24px;height:24px;margin:-12px 0 0 -12px}}"""
+
 STYLE_CSS = """.pcsty{display:inline-flex;gap:0;border:1px solid rgba(255,255,255,0.10);border-radius:6px;overflow:hidden}
 .pcsty-b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;background:rgba(255,255,255,0.04);color:#cbd5e1;cursor:pointer}
 .pcsty-b+.pcsty-b{border-left:1px solid rgba(255,255,255,0.10)}
@@ -1618,3 +1710,6 @@ STYLE_CSS = """.pcsty{display:inline-flex;gap:0;border:1px solid rgba(255,255,25
 
 _di = CSS.rindex(DRAW_CSS)
 CSS = CSS[:_di] + STYLE_CSS + "\n" + CSS[_di:]
+
+# UxBot 22.12: På lista-bryter, Inn-markør og Y-akse-fiks
+CSS = CSS + "\n" + ONL_CSS

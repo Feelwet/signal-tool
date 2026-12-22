@@ -411,7 +411,16 @@ def row_html(ticker: str, series, periods: list[dict], cur: str = "") -> str:
     return f'<div class="pos-row">{card_html(d)}{next_report_html(ticker, load_next_cached().get(ticker))}</div>'
 
 
+def next_row_html(ticker: str, series, periods: list[dict], cur: str = "") -> str:
+    """UxBot 22.12: «Posisjon»-kortet er fjernet fra tickersiden (kurs/status/Hvorfor inn står i grafheaderen).
+    REGISTRY fylles fortsatt (samme tallregler); bare «Neste rapport» rendres her."""
+    row_html(ticker, series, periods, cur)
+    nr = next_report_html(ticker, load_next_cached().get(ticker))
+    return f'<div class="pos-row pos-row-nr">{nr}</div>' if nr else ""
+
+
 CSS = """
+.pos-row.pos-row-nr{grid-template-columns:minmax(0,1fr)}.pos-row.pos-row-nr>.pos-next{grid-column:1}
 .pos-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 12px}
 @media(min-width:900px){.pos-row{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.pos-row>.pos{grid-column:1}.pos-row>.pos-next{grid-column:2}}
 main .card.pos{margin:0;padding:10px 12px;color:#e6edf3}

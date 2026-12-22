@@ -312,7 +312,16 @@ def mobile_inline_html(fe: dict | None) -> str:
     return f'<span class="fe-mob">Siden 1. opptak <strong class="fe-val {cls}">{E(txt)}</strong>{sub_part}</span>'
 
 
-def kpi_tile_html(fe: dict | None, cur: str = "") -> str:
+DAY1_TXT = "– (opptaksdag)"   # AnalBot + UxBot CLEAR 22.12: 0 handelsdager maalt (inngangsdato == siste kursdato)
+
+
+def is_day1(entry_px_date, last_px_date) -> bool:
+    """True naar inngangens kursdato er samme dag som siste sluttkurs (0 handelsdager maalt)."""
+    a, b = str(entry_px_date or "")[:10], str(last_px_date or "")[:10]
+    return bool(a) and a == b
+
+
+def kpi_tile_html(fe: dict | None, cur: str = "", show_status: bool = True) -> str:
     """KPI-flis 'Siden 1. opptak' for grafheaderen på Ticker-detalj (rett ved siden av 'Siden siste inn')."""
     if not fe:
         return (
@@ -323,6 +332,8 @@ def kpi_tile_html(fe: dict | None, cur: str = "") -> str:
             '</div>'
         )
     txt, cls = fmt_pct(fe.get("ret"))
+    if fe.get("entry_price") is not None and is_day1(fe.get("first_price_date"), fe.get("last_price_date")):
+        txt, cls = DAY1_TXT, ""
     dmy = _dmy(fe.get("first_date"))
     cat = fe.get("first_category") or "–"
     ep = _px_str(fe.get("entry_price"), cur)
@@ -335,7 +346,8 @@ def kpi_tile_html(fe: dict | None, cur: str = "") -> str:
     st_txt = fe.get("status") or ("På lista nå" if fe.get("on_list") else "Ute nå")
     return (
         '<div class="td-kpi td-kpi-fe">'
-        f'<div class="td-kpi-top"><span class="td-kpi-lbl">Siden 1. opptak</span><span class="td-st {st_cls}">{E(st_txt)}</span></div>'
+        f'<div class="td-kpi-top"><span class="td-kpi-lbl">Siden 1. opptak</span>'
+        + (f'<span class="td-st {st_cls}">{E(st_txt)}</span>' if show_status else "") + '</div>'
         f'<div class="td-kpi-val {cls}">{E(txt)}</div>'
         f'<div class="td-kpi-sub">1. opptak {E(dmy)} ({E(cat)})</div>'
         f'<div class="td-kpi-sub">{E(px_line)} · {E(rnd_lbl)} · {d} d</div>'

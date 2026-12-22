@@ -1416,7 +1416,7 @@ def tema_ticker_page(e):
     ov_tab = (
         f'{_chart}'
         f'{PBH.box_html(_pb)}'
-        f'{POS.row_html(e["ticker"], e.get("_px"), _per, _cur_s)}'
+        f'{POS.next_row_html(e["ticker"], e.get("_px"), _per, _cur_s)}'
         f'{KJ.section_html(e["ticker"])}'
         '<div class="card"><p class="mut" style="margin:0">Med i et temakart, ikke på kandidatlista. Ingen kategori (Kjøp/Hold/Følg) i dag. Se <a href="../temaer.html">temaene</a>.</p></div>'
     )
@@ -1450,7 +1450,7 @@ def historical_ticker_page(e):
     ov_tab = (
         f'{_chart}'
         f'{PBH.box_html(_pb)}'
-        f'{POS.row_html(t, e.get("_px"), _per, _cur_s)}'
+        f'{POS.next_row_html(t, e.get("_px"), _per, _cur_s)}'
         f'<div class="src-grey">{RK.src(_rk, ticker=t)}{SC.SRC}{RK.status()}</div>'
         f'{KJ.section_html(t)}'
     )
@@ -1515,7 +1515,7 @@ def ticker_page(e, tmap):
     ov_tab = (
         f'{_chart}'
         f'{PBH.box_html(_pb)}'
-        f'{POS.row_html(e["ticker"], e.get("_px"), _per, _cur_s)}'
+        f'{POS.next_row_html(e["ticker"], e.get("_px"), _per, _cur_s)}'
         f'{X.pead_exp_html(e)}'
         f'<div class="src-grey">{RK.src(e.get("_risk"), ticker=e["ticker"])}{SC.SRC}{e.get("_srcline") or ""}{RK.status()}</div>'
         f'{KJ.section_html(e["ticker"])}'

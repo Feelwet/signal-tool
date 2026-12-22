@@ -53,8 +53,10 @@ def test_historical_ticker_page_for_ute_na_without_paperbook(monkeypatch):
     assert "ute av kandidatlista siden 18.11.2026" in h
     assert "Historisk handel" not in h
     assert "handlet i en papirportefølje" not in h
-    assert "Siden 1. opptak" in h and "Siden siste inn" in h
-    assert "Siste runde 02.11–18.11" in h
+    assert "Siden 1. opptak" in h
+    # UxBot 22.12: 1 runde (1. opptak == siste inn) -> ett kompakt nøkkelkort; «Siden siste inn» først ved 2+ runder
+    assert "Siden siste inn" not in h and "td-kpis-1" in h
+    assert "1. opptak 02.11.2026" in h  # runde-info i det ene kompakte kortet (UxBot 22.12)
     assert "Kursutvikling" in h
     assert "finance.yahoo.com/quote/2020.OL" in h
     assert "−" in h  # ekte minustegn U+2212
