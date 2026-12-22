@@ -4,12 +4,14 @@ kandidatlista, triangelmarkører (▲/▼) rett på kurslinjen for papirhandler 
 sammenligning mot hjemmebørsens hovedindeks (rebasert til 0,0 % i valgt periode)."""
 from __future__ import annotations
 import json, math
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from html import escape as E
 from pathlib import Path
 
 PERIODS = [("1M", 22), ("6M", 126), ("1Å", 252), ("5Å", 1260)]
 DEFAULT = "6M"
+DEFAULT_STYLE = "candle"   # Feelwet/UxBot 22.12; localStorage st_chart_style_v1 overstyrer, "line" når OHLC mangler
+RES = [("D", "Daglige barer"), ("U", "Ukentlige barer"), ("M", "Månedlige barer")]
 COL = "#58a6ff"
 BENCH_COL = "#94a3b8"
 _CACHE: dict = {}
@@ -52,6 +54,10 @@ def _save_disk_cache(path: Path, data: dict) -> None:
         pass
 
 
+# STALE(ticker, hentet_iso) -> True: disk-cachen er hentet før børsens stengetid og må hentes på nytt. Settes av site.py.
+STALE = None
+
+
 def download(tickers: list[str], *, disk_cache: Path | None = None) -> dict:
     """{ticker: [(YYYY-MM-DD, close|None), ...]} for 5 år i batcher mot Yahoo med disk-cache og 429-fallback."""
     import os, time
@@ -79,10 +85,11 @@ def download(tickers: list[str], *, disk_cache: Path | None = None) -> dict:
     dt_disk = dcache.get("dates") if isinstance(dcache.get("dates"), dict) else {}
     ohlc_disk = dcache.get("ohlc") if isinstance(dcache.get("ohlc"), dict) else {}
 
+    at_disk = dcache.get("at") if isinstance(dcache.get("at"), dict) else {}
     # Bruk fersk dagens disk-cache direkte uten Yahoo-kall
     to_fetch: list[str] = []
     for t in want:
-        if use_disk and dt_disk.get(t) == today_s and px_disk.get(t) and ohlc_disk.get(t):
+        if use_disk and dt_disk.get(t) == today_s and px_disk.get(t) and ohlc_disk.get(t) and not (STALE and STALE(t, at_disk.get(t))):
             out[t] = [tuple(x) for x in px_disk[t]]
             if vol_disk.get(t):
                 vol_out[t] = [tuple(x) for x in vol_disk[t]]
@@ -108,6 +115,7 @@ def download(tickers: list[str], *, disk_cache: Path | None = None) -> dict:
                     if attempt > 0:
                         time.sleep(2.5)
                     try:
+                        fetch_at = datetime.now(timezone.utc).isoformat()
                         raw = yf.download(rem, period="5y", auto_adjust=False, progress=False, group_by="column")
                         d = raw["Close"]
                         if hasattr(d, "to_frame") and not hasattr(d, "columns"):
@@ -124,6 +132,7 @@ def download(tickers: list[str], *, disk_cache: Path | None = None) -> dict:
                                 out[str(t)] = pts
                                 px_disk[str(t)] = pts
                                 dt_disk[str(t)] = today_s
+                                at_disk[str(t)] = fetch_at
                                 got.add(str(t))
                                 fetched_any = True
                         try:
@@ -159,7 +168,7 @@ def download(tickers: list[str], *, disk_cache: Path | None = None) -> dict:
                 if ohlc_disk.get(t) and t not in ohlc_out:
                     ohlc_out[t] = [tuple(x) for x in ohlc_disk[t]]
         if fetched_any:
-            _save_disk_cache(cpath, {"px": px_disk, "vol": vol_disk, "dates": dt_disk, "ohlc": ohlc_disk})
+            _save_disk_cache(cpath, {"px": px_disk, "vol": vol_disk, "dates": dt_disk, "at": at_disk, "ohlc": ohlc_disk})
 
     _CACHE["tried"].update(want)
     _CACHE["date"] = today_s
@@ -282,13 +291,10 @@ def fmt_obv(v: float, *, signed: bool = True) -> str:
     return ("+" + body) if signed else body
 
 
-def aggregate_weekly_ohlc(rows) -> list[dict]:
-    """Slå sammen daglige (dato, open, high, low, close[, volum]) til ISO-uker: første open, max high, min low,
-    siste close, sum volum. i0/i1 er posisjoner i rows."""
+def _aggregate_ohlc(rows, keyf) -> list[dict]:
     out: list[dict] = []
     for i, r in enumerate(rows):
-        d = date.fromisoformat(str(r[0])[:10])
-        wk = d.isocalendar()[:2]
+        wk = keyf(date.fromisoformat(str(r[0])[:10]))
         vol = _okf(r[5]) if len(r) > 5 else None
         if out and out[-1]["wk"] == wk:
             w = out[-1]
@@ -303,6 +309,17 @@ def aggregate_weekly_ohlc(rows) -> list[dict]:
             out.append({"wk": wk, "start": str(r[0])[:10], "end": str(r[0])[:10], "o": float(r[1]), "h": float(r[2]),
                         "l": float(r[3]), "c": float(r[4]), "v": vol, "i0": i, "i1": i})
     return out
+
+
+def aggregate_weekly_ohlc(rows) -> list[dict]:
+    """Slå sammen daglige (dato, open, high, low, close[, volum]) til ISO-uker: første open, max high, min low,
+    siste close, sum volum. i0/i1 er posisjoner i rows."""
+    return _aggregate_ohlc(rows, lambda d: tuple(d.isocalendar()[:2]))
+
+
+def aggregate_monthly_ohlc(rows) -> list[dict]:
+    """Som aggregate_weekly_ohlc, men per kalendermåned (YYYY-MM)."""
+    return _aggregate_ohlc(rows, lambda d: d.strftime("%Y-%m"))
 
 
 def _ohlc_map(rows) -> dict[str, tuple]:
@@ -428,9 +445,28 @@ def _obv_html(series, vol, n: int, lab: str, ticker: str, k: int, W: int = 600) 
         f'<stop offset="1" stop-color="rgba(168,85,247,0)"/></linearGradient></defs>'
         f'<path class="pcobv-f" d="{area}" fill="url(#{gid})" stroke="none"/>'
         f'<path class="pcobv-l" d="{line}" fill="none" stroke="#a855f7" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>'
-        f'<span class="pcvx" hidden></span></div>'
+        f'<span class="pcvx" hidden></span><svg class="pcdraw pcdraw-o" data-k="obv" data-p="{E(lab)}" data-n="{L}" aria-hidden="true"></svg>'
+        f'<div class="pcdl" aria-hidden="true"></div></div>'
         f'<div class="pcobv-y pcy" aria-hidden="true">{y_parts}</div>{xax}<div class="pccorner" aria-hidden="true"></div></div></div>'
     )
+
+
+def cut_closed(pxs: dict, now, *, is_closed) -> dict:
+    """AnalBot 22.12 (bindende): bare bekreftede sluttkurser i grafen. Fjerner de siste barene der is_closed(ticker, dato, now) er usann.
+    Regelen (børsens stengetid + 30 min, samme som kursen i headeren) gis av site.py. Kutter også volum og OHLC."""
+    def cut(t, rows):
+        k = len(rows or ())
+        while k and not is_closed(t, str(rows[k - 1][0])[:10], now):
+            k -= 1
+        return rows if k == len(rows or ()) else rows[:k]
+
+    for key in ("vol", "ohlc"):
+        src = _CACHE.get(key)
+        if src:
+            for t in pxs or ():
+                if t in src:
+                    src[t] = cut(t, src[t])
+    return {t: cut(t, rows) for t, rows in (pxs or {}).items()}
 
 
 def volume(ticker: str) -> list[tuple[str, float]] | None:
@@ -633,6 +669,8 @@ def _price_paths(dates: list[str], vals: list[float | None], fx, fy, ticker: str
                 "reason": reason,
                 "period": period,
                 "days": [m.isoformat() for m in missing],
+                "i0": pi,
+                "i1": i,
             })
         prev = (i, d, float(v))
     return "".join(solid), "".join(dashed), gaps
@@ -1070,6 +1108,15 @@ def _bands(s, bands, fx, W, H):
     return bd, gp, ov
 
 
+def _inn_tip(dd: str, v, currency: str, reasons: dict | None) -> str:
+    parts = [f"Tatt inn {dd[8:10]}.{dd[5:7]}.{dd[0:4]}"]
+    if v is not None:
+        parts.append((_fmt_price(v, pill=True) + (" " + currency if currency else "")).strip())
+    if (reasons or {}).get(dd):
+        parts.append(reasons[dd])
+    return " · ".join(parts)
+
+
 def _inn_markers(s, bands, fx, W, H, currency: str = "", reasons: dict | None = None):
     """UxBot 22.12: diskret «Inn»-markør langs X-aksen (y = plotBottom - 8 px) + tynn stiplet vertikal strek opp
     gjennom inngangsdatoen. Samme på linjegraf og lysestaker. Tooltip: «Tatt inn dd.mm.åååå · kurs valuta · grunn»."""
@@ -1083,13 +1130,7 @@ def _inn_markers(s, bands, fx, W, H, currency: str = "", reasons: dict | None = 
             continue
         x = fx(i)
         v = s[i][1]
-        parts = [f"Tatt inn {dd[8:10]}.{dd[5:7]}.{dd[0:4]}"]
-        if v is not None:
-            parts.append((_fmt_price(v, pill=True) + (" " + currency if currency else "")).strip())
-        why = (reasons or {}).get(dd)
-        if why:
-            parts.append(why)
-        tip = E(" · ".join(parts))
+        tip = E(_inn_tip(dd, v, currency, reasons))
         line_svg += (f'<line class="pcentl" x1="{x:.1f}" x2="{x:.1f}" y1="0" y2="{yb:.1f}" stroke="rgba(148,163,184,0.35)" '
                      f'stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>')
         edge = " pcent-r" if x / W > 0.7 else (" pcent-l" if x / W < 0.3 else "")
@@ -1166,7 +1207,7 @@ def svg(
         f'<path class="pcpx" d="{p1}" fill="none" stroke="{COL}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>{gap_path}{cdl_svg}</svg>'
         f'<span class="pcvx" hidden></span><div class="pcctip" hidden></div>'
         f'<div class="pcl">{ov_b}{ov}{ov_gap}{ov_pb}{ov_inn}</div>'
-        f'<svg class="pcdraw" data-p="{E(lab)}" data-n="{L}" data-lo="{lo:.6g}" data-hi="{hi:.6g}" aria-hidden="true"></svg>'
+        f'<svg class="pcdraw" data-k="price" data-p="{E(lab)}" data-n="{L}" data-lo="{lo:.6g}" data-hi="{hi:.6g}" aria-hidden="true"></svg>'
         f'<div class="pcdl" aria-hidden="true"></div></div>'
         f'{y_axis}{x_axis}<div class="pccorner" aria-hidden="true"></div></div>'
     )
@@ -1356,11 +1397,14 @@ def html(
         if has_obv else ""
     )
     sty_html = (
-        '<span class="pcsep" aria-hidden="true"></span>'
+        '<div class="pcres" role="group" aria-label="Oppløsning">'
+        + "".join(f'<button type="button" class="pcres-b" data-r="{r}" aria-pressed="{"true" if r == "D" else "false"}" '
+                  f'aria-label="{t}" title="{t}">{r}</button>' for r, t in RES)
+        + '</div><span class="pcsep" aria-hidden="true"></span>'
         '<div class="pcsty" role="group" aria-label="Graftype">'
-        '<button type="button" class="pcsty-b" data-s="line" aria-pressed="true" aria-label="Linjegraf" title="Linjegraf">'
+        f'<button type="button" class="pcsty-b" data-s="line" aria-pressed="{"false" if has_cdl else "true"}" aria-label="Linjegraf" title="Linjegraf">'
         + _ico15('<path d="M1.5 11.5l3.5-4 3 2.5 5-6.5"/>') + '</button>'
-        f'<button type="button" class="pcsty-b" data-s="cdl" aria-pressed="false" aria-label="Lysestaker (OHLC)" '
+        f'<button type="button" class="pcsty-b" data-s="{DEFAULT_STYLE}" aria-pressed="{"true" if has_cdl else "false"}" aria-label="Lysestaker (OHLC)" '
         f'title="{"Lysestaker (OHLC)" if has_cdl else "Lysestaker mangler OHLC-data"}"{"" if has_cdl else " disabled"}>'
         + _ico15('<path d="M4.5 1.5v13M11.5 2.5v11"/><rect x="2.8" y="4" width="3.4" height="7" rx=".5" fill="currentColor"/>'
                  '<rect x="9.8" y="5" width="3.4" height="5" rx=".5"/>') + '</button></div>'
@@ -1380,11 +1424,11 @@ def html(
         leg_items.append('<span class="pcil pcil-buy"><i class="pcil-up">▲</i>Kjøp</span>')
     if has_sell:
         leg_items.append('<span class="pcil pcil-sell"><i class="pcil-dn">▼</i>Salg</span>')
-    if has_cdl:
-        leg_items.append('<span class="pcil pcil-wk">Ukentlige lysestaker (5Å)</span>')
+    leg_items.append('<span class="pcil pcil-wk" hidden></span>')   # «Ukentlige/Månedlige lysestaker» settes av STYLE_JS
     inleg = f'<div class="pcileg" aria-label="Tegnforklaring">{"".join(leg_items)}</div>'
 
     tools_html = _tools_html(ticker, series, currency)
+    data_json = _view_json(ticker, series, omap, vol, periods, inn_reasons, pms, mark_date, currency)
     u = f" · {upd[8:10]}.{upd[5:7]}" if upd else ""
     full = f"Kilde: Yahoo Finance, daglige sluttkurser{' · oppdatert ' + upd[8:10] + '.' + upd[5:7] if upd else ''}"
 
@@ -1413,14 +1457,18 @@ def html(
     ) if has_cmp else ""
 
     return (
-        f'<div class="card pc nofold" id="kursgraf">{header_html}'
+        f'<div class="card pc nofold{" cdl-on" if has_cdl else ""}" id="kursgraf">{header_html}'
         f'<div class="pch"><h2 class="pct">Kurs</h2>'
-        f'<div class="pcleft"><div class="pcbs" role="group" aria-label="Periode">{"".join(btns)}</div>'
-        f'{sty_html}<span class="pcsep" aria-hidden="true"></span>{tools_html}</div>'
-        f'<div class="pctogs" role="group" aria-label="Graflag">{sma_btn}{obv_btn}{onl_btn}{pb_btn}{cmp_btn}</div></div>'
-        f'<div class="pchint" hidden></div>{inleg}{"".join(panes)}'
-        f'{_periods_html(periods)}{note_html}'
+        f'<div class="pcleft">{sty_html}</div>'
+        f'<div class="pctogs" role="group" aria-label="Graflag">{sma_btn}{obv_btn}{pb_btn}{onl_btn}{cmp_btn}</div></div>'
+        f'<div class="pchint" hidden></div>{inleg}'
+        f'<div class="pcbody">{tools_html}<div class="pcmain">{"".join(panes)}'
+        f'<div class="pcbot"><div class="pcbs" role="group" aria-label="Periode">{"".join(btns)}</div>'
+        '<div class="pcbot-r"><button type="button" class="pcauto" title="Nullstill zoom" aria-label="Auto: nullstill zoom" hidden>Auto</button>'
         f'<p class="mut pcs">Yahoo{u} <span class="ri" tabindex="0" aria-expanded="false" aria-label="{full}">ⓘ<span class="tip">{full}</span></span></p>'
+        '</div></div></div></div>'
+        f'<script type="application/json" class="pcdata">{data_json}</script>'
+        f'{_periods_html(periods)}{note_html}'
         '<script>(()=>{const c=document.getElementById("kursgraf");if(!c)return;'
         'const clsPop=()=>c.querySelectorAll(".pcpb.is-open,.pcgap-i.is-open").forEach(x=>x.classList.remove("is-open"));'
         'c.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>{'
@@ -1433,14 +1481,56 @@ def html(
         'if(pb)pb.addEventListener("click",()=>{const on=pb.getAttribute("aria-pressed")!=="true";'
         'pb.setAttribute("aria-pressed",on?"true":"false");c.classList.toggle("pb-off",!on);clsPop()});'
         + TIP_JS + cmp_js +
-        'c.querySelectorAll(".pcbd").forEach(x=>{x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip)});'
-        'c.querySelectorAll(".pcpb,.pcgap-i").forEach(x=>{'
+        'c.pcWire=r=>{r.querySelectorAll(".pcbd").forEach(x=>{x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip)});'
+        'r.querySelectorAll(".pcpb,.pcgap-i").forEach(x=>{'
         'x.addEventListener("pointerenter",pcTip);x.addEventListener("focus",pcTip);'
         'x.addEventListener("click",ev=>{ev.stopPropagation();const was=x.classList.contains("is-open");clsPop();'
-        'if(!was){x.classList.add("is-open");pcTip({currentTarget:x})}})});'
+        'if(!was){x.classList.add("is-open");pcTip({currentTarget:x})}})})};c.pcWire(c);c.addEventListener("pcview",e=>{if(e.detail)c.pcWire(e.detail)});'
         'document.addEventListener("click",clsPop)})()</script>'
-        '<script>' + DRAW_JS + '</script><script>' + STYLE_JS + '</script><script>' + ONL_JS + '</script></div>'
+        '<script>' + STYLE_JS + '</script><script>' + DRAW_JS + '</script><script>' + ONL_JS + '</script></div>'
     )
+
+
+def _view_json(ticker, series, omap, vol, bands, reasons, pms, mark_date, currency) -> str:
+    """Dagsdata for STYLE_JS (samme 1260-dagers hale som data-ser). Indekser peker inn i halen; bare ekte verdier, null der data mangler."""
+    s = [(str(d)[:10], v) for d, v in series][-1260:]
+    n = len(s)
+    col = lambda k: [None if (v is None or d not in omap) else round(omap[d][k], 4) for d, v in s]
+    ob = None
+    if vol:
+        vm = {str(d)[:10]: v for d, v in (vol.items() if isinstance(vol, dict) else vol)}
+        ob = [None if x is None else round(x) for x in
+              compute_obv([v for _, v in series], [vm.get(str(d)[:10]) for d, _ in series])[-1260:]]
+    bd, gapl = [], []
+    for b in bands or ():
+        ix = [i for i, (dd, _) in enumerate(s) if dd >= b["inn"] and (b["ut"] is None or dd < b["ut"])]
+        if ix:
+            bd.append([ix[0], ix[-1], b.get("tip") or b.get("title") or ""])
+        for g0, g1 in b.get("gap_ranges") or ():
+            gi = [i for i, (dd, _) in enumerate(s) if g0 <= dd <= g1]
+            j = _idx_ge(s, g0)
+            if gi:
+                gapl.append([gi[0], gi[-1], 2])
+            elif j:
+                gapl.append([j - 0.5, j - 0.5, 3])
+    inn = []
+    for typ, dd, _b in events(s, bands):
+        i = _idx_ge(s, dd)
+        if typ == "Inn" and i is not None:
+            inn.append([i, dd, _inn_tip(dd, s[i][1], currency, reasons)])
+    pm = []
+    for m in sorted(pms or (), key=lambda m: (str(m.get("date") or "")[:10], str(m.get("book") or ""))):
+        dd = str(m.get("date") or "")[:10]
+        if not dd or not n or not (s[0][0] <= dd <= s[-1][0]):
+            continue
+        kind = "Kjøp" if (m.get("kind") or "Kjøp") == "Kjøp" else "Salg"
+        pm.append([_idx_ge(s, dd), kind, str(m.get("reason") or f"{kind} {dd[8:10]}.{dd[5:7]}")])
+    _, _, gaps = _price_paths([d for d, _ in s], [v for _, v in s], float, float, ticker)
+    out = {"cur": currency or "", "o": col(0) if omap else None, "h": col(1) if omap else None, "l": col(2) if omap else None,
+           "pre": [v for _, v in series[:-1260] if v is not None][-49:], "ob": ob, "bands": bd, "gapl": gapl, "inn": inn, "pm": pm,
+           "hol": [[g["i0"], g["i1"], g["reason"], g["period"]] for g in gaps],
+           "dot": next((i for i, (dd, v) in enumerate(s) if mark_date and bands and dd == mark_date and v is not None), None)}
+    return json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
 def _ico15(body: str) -> str:
@@ -1493,33 +1583,130 @@ def _tools_html(ticker: str, series, currency: str) -> str:
             f"data-ser='{E(ser)}'>{''.join(btn)}{pop}</div>")
 
 
-DRAW_JS = '(()=>{const c=document.getElementById("kursgraf");if(!c)return;const T=c.querySelector(".pctools");if(!T)return;\nlet D;try{D=JSON.parse(T.dataset.ser)}catch(e){return}\nconst tk=T.dataset.tk||"",cur=T.dataset.cur||"",K="st_chart_drawings_v1_"+tk,N=D.d.length,NS="http://www.w3.org/2000/svg";\nconst hint=c.querySelector(".pchint"),pop=c.querySelector(".pcdelpop"),mob=()=>matchMedia("(max-width:599px)").matches;\nlet S={locked:false,items:[]};try{const o=JSON.parse(localStorage.getItem(K)||"null");if(o&&Array.isArray(o.items))S={locked:!!o.locked,items:o.items}}catch(e){}\nconst save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};\nlet mT=0,tool="cursor",sel=-1,pend=null,meas=null,drag=null,mdown=null;\nconst B=n=>T.querySelector(\'[data-tool="\'+n+\'"]\');\nconst fN=(v,d)=>Math.abs(v).toFixed(d).replace(".",",").replace(/\\B(?=(\\d{3})+(?!\\d))/g,"\\u00a0");\nconst sg=v=>v<0?"\\u2212":"+";\nconst idxOf=ds=>{let lo=0,hi=N-1;if(ds<=D.d[0])return 0;if(ds>=D.d[N-1])return N-1;while(hi-lo>1){const m=(lo+hi)>>1;if(D.d[m]<=ds)lo=m;else hi=m}return(ds.localeCompare(D.d[lo])===0)?lo:lo};\nconst pane=()=>{const p=[...c.querySelectorAll(".pcp")].find(x=>!x.hidden);if(!p)return null;const o=p.querySelector(".pcv-px .pcdraw")||p.querySelector(".pcdraw");if(!o||o.closest("[hidden]"))return null;return o};\nconst geo=o=>{const r=o.getBoundingClientRect(),L=+o.dataset.n,lo=+o.dataset.lo,hi=+o.dataset.hi,off=N-L,w=r.width,h=r.height;\nconst X=i=>(6+(i-off)*588/Math.max(1,L-1))/600*w,Y=p=>(22+(hi-p)*204/(hi-lo))/240*h;\nconst I=x=>Math.max(off,Math.min(N-1,Math.round(off+(x/w*600-6)*(L-1)/588))),P=y=>hi-(y/h*240-22)*(hi-lo)/204;\nreturn{r,w,h,off,L,X,Y,I,P}};\nconst el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};\nconst pt=(ev,o,G,snap)=>{const x=ev.clientX-G.r.left,y=ev.clientY-G.r.top,i=G.I(x);let p=G.P(y);const cv=D.v[i];if(snap&&cv!=null&&Math.abs(G.Y(cv)-y)<=12)p=cv;return{d:D.d[i],p:p}};\nconst fmtP=p=>fN(p,p>=1000?0:2);\nfunction render(){c.querySelectorAll(".pcdraw").forEach(o=>{o.innerHTML="";const l=o.parentNode.querySelector(".pcdl");if(l)l.innerHTML=""});\nconst o=pane();if(!o)return;const G=geo(o);if(!G.w||!G.h)return;const m=mob(),lay=o.parentNode.querySelector(".pcdl");\no.setAttribute("viewBox","0 0 "+G.w+" "+G.h);const cid="pcclip-"+o.dataset.p;\nconst df=el("defs",{},o),cp=el("clipPath",{id:cid},df);el("rect",{x:0,y:0,width:G.w,height:G.h},cp);\nconst g=el("g",{"clip-path":"url(#"+cid+")"},o);\nS.items.forEach((it,k)=>{const on=k===sel&&!S.locked;\nif(it.t==="trend"){const x1=G.X(idxOf(it.a[0])),y1=G.Y(it.a[1]),x2=G.X(idxOf(it.b[0])),y2=G.Y(it.b[1]);\nel("line",{x1,y1,x2,y2,stroke:"#f59e0b","stroke-width":on?2.25:1.75,class:"pcd-tr"},g);\nconst hit=el("line",{x1,y1,x2,y2,stroke:"transparent","stroke-width":m?22:14,class:"pcd-hit","data-k":k},g);\nif(on)[[x1,y1,"a"],[x2,y2,"b"]].forEach(([x,y,w])=>el("circle",{cx:x,cy:y,r:m?7:5,fill:"#0f172a",stroke:"#f59e0b","stroke-width":2,class:"pcd-anc","data-k":k,"data-a":w},g))}\nelse if(it.t==="hline"){const y=G.Y(it.p);\nel("line",{x1:0,x2:G.w,y1:y,y2:y,stroke:"#38bdf8","stroke-width":on?2:1.5,"stroke-dasharray":on?"none":"5 3",class:"pcd-hl"},g);\nel("line",{x1:0,x2:G.w,y1:y,y2:y,stroke:"transparent","stroke-width":m?22:14,class:"pcd-hit","data-k":k},g);\nif(lay&&y>=0&&y<=G.h){const s=document.createElement("span");s.className="pcd-pill";s.style.top=y+"px";s.textContent=fmtP(it.p);lay.appendChild(s)}}});\nif(pend&&(tool==="trend")&&pend.b){el("line",{x1:G.X(idxOf(pend.d)),y1:G.Y(pend.p),x2:G.X(idxOf(pend.b.d)),y2:G.Y(pend.b.p),stroke:"#f59e0b","stroke-width":1.75,"stroke-dasharray":"4 4",opacity:.75},g)}\nif(meas&&lay){const ia=idxOf(meas.a.d),ib=idxOf(meas.b.d),xa=G.X(ia),xb=G.X(ib),ya=G.Y(meas.a.p),yb=G.Y(meas.b.p),dv=meas.b.p-meas.a.p,up=dv>=0,\nfc=up?"rgba(34,197,94,0.16)":"rgba(239,68,68,0.16)",sc=up?"#22c55e":"#ef4444",mc=up?"rgba(34,197,94,0.55)":"rgba(239,68,68,0.55)";\nconst x0=Math.min(xa,xb),y0=Math.min(ya,yb),bw=Math.abs(xb-xa),bh=Math.abs(yb-ya);\nel("rect",{x:x0,y:y0,width:bw,height:bh,fill:fc,stroke:sc,"stroke-width":1,class:"pcd-mbox"},g);\nel("line",{x1:x0+bw/2,x2:x0+bw/2,y1:y0,y2:y0+bh,stroke:mc,"stroke-width":1},g);el("line",{x1:x0,x2:x0+bw,y1:y0+bh/2,y2:y0+bh/2,stroke:mc,"stroke-width":1},g);\nconst pc=meas.a.p?dv/meas.a.p*100:0,nd=Math.abs(ib-ia),d1=D.d[Math.min(ia,ib)],d2=D.d[Math.max(ia,ib)];\nconst pl=document.createElement("div");pl.className="pcd-mpill "+(up?"up":"dn");\nconst l1=document.createElement("b");l1.textContent=sg(dv)+fN(pc,1)+"\\u00a0% ("+sg(dv)+fN(dv,2)+(cur?"\\u00a0"+cur:"")+")";\nconst l2=document.createElement("span");l2.className="pcd-ml2";l2.textContent=nd+" handelsdager"+(G.w>=480?" \\u00b7 "+d1.slice(8,10)+"."+d1.slice(5,7)+"\\u2013"+d2.slice(8,10)+"."+d2.slice(5,7):"");\npl.appendChild(l1);pl.appendChild(l2);\nif(m){const x=document.createElement("button");x.type="button";x.className="pcd-mx";x.setAttribute("aria-label","Fjern måling");x.textContent="\\u00d7";x.addEventListener("click",ev=>{ev.stopPropagation();if(Date.now()-mT<450)return;meas=null;pend=null;render()});pl.appendChild(x)}\nlay.appendChild(pl);const pw=pl.offsetWidth,ph=pl.offsetHeight;let L=x0+bw/2-pw/2,Tp=up?y0-ph-6:y0+bh+6;\nL=Math.max(0,Math.min(G.w-pw,L));Tp=Math.max(0,Math.min(G.h-ph,Tp));pl.style.left=L+"px";pl.style.top=Tp+"px"}\nsync()}\nfunction sync(){const cmp=c.classList.contains("cmp-on");\nT.querySelectorAll(".pctool[data-tool]").forEach(b=>{const t=b.dataset.tool;if(["cursor","trend","hline","measure"].includes(t))b.setAttribute("aria-pressed",t===tool?"true":"false")});\nconst dis=(n,v)=>{const b=B(n);if(b)b.disabled=v};dis("trend",S.locked||cmp);dis("hline",S.locked||cmp);dis("measure",cmp);\nconst lk=B("lock");if(lk){lk.setAttribute("aria-pressed",S.locked?"true":"false");lk.classList.toggle("is-locked",S.locked)}\ndis("delete",S.locked||!S.items.length);\nconst act=tool!=="cursor"||!!drag;c.classList.toggle("pcd-active",act);if(act)c.querySelectorAll(".pcpb.is-open,.pcgap-i.is-open,.pcent.is-open").forEach(x=>x.classList.remove("is-open"));c.classList.toggle("pcd-locked",S.locked);\nc.querySelectorAll(".pcdraw").forEach(o=>{o.style.touchAction=act?"none":"";o.style.pointerEvents=tool!=="cursor"?"all":"none";o.style.cursor=tool!=="cursor"?"crosshair":""});\nif(hint){const tx=tool==="trend"?(mob()?"Trykk start- og sluttpunkt":"Klikk start- og sluttpunkt \\u00b7 Esc avbryter"):tool==="hline"?"Klikk kursnivå i grafen":tool==="measure"?(mob()?"Trykk 2 punkter for å måle":"Dra eller klikk 2 punkter for å måle"):"";hint.textContent=tx;hint.hidden=!tx}}\nconst setTool=t=>{tool=t;pend=null;if(t!=="measure")meas=null;closePop();render()};\nconst closePop=()=>{if(pop)pop.hidden=true};\nT.addEventListener("click",ev=>ev.stopPropagation());\nT.querySelectorAll(".pctool[data-tool]").forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;const t=b.dataset.tool;\nif(t==="lock"){S.locked=!S.locked;if(S.locked)sel=-1;save();closePop();render();return}\nif(t==="delete"){if(S.locked||!S.items.length)return;if(sel>=0){S.items.splice(sel,1);sel=-1;save();render();return}\nif(pop){pop.querySelector(".pcdel-n").textContent=S.items.length;pop.hidden=!pop.hidden}return}\nsetTool(tool===t&&t!=="cursor"?"cursor":t)}));\nif(pop){pop.querySelector(".pcdel-ok").addEventListener("click",()=>{S.items=[];sel=-1;save();closePop();render()});pop.querySelector(".pcdel-no").addEventListener("click",closePop)}\nc.querySelectorAll(".pcdraw").forEach(o=>{\no.addEventListener("pointerdown",ev=>{const G=geo(o);if(tool==="cursor")return;ev.preventDefault();ev.stopPropagation();\nif(tool==="hline"){if(S.locked)return;const q=pt(ev,o,G,true);S.items.push({t:"hline",p:q.p});sel=S.items.length-1;save();setTool("cursor");return}\nif(tool==="trend"){if(S.locked)return;const q=pt(ev,o,G,true);if(!pend){pend={d:q.d,p:q.p,b:q};render()}else{S.items.push({t:"trend",a:[pend.d,pend.p],b:[q.d,q.p]});sel=S.items.length-1;save();setTool("cursor")}return}\nif(tool==="measure"){const q=pt(ev,o,G,true);if(!pend){pend=q;meas={a:q,b:q};mdown={x:ev.clientX,y:ev.clientY,t:ev.pointerType};try{o.setPointerCapture(ev.pointerId)}catch(e){}}else{meas.b=q;pend=null;mdown=null;mT=Date.now()}render()}});\no.addEventListener("pointermove",ev=>{if(tool==="cursor")return;const G=geo(o);\nif(tool==="trend"&&pend){pend.b=pt(ev,o,G,true);render()}\nelse if(tool==="measure"&&pend&&(ev.pointerType!=="touch")){meas.b=pt(ev,o,G,true);render()}});\no.addEventListener("pointerup",ev=>{if(tool==="measure"&&pend&&mdown&&mdown.t!=="touch"&&Math.hypot(ev.clientX-mdown.x,ev.clientY-mdown.y)>5){meas.b=pt(ev,o,geo(o),true);pend=null;mT=Date.now();render()}mdown=null});\no.addEventListener("click",ev=>ev.stopPropagation())});\nc.addEventListener("pointerdown",ev=>{const h=ev.target.closest&&ev.target.closest(".pcd-hit,.pcd-anc");if(!h||tool!=="cursor"||S.locked)return;\nev.preventDefault();ev.stopPropagation();const k=+h.dataset.k,o=h.closest(".pcdraw"),G=geo(o);sel=k;closePop();\nconst q0=pt(ev,o,G,false);drag={k,a:h.dataset.a||null,i0:idxOf(q0.d),p0:q0.p,orig:JSON.parse(JSON.stringify(S.items[k])),o};render();\nconst mv=e=>{const G2=geo(o),q=pt(e,o,G2,!!drag.a),it=S.items[k],di=idxOf(q.d)-drag.i0,dp=q.p-drag.p0,O=drag.orig;\nconst sh=ds=>D.d[Math.max(0,Math.min(N-1,idxOf(ds)+di))];\nif(it.t==="hline")it.p=O.p+dp;else if(drag.a)it[drag.a]=[q.d,q.p];else{it.a=[sh(O.a[0]),O.a[1]+dp];it.b=[sh(O.b[0]),O.b[1]+dp]}render()};\nconst up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);drag=null;save();render()};\ndocument.addEventListener("pointermove",mv);document.addEventListener("pointerup",up)},true);\nc.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest(".pcd-hit,.pcd-anc"))ev.stopPropagation()},true);\ndocument.addEventListener("click",ev=>{if(c.contains(ev.target)&&ev.target.closest(".pcdelpop"))return;let ch=false;\nif(sel>=0&&!drag){sel=-1;ch=true}if(meas&&!pend&&Date.now()-mT>450&&!(ev.target.closest&&ev.target.closest(".pcdraw,.pcd-mpill"))){meas=null;ch=true}closePop();if(ch)render()});\ndocument.addEventListener("keydown",ev=>{const tg=ev.target,inp=tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));\nif(ev.key==="Escape"){pend=null;meas=null;sel=-1;closePop();setTool("cursor")}\nelse if((ev.key==="Delete"||ev.key==="Backspace")&&!inp&&sel>=0&&!S.locked){ev.preventDefault();S.items.splice(sel,1);sel=-1;save();render()}});\nc.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>{pend=null;meas=null;requestAnimationFrame(render)}));\nconst cb=c.querySelector("button[data-bench]");if(cb)cb.addEventListener("click",()=>{if(c.classList.contains("cmp-on")){tool="cursor";pend=null;meas=null}requestAnimationFrame(render)});\nlet rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,80)});render()})()'
+DRAW_JS = r"""(()=>{const c=document.getElementById("kursgraf");if(!c)return;const T=c.querySelector(".pctools");if(!T)return;
+let D;try{D=JSON.parse(T.dataset.ser)}catch(e){return}
+const tk=T.dataset.tk||"",cur=T.dataset.cur||"",K="st_chart_drawings_v1_"+tk,N=D.d.length,NS="http://www.w3.org/2000/svg";
+const hint=c.querySelector(".pchint"),pop=c.querySelector(".pcdelpop"),mob=()=>matchMedia("(max-width:767px)").matches;
+let S={locked:false,items:[]};try{const o=JSON.parse(localStorage.getItem(K)||"null");if(o&&Array.isArray(o.items))S={locked:!!o.locked,items:o.items}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let mT=0,tool="cursor",sel=-1,pend=null,meas=null,drag=null,mdown=null;
+const B=n=>T.querySelector('[data-tool="'+n+'"]');
+const fN=(v,d)=>Math.abs(v).toFixed(d).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0");
+const sg=v=>v<0?"\u2212":"+";
+const idxOf=ds=>{let lo=0,hi=N-1;if(ds<=D.d[0])return 0;if(ds>=D.d[N-1])return N-1;while(hi-lo>1){const m=(lo+hi)>>1;if(D.d[m]<=ds)lo=m;else hi=m}return(ds.localeCompare(D.d[lo])===0)?lo:lo};
+const V=c.pcV;if(!V)return;
+const kd=o=>o.dataset.k||"price",pn=it=>it.panel==="obv"?"obv":"price";
+const panes=()=>{const p=[...c.querySelectorAll(".pcp")].find(x=>!x.hidden);if(!p)return[];const o=p.querySelector(".pcv-px .pcdraw")||p.querySelector(".pcdraw:not(.pcdraw-o)"),q=p.querySelector(".pcdraw-o");return[o,q].filter(x=>x&&!x.closest("[hidden]"))};
+/* geometri per panel: felles X (zoom/panorering), egen Y. OBV-verdier vises relativt til periodestart */
+const geo=o=>{const r=o.getBoundingClientRect(),w=r.width,h=r.height,ob=kd(o)==="obv",i0=Math.max(0,Math.ceil(V.a)),i1=Math.min(N-1,Math.floor(V.b));
+const X=i=>V.X(i)/600*w,Y=ob?p=>V.OY(p)/84*h:p=>V.Y(p)/240*h,I=x=>Math.max(i0,Math.min(i1,Math.round(V.I(x/w*600)))),P=ob?y=>V.OP(y/h*84):y=>V.P(y/h*240);
+return{r,w,h,ob,X,Y,I,P}};
+/* OBV-tegninger lagres relativt til OBV på referansedatoen r, så de følger kurven når periode/5-årsvindu flytter seg */
+const off=it=>pn(it)==="obv"&&it.r?V.obAt(idxOf(it.r))-V.ob0:0;
+const mk=(o,q,it)=>{if(kd(o)==="obv"){it.panel="obv";it.r=q.d;const f=off(it);if(it.t==="hline")it.p-=f;else{it.a[1]-=f;it.b[1]-=f}}else it.panel="price";return it};
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const pt=(ev,o,G,snap)=>{const x=ev.clientX-G.r.left,y=ev.clientY-G.r.top,i=G.I(x);let p=G.P(y);const cv=G.ob?(V.ob&&V.ob[i]!=null?V.ob[i]-V.ob0:null):D.v[i];if(snap&&cv!=null&&Math.abs(G.Y(cv)-y)<=12)p=cv;return{d:D.d[i],p:p}};
+const fmtP=p=>fN(p,p>=1000?0:2);
+function render(){c.querySelectorAll(".pcdraw").forEach(o=>{o.innerHTML="";const l=o.parentNode.querySelector(".pcdl");if(l)l.innerHTML=""});
+panes().forEach(rone);sync();if(c.pcYfix)c.pcYfix()}
+function rone(o){const G=geo(o);if(!G.w||!G.h)return;const K=kd(o),fv=v=>G.ob?V.fO(v):fmtP(v);const m=mob(),lay=o.parentNode.querySelector(".pcdl");
+o.setAttribute("viewBox","0 0 "+G.w+" "+G.h);const cid="pcclip-"+K+"-"+o.dataset.p;
+const df=el("defs",{},o),cp=el("clipPath",{id:cid},df);el("rect",{x:0,y:0,width:G.w,height:G.h},cp);
+const g=el("g",{"clip-path":"url(#"+cid+")"},o);
+S.items.forEach((it,k)=>{if(pn(it)!==K)return;const on=k===sel&&!S.locked,f=off(it);
+if(it.t==="trend"){const x1=G.X(idxOf(it.a[0])),y1=G.Y(it.a[1]+f),x2=G.X(idxOf(it.b[0])),y2=G.Y(it.b[1]+f);
+el("line",{x1,y1,x2,y2,stroke:"#f59e0b","stroke-width":on?2.25:1.75,class:"pcd-tr"},g);
+const hit=el("line",{x1,y1,x2,y2,stroke:"transparent","stroke-width":m?22:14,class:"pcd-hit","data-k":k},g);
+if(on)[[x1,y1,"a"],[x2,y2,"b"]].forEach(([x,y,w])=>el("circle",{cx:x,cy:y,r:m?7:5,fill:"#0f172a",stroke:"#f59e0b","stroke-width":2,class:"pcd-anc","data-k":k,"data-a":w},g))}
+else if(it.t==="hline"){const y=G.Y(it.p+f);
+el("line",{x1:0,x2:G.w,y1:y,y2:y,stroke:"#38bdf8","stroke-width":on?2:1.5,"stroke-dasharray":on?"none":"5 3",class:"pcd-hl"},g);
+el("line",{x1:0,x2:G.w,y1:y,y2:y,stroke:"transparent","stroke-width":m?22:14,class:"pcd-hit","data-k":k},g);
+if(lay&&y>=0&&y<=G.h){const s=document.createElement("span");s.className="pcd-pill";s.style.top=y+"px";s.textContent=fv(it.p+f);lay.appendChild(s)}}});
+if(pend&&pend.k===K&&(tool==="trend")&&pend.b){el("line",{x1:G.X(idxOf(pend.d)),y1:G.Y(pend.p),x2:G.X(idxOf(pend.b.d)),y2:G.Y(pend.b.p),stroke:"#f59e0b","stroke-width":1.75,"stroke-dasharray":"4 4",opacity:.75},g)}
+if(meas&&meas.k===K&&lay){const ia=idxOf(meas.a.d),ib=idxOf(meas.b.d),xa=G.X(ia),xb=G.X(ib),ya=G.Y(meas.a.p),yb=G.Y(meas.b.p),dv=meas.b.p-meas.a.p,up=dv>=0,
+fc=up?"rgba(34,197,94,0.16)":"rgba(239,68,68,0.16)",sc=up?"#22c55e":"#ef4444",mc=up?"rgba(34,197,94,0.55)":"rgba(239,68,68,0.55)";
+const x0=Math.min(xa,xb),y0=Math.min(ya,yb),bw=Math.abs(xb-xa),bh=Math.abs(yb-ya);
+el("rect",{x:x0,y:y0,width:bw,height:bh,fill:fc,stroke:sc,"stroke-width":1,class:"pcd-mbox"},g);
+el("line",{x1:x0+bw/2,x2:x0+bw/2,y1:y0,y2:y0+bh,stroke:mc,"stroke-width":1},g);el("line",{x1:x0,x2:x0+bw,y1:y0+bh/2,y2:y0+bh/2,stroke:mc,"stroke-width":1},g);
+const pc=meas.a.p?dv/meas.a.p*100:0,nd=Math.abs(ib-ia),d1=D.d[Math.min(ia,ib)],d2=D.d[Math.max(ia,ib)];
+const pl=document.createElement("div");pl.className="pcd-mpill "+(up?"up":"dn");
+const l1=document.createElement("b");l1.textContent=G.ob?V.fO(dv)+" aksjer":sg(dv)+fN(pc,1)+"\u00a0% ("+sg(dv)+fN(dv,2)+(cur?"\u00a0"+cur:"")+")";
+const l2=document.createElement("span");l2.className="pcd-ml2";l2.textContent=nd+" handelsdager"+(G.w>=480?" \u00b7 "+d1.slice(8,10)+"."+d1.slice(5,7)+"\u2013"+d2.slice(8,10)+"."+d2.slice(5,7):"");
+pl.appendChild(l1);pl.appendChild(l2);
+if(m){const x=document.createElement("button");x.type="button";x.className="pcd-mx";x.setAttribute("aria-label","Fjern måling");x.textContent="\u00d7";x.addEventListener("click",ev=>{ev.stopPropagation();if(Date.now()-mT<450)return;meas=null;pend=null;render()});pl.appendChild(x)}
+lay.appendChild(pl);const pw=pl.offsetWidth,ph=pl.offsetHeight;let L=x0+bw/2-pw/2,Tp=up?y0-ph-6:y0+bh+6;
+L=Math.max(0,Math.min(G.w-pw,L));Tp=Math.max(0,Math.min(G.h-ph,Tp));pl.style.left=L+"px";pl.style.top=Tp+"px"}}
+function sync(){const cmp=c.classList.contains("cmp-on");
+T.querySelectorAll(".pctool[data-tool]").forEach(b=>{const t=b.dataset.tool;if(["cursor","trend","hline","measure"].includes(t))b.setAttribute("aria-pressed",t===tool?"true":"false")});
+const dis=(n,v)=>{const b=B(n);if(b)b.disabled=v};dis("trend",S.locked||cmp);dis("hline",S.locked||cmp);dis("measure",cmp);
+const lk=B("lock");if(lk){lk.setAttribute("aria-pressed",S.locked?"true":"false");lk.classList.toggle("is-locked",S.locked)}
+dis("delete",S.locked||!S.items.length);
+const act=tool!=="cursor"||!!drag;c.classList.toggle("pcd-active",act);if(act)c.querySelectorAll(".pcpb.is-open,.pcgap-i.is-open,.pcent.is-open").forEach(x=>x.classList.remove("is-open"));c.classList.toggle("pcd-locked",S.locked);
+c.querySelectorAll(".pcdraw").forEach(o=>{o.style.touchAction=act?"none":"";o.style.pointerEvents=tool!=="cursor"?"all":"none";o.style.cursor=tool!=="cursor"?"crosshair":""});
+if(hint){const tx=tool==="trend"?(mob()?"Trykk start- og sluttpunkt":"Klikk start- og sluttpunkt \u00b7 Esc avbryter"):tool==="hline"?"Klikk kursnivå i grafen":tool==="measure"?(mob()?"Trykk 2 punkter for å måle":"Dra eller klikk 2 punkter for å måle"):"";hint.textContent=tx;hint.hidden=!tx}}
+const setTool=t=>{tool=t;pend=null;if(t!=="measure")meas=null;closePop();render()};
+const closePop=()=>{if(pop)pop.hidden=true};
+T.addEventListener("click",ev=>ev.stopPropagation());c.addEventListener("pcview",()=>render());
+T.querySelectorAll(".pctool[data-tool]").forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;const t=b.dataset.tool;
+if(t==="lock"){S.locked=!S.locked;if(S.locked)sel=-1;save();closePop();render();return}
+if(t==="delete"){if(S.locked||!S.items.length)return;if(sel>=0){S.items.splice(sel,1);sel=-1;save();render();return}
+if(pop){pop.querySelector(".pcdel-n").textContent=S.items.length;pop.hidden=!pop.hidden}return}
+setTool(tool===t&&t!=="cursor"?"cursor":t)}));
+if(pop){pop.querySelector(".pcdel-ok").addEventListener("click",()=>{S.items=[];sel=-1;save();closePop();render()});pop.querySelector(".pcdel-no").addEventListener("click",closePop)}
+c.querySelectorAll(".pcdraw").forEach(o=>{
+o.addEventListener("pointerdown",ev=>{const G=geo(o);if(tool==="cursor")return;ev.preventDefault();ev.stopPropagation();
+if(tool==="hline"){if(S.locked)return;const q=pt(ev,o,G,true);S.items.push(mk(o,q,{t:"hline",p:q.p}));sel=S.items.length-1;save();setTool("cursor");return}
+if(tool==="trend"){if(S.locked)return;const q=pt(ev,o,G,true);if(!pend||pend.k!==kd(o)){pend={k:kd(o),d:q.d,p:q.p,b:q};render()}else{S.items.push(mk(o,{d:pend.d},{t:"trend",a:[pend.d,pend.p],b:[q.d,q.p]}));sel=S.items.length-1;save();setTool("cursor")}return}
+if(tool==="measure"){const q=pt(ev,o,G,true);if(!pend||pend.k!==kd(o)){pend=q;pend.k=kd(o);meas={k:kd(o),a:q,b:q};mdown={x:ev.clientX,y:ev.clientY,t:ev.pointerType};try{o.setPointerCapture(ev.pointerId)}catch(e){}}else{meas.b=q;pend=null;mdown=null;mT=Date.now()}render()}});
+o.addEventListener("pointermove",ev=>{if(tool==="cursor")return;const G=geo(o);
+if(!pend||pend.k!==kd(o))return;if(tool==="trend"&&pend){pend.b=pt(ev,o,G,true);render()}
+else if(tool==="measure"&&pend&&(ev.pointerType!=="touch")){meas.b=pt(ev,o,G,true);render()}});
+o.addEventListener("pointerup",ev=>{if(tool==="measure"&&pend&&pend.k===kd(o)&&mdown&&mdown.t!=="touch"&&Math.hypot(ev.clientX-mdown.x,ev.clientY-mdown.y)>5){meas.b=pt(ev,o,geo(o),true);pend=null;mT=Date.now();render()}mdown=null});
+o.addEventListener("click",ev=>ev.stopPropagation())});
+c.addEventListener("pointerdown",ev=>{const h=ev.target.closest&&ev.target.closest(".pcd-hit,.pcd-anc");if(!h||tool!=="cursor"||S.locked)return;
+ev.preventDefault();ev.stopPropagation();const k=+h.dataset.k,o=h.closest(".pcdraw"),G=geo(o);sel=k;closePop();
+const q0=pt(ev,o,G,false);drag={k,a:h.dataset.a||null,i0:idxOf(q0.d),p0:q0.p,orig:JSON.parse(JSON.stringify(S.items[k])),o};render();
+const mv=e=>{const G2=geo(o),q=pt(e,o,G2,!!drag.a),it=S.items[k],di=idxOf(q.d)-drag.i0,dp=q.p-drag.p0,O=drag.orig;
+const sh=ds=>D.d[Math.max(0,Math.min(N-1,idxOf(ds)+di))];
+if(it.t==="hline")it.p=O.p+dp;else if(drag.a)it[drag.a]=[q.d,q.p-off(it)];else{it.a=[sh(O.a[0]),O.a[1]+dp];it.b=[sh(O.b[0]),O.b[1]+dp]}render()};
+const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);drag=null;save();render()};
+document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up)},true);
+c.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest(".pcd-hit,.pcd-anc"))ev.stopPropagation()},true);
+document.addEventListener("click",ev=>{if(c.contains(ev.target)&&ev.target.closest(".pcdelpop"))return;let ch=false;
+if(sel>=0&&!drag){sel=-1;ch=true}if(meas&&!pend&&Date.now()-mT>450&&!(ev.target.closest&&ev.target.closest(".pcdraw,.pcd-mpill"))){meas=null;ch=true}closePop();if(ch)render()});
+document.addEventListener("keydown",ev=>{const tg=ev.target,inp=tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));
+if(ev.key==="Escape"){pend=null;meas=null;sel=-1;closePop();setTool("cursor")}
+else if((ev.key==="Delete"||ev.key==="Backspace")&&!inp&&sel>=0&&!S.locked){ev.preventDefault();S.items.splice(sel,1);sel=-1;save();render()}});
+c.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>{pend=null;meas=null;requestAnimationFrame(render)}));
+const cb=c.querySelector("button[data-bench]");if(cb)cb.addEventListener("click",()=>{if(c.classList.contains("cmp-on")){tool="cursor";pend=null;meas=null}requestAnimationFrame(render)});
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,80)});render()})()"""
 
 DRAW_CSS = """.pch{min-height:36px;gap:6px 8px}.pcleft{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative}
-.pcsep{display:inline-block;width:1px;height:18px;background:rgba(255,255,255,0.12);flex:0 0 1px}
-.pctools{display:flex;align-items:center;gap:4px;position:relative}
-.pctool{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:32px;padding:0 7px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);color:#cbd5e1;cursor:pointer;flex:0 0 auto}
+.pcsep-t{width:24px;height:1px;flex:0 0 1px}
+.pcsep:not(.pcsep-t){display:inline-block;width:1px;height:18px;flex:0 0 1px}.pcsep{background:rgba(255,255,255,0.12)}
+.pctools{display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;width:40px;flex:0 0 40px;border-right:1px solid rgba(255,255,255,0.08);padding:6px 4px;gap:4px;position:relative}
+.pctool{display:inline-flex;align-items:center;justify-content:center;height:32px;width:32px;min-width:32px;padding:0;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);color:#cbd5e1;cursor:pointer;flex:0 0 auto}
 .pctool[aria-pressed=true]:not(.pctool-lock):not(.pctool-cursor){background:rgba(59,130,246,0.22);border-color:#3b82f6;color:#93c5fd}
 .pctool-cursor[aria-pressed=true]{border-color:rgba(255,255,255,0.22);color:#e2e8f0}
 .pctool-lock[aria-pressed=true]{background:rgba(245,158,11,0.18);border-color:#f59e0b;color:#fcd34d}
 .pctool:disabled{opacity:.35;cursor:not-allowed}
 .pctool-lock .pcl-closed,.pctool-lock.is-locked .pcl-open{display:none}.pctool-lock.is-locked .pcl-closed{display:inline}
-.pcdelpop{position:absolute;top:calc(100% + 4px);right:0;z-index:20;white-space:nowrap;font-size:12px;color:#e6edf3;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:6px 8px;box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;gap:6px}
+.pcdelpop{position:absolute;left:46px;top:191px;z-index:20;white-space:nowrap;font-size:12px;color:#e6edf3;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:6px 8px;box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;gap:6px}
 .pcdelpop[hidden]{display:none}.pcdelpop button{font:inherit;font-size:12px;padding:3px 8px;border-radius:4px;border:1px solid #30363d;background:none;color:#e6edf3;cursor:pointer}.pcdelpop .pcdel-ok{background:#dc2626;border-color:#dc2626;color:#fff}
 .pchint{font-size:12px;color:#94a3b8;height:20px;line-height:20px;margin:0}.pchint[hidden]{display:none}
-.pcarea>svg.pcdraw{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:3}
+.pcarea>svg.pcdraw,.pcobv-a>svg.pcdraw{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:3}
 .pcd-hit,.pcd-anc{pointer-events:stroke;cursor:move}.pcd-anc{pointer-events:all}.pcd-locked .pcd-hit,.pcd-locked .pcd-anc{pointer-events:none}
 .pcdl{position:absolute;inset:0;pointer-events:none;z-index:4}
 .pcd-pill{position:absolute;right:-58px;transform:translateY(-50%);background:#0284c7;color:#fff;font-size:12px;font-weight:700;line-height:14px;font-variant-numeric:tabular-nums;border-radius:4px;padding:2px 5px;white-space:nowrap}
 .pcd-mpill{position:absolute;display:flex;flex-direction:column;align-items:center;color:#fff;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;border-radius:6px;padding:4px 8px;box-shadow:0 4px 12px rgba(0,0,0,0.45);white-space:nowrap;pointer-events:none}
 .pcd-mpill.up{background:#16a34a}.pcd-mpill.dn{background:#dc2626}.pcd-mpill b{font-weight:700}.pcd-ml2{opacity:.9}
 .pcd-mx{position:absolute;top:-10px;right:-10px;width:22px;height:22px;border-radius:11px;border:0;background:#0f172a;color:#fff;font-size:14px;line-height:22px;padding:0;cursor:pointer;pointer-events:auto}
-.pcd-active .pcarea>svg.pcdraw{cursor:crosshair}
+.pcd-active .pcarea>svg.pcdraw,.pcd-active .pcobv-a>svg.pcdraw{cursor:crosshair}
 .pcd-active .pcpb,.pcd-active .pcgap-i,.pcd-active .pcbd,.pcd-active .pcent{pointer-events:none}
-@media(max-width:599px){.pcleft{width:100%}.pcleft>.pcsep{display:none}
-.pctools{width:100%;display:flex;gap:6px;overflow-x:auto;padding:4px 0;flex-wrap:nowrap}
-.pctool{min-width:44px;min-height:44px;height:44px}.pctool .pcti{width:18px;height:18px}
-.pcdelpop{right:auto;left:0;position:fixed;top:auto}.pcd-pill{right:-48px}}"""
+@media(max-width:767px){.pcleft{gap:8px}
+.pctools{width:100%;flex:0 0 auto;flex-direction:row;align-items:center;border-right:0;gap:6px;overflow-x:auto;padding:4px 0;flex-wrap:nowrap}.pcsep-t{width:1px;height:24px}
+.pctool{width:44px;min-width:44px;min-height:44px;height:44px}.pctool .pcti{width:18px;height:18px}
+.pcdelpop{left:16px;position:fixed;top:auto}.pcd-pill{right:-48px}}"""
 
 
 # Posisjonerer popover/verktøytips innenfor grafboksen [0, W] (maks 260 px for papirhandler, 240 px for bånd).
@@ -1604,11 +1791,11 @@ CSS = """.pc{padding-top:8px;padding-bottom:8px}.pch{display:flex;align-items:ce
 .pcgap-row{display:block}.pcgap-row strong{display:block;font-weight:600;color:#f1f5f9}.pcgap-per{display:block;color:#94a3b8;font-variant-numeric:tabular-nums}
 .pcgap-row+.pcgap-row{margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,.16)}
 .pcbd .tip{top:28px}.pcbd:hover .tip,.pcbd:focus .tip,.pcpb:hover .tip,.pcpb:focus .tip,.pcpb.is-open .tip{display:block}.pcgap-i:hover .tip,.pcgap-i:focus .tip,.pcgap-i.is-open .tip{display:block}
-@media(max-width:599px){.card.pc{padding:4px 10px;margin:0 0 12px}
+@media(max-width:767px){.card.pc{padding:4px 10px;margin:0 0 12px}
 .pch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;height:auto;gap:6px;margin-bottom:4px}.pct{display:block;font-size:14px;margin:0}
 .pcbs{margin:0;gap:4px}.pcb{min-height:44px;height:44px;min-width:44px;padding:0 10px;font-size:13px}
 .pctogs{width:100%;gap:6px}.pctog,.pccmp{min-height:44px;height:44px;padding:0 12px;font-size:13px}
-.pcgrid{grid-template-columns:minmax(0,1fr) 50px;grid-template-rows:170px 22px}
+.pcgrid{grid-template-columns:minmax(0,1fr) 50px;grid-template-rows:170px 28px}
 .pcy-d,.pcg-d,.pcx-d{display:none}.pcy-m,.pcg-m,.pcx-m{display:block}
 .pcpb{width:44px;height:44px;margin:-22px 0 0 -22px}.pcgap-i{width:44px;height:44px;margin:-22px 0 0 -22px}
 .pcs{font-size:12px;margin:4px 0 0;line-height:13.2px}}"""
@@ -1621,41 +1808,163 @@ def write_json(ticker, series, path, upd=None):
 CSS += "\n" + DRAW_CSS
 
 
-STYLE_JS = (
-    '(()=>{const c=document.getElementById("kursgraf");if(!c)return;'
-    'const KS="st_chart_style_v1",KO="st_chart_obv_v1";'
-    'const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},st=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};'
-    'const SB=[...c.querySelectorAll(".pcsty-b")],CB=c.querySelector(\'.pcsty-b[data-s="cdl"]\'),OB=c.querySelector(".pctog-obv"),'
-    'XB=c.querySelector("button[data-bench]"),hasC=!!c.querySelector(".pccdl");'
-    'let sty=(g(KS)==="cdl"&&hasC)?"cdl":"line",obv=!!OB&&g(KO)==="1";'
-    'const per=()=>{const b=c.querySelector(\'.pcb[aria-pressed="true"]\');c.dataset.per=b?b.dataset.p:""};'
-    'const cm=()=>!!XB&&XB.getAttribute("aria-pressed")==="true";'
-    'const ap=()=>{const m=cm(),e=(sty==="cdl"&&!m&&hasC)?"cdl":"line";c.classList.toggle("cdl-on",e==="cdl");'
-    'SB.forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===e?"true":"false"));'
-    'if(CB){CB.disabled=m||!hasC;CB.title=m?"Lysestaker er av i sammenligningsmodus":(hasC?"Lysestaker (OHLC)":"Lysestaker mangler OHLC-data")}'
-    'c.classList.toggle("obv-on",obv);if(OB)OB.setAttribute("aria-pressed",obv?"true":"false");per()};'
-    'SB.forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();if(b.disabled)return;sty=b.dataset.s;st(KS,sty);ap()}));'
-    'if(OB)OB.addEventListener("click",()=>{obv=!obv;st(KO,obv?"1":"0");ap()});'
-    'c.querySelectorAll(".pcb").forEach(b=>b.addEventListener("click",()=>setTimeout(ap,0)));'
-    'if(XB)XB.addEventListener("click",ap);'
-    'c.querySelectorAll(".pcp").forEach(p=>{const dr=p.querySelector(".pcdraw");if(!dr)return;const L=+dr.dataset.n||0;if(L<2)return;'
-    'const M=p.querySelector(".pcv-px .pcarea")||p.querySelector(".pcarea"),O=p.querySelector(".pcobv-a"),'
-    'VX=[...p.querySelectorAll(".pcvx")],tip=M?M.querySelector(".pcctip"):null,ov=p.querySelector(".pcobv-v");'
-    'let C=null,V=null;try{if(M&&M.dataset.c)C=JSON.parse(M.dataset.c)}catch(e){}try{if(O&&O.dataset.v)V=JSON.parse(O.dataset.v)}catch(e){}'
-    'const hv=ev=>{const R=ev.currentTarget.getBoundingClientRect();if(!R.width)return;'
-    'let i=Math.round(((ev.clientX-R.left)/R.width*600-6)/588*(L-1));i=Math.max(0,Math.min(L-1,i));'
-    'const xp=((6+i*588/(L-1))/600*100).toFixed(2)+"%";'
-    'if(c.classList.contains("obv-on"))VX.forEach(v=>{v.hidden=false;v.style.left=xp});'
-    'if(ov&&V){const v=V[i];ov.textContent=v==null?"–":v}'
-    'if(tip&&C&&c.classList.contains("cdl-on")&&!cm()){const k=C.find(r=>i>=r[0]&&i<=r[1]);'
-    'if(k){tip.hidden=false;tip.innerHTML="";const a=[k[2],"Åpning "+k[3],"Høy "+k[4],"Lav "+k[5],"Slutt "+k[6],k[7]];'
-    'a.forEach((t,j)=>{const s=document.createElement("span");s.textContent=t;if(j===0)s.className="pcct-d";tip.appendChild(s)})}'
-    'else tip.hidden=true}};'
-    'const lv=()=>{VX.forEach(v=>v.hidden=true);if(ov)ov.textContent=ov.dataset.last||"–";if(tip)tip.hidden=true};'
-    'p.querySelectorAll(".pcarea,.pcobv-a").forEach(a=>{a.addEventListener("pointermove",hv);a.addEventListener("pointerdown",hv);'
-    'a.addEventListener("pointerleave",lv)})});'
-    'ap()})()'
-)
+# UxBot 22.12 (TradingView-løftet): én visningsmotor for kurs + OBV. Eier stil (lysestaker standard), oppløsning D/U/M,
+# X-/Y-zoom og panorering, og tegner det synlige panelet fra de samme dagsdataene (0 ekstra Yahoo-kall).
+STYLE_JS = r"""(()=>{const c=document.getElementById("kursgraf");if(!c)return;
+const KS="st_chart_style_v1",KO="st_chart_obv_v1",T=c.querySelector(".pctools"),J=c.querySelector("script.pcdata");
+if(!T||!J)return;let D,Z;try{D=JSON.parse(T.dataset.ser);Z=JSON.parse(J.textContent)}catch(e){return}
+const $=(s,r)=>(r||c).querySelector(s),A=(s,r)=>[...(r||c).querySelectorAll(s)];
+const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},st=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const N=D.d.length,W=600,H=240,OH=84,cur=Z.cur||"";
+const SB=A(".pcsty-b"),CB=$('.pcsty-b[data-s="candle"]'),OB=$(".pctog-obv"),XB=$("button[data-bench]"),RB=A(".pcres-b"),AU=$(".pcauto"),WK=$(".pcil-wk");
+const hasC=!!(Z.o&&Z.o.some(v=>v!=null));
+/* standard er lysestaker; "line" bare når brukeren har valgt det eller OHLC mangler */
+let sty=(g(KS)==="line"||!hasC)?"line":"candle",obv=!!OB&&g(KO)==="1",res="D",xr=null,pz=null,oz=null;
+const RD={"5Å":"U"},BD={D:1,U:5,M:21},PAD={D:.6,U:2,M:7};
+const cm=()=>!!XB&&XB.getAttribute("aria-pressed")==="true";
+const per=()=>{const b=$('.pcb[aria-pressed="true"]');return b?b.dataset.p:""};
+const pane=()=>A(".pcp").find(p=>!p.hidden)||null;
+const plen=p=>{const d=p&&$(".pcdraw",p);return d?+d.dataset.n:N};
+const esc=s=>String(s).replace(/[&<>"]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]));
+/* K: klasse-attributt; holder rå klassemarkup ute av skriptet, så sidetestene teller bare ekte elementer */
+const K=x=>' class="'+x+'"',MN="\u2212",cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const th=s=>{const q=s.split(".");q[0]=q[0].replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0");return q.join(",")};
+const need=(step,d)=>{while(d<4&&step>0&&Math.abs(step*10**d-Math.round(step*10**d))>1e-6)d++;return d};
+const fP=(v,pill,step)=>{const a=Math.abs(v);let d=a>=1000?0:(a>=100&&!pill?1:2);if(step)d=need(step,d);return(v<0?MN:"")+th(a.toFixed(d))};
+const fPct=v=>{const r=Math.round(v*10)/10;return r===0?"0,0\u00a0%":(r<0?MN:"+")+Math.abs(r).toFixed(1).replace(".",",")+"\u00a0%"};
+/* OBV: antall aksjer i k/M/B, aldri prosent */
+const fO=(v,step)=>{const a=Math.abs(v),u=a>=1e9?[1e9,"B",1]:a>=1e6?[1e6,"M",1]:a>=1e4?[1e3,"k",0]:a>=1e3?[1e3,"k",1]:[1,"",0];
+let d=u[2];if(step)d=Math.min(3,need(step/u[0],0));const s=(a/u[0]).toFixed(d);return +s===0?"0":(v<0?MN:"+")+s.replace(".",",")+u[1]};
+const nice=(lo,hi,t)=>{if(hi<=lo)return[lo];const sp=hi-lo,ex=Math.floor(Math.log10(sp/Math.max(1,t-1)));let best=null,bs=1e9;
+for(const e of[ex-1,ex,ex+1])for(const m of[1,1.5,2,2.5,5]){const s=m*10**e,k=[];for(let q=Math.ceil((lo-1e-9)/s)*s;q<=hi+1e-9&&k.length<=12;q+=s)k.push(+q.toFixed(8));
+if(k.length<2)continue;const sc=Math.abs(k.length-t)*10+1-(k[k.length-1]-k[0])/sp;if(sc<bs){bs=sc;best=k}}
+if(best&&best.length>2)return best;return Array.from({length:t},(_,i)=>lo+i*sp/Math.max(1,t-1))};
+const SMA=(()=>{const o=[],w=[...(Z.pre||[])];let s=w.reduce((a,b)=>a+b,0);for(const v of D.v){if(v==null){o.push(null);continue}w.push(v);s+=v;if(w.length>50)s-=w.shift();o.push(w.length===50?s/50:null)}return o})();
+/* D/U/M-barer fra de samme dagsdataene: første open, max high, min low, siste close */
+const key=(ds,r)=>r==="M"?ds.slice(0,7):r==="U"?Math.floor((Date.UTC(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10))/864e5+3)/7):ds;
+const BC={};const bars=(r,cd)=>{const kk=r+(cd?"c":"l");if(BC[kk])return BC[kk];const o=[];let lk=null;
+for(let i=0;i<N;i++){const v=D.v[i];if(v==null||(cd&&Z.o[i]==null))continue;const k=key(D.d[i],r),b=o[o.length-1];
+if(b&&k===lk){if(cd){b.h=Math.max(b.h,Z.h[i]);b.l=Math.min(b.l,Z.l[i])}b.c=v;b.i1=i}
+else{o.push({i0:i,i1:i,o:cd?Z.o[i]:v,h:cd?Z.h[i]:v,l:cd?Z.l[i]:v,c:v});lk=k}}
+o.forEach((b,j)=>b.p=j?o[j-1].c:null);return BC[kk]=o};
+const V={};c.pcV=V;V.N=N;V.fO=fO;V.ob=Z.ob||null;
+V.X=i=>6+(i-V.a)*588/(V.b-V.a);V.I=x=>V.a+(x-6)*(V.b-V.a)/588;
+V.Y=v=>22+(V.hi-v)*204/(V.hi-V.lo);V.P=y=>V.hi-(y-22)*(V.hi-V.lo)/204;
+V.OY=v=>6+(V.ohi-v)*72/(V.ohi-V.olo);V.OP=y=>V.ohi-(y-6)*(V.ohi-V.olo)/72;
+V.obAt=i=>{if(!Z.ob)return 0;for(let k=0;k<N;k++){if(i-k>=0&&Z.ob[i-k]!=null)return Z.ob[i-k];if(i+k<N&&Z.ob[i+k]!=null)return Z.ob[i+k]}return 0};
+const f1=v=>v.toFixed(1),pc=(v,t)=>(v/t*100).toFixed(2)+"%",NS=' vector-effect="non-scaling-stroke"';
+const ln=(x1,x2,y1,y2,col,w,cs,x)=>'<line'+(cs?' class="'+cs+'"':"")+' x1="'+f1(x1)+'" x2="'+f1(x2)+'" y1="'+f1(y1)+'" y2="'+f1(y2)+'" stroke="'+col+'" stroke-width="'+w+'"'+(x||"")+NS+'/>';
+const xax=()=>{const a=Math.max(0,Math.ceil(V.a)),b=Math.min(N-1,Math.floor(V.b)),n=b-a,ly=D.d[N-1].slice(0,4),old=xr&&D.d[a].slice(0,4)!==ly;
+const f=d=>n>400?d.slice(5,7)+"."+d.slice(2,4):d.slice(8,10)+"."+d.slice(5,7)+(old?"."+d.slice(2,4):"");let h="";
+for(const[t,k]of[[5,"pcx-d"],[4,"pcx-m"]]){const q=[...new Set(Array.from({length:t},(_,i)=>a+Math.round(i*n/(t-1))))];
+q.forEach((i,j)=>{h+='<span class="pcx-tk '+k+(j===0?" pcx-first":j===q.length-1?" pcx-last":"")+'" style="left:'+pc(V.X(i),W)+'">'+f(D.d[i])+'</span>'})}return h};
+const GR="#22c55e",RE="#ef4444",BL="#58a6ff";
+function paint(){const p=pane();if(!p)return;const m=cm(),cd=sty==="candle"&&hasC&&!m,L=plen(p);
+V.a=xr?xr[0]:N-L;V.b=xr?xr[1]:N-1;if(V.b<=V.a)V.b=V.a+1;const a=V.a,b=V.b,ia=Math.max(0,Math.ceil(a)),ib=Math.min(N-1,Math.floor(b));
+const bs=cd?bars(res,true).filter(k=>k.i1>=a&&k.i0<=b):[];
+let lo=Infinity,hi=-Infinity;const ex=v=>{if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v}};
+for(let i=ia;i<=ib;i++){ex(D.v[i]);ex(SMA[i]);if(hasC&&Z.o[i]!=null){ex(Z.h[i]);ex(Z.l[i])}}
+bs.forEach(k=>{ex(k.h);ex(k.l)});if(!(hi>=lo)){lo=0;hi=1}if(hi===lo)hi=lo+1;V.alo=lo;V.ahi=hi;[V.lo,V.hi]=pz||[lo,hi];
+const zoomed=!!(xr||pz||oz);if(AU)AU.hidden=!zoomed;c.classList.toggle("x-zoom",!!xr&&!m);c.classList.toggle("cdl-on",cd);c.dataset.per=per();
+SB.forEach(q=>q.setAttribute("aria-pressed",q.dataset.s===(cd?"candle":"line")?"true":"false"));
+if(CB){CB.disabled=m||!hasC;CB.title=m?"Lysestaker er av i sammenligningsmodus":(hasC?"Lysestaker (OHLC)":"Lysestaker mangler OHLC-data")}
+RB.forEach(q=>{q.setAttribute("aria-pressed",q.dataset.r===res?"true":"false");q.disabled=m;q.title=m?"Kun i kursmodus":q.getAttribute("aria-label")});
+c.classList.toggle("obv-on",obv);if(OB)OB.setAttribute("aria-pressed",obv?"true":"false");
+if(WK){WK.hidden=m||res==="D";WK.textContent=res==="U"?(cd?"Ukentlige lysestaker":"Ukentlige barer"):(cd?"Månedlige lysestaker":"Månedlige barer")}
+const gr=$(".pcv-px .pcgrid",p)||$(".pcgrid:not(.pcplot)",p);let root=null;if(gr&&!m)root=price(p,gr,cd,bs,ia,ib);obvp(p,ia,ib);
+c.dispatchEvent(new CustomEvent("pcview",{detail:root}))}
+function price(p,gr,cd,bs,ia,ib){const X=V.X,Y=V.Y,a=V.a,b=V.b,ar=$(".pcarea",gr),sv=[...ar.children].find(e=>e.tagName==="svg"&&!e.classList.contains("pcdraw")),lay=$(".pcl",ar);let s="",ov="";
+Z.bands.forEach(([i0,i1,t])=>{const q0=Math.max(i0,a),q1=Math.min(i1,b);if(q0>q1)return;let x0=X(q0),x1=X(q1);if(x1-x0<2){x0-=1;x1+=1}
+s+='<rect'+K("pc"+"band")+' x="'+f1(x0)+'" y="0" width="'+f1(x1-x0)+'" height="240" fill="rgba(148,163,184,0.08)"/>';
+ov+='<span'+K("pcbd")+' tabindex="0" aria-label="'+esc(t)+'" style="left:'+pc(x0,W)+';width:'+pc(x1-x0,W)+'"><span'+K("tip")+'>'+esc(t)+'</span></span>'});
+const td=nice(V.lo,V.hi,5),tm=nice(V.lo,V.hi,4);let y=cur?'<span'+K("pcy-cur")+'>'+esc(cur)+'</span>':"";let lv=null;for(let i=N-1;i>=0;i--)if(D.v[i]!=null){lv=D.v[i];break}
+const yl=lv==null?null:cl(Y(lv),32,216);
+for(const[t,k]of[[td,"d"],[tm,"m"]]){const sp=t.length>1?t[1]-t[0]:0,ns=pz?sp:0;for(const v of t){const q=Y(v);s+=ln(0,W,q,q,"rgba(148,163,184,0.08)",1,"pcg pcg-"+k);
+if((cur&&q/H*100<10.5)||(yl!=null&&Math.abs(q-yl)<14)||(v<0&&V.alo>=0))continue;y+='<span class="pcy-tk pcy-'+k+'" style="top:'+pc(q,H)+'">'+fP(v,false,ns)+'</span>'}}
+if(yl!=null)y+='<span'+K("pcy-last")+' style="top:'+pc(yl,H)+'">'+fP(lv,true)+'</span>';
+Z.gapl.forEach(([g0,g1,w])=>{if(g1<a||g0>b)return;s+=ln(X(g0)-w,X(g1)+w,.5,.5,"#8b949e",1,"pcgap",' stroke-dasharray="3 2"')});
+Z.inn.forEach(([i,d,t])=>{if(i<a||i>b)return;const x=X(i),yb=218;s+=ln(x,x,0,yb,"rgba(148,163,184,0.35)",1,"pcentl",' stroke-dasharray="3 3"');
+ov+='<span class="pcent'+(x/W>.7?" pcent-r":x/W<.3?" pcent-l":"")+'" tabindex="0" role="img" aria-label="'+esc(t)+'" data-d="'+d+'" style="left:'+pc(x,W)+';top:'+pc(yb,H)+'"><span'+K("tip")+'>'+esc(t)+'</span></span>'});
+const i0=Math.max(0,ia-(xr?1:0)),i1=Math.min(N-1,ib+(xr?1:0));let q="",pen=false;
+for(let i=i0;i<=i1;i++){const v=SMA[i];if(v==null){if(D.v[i]!=null)pen=false;continue}q+=(pen?"L":"M")+f1(X(i))+","+f1(Y(v));pen=true}
+s+='<path'+K("pcsma")+' d="'+q+'" fill="none" stroke="'+BL+'" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7"'+NS+'/>';
+if(cd){const st_=bs.length>1?588/Math.max(1,(b-a)/((bs[bs.length-1].i1-bs[0].i0+1)/bs.length)):40,bw=Math.max(xr?1.2:(bs.length>400?1.2:2),Math.min(st_*.65,xr||res!=="D"?26:10));s+='<g'+K("pccdl")+'>';
+for(const k of bs){const x=(X(k.i0)+X(k.i1))/2,col=k.c===k.o?"#94a3b8":k.c>k.o?GR:RE;s+=ln(x,x,Y(k.h),Y(k.l),col,1);
+if(k.c===k.o)s+=ln(x-bw/2,x+bw/2,Y(k.c),Y(k.c),col,1,"pcdoji");
+else{const y0=Y(Math.max(k.o,k.c)),y1=Y(Math.min(k.o,k.c));s+='<rect class="'+(k.c>k.o?"pccu":"pccd")+'" x="'+f1(x-bw/2)+'" y="'+f1(y0)+'" width="'+f1(bw)+'" height="'+f1(Math.max(.8,y1-y0))+'" fill="'+col+'"/>'}}s+='</g>'}
+else{let d1="",d2="",pr=null,pn=false;const gm={};Z.hol.forEach(h=>gm[h[1]]=1);
+const pts=res==="D"?null:bars(res,false);const push=(i,v,gap)=>{const x=f1(X(i)),yy=f1(Y(v));if(pr==null){d1+="M"+x+","+yy;pn=true}
+else if(gap){d2+="M"+pr[0]+","+pr[1]+"L"+x+","+yy;pn=false}else{if(!pn)d1+="M"+pr[0]+","+pr[1];d1+="L"+x+","+yy;pn=true}pr=[x,yy]};
+if(pts)pts.forEach((k,j)=>{const nx=pts[j+1];if((nx&&nx.i1<a)||(k.i1>b&&j&&pts[j-1].i1>b)||(!xr&&k.i1<a))return;push(k.i1,k.c,false)});
+else for(let i=i0;i<=i1;i++)if(D.v[i]!=null)push(i,D.v[i],gm[i]);
+s+='<path'+K("pcpx")+' d="'+d1+'" fill="none" stroke="'+BL+'" stroke-width="1.8"'+NS+'/>';if(d2)s+='<path'+K("pcpx-gap")+' d="'+d2+'" fill="none" stroke="'+BL+'" stroke-width="1.8" stroke-dasharray="4 4"'+NS+'/>'}
+if(Z.dot!=null&&Z.dot>=a&&Z.dot<=b){const yy=Y(D.v[Z.dot]);if(yy>=0&&yy<=H)ov+='<span'+K("pc"+"dot")+' aria-hidden="true" style="left:'+pc(X(Z.dot),W)+';top:'+pc(yy,H)+'"></span>'}
+const nv=i=>{if(D.v[i]!=null)return D.v[i];for(let k=1;k<6;k++){if(i-k>=0&&D.v[i-k]!=null)return D.v[i-k];if(i+k<N&&D.v[i+k]!=null)return D.v[i+k]}return null};
+const cs=[];for(const kd of["Kjøp","Salg"]){let last=null;for(const[i,k,r]of Z.pm){if(k!==kd||i<a||i>b)continue;const v=nv(i);if(v==null)continue;const pt={x:X(i),y:Y(v),r};
+if(last&&Math.abs(pt.x-last.ax)<14){last.it.push(pt);const md=last.it[last.it.length>>1];last.x=md.x;last.y=md.y}else{last={k:kd,ax:pt.x,x:pt.x,y:pt.y,it:[pt]};cs.push(last)}}}
+const vis=cs.filter(k=>k.y>=-2&&k.y<=242);vis.forEach(k=>k.py=k.k==="Kjøp"?Math.min(234,k.y+10):Math.max(6,k.y-10));
+const gs=[],gd=b-a>400?56:28;Z.hol.forEach(([p0,p1,re,pe])=>{const md=(p0+p1)/2;if(md<a||md>b||D.v[p0]==null||D.v[p1]==null)return;const it={x:X(md),y:(Y(D.v[p0])+Y(D.v[p1]))/2,re,pe},l=gs[gs.length-1];
+if(l&&Math.abs(it.x-l.ax)<gd){l.it.push(it);const m2=l.it[l.it.length>>1];l.x=m2.x;l.y=m2.y}else gs.push({ax:it.x,x:it.x,y:it.y,it:[it]})});
+gs.forEach(k=>{let gy=k.y;if(gy<0||gy>H)return;vis.forEach(q=>{if(Math.abs(k.x-q.x)<18&&Math.abs(gy-q.py)<20)gy=cl(gy>108?gy-18:gy+18,16,224)});
+ov+='<button type="button"'+K("pcgap-i"+(gy/H>.62?" pcgap-low":""))+' aria-label="'+esc(k.it.map(z=>z.re+" ("+z.pe+")").join(" · "))+'" style="left:'+pc(k.x,W)+';top:'+pc(gy,H)+'"><span'+K("pcgap-dot")+' aria-hidden="true">i</span><span'+K("tip")+' role="tooltip">'
++k.it.map(z=>'<span'+K("pcgap-row")+'><strong>'+esc(z.re)+'</strong><span'+K("pcgap-per")+'>'+esc(z.pe)+'</span></span>').join("")+'</span></button>'});
+vis.forEach(k=>{const by=k.k==="Kjøp",n=k.it.length;ov+='<button type="button" class="pcpb '+(by?"pcpb-buy":"pcpb-sell")+(k.py/H>.62?" pcpb-low":"")+'" data-k="'+k.k+'" data-n="'+n+'" aria-label="'+esc(k.it.map(z=>z.r).join(" · "))+'" style="left:'+pc(k.x,W)+';top:'+pc(k.py,H)+'">'
++'<svg'+K("pcpb-ico")+' width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><polygon points="'+(by?"6,1.5 11,10.5 1,10.5":"1,1.5 11,1.5 6,10.5")+'" fill="'+(by?GR:RE)+'" stroke="#0d1117" stroke-width="1.5" stroke-linejoin="round"/></svg>'
++(n>1?'<span'+K("pcpb-cnt")+'>×'+n+'</span>':"")+'<span'+K("tip")+' role="tooltip">'+k.it.map(z=>'<span'+K("pcpb-row")+'>'+esc(z.r)+'</span>').join("")+'</span></button>'});
+sv.innerHTML=s;if(lay)lay.innerHTML=ov;const ye=$(".pcy",gr),xe=$(".pcx",gr);if(ye)ye.innerHTML=y;if(xe)xe.innerHTML=xax();return lay}
+function obvp(p,ia,ib){const o=$(".pcobv",p);if(!o)return;const xe=$(".pcobv-x",o);if(xe)xe.innerHTML=xax();const ln_=$(".pcobv-l",o);if(!ln_||!Z.ob)return;
+const L=plen(p);let base=null;for(let i=N-L;i<N;i++)if(Z.ob[i]!=null){base=Z.ob[i];break}V.ob0=base||0;let lo=xr?Infinity:0,hi=xr?-Infinity:0;
+for(let i=ia;i<=ib;i++){const v=Z.ob[i];if(v==null)continue;const r=v-V.ob0;if(r<lo)lo=r;if(r>hi)hi=r}if(!(hi>=lo)){lo=-1;hi=1}if(hi===lo){hi=lo+1;lo-=1}
+V.oalo=lo;V.oahi=hi;[V.olo,V.ohi]=oz||[lo,hi];let d="",pen=false,f=null,l=null;
+for(let i=Math.max(0,ia-(xr?1:0));i<=Math.min(N-1,ib+(xr?1:0));i++){const v=Z.ob[i];if(v==null){pen=false;continue}const x=f1(V.X(i)),y=f1(V.OY(v-V.ob0));d+=(pen?"L":"M")+x+","+y;pen=true;if(f==null)f=x;l=x}
+ln_.setAttribute("d",d);const ae=$(".pcobv-f",o);if(ae)ae.setAttribute("d",d&&f!==l?"M"+f+",84"+d.replace(/M/g,"L")+"L"+l+",84Z":"");
+const ok=(t,a,b)=>t.filter(v=>{const q=V.OY(v)/OH*100;return q>=a&&q<=b});let t=ok(nice(V.olo,V.ohi,4),8,92);if(t.length<2)t=ok(nice(V.olo,V.ohi,3),6,94);t=t.slice(0,3);
+const sp=(oz||xr)&&t.length>1?t[1]-t[0]:0,ye=$(".pcobv-y",o);if(ye)ye.innerHTML=t.map(v=>'<span'+K("pcy-tk")+' style="top:'+pc(V.OY(v),OH)+'">'+fO(v,sp)+'</span>').join("")}
+let rq=0;const sch=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;paint()})};
+const setX=(a,b)=>{const lim=N-1,mn=Math.min(lim,10*BD[res]),m=PAD[res];let s=Math.max(mn,b-a);if(s>=lim){xr=[0,lim];return}
+const mid=(a+b)/2;if(b-a<mn){a=mid-s/2;b=mid+s/2}if(b>lim+m){b=lim+m;a=b-s}if(a<0){a=0;b=s}xr=[a,b]};
+const reset=()=>{xr=pz=oz=null};
+const zoomR=f=>{const e=V.b>=N-1?N-1+PAD[res]:V.b;setX(e-(V.b-V.a)*f,e)};
+SB.forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();if(b.disabled)return;sty=b.dataset.s;st(KS,sty);paint()}));
+if(OB)OB.addEventListener("click",()=>{obv=!obv;if(!obv)oz=null;st(KO,obv?"1":"0");paint()});
+A(".pcb").forEach(b=>b.addEventListener("click",()=>{reset();res=RD[b.dataset.p]||"D";paint()}));
+/* for få barer i vinduet: ukentlig på 1M -> 1Å, månedlig på 1M/6M -> 5Å */
+const WIDE={U:{"1M":"1Å"},M:{"1M":"5Å","6M":"5Å"}};
+RB.forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;const r=b.dataset.r,w=(WIDE[r]||{})[per()],t=w&&A(".pcb").find(q=>q.dataset.p===w);if(t)t.click();res=r;pz=null;if(xr)setX(xr[0],xr[1]);paint()}));
+if(AU)AU.addEventListener("click",()=>{reset();paint()});
+if(XB)XB.addEventListener("click",()=>{xr=pz=null;paint()});
+/* akser: dra for zoom, dobbeltklikk/-trykk nullstiller */
+const drag=(el,start,move,dbl,ok)=>{let s=null,lt=0;el.addEventListener("pointerdown",ev=>{if(ev.button||!ok())return;ev.preventDefault();try{el.setPointerCapture(ev.pointerId)}catch(e){}
+s={x:ev.clientX,y:ev.clientY,on:false,id:ev.pointerId,v:start()}});
+el.addEventListener("pointermove",ev=>{if(!s||ev.pointerId!==s.id)return;const dx=ev.clientX-s.x,dy=ev.clientY-s.y;if(!s.on&&Math.hypot(dx,dy)<4)return;s.on=true;move(s.v,dx,dy);sch()});
+el.addEventListener("pointerup",()=>{if(!s)return;const t=Date.now();if(!s.on){if(t-lt<400){dbl();paint();lt=0}else lt=t}s=null});
+el.addEventListener("pointercancel",()=>{s=null});el.addEventListener("click",ev=>ev.stopPropagation())};
+const zy=(v,dy,al,ah)=>{const m=(v[0]+v[1])/2,h=cl((v[1]-v[0])/2*Math.exp(dy/110),(ah-al)*.01,(ah-al)*5);return[m-h,m+h]};
+A(".pcgrid:not(.pcplot)>.pcy").forEach(e=>drag(e,()=>[V.lo,V.hi],(v,dx,dy)=>{pz=zy(v,dy,V.alo,V.ahi)},()=>{pz=null},()=>!cm()));
+A(".pcobv-y.pcy").forEach(e=>drag(e,()=>[V.olo,V.ohi],(v,dx,dy)=>{oz=zy(v,dy,V.oalo,V.oahi)},()=>{oz=null},()=>true));
+A(".pcgrid:not(.pcplot)>.pcx,.pcobv-x").forEach(e=>drag(e,()=>[V.a,V.b>=N-1?N-1+PAD[res]:V.b],(v,dx)=>setX(v[1]-(v[1]-v[0])*Math.exp(-dx/200),v[1]),()=>{xr=null},()=>!cm()));
+/* panorering i Markør-modus når X er zoomet; Ctrl/Cmd + hjul zoomer, vanlig hjul røres ikke */
+A(".pcgrid:not(.pcplot)>.pcarea,.pcobv-a").forEach(el=>{let s=null;
+el.addEventListener("pointerdown",ev=>{if(ev.button||!xr||cm()||c.classList.contains("pcd-active"))return;s={x:ev.clientX,id:ev.pointerId,v:[V.a,V.b],on:false}});
+el.addEventListener("pointermove",ev=>{if(!s||ev.pointerId!==s.id)return;const dx=ev.clientX-s.x;if(!s.on){if(Math.abs(dx)<5)return;s.on=true;c.classList.add("x-pan");try{el.setPointerCapture(ev.pointerId)}catch(e){}}
+const k=dx*W/588*(s.v[1]-s.v[0])/(el.clientWidth||1),w=s.v[1]-s.v[0];setX(cl(s.v[0]-k,0,Math.max(0,N-1+PAD[res]-w)),cl(s.v[0]-k,0,Math.max(0,N-1+PAD[res]-w))+w);sch()});
+const up=()=>{s=null;c.classList.remove("x-pan")};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+el.addEventListener("wheel",ev=>{if(!(ev.ctrlKey||ev.metaKey)||cm())return;ev.preventDefault();const R=el.getBoundingClientRect(),q=V.I((ev.clientX-R.left)/R.width*W),f=Math.exp(cl(ev.deltaY,-120,120)*.0025);setX(q-(q-V.a)*f,q+(V.b-q)*f);sch()},{passive:false})});
+/* hover: OHLC-boks, OBV-verdi og felles loddlinje */
+A(".pcp").forEach(p=>{const M=$(".pcgrid:not(.pcplot)>.pcarea",p),VX=A(".pcvx",p),tip=M?$(".pcctip",M):null,ov=$(".pcobv-v",p);
+const dn=d=>d.slice(8,10)+"."+d.slice(5,7)+"."+d.slice(0,4);
+const hv=ev=>{const R=ev.currentTarget.getBoundingClientRect();if(!R.width)return;const i=cl(Math.round(V.I((ev.clientX-R.left)/R.width*W)),Math.max(0,Math.ceil(V.a)),Math.min(N-1,Math.floor(V.b)));
+if(c.classList.contains("obv-on"))VX.forEach(v=>{v.hidden=false;v.style.left=pc(V.X(i),W)});if(ov&&Z.ob){const v=Z.ob[i];ov.textContent=v==null?"–":fO(v-V.ob0)}
+if(!tip)return;const k=c.classList.contains("cdl-on")&&!cm()?bars(res,true).find(r=>i>=r.i0&&i<=r.i1):null;
+if(!k){tip.hidden=true;return}const d0=D.d[k.i0],d1=D.d[k.i1];tip.hidden=false;tip.innerHTML="";
+const lb=res==="D"?dn(d0):res==="U"?"Uke "+d0.slice(8,10)+"."+d0.slice(5,7)+"–"+dn(d1):"Måned "+d1.slice(5,7)+"."+d1.slice(0,4);
+[lb,"Åpning "+fP(k.o),"Høy "+fP(k.h),"Lav "+fP(k.l),"Slutt "+fP(k.c),(res==="D"?"Dagsendring ":res==="U"?"Ukeendring ":"Månedsendring ")+(k.p?fPct((k.c/k.p-1)*100):"–")]
+.forEach((t,j)=>{const s=document.createElement("span");s.textContent=t;if(j===0)s.className="pcct-d";tip.appendChild(s)})};
+const lv=()=>{VX.forEach(v=>v.hidden=true);if(ov)ov.textContent=ov.dataset.last||"–";if(tip)tip.hidden=true};
+A(".pcarea,.pcobv-a",p).forEach(a=>{a.addEventListener("pointermove",hv);a.addEventListener("pointerdown",hv);a.addEventListener("pointerleave",lv)})});
+/* verktøytips til høyre for søylen på PC (egen boks i stedet for title) */
+A(".pctool",T).forEach(b=>{b.dataset.tip=b.title;b.removeAttribute("title")});
+res=RD[per()]||"D";paint()})()"""
 
 ONL_JS = (
     '(()=>{const c=document.getElementById("kursgraf");if(!c)return;const K="st_chart_onlist_v1";'
@@ -1663,16 +1972,16 @@ ONL_JS = (
     'const B=c.querySelector(".pctog-onl");let on=g(K)!=="0";'
     'const ap=()=>{c.classList.toggle("onl-off",!on);if(B)B.setAttribute("aria-pressed",on?"true":"false")};'
     'if(B)B.addEventListener("click",()=>{on=!on;st(K,on?"1":"0");ap()});'
-    'c.querySelectorAll(".pcent").forEach(x=>x.addEventListener("click",ev=>{ev.stopPropagation();if(c.classList.contains("pcd-active"))return;'
-    'const w=x.classList.contains("is-open");c.querySelectorAll(".pcent.is-open").forEach(y=>y.classList.remove("is-open"));if(!w)x.classList.add("is-open")}));'
+    'const wire=r=>r.querySelectorAll(".pcent").forEach(x=>x.addEventListener("click",ev=>{ev.stopPropagation();if(c.classList.contains("pcd-active"))return;'
+    'const w=x.classList.contains("is-open");c.querySelectorAll(".pcent.is-open").forEach(y=>y.classList.remove("is-open"));if(!w)x.classList.add("is-open")}));wire(c);c.addEventListener("pcview",e=>{if(e.detail)wire(e.detail)});'
     'document.addEventListener("click",()=>c.querySelectorAll(".pcent.is-open").forEach(x=>x.classList.remove("is-open")));'
-    'const yfix=()=>{c.querySelectorAll(".pcgrid").forEach(gr=>{if(!gr.offsetParent)return;'
+    'const yfix=()=>{c.querySelectorAll(".pcgrid,.pcobv-g").forEach(gr=>{if(!gr.offsetParent)return;'
     'const P=[...gr.querySelectorAll(".pcy-last,.pcd-pill")].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0).map(r=>r.top+r.height/2);'
     'gr.querySelectorAll(".pcy-tk").forEach(t=>{t.classList.remove("pcy-hid");const r=t.getBoundingClientRect();if(!r.height)return;'
     'const m=r.top+r.height/2;if(P.some(y=>Math.abs(y-m)<14))t.classList.add("pcy-hid")})})};'
     'let q=0;const sch=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;yfix()})};'
     'try{new MutationObserver(sch).observe(c,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","style"]})}catch(e){}'
-    'window.addEventListener("resize",sch);ap();sch()})()'
+    'window.addEventListener("resize",sch);c.pcYfix=yfix;ap();sch()})()'
 )
 
 ONL_CSS = """.onl-off .pcband,.onl-off .pcbd,.onl-off .pcent,.onl-off .pcentl,.onl-off .pcil-band,.onl-off .pcil-inn{display:none}
@@ -1683,7 +1992,7 @@ ONL_CSS = """.onl-off .pcband,.onl-off .pcbd,.onl-off .pcent,.onl-off .pcentl,.o
 .pcent:hover .tip,.pcent:focus .tip,.pcent.is-open .tip{display:block}
 .pcil-inn-i{font-style:normal;font-size:12px;color:#60a5fa;line-height:1}
 .pcy-hid{visibility:hidden}
-@media (max-width:599px){.pcent{width:24px;height:24px;margin:-12px 0 0 -12px}}"""
+@media (max-width:767px){.pcent{width:24px;height:24px;margin:-12px 0 0 -12px}}"""
 
 STYLE_CSS = """.pcsty{display:inline-flex;gap:0;border:1px solid rgba(255,255,255,0.10);border-radius:6px;overflow:hidden}
 .pcsty-b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;background:rgba(255,255,255,0.04);color:#cbd5e1;cursor:pointer}
@@ -1692,7 +2001,7 @@ STYLE_CSS = """.pcsty{display:inline-flex;gap:0;border:1px solid rgba(255,255,25
 .pcsty-b:disabled{opacity:.35;cursor:not-allowed}
 .pccdl{display:none}.cdl-on .pcarea.has-cdl .pccdl{display:inline}
 .cdl-on .pcarea.has-cdl .pcpx,.cdl-on .pcarea.has-cdl .pcpx-gap{display:none}
-.pcil-wk{display:none}.cdl-on[data-per="5Å"]:not(.cmp-on) .pcil-wk{display:inline-flex}
+.pcil-wk{color:#cbd5e1}.pcil-wk[hidden]{display:none}
 .pcctip{position:absolute;top:2px;left:4px;z-index:6;display:flex;flex-wrap:wrap;gap:2px 10px;max-width:calc(100% - 8px);padding:3px 8px;border-radius:6px;background:rgba(13,17,23,.92);border:1px solid #30363d;font-size:12px;line-height:16px;color:#e6edf3;font-variant-numeric:tabular-nums;pointer-events:none}
 .pcctip[hidden]{display:none}.pcct-d{color:#94a3b8;font-weight:600}
 .pcvx{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed rgba(148,163,184,.55);pointer-events:none;z-index:3}.pcvx[hidden]{display:none}
@@ -1705,11 +2014,37 @@ STYLE_CSS = """.pcsty{display:inline-flex;gap:0;border:1px solid rgba(255,255,25
 .pcobv-a{position:relative;grid-column:1;grid-row:1;min-width:0}.pcobv-a>svg{display:block;width:100%;height:100%}
 .pcobv-y{grid-column:2;grid-row:1}.pcobv-x{grid-column:1;grid-row:2}.pcobv-g>.pccorner{grid-column:2;grid-row:2}
 .pcobv-msg{margin:0;padding:28px 8px 0;font-size:12px;color:#94a3b8}
-@media(max-width:599px){.pcsty-b{width:44px;height:44px}.pcobv-h{height:auto;min-height:16px;flex-wrap:wrap}
-.pcobv-g{grid-template-columns:minmax(0,1fr) 50px;grid-template-rows:84px 22px}.obv-on .pcgrid{grid-template-rows:170px 0}}"""
+@media(max-width:767px){.pcsty-b{width:44px;height:44px}.pcobv-h{height:auto;min-height:16px;flex-wrap:wrap}
+.pcobv-g{grid-template-columns:minmax(0,1fr) 50px;grid-template-rows:84px 28px}.obv-on .pcgrid{grid-template-rows:170px 0}}"""
 
 _di = CSS.rindex(DRAW_CSS)
 CSS = CSS[:_di] + STYLE_CSS + "\n" + CSS[_di:]
 
 # UxBot 22.12: På lista-bryter, Inn-markør og Y-akse-fiks
 CSS = CSS + "\n" + ONL_CSS
+
+# UxBot 22.12: TradingView-layout (oppløsning øverst, verktøysøyle til venstre, periode under X-aksen) og akse-zoom
+TV_CSS = """.pcres{display:inline-flex;border:1px solid rgba(255,255,255,0.10);border-radius:6px;overflow:hidden}
+.pcres-b{width:28px;height:30px;padding:0;border:0;background:rgba(255,255,255,0.04);color:#cbd5e1;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pcres-b+.pcres-b{border-left:1px solid rgba(255,255,255,0.10)}
+.pcres-b[aria-pressed=true]{background:rgba(59,130,246,0.22);color:#93c5fd}.pcres-b:disabled{opacity:.35;cursor:not-allowed}
+.pcbody{display:flex;align-items:stretch;border-top:1px solid rgba(255,255,255,0.08)}.pcmain{flex:1 1 auto;min-width:0}
+.pcbot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;border-top:1px solid rgba(255,255,255,0.08);padding-left:6px}
+.pcbot-r{display:flex;align-items:center;gap:8px;min-width:0}.pcbot .pcs{margin:0;white-space:nowrap}.pcbot .pcs .tip{white-space:normal}
+.pcauto{font:inherit;font-size:12px;line-height:16px;padding:3px 9px;border:1px solid rgba(59,130,246,0.5);border-radius:999px;background:rgba(59,130,246,0.10);color:#93c5fd;cursor:pointer}
+.pcauto[hidden]{display:none}.pcauto{white-space:nowrap;flex:0 0 auto}
+.pctools:has(.pcdelpop:not([hidden])) .pctool::after{display:none}
+.pcgrid:not(.pcplot)>.pcy,.pcobv-y.pcy{cursor:ns-resize;touch-action:none}
+.pcgrid:not(.pcplot)>.pcx,.pcobv-x{cursor:ew-resize;touch-action:none}
+.pcgrid:not(.pcplot)>.pcy:hover,.pcobv-y.pcy:hover,.pcgrid:not(.pcplot)>.pcx:hover,.pcobv-x:hover{background:rgba(255,255,255,0.04)}
+.cmp-on .pcobv-x{cursor:default;touch-action:auto}.cmp-on .pcobv-x:hover{background:none}
+.x-zoom .pcarea,.x-zoom .pcobv-a{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.x-zoom.x-pan .pcarea,.x-zoom.x-pan .pcobv-a{cursor:grabbing}
+.pcobv-y{overflow:hidden}.pcarea>.pcl{overflow:visible}
+@media (min-width:768px){.pch{height:auto;min-height:36px}.pch .pctog,.pch .pccmp{height:32px}.pch .pcres,.pch .pcsty{height:32px;box-sizing:border-box}
+.pcbot .pcb{height:26px;min-height:26px;font-size:12px}}
+@media (min-width:768px) and (hover:hover){.pctool{position:relative}
+.pctool[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:41px;top:50%;transform:translateY(-50%);z-index:21;padding:3px 8px;border-radius:6px;background:#161b22;border:1px solid #30363d;color:#e6edf3;font-size:12px;line-height:16px;white-space:nowrap;pointer-events:none}}
+@media (max-width:767px){.pcbody{flex-direction:column;border-top:0}.pcres-b{width:44px;height:44px}.pcbot{min-height:44px;padding-left:0}
+.pcauto{min-height:44px;min-width:44px;padding:0 6px}.pcbot,.pcbot-r,.pcbot .pcbs{gap:3px}.pcbot .pcs .ri{margin-left:-12px}.pcgrid:not(.pcplot)>.pcx,.pcobv-x{height:28px}}"""
+CSS = CSS + "\n" + TV_CSS

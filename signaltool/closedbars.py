@@ -34,6 +34,30 @@ def last(ser, sym: str, now: datetime | None = None):
     return best or (None, None)
 
 
+def chart_ok(sym: str, d, now: datetime) -> bool:
+    """Som ok(), men for kursgrafen: ukjent børs mister bare dagens bar (UTC-dato), ikke hele historikken. Bare visning."""
+    from .displayprices import exchange_close
+    if exchange_close(sym) is None:
+        return str(d)[:10] < now.astimezone(timezone.utc).date().isoformat()
+    return ok(sym, d, now)
+
+
+def refetch(sym: str, fetched_at: str | None, now: datetime | None = None) -> bool:
+    """True når børsen har stengt siden serien ble hentet: da er dagens bar i grafens disk-cache uferdig (eller mangler)."""
+    from zoneinfo import ZoneInfo
+    from .displayprices import exchange_close
+    ex = exchange_close(sym)
+    if ex is None:
+        return False
+    try:
+        at = datetime.fromisoformat(fetched_at or "")
+    except ValueError:
+        return True
+    now = now or datetime.now(timezone.utc)
+    d = now.astimezone(ZoneInfo(ex[0])).date()
+    return ok(sym, d, now) and not ok(sym, d, at)
+
+
 def gen_time(snap: dict):
     """Når snapshotets kurser ble hentet (snap['generated'], Oslo-tid). None = ukjent (da brukes aldri snapshotets kurs)."""
     from zoneinfo import ZoneInfo

@@ -294,7 +294,7 @@ def test_chart_bands_with_hover(tmp_path):
     h = PC.html("A", ser, None, "2026-11-20", ps)
     assert h.count('<rect class="pcband"') == len([l for l, n in PC.PERIODS if len(ser[-n:]) >= 2]) * 2
     assert '<span class="tip">Ut 06.11: Mangler kurs</span>' in h and 'fill="rgba(148,163,184,0.08)"' in h and "<title>" not in h
-    assert '<p class="lp-note">' in h and h.index('class="lp-list"') < h.index('class="mut pcs"')
+    assert '<p class="lp-note">' in h and h.index('class="mut pcs"') < h.index('class="lp-list"')   # TradingView-layout 22.12: kilde/dato i bunnlinja rett under X-aksen
     assert "pcband" not in PC.html("A", ser, None, "2026-11-20") and "lp-note" not in PC.html("A", ser)
 
 

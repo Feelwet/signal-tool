@@ -96,6 +96,18 @@ def _rel_vs_bench(ticker: str, px_series, idx_closes: dict | None) -> tuple[str,
     return txt, cls, f"20d vs {b_name}"
 
 
+SAME_DAY_TXT = "– (samme dag)"
+
+
+def _same_day_round(per: dict, pos_data: dict | None) -> bool:
+    """Lukket runde med 0 handelsdager: inn- og utdato er like, eller begge bruker samme kursdato."""
+    if per.get("ut") and str(per.get("inn") or "")[:10] == str(per["ut"])[:10]:
+        return True
+    a = ((pos_data or {}).get("inn") or {}).get("px_date")
+    b = ((pos_data or {}).get("ut") or {}).get("px_date")
+    return bool(a and b and a == b)
+
+
 def _since_last_in_tile(ticker: str, px_series, periods, cur: str, since_dict: dict | None, ret_dict: dict | None) -> str:
     """KPI-flis 'Siden siste inn' rett ved siden av 'Siden 1. opptak' (samme prisgrunnlag som grafen)."""
     cur_per = periods[-1] if periods else None
@@ -116,6 +128,8 @@ def _since_last_in_tile(ticker: str, px_series, periods, cur: str, since_dict: d
     _end_pd = ((pos_data or {}).get("end") or {}).get("date")
     if is_open and ((pos_data or {}).get("inn") or {}).get("price") is not None and FE.is_day1(_inn_pd, _end_pd):
         val_txt, val_cls = FE.DAY1_TXT, ""   # AnalBot + UxBot CLEAR 22.12: 0 handelsdager målt
+    elif cur_per and not is_open and _same_day_round(cur_per, pos_data):
+        val_txt, val_cls = SAME_DAY_TXT, ""   # AnalBot CLEAR 22.12: lukket runde med 0 handelsdager
     elif _pv is not None:
         val_txt, val_cls = FE.fmt_pct(_pv)
     elif ret_dict and ret_dict.get("r") is not None and not ret_dict.get("new"):

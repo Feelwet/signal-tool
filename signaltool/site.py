@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from .config import ROOT, REPORTS
+from . import closedbars as _CBARS   # stengetidsregelen for kursgrafen (bare visning)
 from . import categories as C
 from . import site_extra as X
 from . import analyst as AN
@@ -43,6 +44,7 @@ from . import site_sources as SS
 from . import site_sector as SC
 from . import nokkeltall as NK
 from . import pricechart as PC
+PC.STALE = _CBARS.refetch   # disk-cache hentet før stengetid hentes på nytt
 from . import evidens_status as ES
 from . import rowfresh as RF
 from . import kjede as KJ
@@ -1153,7 +1155,12 @@ def build(snap: dict) -> Path:
     hist_tickers = sorted((PBH.all_traded_tickers() | _cat_tickers) - _active_set - _tema_set)
     _all_tks = [e["ticker"] for e in tickers] + [r["ticker"] for r in tema] + hist_tickers
     _bench_syms = sorted({b[0] for t in _all_tks if (b := BORS.benchmark_of(t))})
-    pxs = PC.download(_all_tks + _bench_syms)
+    # AnalBot 22.12 (bindende): header, grafpille og alle %-tall på samme siste bekreftede sluttkurs. Kuttes ved snapshot-tidspunktet
+    # (samme now som «Siden 1. opptak»), så en uferdig dagsbar aldri vises som sluttkurs, heller ikke ved senere site_only-bygg.
+    _now_px = datetime.now(ZoneInfo("UTC"))
+    _g_px = _gen_time(snap)
+    pxs = PC.cut_closed(PC.download(_all_tks + _bench_syms), min(_now_px, _g_px) if _g_px else _now_px,
+                        is_closed=_CBARS.chart_ok)
     _idx_cl = _index_closes()
     POS.reset(); POS.register_sources(pxs, _idx_cl)   # Posisjon-kortet bruker seriene som allerede er lastet ned
     _fe_map = FE.compute_all(pxs=pxs, snap=snap, now=_gen_time(snap))

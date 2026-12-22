@@ -82,7 +82,7 @@ def test_candles_render_up_down_doji_and_weekly_note():
     h = PC.html("TST.OL", ser, None, "2026-12-22", None, ohlc=oh, vol=vol, currency="NOK")
     assert 'class="pccdl"' in h and 'has-cdl' in h
     assert PC.CDL_UP in h and PC.CDL_DN in h and 'class="pcdoji"' in h
-    assert "Ukentlige lysestaker (5Å)" in h
+    assert "Ukentlige lysestaker" in PC.STYLE_JS and "Månedlige lysestaker" in PC.STYLE_JS and 'class="pcil pcil-wk"' in h
     panes = re.findall(r'<div class="pcp" data-p="([^"]+)"', h)
     assert panes == ["1M", "6M", "1Å", "5Å"]
     p5 = h[h.index('<div class="pcp" data-p="5Å"'):]
@@ -107,7 +107,7 @@ def test_fallback_without_ohlc_and_vol():
     ser, _, _ = _data(200)
     h = PC.html("TST.OL", ser, None, None, None, ohlc=[], vol=[])
     assert "pccdl" not in h.split("<script>")[0]
-    assert 'data-s="cdl" aria-pressed="false" aria-label="Lysestaker (OHLC)" title="Lysestaker mangler OHLC-data" disabled' in h
+    assert 'data-s="candle" aria-pressed="false" aria-label="Lysestaker (OHLC)" title="Lysestaker mangler OHLC-data" disabled' in h
     assert "pctog-obv" not in h.split("<script>")[0]
 
 
@@ -122,10 +122,12 @@ def test_obv_panel_texts_and_controls():
     head = h[:h.index("<script>")]
     assert "Kjøp-signal" not in head and "treffrate" not in head.lower()
     # Kontrollrad-rekkefølge
+    # TradingView-layout 22.12: D/U/M + Linje/Lys øverst, verktøysøyle, periode under X-aksen
     i5 = head.index('data-p="5Å">5Å</button>')
+    ires = head.index('class="pcres"')
     isty = head.index('class="pcsty"')
     itools = head.index('class="pctools"')
-    assert i5 < isty < itools
+    assert ires < isty < itools < i5
     togs = head[head.index('class="pctogs"'):]
     assert togs.index("pctog-sma") < togs.index("pctog-obv") < togs.index("pccmp")
     assert ">vs OSEBX</button>" in head and 'aria-label="Sammenlign med OSEBX"' in head

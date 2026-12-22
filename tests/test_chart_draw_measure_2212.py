@@ -36,8 +36,9 @@ def test_six_tool_buttons_with_labels():
 
 def test_toolbar_order_periods_sep_tools_then_toggles():
     h = _html()
-    i_p, i_s, i_t, i_g = h.index('class="pcbs"'), h.index('class="pcsep"'), h.index('class="pctools"'), h.index('class="pctogs"')
-    assert i_p < i_s < i_t < i_g
+    # TradingView-layout 22.12: oppløsning | stil | brytere øverst, verktøysøyle ved grafen, periode i bunnlinja
+    i_r, i_s, i_g, i_t, i_p = (h.index(x) for x in ('class="pcres"', 'class="pcsep"', 'class="pctogs"', 'class="pctools"', 'class="pcbs"'))
+    assert i_r < i_s < i_g < i_t < i_p
     assert '<div class="pchint" hidden></div>' in h
 
 
@@ -62,11 +63,11 @@ def test_no_window_confirm_inline_popover_and_real_minus():
 
 def test_css_desktop_and_mobile_rules():
     css = PC.CSS
-    assert ".pctool{" in css and "height:30px;min-width:32px" in css and "border-radius:6px" in css
+    assert ".pctool{" in css and "height:32px;width:32px;min-width:32px" in css and "border-radius:6px" in css
     assert "background:rgba(59,130,246,0.22);border-color:#3b82f6;color:#93c5fd" in css
     assert "background:rgba(245,158,11,0.18);border-color:#f59e0b;color:#fcd34d" in css
     assert ".pctool:disabled{opacity:.35" in css
-    mob = css[css.rindex("@media(max-width:599px)"):]
+    mob = css[css.rindex("@media(max-width:767px)"):]
     assert "min-width:44px;min-height:44px" in mob and "width:18px;height:18px" in mob
     assert "gap:6px;overflow-x:auto;padding:4px 0" in mob
     assert "#16a34a" in css and "#dc2626" in css and "0 4px 12px rgba(0,0,0,0.45)" in css
