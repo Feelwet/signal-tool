@@ -45,7 +45,7 @@ def test_analbot_verbatim_texts_and_statuses():
     h = _build()
     for st in (
         "ikke bestått",
-        "FLAG, for få signalmåneder",
+        "For få signalmåneder",
         "EPS-delen ikke bestått, omsetningsdelen ikke testet",
         "ikke testet",
     ):
@@ -76,3 +76,10 @@ def test_sectors_drivers_tickers_geo_neutrality():
     assert "Shipping" in sec and "Sjømat" in sec
     geo = h[h.index('id="pb-geo"'):]
     assert "oppmerksomhet, ikke bevist" in geo
+
+
+def test_r2_badge_plain_norwegian_no_flag():
+    h = _build()
+    assert '<span class="pb-rstat pb-st-warn">For få signalmåneder</span>' in h
+    assert "FLAG, for få signalmåneder" not in h
+    assert ">FLAG" not in h

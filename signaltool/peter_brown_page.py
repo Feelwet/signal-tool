@@ -47,7 +47,7 @@ RULES = [
     {
         "id": "R2",
         "name": "R2 · Råvare og valuta",
-        "status": "FLAG, for få signalmåneder",
+        "status": "For få signalmåneder",
         "period": "2013–2026 (OSEBX starter i 2013)",
         "n_text": "1–17 signalmåneder per retning.",
         "flag": "Under 30 signalmåneder per retning; IS 2007–2012 mangler.",
