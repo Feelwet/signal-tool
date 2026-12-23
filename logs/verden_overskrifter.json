@@ -1,27 +1,26 @@
 {
- "hentet": "2026-12-23T13:46:56+0100",
+ "hentet": "2026-12-23T19:10:05+0100",
  "dato": "2026-12-23",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (6757) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (9391) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "ok (7006 i 95d-uttrekket)",
-  "Norges Bank": "ok (5)"
+  "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 186
+   "antall": 164
   },
   {
    "tema": "conflict_defense",
-   "antall": 95
+   "antall": 101
   },
   {
    "tema": "tariffs_trade",
-   "antall": 55
+   "antall": 43
   },
   {
    "tema": "rare_earths_semis",
@@ -29,15 +28,15 @@
   },
   {
    "tema": "risk_off_haven",
-   "antall": 15
+   "antall": 16
+  },
+  {
+   "tema": "food_agri",
+   "antall": 9
   },
   {
    "tema": "shipping_chokepoints",
    "antall": 9
-  },
-  {
-   "tema": "food_agri",
-   "antall": 8
   },
   {
    "tema": "sentralbanker",
@@ -49,26 +48,959 @@
   },
   {
    "tema": "sanctions_energy",
-   "antall": 3
-  },
-  {
-   "tema": "elections_political",
    "antall": 2
   }
  ],
  "saker": [
   {
-   "tittel": "CoTec Holdings Corp. Notes HyProMag USA Signs MOUs to Advance U.S. Rare Earth Magnet Offtake and Finishing",
-   "url": "http://www.newjerseytelegraph.com/news/279520678/cotec-holdings-corp-notes-hypromag-usa-signs-mous-to-advance-us-rare-earth-magnet-offtake-and-finishing",
+   "tittel": "Hapur Sankalp Rally: PM Modi highlights farmer welfare, fertiliser subsidy, trade deals; targets Congress-SP over supply rumours",
+   "url": "http://www.britainnews.net/news/279521247/hapur-sankalp-rally-pm-modi-highlights-farmer-welfare-fertiliser-subsidy-trade-deals-targets-congress-sp-over-supply-rumours",
    "kilde": "GDELT",
-   "domene": "newjerseytelegraph.com",
-   "publisert": "2026-12-23T12:45:00Z",
+   "domene": "britainnews.net",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "An hourslong Russian barrage on the eve of a Christmas ceasefire kills 16 in Ukraine",
+   "url": "https://1370wfea.com/news/030030-an-hourslong-russian-barrage-on-the-eve-of-a-christmas-ceasefire-kills-16-in-ukraine/",
+   "kilde": "GDELT",
+   "domene": "1370wfea.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Protests in Beirut intensify and Israeli strikes kill 3 in Gaza, and other Mideast news",
+   "url": "https://1370wfea.com/news/030030-protests-in-beirut-intensify-and-israeli-strikes-kill-3-in-gaza-and-other-mideast-news/",
+   "kilde": "GDELT",
+   "domene": "1370wfea.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "New Jersey declares state of emergency ahead of holiday storm",
+   "url": "https://abcnews.com/US/holiday-christmas-forecast-snow-northeast-midwest-rain/story?id=139142805",
+   "kilde": "GDELT",
+   "domene": "abcnews.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Russia kills at least 19 in Ukraine hours before Christmas ceasefire begins",
+   "url": "https://fox23maine.com/news/nation-world/russia-kills-at-least-19-in-ukraine-hours-before-christmas-ceasefire-begins-is-this-conver",
+   "kilde": "GDELT",
+   "domene": "fox23maine.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Thailand seeks Russia's help tracing 39 Thais reportedly lured into Ukraine war",
+   "url": "https://mymotherlode.com/news/world/11411537/thailand-seeks-russias-help-tracing-39-thais-reportedly-lured-into-ukraine-war.html",
+   "kilde": "GDELT",
+   "domene": "mymotherlode.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Morocco to extend anti-dumping duty on Egyptian plywood for five more years – The North Africa Post",
+   "url": "https://northafricapost.com/102462-morocco-to-extend-anti-dumping-duty-on-egyptian-plywood-for-five-more-years.html",
+   "kilde": "GDELT",
+   "domene": "northafricapost.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "anti-dumping"
+   ]
+  },
+  {
+   "tittel": "China reportedly considering rare earth export ban after US curbs on AI chips",
+   "url": "https://www.aol.co.uk/articles/china-reportedly-considering-rare-earth-171453000.html",
+   "kilde": "GDELT",
+   "domene": "aol.co.uk",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis",
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Gold Prices Have Plunged More Than $2,000 an Ounce From Record High — Could They Recover in 2027?",
+   "url": "https://www.aol.com/articles/gold-prices-plunged-more-2-171806000.html",
+   "kilde": "GDELT",
+   "domene": "aol.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Israeli Air Force strikes Hezbollah weapons production site in Lebanon",
+   "url": "https://www.clevelandjewishnews.com/jns/israeli-air-force-strikes-hezbollah-weapons-production-site-in-lebanon/article_e9e60839-ff7c-5bb1-a8e5-ab475b5935ae.html",
+   "kilde": "GDELT",
+   "domene": "clevelandjewishnews.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israeli"
+   ]
+  },
+  {
+   "tittel": "Gov. Sherrill declares NJ state of emergency for Christmas Eve storm, closes state offices Dec. 24",
+   "url": "https://www.fox5ny.com/news/gov-sherrill-declares-nj-state-emergency-christmas-eve-storm-closes-state-offices-dec-24",
+   "kilde": "GDELT",
+   "domene": "fox5ny.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Trump Says No Immediate Military Action Planned Against Iran After Meeting Israeli Prime Minister",
+   "url": "https://www.kmjnow.com/2026/12/23/trump-says-no-immediate-military-action-planned-against-iran-after-meeting-israeli-prime-minister/",
+   "kilde": "GDELT",
+   "domene": "kmjnow.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "An hourslong Russian barrage on the eve of a Christmas ceasefire kills 17 in Ukraine",
+   "url": "https://www.niagarafallsreview.ca/news/world/europe/russian-missile-barrages-kill-civilians-in-ukrainian-cities-on-eve-of-christmas-ceasefire/article_0369ff7e-784d-5077-9d7f-047087333e08.html",
+   "kilde": "GDELT",
+   "domene": "niagarafallsreview.ca",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Russian strikes kill 17 and wound dozens in Ukraine ahead of Christmas ceasefire",
+   "url": "https://www.nwemail.co.uk/news/national/26842092.russian-strikes-kill-17-wound-dozens-ukraine-ahead-christmas-ceasefire/",
+   "kilde": "GDELT",
+   "domene": "nwemail.co.uk",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Trump says 'We'll see' on AI chip export control bill | Honolulu Star-Advertiser",
+   "url": "https://www.staradvertiser.com/2026/12/23/breaking-news/trump-says-well-see-on-ai-chip-export-control-bill/",
+   "kilde": "GDELT",
+   "domene": "staradvertiser.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Albania and Saudi Arabia Expand Air Links, Opening a New Gateway to the Balkans",
+   "url": "https://www.tiranatimes.com/albania-and-saudi-arabia-expand-air-links-opening-a-new-gateway-to-the-balkans/",
+   "kilde": "GDELT",
+   "domene": "tiranatimes.com",
+   "publisert": "2026-12-23T18:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia Overhauls Banking Product Governance to Strengthen Sector Stability",
+   "url": "https://english.aawsat.com/business/5356042-saudi-arabia-overhauls-banking-product-governance-strengthen-sector-stability",
+   "kilde": "GDELT",
+   "domene": "aawsat.com",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "China Reportedly Weighs Broader Rare Earth Export Curbs in Showdown Over US Chip Bill",
+   "url": "https://english.aawsat.com/business/5356106-china-reportedly-weighs-broader-rare-earth-export-curbs-showdown-over-us-chip-bill",
+   "kilde": "GDELT",
+   "domene": "aawsat.com",
+   "publisert": "2026-12-23T17:45:00Z",
    "tema": "rare_earths_semis",
    "temaer": [
     "rare_earths_semis"
    ],
    "matchede_ord": [
     "rare earth"
+   ]
+  },
+  {
+   "tittel": "Russia vows immediate response if Ukraine breaks holiday ceasefire-Xinhua",
+   "url": "https://english.news.cn/20261223/fefcc884769f409ea67e0343882f23ef/c.html",
+   "kilde": "GDELT",
+   "domene": "english.news.cn",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Russia unleashes deadly attack hours before Christmas ceasefire in Ukraine",
+   "url": "https://keyt.com/news/national-world/cnn-world/2026/12/23/russia-unleashes-deadly-attack-hours-before-christmas-ceasefire-in-ukraine/",
+   "kilde": "GDELT",
+   "domene": "keyt.com",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Estonia demands the West's 'response must be ruthless' for 'every act of terror' on Putin's Ukraine Christmas assault - London Business News",
+   "url": "https://londonlovesbusiness.com/estonia-demands-the-wests-response-must-be-ruthless-for-every-act-of-terror-on-putins-ukraine-christmas-assault/",
+   "kilde": "GDELT",
+   "domene": "londonlovesbusiness.com",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Finland shoots down suspected drone as Ukraine war threatens to spill across NATO border - London Business News",
+   "url": "https://londonlovesbusiness.com/finland-shoots-down-suspected-drone-as-ukraine-war-threatens-to-spill-across-nato-border/",
+   "kilde": "GDELT",
+   "domene": "londonlovesbusiness.com",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Putin has widened his covert war against Europe as Russian GRU accused of deadly sabotage - London Business News",
+   "url": "https://londonlovesbusiness.com/putin-has-widened-his-covert-war-against-europe-as-russian-gru-accused-of-deadly-sabotage/",
+   "kilde": "GDELT",
+   "domene": "londonlovesbusiness.com",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Putin's chilling Christmas assault leaves many dead as Russia unleashes hell in fresh bombardment before ceasefire - London Business News",
+   "url": "https://londonlovesbusiness.com/putins-chilling-christmas-assault-leaves-many-dead-as-russia-unleashes-hell-in-fresh-bombardment-before-ceasefire/",
+   "kilde": "GDELT",
+   "domene": "londonlovesbusiness.com",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russia",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Putin's intelligence chief raises spectre of World War III as Europe accelerates rearmament - London Business News",
+   "url": "https://londonlovesbusiness.com/putins-intelligence-chief-raises-spectre-of-world-war-iii-as-europe-accelerates-rearmament/",
+   "kilde": "GDELT",
+   "domene": "londonlovesbusiness.com",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "rearmament",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Russia's assault on Kyiv exposes Putin's genocide and the gap between Trump's promised missiles and battlefield reality - London Business News",
+   "url": "https://londonlovesbusiness.com/russias-assault-on-kyiv-exposes-putins-genocide-and-the-gap-between-trumps-promised-missiles-and-battlefield-reality/",
+   "kilde": "GDELT",
+   "domene": "londonlovesbusiness.com",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "russia",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "The Leningrad region of Russia has been subjected to a missile attack for the first time since the beginning of the war.",
+   "url": "https://nt.am/en/news/365589/",
+   "kilde": "GDELT",
+   "domene": "nt.am",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "The first missile alert in the Leningrad region. A massive attack on the Russian Federation.",
+   "url": "https://nt.am/en/news/365598/",
+   "kilde": "GDELT",
+   "domene": "nt.am",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "Intel Stock Slips Again as Trump Warns Chip Export Bills Could Spark Trade War, Chinese Orders Remain in Doubt",
+   "url": "https://www.ibtimes.com.au/intel-shares-fall-export-curb-trade-war-concerns-1881668",
+   "kilde": "GDELT",
+   "domene": "ibtimes.com.au",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade war"
+   ]
+  },
+  {
+   "tittel": "Iran's navy says another vessel hits mine, catches fire near Hormuz",
+   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/irans-navy-says-another-vessel-hits-mine-catches-fire-near-hormuz",
+   "kilde": "GDELT",
+   "domene": "middleeasteye.net",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Israeli ambassador denies Gaza blockade ever existed in rebuke to French foreign minister",
+   "url": "https://www.middleeasteye.net/news/israeli-ambassador-denies-gaza-blockade-ever-existed-rebuke-french-foreign-minister",
+   "kilde": "GDELT",
+   "domene": "middleeasteye.net",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "India releases whisky batch after dispute over trade deal",
+   "url": "https://www.theportugalnews.com/news/2026-12-23/india-releases-whisky-batch-after-dispute-over-trade-deal/1132631",
+   "kilde": "GDELT",
+   "domene": "theportugalnews.com",
+   "publisert": "2026-12-23T17:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Russian drone strike hits Canadian diplomat housing in Ukraine, GAC says",
+   "url": "https://cedarnews.net/newstasks/1328357/russian-drone-strike-hits-canadian-diplomat-housing/",
+   "kilde": "GDELT",
+   "domene": "cedarnews.net",
+   "publisert": "2026-12-23T17:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "UNICEF says 31 children killed in Israeli attacks across Gaza since Nov. 1, 2026",
+   "url": "https://english.wafa.ps/Pages/Details/178076",
+   "kilde": "GDELT",
+   "domene": "english.wafa.ps",
+   "publisert": "2026-12-23T17:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "China Weighs Rare Earth Export Ban to Counter U.S. Chip Bill",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/China-Weighs-Rare-Earth-Export-Ban-to-Counter-US-Chip-Bill.html",
+   "kilde": "GDELT",
+   "domene": "oilprice.com",
+   "publisert": "2026-12-23T17:30:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis",
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "How the National Ballet of Ukraine Is Pressing On With a Premiere in the Wake of a Russian Drone Strike",
+   "url": "https://pointemagazine.com/national-ballet-ukraine-drone-strike/",
+   "kilde": "GDELT",
+   "domene": "pointemagazine.com",
+   "publisert": "2026-12-23T17:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Major Ukrainian city 'living hell' from Russian bombardment | Nation & World News",
+   "url": "https://www.komu.com/news/nationworld/incessant-russian-bombardment-turns-major-ukrainian-city-into-a-living-hell/article_bff7e309-c0a7-5f8e-af29-b0fe353ca4ba.html",
+   "kilde": "GDELT",
+   "domene": "komu.com",
+   "publisert": "2026-12-23T17:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Trump: no immediate plan for Iran after meeting Israeli PM | Nation & World News",
+   "url": "https://www.komu.com/news/nationworld/trump-says-no-immediate-plan-for-iran-after-meeting-with-new-israeli-prime-minister/article_744db5cd-e35b-52e6-8848-5fdce673384f.html",
+   "kilde": "GDELT",
+   "domene": "komu.com",
+   "publisert": "2026-12-23T17:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Russian attack kills civilians in Ukraine on eve of Christmas ceasefire",
+   "url": "https://www.thetimes-tribune.com/2026/12/23/russian-missiles-ukraine-civilians/",
+   "kilde": "GDELT",
+   "domene": "thetimes-tribune.com",
+   "publisert": "2026-12-23T17:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Chinese firms signed deals for over $512 million of restricted Nvidia chips from 2023 to 2026 — public stock exchange filings reveal continued demand for AI chips despite export controls",
+   "url": "https://www.tomshardware.com/tech-industry/policy/chinese-firms-signed-deals-for-over-usd512-million-of-restricted-nvidia-chips-from-2023-to-2026-public-stock-exchange-filings-reveal-continued-demand-for-ai-chips-despite-export-controls",
+   "kilde": "GDELT",
+   "domene": "tomshardware.com",
+   "publisert": "2026-12-23T17:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "NJ declares state of emergency ahead of heavy rain, gusty winds",
+   "url": "https://www.wfmz.com/news/area/newjersey/nj-declares-state-of-emergency-ahead-of-heavy-rain-gusty-winds/article_9aeaeaa3-dc5f-4fdc-b4da-a9b2864aeef2.html",
+   "kilde": "GDELT",
+   "domene": "wfmz.com",
+   "publisert": "2026-12-23T17:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Russian biathlon federation fails in CAS challenge over ban during war on Ukraine – Winnipeg Free Press",
+   "url": "https://www.winnipegfreepress.com/uncategorized/2026/12/23/russian-biathlon-federation-fails-in-cas-challenge-over-ban-during-war-on-ukraine",
+   "kilde": "GDELT",
+   "domene": "winnipegfreepress.com",
+   "publisert": "2026-12-23T17:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "If China Goes Nuclear On Rare Earths, Trump's Counterstrike Lies Buried In North Carolina",
+   "url": "https://www.zerohedge.com/commodities/if-china-goes-full-nuclear-rare-earths-trade-trumps-counterstrike-could-come-tiny-north",
+   "kilde": "GDELT",
+   "domene": "zerohedge.com",
+   "publisert": "2026-12-23T17:30:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Trump warns proposed US chip export curbs to China could trigger large-scale trade war",
+   "url": "https://news.webindia123.com/news/Articles/World/20261223/4536870.html",
+   "kilde": "GDELT",
+   "domene": "webindia123.com",
+   "publisert": "2026-12-23T17:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade war"
+   ]
+  },
+  {
+   "tittel": "Trump-Eisenkot trade-off: Israel to give ground in Syria, win opening for new Gaza op",
+   "url": "https://www.al-monitor.com/originals/2026/12/trump-eisenkot-trade-israel-give-ground-syria-win-opening-new-gaza-op",
+   "kilde": "GDELT",
+   "domene": "al-monitor.com",
+   "publisert": "2026-12-23T17:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Arab News | New Israel PM warns Iran after Trump says no war plans",
+   "url": "https://www.arabnews.com/middle-east/new-israel-pm-warns-iran-after-trump-says-no-war-plans-3017469",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-12-23T17:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Arab News | Saudi Arabia hosts Arab digital government talks",
+   "url": "https://www.arabnews.com/saudi-arabia/saudi-arabia-hosts-arab-digital-government-talks-3017519",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-12-23T17:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Why USA Rare Earth Stock Popped on Wednesday",
+   "url": "https://www.fool.com/investing/2026/12/23/why-usa-rare-earth-stock-popped-on-wednesday/?source=iedfolrf0000001",
+   "kilde": "GDELT",
+   "domene": "fool.com",
+   "publisert": "2026-12-23T17:15:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "World Central Kitchen chef José Andrés presses Israel to ease import restrictions in Gaza",
+   "url": "https://www.theguardian.com/world/2026/dec/23/jose-andres-israel-gaza",
+   "kilde": "GDELT",
+   "domene": "theguardian.com",
+   "publisert": "2026-12-23T17:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Turkey, Saudi Arabia seek joint production of fighter jets and drones",
+   "url": "https://www.thehindu.com/news/international/turkey-saudi-arabia-seek-joint-production-of-fighter-jets-and-drones/article71850135.ece",
+   "kilde": "GDELT",
+   "domene": "thehindu.com",
+   "publisert": "2026-12-23T17:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Israel's defense minister seeks to prosecute Benjamin Netanyahu over Iran strike plan",
+   "url": "http://www.jpost.com/israel-news/politics-and-diplomacy/article-919147",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-12-23T17:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "South Sudan: Conflict, drought, and funding shortages put three northern Jonglei counties at risk of famine",
+   "url": "https://africa.com/apo/south-sudan-conflict-drought-and-funding-shortages-put-three-northern-jonglei-counties-at-risk-of-famine",
+   "kilde": "GDELT",
+   "domene": "africa.com",
+   "publisert": "2026-12-23T17:00:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "drought",
+    "famine"
+   ]
+  },
+  {
+   "tittel": "Iran claims to have seized a US drone near the Strait of Hormuz; the total number has reached 13.",
+   "url": "https://dailythepatriot.com/iran-claims-to-have-seized-a-us-drone-near-the-strait-of-hormuz-the-total-number-has-reached-13/",
+   "kilde": "GDELT",
+   "domene": "dailythepatriot.com",
+   "publisert": "2026-12-23T17:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Trump fires off 2 am text warning the media that Congress' AI chip bill could trigger trade war",
+   "url": "https://www.independent.co.uk/news/world/americas/us-politics/trump-ai-chip-bill-trade-war-b3107636.html",
+   "kilde": "GDELT",
+   "domene": "independent.co.uk",
+   "publisert": "2026-12-23T17:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade war"
+   ]
+  },
+  {
+   "tittel": "Eisenkot warns of Iran's chemical weapons ambitions after Trump meeting - Israel & Jewish News",
+   "url": "https://www.jns.org/news/u-s-news/eisenkot-warns-of-irans-chemical-weapons-ambitions-after-trump-meeting",
+   "kilde": "GDELT",
+   "domene": "jns.org",
+   "publisert": "2026-12-23T17:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "From EU to US: How India is using trade deals with West to counter China and emerge as global manufacturing hub",
+   "url": "https://www.livemint.com/news/world/from-eu-to-us-how-india-is-using-trade-deals-with-west-to-counter-china-and-emerge-as-global-manufacturing-hub-11798039719263.html",
+   "kilde": "GDELT",
+   "domene": "livemint.com",
+   "publisert": "2026-12-23T17:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Trump meets new Israel PM, says no new plan vs Iran",
+   "url": "https://www.manilatimes.net/2026/12/24/world/americas-emea/trump-meets-new-israel-pm-says-no-new-plan-vs-iran/2496736",
+   "kilde": "GDELT",
+   "domene": "manilatimes.net",
+   "publisert": "2026-12-23T17:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "World shares are mixed after chip stocks sank on Wall Street, while Brent crude falls 3%",
+   "url": "https://www.naharnet.com:443/stories/en/324640-world-shares-are-mixed-after-chip-stocks-sank-on-wall-street-while-brent-crude-falls-3",
+   "kilde": "GDELT",
+   "domene": "naharnet.com",
+   "publisert": "2026-12-23T17:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "brent crude"
+   ]
+  },
+  {
+   "tittel": "'We'll see': Trump weighs signing chip export control legislation",
+   "url": "https://www.oann.com/newsroom/well-see-trump-weighs-signing-chip-export-control-legislation/",
+   "kilde": "GDELT",
+   "domene": "oann.com",
+   "publisert": "2026-12-23T17:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Israel warns of renewed fighting if Hezbollah moves to seize Lebanon  institutions – Ya Libnan",
+   "url": "https://yalibnan.com/2026/12/23/israel-warns-of-renewed-fighting-if-hezbollah-moves-to-seize-lebanon-institutions/",
+   "kilde": "GDELT",
+   "domene": "yalibnan.com",
+   "publisert": "2026-12-23T17:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Sherrill Declares State Of Emergency For NJ Ahead Of Christmas Storm",
+   "url": "https://www.aol.com/articles/sherrill-declares-state-emergency-nj-161722000.html",
+   "kilde": "GDELT",
+   "domene": "aol.com",
+   "publisert": "2026-12-23T16:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "IRGC captures 13th US MQM-170 drone near Strait of Hormuz over waters south of Qeshm island",
+   "url": "https://www.presstv.co.uk/Detail/2026/12/23/783879/rs-irgc-captures-13th-us-mqm-170-drone-near-strait-of-hormuz",
+   "kilde": "GDELT",
+   "domene": "presstv.co.uk",
+   "publisert": "2026-12-23T16:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "HyProMag USA Signs MOUs to Advance U.S. Rare Earth Magnet Offtake and Finishing",
+   "url": "http://www.californiatelegraph.com/news/279520677/hypromag-usa-signs-mous-to-advance-us-rare-earth-magnet-offtake-and-finishing",
+   "kilde": "GDELT",
+   "domene": "californiatelegraph.com",
+   "publisert": "2026-12-23T16:30:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "CoTec Holdings Corp. Notes HyProMag USA Signs MOUs to Advance U.S. Rare Earth Magnet Offtake and Finishing",
+   "url": "http://www.californiatelegraph.com/news/279520678/cotec-holdings-corp-notes-hypromag-usa-signs-mous-to-advance-us-rare-earth-magnet-offtake-and-finishing",
+   "kilde": "GDELT",
+   "domene": "californiatelegraph.com",
+   "publisert": "2026-12-23T16:30:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Cathie Wood's ARK Boosted Its Taiwan Semiconductor Stake 20% in a Week While Nearly Halving NVIDIA. TSM Has Climbed 8% Over That Stretch",
+   "url": "https://www.aol.com/articles/cathie-wood-ark-boosted-taiwan-160308000.html",
+   "kilde": "GDELT",
+   "domene": "aol.com",
+   "publisert": "2026-12-23T16:30:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "semiconductor",
+    "taiwan"
    ]
   },
   {
@@ -86,172 +1018,6 @@
    ]
   },
   {
-   "tittel": "Iran's Revolutionary Guard reports explosions on 4 oil tankers near Hormuz",
-   "url": "https://article.wn.com/view/2026/12/23/Irans_Revolutionary_Guard_reports_explosions_on_4_oil_tanker/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Israeli Strikes Kill 3 in Gaza",
-   "url": "https://english.aawsat.com/arab-world/5355959-israeli-strikes-kill-3-gaza",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Israel Says it Hit Hezbollah Arms Storage Site in Bekaa",
-   "url": "https://english.aawsat.com/arab-world/5355986-israel-says-it-hit-hezbollah-arms-storage-site-bekaa",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
-   ]
-  },
-  {
-   "tittel": "Citi: Saudi Arabia is a Strategically Important Market",
-   "url": "https://english.aawsat.com/business/5355945-citi-saudi-arabia-strategically-important-market",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia Provides Over SAR224 Million in New Budget Support for Yemen",
-   "url": "https://english.aawsat.com/gulf/5355966-saudi-arabia-provides-over-sar224-million-new-budget-support-yemen",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Russia Launches Heavy Missile Attack on Ukraine Hours Before Christmas Ceasefire",
-   "url": "https://english.aawsat.com/world/5355925-russia-launches-heavy-missile-attack-ukraine-hours-christmas-ceasefire",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "missile",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Russian missile strikes kill Ukrainian civilians hours before Christmas truce",
-   "url": "https://thecatholicherald.com/article/russian-missile-strikes-kill-ukrainian-civilians-hours-before-christmas-truce",
-   "kilde": "GDELT",
-   "domene": "thecatholicherald.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russian",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Israeli strikes kill five people in Gaza, health ministry says",
-   "url": "https://whbl.com/2026/12/23/israeli-strikes-kill-five-people-in-gaza-health-ministry-says/",
-   "kilde": "GDELT",
-   "domene": "whbl.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "New Israel PM warns Iran after Trump says no war plans",
-   "url": "https://www.al-monitor.com/originals/2026/12/new-israel-pm-warns-iran-after-trump-says-no-war-plans",
-   "kilde": "GDELT",
-   "domene": "al-monitor.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Protests in Beirut intensify and Israeli strikes kill 3 in Gaza, and other Mideast news",
-   "url": "https://www.clickorlando.com/news/world/2026/12/23/protests-in-beirut-intensify-and-israeli-strikes-kill-3-in-gaza-and-other-mideast-news/",
-   "kilde": "GDELT",
-   "domene": "clickorlando.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Russian missile barrages kill civilians in Ukrainian cities on eve of Christmas ceasefire",
-   "url": "https://www.clickorlando.com/news/world/2026/12/23/russian-missile-barrages-kill-civilians-in-ukrainian-cities-on-eve-of-christmas-ceasefire/",
-   "kilde": "GDELT",
-   "domene": "clickorlando.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russian",
-    "missile"
-   ]
-  },
-  {
    "tittel": "Trump reportedly warns AI chip export curbs risk major trade war",
    "url": "https://www.cnbc.com/2026/12/23/trump-ai-chip-exports-china-trade-war.html",
    "kilde": "GDELT",
@@ -263,79 +1029,6 @@
    ],
    "matchede_ord": [
     "trade war"
-   ]
-  },
-  {
-   "tittel": "HyProMag USA Signs MOUs to Advance U.S. Rare Earth Magnet Offtake and Finishing",
-   "url": "https://www.finanznachrichten.de/nachrichten-2026-12/70458329-hypromag-usa-signs-mous-to-advance-u-s-rare-earth-magnet-offtake-and-finishing-200.htm",
-   "kilde": "GDELT",
-   "domene": "finanznachrichten.de",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "IMF approves $1.6 billion for Ukraine as Russian attacks strain economy",
-   "url": "https://www.hawaiitribune-herald.com/2026/12/23/nation-world-news/imf-approves-1-6-billion-for-ukraine-as-russian-attacks-strain-economy/",
-   "kilde": "GDELT",
-   "domene": "hawaiitribune-herald.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Russia launches massive attack on Ukraine a day ahead of Trump-brokered holiday truce",
-   "url": "https://www.hindustantimes.com/world-news/russia-launches-massive-attack-on-ukraine-a-day-ahead-of-trump-brokered-holiday-truce-101798010400329.html",
-   "kilde": "GDELT",
-   "domene": "hindustantimes.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Trump: Trade, Iran, Hamas, Hezbollah topics discussed during meeting with Eisenkot",
-   "url": "https://www.oann.com/newsroom/trump-trade-iran-hamas-hezbollah-topics-discussed-during-meeting-with-eisenkot/",
-   "kilde": "GDELT",
-   "domene": "oann.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "US approves possible defense package sale to Saudi Arabia",
-   "url": "https://www.surinametimes.com/artikel/us-approves-possible-defense-package-sale-to-saudi-arabia",
-   "kilde": "GDELT",
-   "domene": "surinametimes.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -354,21 +1047,6 @@
    ]
   },
   {
-   "tittel": "Ten dead as Russian strikes hit Ukraine before truce",
-   "url": "https://www.thecourier.com.au/story/9413426/ten-dead-as-russian-strikes-hit-ukraine-before-truce/",
-   "kilde": "GDELT",
-   "domene": "thecourier.com.au",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
    "tittel": "Brooke County moving forward with plan for Safe Haven box",
    "url": "https://www.weirtondailytimes.com/news/local-news/2026/12/brooke-county-moving-forward-with-plan-for-safe-haven-box/",
    "kilde": "GDELT",
@@ -380,21 +1058,6 @@
    ],
    "matchede_ord": [
     "safe haven"
-   ]
-  },
-  {
-   "tittel": "What could President Trump's relationship with Israel's new prime minister mean for the Iran War?",
-   "url": "https://www.wmur.com/article/what-could-president-trumps-relationship-with-israels-new-prime-minister-mean-for-the-iran-war/74778924",
-   "kilde": "GDELT",
-   "domene": "wmur.com",
-   "publisert": "2026-12-23T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
    ]
   },
   {
@@ -427,127 +1090,6 @@
    ]
   },
   {
-   "tittel": "Tokyo stocks end lower on concerns over U.S. chip export controls, oil price rise",
-   "url": "http://www.japanherald.com/news/279520310/tokyo-stocks-end-lower-on-concerns-over-us-chip-export-controls-oil-price-rise",
-   "kilde": "GDELT",
-   "domene": "japanherald.com",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "oil price"
-   ]
-  },
-  {
-   "tittel": "Kremlin says Russia will stick to holiday ceasefire",
-   "url": "https://cyprus-mail.com/2026/12/23/kremlin-says-russia-will-stick-to-holiday-ceasefire",
-   "kilde": "GDELT",
-   "domene": "cyprus-mail.com",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "kremlin",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Iran: tre petroliere in fiamme a est dello Stretto di Hormuz",
-   "url": "https://italian.cri.cn/2026/12/23/ARTI1798027440802638",
-   "kilde": "GDELT",
-   "domene": "italian.cri.cn",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Trump Reassures Strong Relations with Israel after Eisenkot Meeting; PM, Netanyahu Clash over Iran Attack Plans | CBN",
-   "url": "https://news.crossmap.com/2026/12/23/trump-reassures-strong-relations-with-israel-after-eisenkot-meeting-pm-netanyahu-clash-over/",
-   "kilde": "GDELT",
-   "domene": "crossmap.com",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Oil prices fall slightly after Trump says no Iran attack plan",
-   "url": "https://thefrontierpost.com/oil-prices-fall-slightly-after-trump-says-no-iran-attack-plan/",
-   "kilde": "GDELT",
-   "domene": "thefrontierpost.com",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Russian attacks kill seven in Ukraine hours before Christmas truce",
-   "url": "https://thefrontierpost.com/russian-attacks-kill-seven-in-ukraine-hours-before-christmas-truce/",
-   "kilde": "GDELT",
-   "domene": "thefrontierpost.com",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Russian Ballistic Missiles Hit Ukrainian Infrastructure, Homes Ahead of Ceasefire",
-   "url": "https://www.chronicle.lu/category/international/65395-russian-ballistic-missiles-hit-ukrainian-infrastructure-homes-ahead-of-ceasefire",
-   "kilde": "GDELT",
-   "domene": "chronicle.lu",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russian",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Iraq orders officials to Iran, implying blame for tanker attacks",
-   "url": "https://www.freemalaysiatoday.com/category/world/2026/12/23/iraq-orders-officials-to-iran-implying-blame-for-tanker-attacks",
-   "kilde": "GDELT",
-   "domene": "freemalaysiatoday.com",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "iraq"
-   ]
-  },
-  {
    "tittel": "KSA Business: Fairmont The Red Sea opens on Shura Island",
    "url": "https://www.gdnonline.com:443/Details/1416683",
    "kilde": "GDELT",
@@ -573,80 +1115,6 @@
    ],
    "matchede_ord": [
     "subsea cable"
-   ]
-  },
-  {
-   "tittel": "Russian strikes kill civilians in Ukrainian cities on eve of Christmas ceasefire",
-   "url": "https://www.heraldseries.co.uk/news/national/26842092.russian-strikes-kill-civilians-ukrainian-cities-eve-christmas-ceasefire/",
-   "kilde": "GDELT",
-   "domene": "heraldseries.co.uk",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "U.S. Rep. Wesley Hunt's nomination to Saudi Arabia ambassadorship dies at end of Senate session – Houston Public Media",
-   "url": "https://www.houstonpublicmedia.org/articles/news/politics/2026/12/23/569735/u-s-rep-wesley-hunts-nomination-to-saudi-arabia-ambassadorship-dies-at-end-of-senate-session/",
-   "kilde": "GDELT",
-   "domene": "houstonpublicmedia.org",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Israel Reportedly Warns Lebanon of Military Escalation if Hezbollah Attempts to Seize State Institutions",
-   "url": "https://www.ibtimes.co.uk/israel-warns-lebanon-hezbollah-state-institutions-1840585",
-   "kilde": "GDELT",
-   "domene": "ibtimes.co.uk",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
-   ]
-  },
-  {
-   "tittel": "Trump Says 'No Immediate Plan' to Strike Iran After Meeting Israeli Leader, Who Touts Agreement to Thwart Its Chemical Program",
-   "url": "https://www.ibtimes.com/trump-no-immediate-hostilities-iran-3811233",
-   "kilde": "GDELT",
-   "domene": "ibtimes.com",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Israel strikes former Hezbollah missile production site in Lebanon",
-   "url": "https://www.prokerala.com/news/articles/a1852697.html",
-   "kilde": "GDELT",
-   "domene": "prokerala.com",
-   "publisert": "2026-12-23T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
    ]
   },
   {
@@ -678,21 +1146,6 @@
    ]
   },
   {
-   "tittel": "Russia rains ballistic missiles on Kyiv hours before Christmas truce",
-   "url": "https://www.dailysabah.com/world/europe/russia-rains-ballistic-missiles-on-kyiv-hours-before-christmas-truce",
-   "kilde": "GDELT",
-   "domene": "dailysabah.com",
-   "publisert": "2026-12-23T12:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "missile",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Putin announces zero-tariff trade deal plan with Pakistan",
    "url": "https://www.samaa.tv/2087362758-putin-announces-zero-tariff-free-trade-deal-plan-with-pakistan",
    "kilde": "GDELT",
@@ -707,21 +1160,6 @@
    ]
   },
   {
-   "tittel": "Zelenskyy says Russia's",
-   "url": "http://www.kenyastar.com/news/279520549/zelenskyy-says-russia-utterly-asinine-evil-on-display-reports-multiple-strikes-across-ukraine",
-   "kilde": "GDELT",
-   "domene": "kenyastar.com",
-   "publisert": "2026-12-23T11:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Ogun is no safe haven for criminals — Amotekun warns as operatives stage show of force",
    "url": "https://dailypost.ng/2026/12/23/ogun-is-no-safe-haven-for-criminals-amotekun-warns-as-operatives-stage-show-of-force/",
    "kilde": "GDELT",
@@ -733,67 +1171,6 @@
    ],
    "matchede_ord": [
     "safe haven"
-   ]
-  },
-  {
-   "tittel": "Serbia defense plant blast raises fears of Russian sabotage – The Ukrainian Weekly",
-   "url": "https://subscription.ukrweekly.com/serbia-defense-plant-blast-raises-fears-of-russian-sabotage/",
-   "kilde": "GDELT",
-   "domene": "ukrweekly.com",
-   "publisert": "2026-12-23T11:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy announces new Western support as Ukraine hits Putin's Crimea Bridge again – The Ukrainian Weekly",
-   "url": "https://subscription.ukrweekly.com/zelenskyy-announces-new-western-support-as-ukraine-hits-putins-crimea-bridge-again/",
-   "kilde": "GDELT",
-   "domene": "ukrweekly.com",
-   "publisert": "2026-12-23T11:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "zelenskyy",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Russian attacks on Ukraine kill at least 10 people before Christmas truce",
-   "url": "https://www.aol.co.uk/articles/russian-attacks-ukraine-kill-least-105006000.html",
-   "kilde": "GDELT",
-   "domene": "aol.co.uk",
-   "publisert": "2026-12-23T11:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Russian strikes kill 9 in Ukraine as Christmas ceasefire approaches",
-   "url": "https://www.wsbradio.com/news/world/russian-missile/OKGX6U3JUM273MAL5BXUTFEA74/",
-   "kilde": "GDELT",
-   "domene": "wsbradio.com",
-   "publisert": "2026-12-23T11:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
    ]
   },
   {
@@ -823,52 +1200,6 @@
    ],
    "matchede_ord": [
     "rare earth"
-   ]
-  },
-  {
-   "tittel": "Incessant Russian bombardment turns major Ukrainian city into 'a living hell'",
-   "url": "https://krdo.com/news/national-world/cnn-world/2026/12/22/incessant-russian-bombardment-turns-major-ukrainian-city-into-a-living-hell/",
-   "kilde": "GDELT",
-   "domene": "krdo.com",
-   "publisert": "2026-12-23T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Britain 'preparing for war with Russia by 2030' as Putin's spy chief makes horror claim",
-   "url": "https://www.aol.co.uk/articles/britain-preparing-war-russia-2030-102700000.html",
-   "kilde": "GDELT",
-   "domene": "aol.co.uk",
-   "publisert": "2026-12-23T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "\"Arctic security is non-negotiable\" - Russian warning to the West: What NATO is planning with nuclear weapons",
-   "url": "https://www.bankingnews.gr/diethni/articles/918869/arctic-security-is-non-negotiable-russian-warning-to-the-west-what-nato-is-planning-with-nuclear-weapons",
-   "kilde": "GDELT",
-   "domene": "bankingnews.gr",
-   "publisert": "2026-12-23T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense",
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "russian",
-    "nato"
    ]
   },
   {
@@ -912,21 +1243,6 @@
    ],
    "matchede_ord": [
     "rare earth"
-   ]
-  },
-  {
-   "tittel": "Russia issues missile threat alert in Leningrad",
-   "url": "https://en.apa.az/cis-countries/russia-issues-missile-threat-alert-in-leningrad-543956",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-12-23T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "missile",
-    "russia"
    ]
   },
   {
@@ -1084,49 +1400,6 @@
    ]
   },
   {
-   "tittel": "China considers rare earth export ban as US tightens restrictions on chipmaking equipment sales: Report",
-   "url": "https://www.moneycontrol.com/world/china-considers-rare-earth-export-ban-as-us-tightens-restrictions-on-chipmaking-equipment-sales-report-article-14110159.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-23T10:15:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis",
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "China weighs broader rare earth export curbs",
-   "url": "https://www.rte.ie/news/business/2026/1223/1603888-china-weighs-broader-rare-earth-export-curbs-sources/",
-   "kilde": "GDELT",
-   "domene": "rte.ie",
-   "publisert": "2026-12-23T10:15:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Defense supply chain not ready for looming rare earth import ban",
-   "url": "https://www.washingtonexaminer.com/policy/energy-and-environment/4841957/defense-supply-chain-not-ready-pentagon-looming-rare-earths-import-ban/",
-   "kilde": "GDELT",
-   "domene": "washingtonexaminer.com",
-   "publisert": "2026-12-23T10:15:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
    "tittel": "Fairmont The Red Sea opens on Shura Island",
    "url": "https://tradearabia.com:443/News/491716/Fairmont-The-Red-Sea-opens-on-Shura-Island/TTN",
    "kilde": "GDELT",
@@ -1211,132 +1484,6 @@
    ]
   },
   {
-   "tittel": "Lynas Rare Earths Shares Surge 8% in Early Morning Trade to Lead Gainers Across the S&P/ASX 200 Index",
-   "url": "https://www.ibtimes.com.au/lynas-rare-earths-shares-lead-asx-200-gains-1881588",
-   "kilde": "GDELT",
-   "domene": "ibtimes.com.au",
-   "publisert": "2026-12-23T03:00:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "House passes bill to tighten AI export controls in aftermath of Nvidia hearings",
-   "url": "https://www.kinston.com/house-passes-bill-to-tighten-ai-export-controls-in-aftermath-of-nvidia-hearings/article_07e2d2e2-3013-5470-85d8-d058b037f15c.html",
-   "kilde": "GDELT",
-   "domene": "kinston.com",
-   "publisert": "2026-12-23T03:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "Govt weighs customs duty relief on 15 cancer and rare disease drugs",
-   "url": "https://www.livemint.com/industry/govt-weighs-customs-duty-relief-15-cancer-rare-disease-drugs-11797934630666.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2026-12-23T03:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "customs duty"
-   ]
-  },
-  {
-   "tittel": "Why do nations still cut trade deals with Trump?",
-   "url": "https://www.thestar.com.my/business/insight/2026/12/23/why-do-nations-still-cut-trade-deals-with-trump",
-   "kilde": "GDELT",
-   "domene": "thestar.com.my",
-   "publisert": "2026-12-23T03:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "'We'll see': Trump noncommittal on signing chip export control bill that Congress passed unanimously",
-   "url": "https://abc7news.com/story/see-trump-noncommittal-signing-chip-export-control-bill-congress-passed-unanimously/20189097/",
-   "kilde": "GDELT",
-   "domene": "abc7news.com",
-   "publisert": "2026-12-23T02:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "Japan, EU Upset About US Passing Chip Export Control Bill",
-   "url": "https://www.theepochtimes.com/epochtv/japan-eu-upset-about-us-passing-chip-export-control-bill-6140382",
-   "kilde": "GDELT",
-   "domene": "theepochtimes.com",
-   "publisert": "2026-12-23T02:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "Trump says, 'we'll see' when asked if he will sign AI chips export control bill",
-   "url": "https://www.businesstimes.com.sg/international/trump-says-well-see-when-asked-if-he-will-sign-ai-chips-export-control-bill",
-   "kilde": "GDELT",
-   "domene": "businesstimes.com.sg",
-   "publisert": "2026-12-23T02:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "'We'll see', Trump on AI chips export control bill",
-   "url": "https://www.newcastleherald.com.au/story/9413425/well-see-trump-on-ai-chips-export-control-bill/",
-   "kilde": "GDELT",
-   "domene": "newcastleherald.com.au",
-   "publisert": "2026-12-23T02:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "Japan chip equipment makers wary of U.S. export control legislation",
-   "url": "https://japantoday.com/category/tech/japan-chip-equipment-makers-wary-of-u.s.-export-control-legislation",
-   "kilde": "GDELT",
-   "domene": "japantoday.com",
-   "publisert": "2026-12-23T02:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
    "tittel": "Gov. Moore says PJM price cap averted $16.2B in added electricity costs",
    "url": "https://wcbm.com/local-story/gov-moore-says-pjm-price-cap-averted-16-2b-in-added-electricity-costs/",
    "kilde": "GDELT",
@@ -1348,34 +1495,6 @@
    ],
    "matchede_ord": [
     "price cap"
-   ]
-  },
-  {
-   "tittel": "US export controls disrupt Southeast Asia shipments; Taiwan server racks can be rerouted to US, Europe",
-   "url": "https://www.digitimes.com/news/a20261222PD239/taiwan-shipments-europe-asia-moea.html",
-   "kilde": "GDELT",
-   "domene": "digitimes.com",
-   "publisert": "2026-12-23T02:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "China warns of countermeasures if US proceeds with AI export controls",
-   "url": "https://www.siliconvalley.com/2026/12/22/china-countermeasures-ai-export-controls/",
-   "kilde": "GDELT",
-   "domene": "siliconvalley.com",
-   "publisert": "2026-12-23T02:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
    ]
   },
   {
@@ -1404,20 +1523,6 @@
    ],
    "matchede_ord": [
     "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Appia Rare Earths & Uranium Corp.: Appia Announces First Closing of Non-Brokered Critical Minerals Flow-Through Private Placement",
-   "url": "https://www.finanznachrichten.de/nachrichten-2026-12/70453416-appia-rare-earths-uranium-corp-appia-announces-first-closing-of-non-brokered-critical-minerals-flow-through-private-placement-296.htm",
-   "kilde": "GDELT",
-   "domene": "finanznachrichten.de",
-   "publisert": "2026-12-22T22:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
    ]
   },
   {
@@ -1518,162 +1623,6 @@
    "matchede_ord": [
     "black sea",
     "wheat"
-   ]
-  },
-  {
-   "tittel": "Kaja Kallas Discusses Restoring Freedom of Navigation in the Black Sea with China",
-   "url": "http://www.bgnes.com/politics/kaja-kallas-discusses-restoring-freedom-of-navigation-in-the-black-sea-with-china",
-   "kilde": "GDELT",
-   "domene": "bgnes.com",
-   "publisert": "2026-12-22T16:00:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "Trai scraps price caps on leased circuits, allows telcos to negotiate tariffs with enterprises",
-   "url": "https://www.moneycontrol.com/news/telecom/trai-scraps-price-caps-on-leased-circuits-allows-telcos-to-negotiate-tariffs-with-enterprises-14109630.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-22T16:00:00Z",
-   "tema": "sanctions_energy",
-   "temaer": [
-    "sanctions_energy"
-   ],
-   "matchede_ord": [
-    "price cap"
-   ]
-  },
-  {
-   "tittel": "MP Materials Is Up 7% as Traders Bet China Could Retaliate With Rare Earths. What Will It Take to Get MP Stock Back to $50?",
-   "url": "https://www.aol.com/articles/mp-materials-7-traders-bet-150416000.html",
-   "kilde": "GDELT",
-   "domene": "aol.com",
-   "publisert": "2026-12-22T15:45:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "China Ready to Help Restore Black Sea Shipping Amid Russian Attacks, EU Says",
-   "url": "https://www.kyivpost.com/post/93681",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2026-12-22T15:45:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "Yemen's Houthis claim attacks on Saudi gas plant, Aramco and Red Sea port",
-   "url": "http://www.bignewsnetwork.com/news/279518849/yemen-houthis-claim-attacks-on-saudi-gas-plant-aramco-and-red-sea-port",
-   "kilde": "GDELT",
-   "domene": "bignewsnetwork.com",
-   "publisert": "2026-12-22T15:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "red sea",
-    "houthi"
-   ]
-  },
-  {
-   "tittel": "Why are gold prices falling today: Gold usually shines when markets are nervous, so why is it falling? How high interest rates work against gold owners, explained simply",
-   "url": "https://economictimes.indiatimes.com/world/business/gold-usually-shines-when-markets-are-nervous-so-why-is-it-falling-how-high-interest-rates-work-against-gold-owners-explained-simply/articleshow/136950528.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-22T13:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Postal voting applications open for Fiji's 2027 election and referendum",
-   "url": "https://islandsbusiness.com/news-break/postal-voting-applications-open-for-fijis-2027-election-and-referendum/",
-   "kilde": "GDELT",
-   "domene": "islandsbusiness.com",
-   "publisert": "2026-12-22T13:30:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "referendum",
-    "election"
-   ]
-  },
-  {
-   "tittel": "The new world war - The Hill Times",
-   "url": "https://www.hilltimes.com/2026/12/22/the-new-world-war/531087/",
-   "kilde": "GDELT",
-   "domene": "hilltimes.com",
-   "publisert": "2026-12-22T13:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "world war"
-   ]
-  },
-  {
-   "tittel": "Gold prices drop twice in three days",
-   "url": "https://bdnews24.com/business/d4densjcw1",
-   "kilde": "GDELT",
-   "domene": "bdnews24.com",
-   "publisert": "2026-12-22T13:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Georgiadis: \"Bring Down Mitsotakis in the Open\" – PASOK Prepares No-Confidence Motion - Georgiadis: \"Bring Down Mitsotakis in the Open\" – PASOK Prepares No-Confidence Motion",
-   "url": "https://www.inewsgr.com/330/Georgiadis-Bring-Down-Mitsotakis-in-the-Open--PASOK-Prepares-No-Confidence-Motion.htm",
-   "kilde": "GDELT",
-   "domene": "inewsgr.com",
-   "publisert": "2026-12-22T13:00:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "no-confidence"
-   ]
-  },
-  {
-   "tittel": "Back home: The First World War's greatest Christmas gift",
-   "url": "https://www.thepeterboroughexaminer.com/opinion/columnists/christmas-during-first-world-war/article_c4602ebc-351c-522d-a272-f4f702a61227.html",
-   "kilde": "GDELT",
-   "domene": "thepeterboroughexaminer.com",
-   "publisert": "2026-12-22T13:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "world war"
    ]
   },
   {
