@@ -1,10 +1,10 @@
 {
- "hentet": "2026-12-26T17:37:49+0100",
+ "hentet": "2026-12-26T21:24:19+0100",
  "dato": "2026-12-26",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (5110) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (5161) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
   "Oslo Børs Newsweb": "fra forrige henting"
@@ -12,11 +12,11 @@
  "temaer": [
   {
    "tema": "conflict_defense",
-   "antall": 102
+   "antall": 97
   },
   {
    "tema": "mideast_energy",
-   "antall": 52
+   "antall": 63
   },
   {
    "tema": "tariffs_trade",
@@ -24,22 +24,22 @@
   },
   {
    "tema": "risk_off_haven",
-   "antall": 9
+   "antall": 10
   },
   {
    "tema": "rare_earths_semis",
-   "antall": 6
-  },
-  {
-   "tema": "shipping_chokepoints",
    "antall": 4
   },
   {
-   "tema": "food_agri",
-   "antall": 2
+   "tema": "shipping_chokepoints",
+   "antall": 3
   },
   {
    "tema": "elections_political",
+   "antall": 1
+  },
+  {
+   "tema": "food_agri",
    "antall": 1
   },
   {
@@ -53,11 +53,71 @@
  ],
  "saker": [
   {
-   "tittel": "Russia hits Kyiv with missiles after Christmas truce ends, killing 1",
-   "url": "http://www.idahopress.com/news/world/russia-hits-kyiv-with-missiles-after-christmas-truce-ends-killing-1/article_2a328241-777f-5e26-82f8-020e81e31d83.html",
+   "tittel": "Poland is testing Russia's red lines. Will NATO back it up?",
+   "url": "http://www.heraldglobe.com/news/279526747/poland-is-testing-russia-red-lines-will-nato-back-it-up",
    "kilde": "GDELT",
-   "domene": "idahopress.com",
-   "publisert": "2026-12-26T16:45:00Z",
+   "domene": "heraldglobe.com",
+   "publisert": "2026-12-26T20:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russia",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Russian strikes kill at least 2, injure 20 in Ukraine after Christmas ceasefire expires",
+   "url": "https://abc13.com/story/russian-strikes-kill-least-2-injure-20-ukraine-christmas-ceasefire-expires/20197583/",
+   "kilde": "GDELT",
+   "domene": "abc13.com",
+   "publisert": "2026-12-26T20:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Arab News | Israeli military says it struck senior Hezbollah member",
+   "url": "https://www.arabnews.com/middle-east/israeli-military-says-it-struck-senior-hezbollah-member-3017873",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-12-26T20:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israeli"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy warns of Russia strikes before New Year as thousands without heating in Kyiv",
+   "url": "https://www.channelnewsasia.com/world/zelenksyy-warn-russia-strike-new-year-6737736",
+   "kilde": "GDELT",
+   "domene": "channelnewsasia.com",
+   "publisert": "2026-12-26T20:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Russia hits Kyiv with missiles after Christmas truce ends, killing 1",
+   "url": "https://www.inquirer.com/news/nation-world/russia-ukraine-missile-attack-kyiv-christmas-truce-20261226.html",
+   "kilde": "GDELT",
+   "domene": "inquirer.com",
+   "publisert": "2026-12-26T20:15:00Z",
    "tema": "conflict_defense",
    "temaer": [
     "conflict_defense"
@@ -65,6 +125,511 @@
    "matchede_ord": [
     "missile",
     "russia"
+   ]
+  },
+  {
+   "tittel": "Israeli fire kills at least 4 people in Gaza, and other Mideast news",
+   "url": "https://www.wsiu.org/2026-12-26/israeli-fire-kills-at-least-4-people-in-gaza-and-other-mideast-news",
+   "kilde": "GDELT",
+   "domene": "wsiu.org",
+   "publisert": "2026-12-26T20:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Finland reports new suspected Russian plane violation after protest over downed missile",
+   "url": "https://tert.am/en/news/2026/12/26/Finland/4295488",
+   "kilde": "GDELT",
+   "domene": "tert.am",
+   "publisert": "2026-12-26T20:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "Israeli Defence Minister urges probe of Netanyahu over Iran strike plans",
+   "url": "https://www.africanews.com/2026/12/26/israeli-defence-minister-urges-probe-of-netanyahu-over-iran-strike-plans/",
+   "kilde": "GDELT",
+   "domene": "africanews.com",
+   "publisert": "2026-12-26T20:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Israeli forces kill 11, including child, in Gaza: civil defence",
+   "url": "https://www.al-monitor.com/originals/2026/12/israeli-forces-kill-11-including-child-gaza-civil-defence",
+   "kilde": "GDELT",
+   "domene": "al-monitor.com",
+   "publisert": "2026-12-26T20:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy warns Russia may launch 'massive attack' before New Year's",
+   "url": "https://www.foxnews.com/world/ukraine-zelenskyy-warns-russia-massive-attack-days-before-new-years",
+   "kilde": "GDELT",
+   "domene": "foxnews.com",
+   "publisert": "2026-12-26T20:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Israeli fire kills at least 4 people in Gaza, and other Mideast news – Ghanamma.com",
+   "url": "https://www.ghanamma.com/2026/12/26/israeli-fire-kills-at-least-4-people-in-gaza-and-other-mideast-news-5/",
+   "kilde": "GDELT",
+   "domene": "ghanamma.com",
+   "publisert": "2026-12-26T20:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israeli fire kills at least 10 people in Gaza, and other Mideast news",
+   "url": "https://www.hindustantimes.com/world-news/us-news/israeli-fire-kills-at-least-10-people-in-gaza-and-other-mideast-news-101798310807793.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2026-12-26T20:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israeli strikes in Gaza kill nine, including child, Hamas media reports a commander killed",
+   "url": "https://www.hindustantimes.com/world-news/us-news/israeli-strikes-in-gaza-kill-nine-including-child-hamas-media-reports-a-commander-killed-101798311108061.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2026-12-26T20:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "EU moves to reset ties with Israel, welcomes Gaza commitments",
+   "url": "http://www.jpost.com/israel-news/article-919412",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-12-26T19:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Russia resumes military operations in Ukraine after Christmas ceasefire ends",
+   "url": "https://sana.sy/en/international/2371740/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2026-12-26T19:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Isle of Wight man seeks rightful owner of First World War medal | Isle of Wight County Press",
+   "url": "https://www.countypress.co.uk/news/26847840.isle-wight-man-seeks-rightful-owner-first-world-war-medal/",
+   "kilde": "GDELT",
+   "domene": "countypress.co.uk",
+   "publisert": "2026-12-26T19:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "world war"
+   ]
+  },
+  {
+   "tittel": "Iraq on high alert after Kataeb Hezbollah warns residents near US embassy to leave",
+   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/iraq-high-alert-after-kataeb-hezbollah-warns-residents-near-us-embassy",
+   "kilde": "GDELT",
+   "domene": "middleeasteye.net",
+   "publisert": "2026-12-26T19:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Two women killed in Saudi Arabia after missile interception",
+   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/two-women-killed-saudi-arabia-after-missile-interception",
+   "kilde": "GDELT",
+   "domene": "middleeasteye.net",
+   "publisert": "2026-12-26T19:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Israeli Airstrike Targets Hamas Official in Gaza",
+   "url": "https://english.globalarabnetwork.com/2026/12/26/israeli-airstrike-targets-hamas-official-in-gaza/",
+   "kilde": "GDELT",
+   "domene": "globalarabnetwork.com",
+   "publisert": "2026-12-26T19:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israeli Operations Kill Four Palestinians in Gaza as Regional Tensions Escalate",
+   "url": "https://kenya-today.com/report-israeli-operations-kill-four-palestinians-in-gaza-as-regional-tensions-escalate-48052/",
+   "kilde": "GDELT",
+   "domene": "kenya-today.com",
+   "publisert": "2026-12-26T19:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Russia renews attacks on Ukraine after Christmas truce",
+   "url": "https://nationalpost.com/news/world/russia-attacks-ukraine-christmas-truce-over/",
+   "kilde": "GDELT",
+   "domene": "nationalpost.com",
+   "publisert": "2026-12-26T19:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Russia hits Kyiv with missiles after Christmas truce ends",
+   "url": "https://www.ijpr.org/npr-news/2026-12-26/russia-hits-kyiv-with-missiles-after-christmas-truce-ends",
+   "kilde": "GDELT",
+   "domene": "ijpr.org",
+   "publisert": "2026-12-26T19:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Kaliningrad: How Russia's Only Exclave Has Become a Focal Point of Tensions With NATO",
+   "url": "https://www.kyivpost.com/post/92338",
+   "kilde": "GDELT",
+   "domene": "kyivpost.com",
+   "publisert": "2026-12-26T19:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russia",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Small Things, Long Roads: What Ukrainians Carried When They Fled Russia's Invasion",
+   "url": "https://www.kyivpost.com/post/92787",
+   "kilde": "GDELT",
+   "domene": "kyivpost.com",
+   "publisert": "2026-12-26T19:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "New S-400 Air Defense Site Discovered in Moscow",
+   "url": "https://www.kyivpost.com/post/94027",
+   "kilde": "GDELT",
+   "domene": "kyivpost.com",
+   "publisert": "2026-12-26T19:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defense"
+   ]
+  },
+  {
+   "tittel": "Zelensky Warns of New Russian Strike Before Year-End",
+   "url": "https://www.kyivpost.com/post/94031",
+   "kilde": "GDELT",
+   "domene": "kyivpost.com",
+   "publisert": "2026-12-26T19:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Houthis claim attacks on 2 power stations, radar system in Saudi Arabia",
+   "url": "https://aa.com.tr/en/middle-east/houthis-claim-attacks-on-2-power-stations-radar-system-in-saudi-arabia/4171973",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-26T19:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Iran voices concern over developments in Iraq, offers help to ease tensions",
+   "url": "https://aa.com.tr/en/middle-east/iran-voices-concern-over-developments-in-iraq-offers-help-to-ease-tensions/4171900",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-26T19:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iran",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Iraq puts military, security forces on highest alert after Kataib Hezbollah threats",
+   "url": "https://aa.com.tr/en/middle-east/iraq-puts-military-security-forces-on-highest-alert-after-kataib-hezbollah-threats/4171874",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-26T19:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Iraq's counterterrorism agency vows to confront security threats after Kataib Hezbollah warnings",
+   "url": "https://aa.com.tr/en/middle-east/iraq-s-counterterrorism-agency-vows-to-confront-security-threats-after-kataib-hezbollah-warnings/4171854",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-26T19:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Arab News | Zelensky says Russia used North Korean missiles on Kyiv power plant",
+   "url": "https://www.arabnews.com/world/zelensky-says-russia-used-north-korean-missiles-on-kyiv-power-plant-3017865",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-12-26T19:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Israeli fire kills at least 4 people in Gaza",
+   "url": "https://www.chicagotribune.com/2026/12/26/december-26-mideast-news/",
+   "kilde": "GDELT",
+   "domene": "chicagotribune.com",
+   "publisert": "2026-12-26T19:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Russia resumes strikes against Ukrainian targets after ceasefire expires",
+   "url": "https://www.prokerala.com/news/articles/a1853978.html",
+   "kilde": "GDELT",
+   "domene": "prokerala.com",
+   "publisert": "2026-12-26T19:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Carney condemns 'highly likely' cruise missile from Russia into Finnish airspace",
+   "url": "https://www.wingsmagazine.com/carney-condemns-highly-likely-cruise-missile-from-russia-into-finnish-airspace/",
+   "kilde": "GDELT",
+   "domene": "wingsmagazine.com",
+   "publisert": "2026-12-26T19:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Urgent: Israel says senior Hamas militant targeted in Gaza strike-Xinhua",
+   "url": "https://english.news.cn/20261227/9622240c647c4f479466b0a5f9ef2038/c.html",
+   "kilde": "GDELT",
+   "domene": "english.news.cn",
+   "publisert": "2026-12-26T18:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Denmark, Greenland to establish new ranger unit to boost Arctic preparedness-Xinhua",
+   "url": "https://english.news.cn/europe/20261227/b7e4dd89c2fa48da858dd1b97a93e413/c.html",
+   "kilde": "GDELT",
+   "domene": "english.news.cn",
+   "publisert": "2026-12-26T18:45:00Z",
+   "tema": "nordic_arctic",
+   "temaer": [
+    "nordic_arctic"
+   ],
+   "matchede_ord": [
+    "greenland",
+    "arctic"
+   ]
+  },
+  {
+   "tittel": "Christmas truce in Ukraine concluded, Russian bombs on Kiev. No water, woman dead in Zaporizhzhia",
+   "url": "https://www.odnako.org/christmas-truce-in-ukraine-concluded-russian-bombs-on-kiev-no-water-woman-dead-in-zaporizhzhia/",
+   "kilde": "GDELT",
+   "domene": "odnako.org",
+   "publisert": "2026-12-26T18:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Two killed, 24 others, including Indians, injured by debris of intercepted missile in Saudi Arabia",
+   "url": "https://www.orissapost.com/two-killed-24-others-including-indians-injured-by-debris-of-intercepted-missile-in-saudi-arabia/",
+   "kilde": "GDELT",
+   "domene": "orissapost.com",
+   "publisert": "2026-12-26T18:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Weerawansa uses India trade deal to attack Malaiyaha Tamils",
+   "url": "https://www.tamilguardian.com/content/weerawansa-uses-india-trade-deal-attack-malaiyaha-tamils",
+   "kilde": "GDELT",
+   "domene": "tamilguardian.com",
+   "publisert": "2026-12-26T18:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
    ]
   },
   {
@@ -83,21 +648,6 @@
    ]
   },
   {
-   "tittel": "Israeli fire kills at least 4 people in Gaza, and other Mideast news",
-   "url": "https://kdhnews.com/news/nation/israeli-fire-kills-at-least-4-people-in-gaza-and-other-mideast-news/article_36055f62-d531-5c4e-ae1f-d38553b1acc4.html",
-   "kilde": "GDELT",
-   "domene": "kdhnews.com",
-   "publisert": "2026-12-26T16:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Finland accuses Russia of new airspace violation, days after shooting down suspected missile",
    "url": "https://www.bbc.com/news/articles/cmq55l7xl5qpo",
    "kilde": "GDELT",
@@ -110,35 +660,6 @@
    "matchede_ord": [
     "missile",
     "russia"
-   ]
-  },
-  {
-   "tittel": "Israeli strikes kill 8 in Gaza, Palestinian Civil Defence says",
-   "url": "https://www.cbc.ca/news/world/israeli-strikes-gaza-9.7475012",
-   "kilde": "GDELT",
-   "domene": "cbc.ca",
-   "publisert": "2026-12-26T16:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Yemen's Houthis claim attacks on Riyadh power stations, radar site in Saudi Arabia",
-   "url": "https://www.prokerala.com/news/articles/a1853963.html",
-   "kilde": "GDELT",
-   "domene": "prokerala.com",
-   "publisert": "2026-12-26T16:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -172,51 +693,6 @@
    ]
   },
   {
-   "tittel": "Iraq puts security forces on highest alert nationwide after Kataib Hezbollah threats",
-   "url": "https://www.al-monitor.com/originals/2026/12/iraq-puts-security-forces-highest-alert-nationwide-after-kataib-hezbollah-threats",
-   "kilde": "GDELT",
-   "domene": "al-monitor.com",
-   "publisert": "2026-12-26T16:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Israeli strikes in Gaza kill eight people, Palestinian officials say",
-   "url": "https://www.al-monitor.com/originals/2026/12/israeli-strikes-gaza-kill-eight-people-palestinian-officials-say",
-   "kilde": "GDELT",
-   "domene": "al-monitor.com",
-   "publisert": "2026-12-26T16:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Russia resumes attacks on Ukraine after two-day Christmas ceasefire, strikes 10 regions",
-   "url": "https://www.moneycontrol.com/world/russia-resumes-attacks-on-ukraine-after-two-day-christmas-ceasefire-strikes-10-regions-article-14111716.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-26T16:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "China threatens shutdowns and 10x fines for rare earth quota violators as it girds for retaliation against US chip curbs — MIIT standardizes penalties nationwide to curb off-channel supply",
    "url": "https://www.tomshardware.com/tech-industry/semiconductors/china-threatens-shutdowns-and-10x-fines-for-rare-earth-quota-violators-as-it-girds-for-retaliation-against-us-chip-curbs-miit-standardizes-penalties-nationwide-to-curb-off-channel-supply",
    "kilde": "GDELT",
@@ -228,51 +704,6 @@
    ],
    "matchede_ord": [
     "rare earth"
-   ]
-  },
-  {
-   "tittel": "7 Palestinians killed in Israeli attacks across Gaza Strip: sources",
-   "url": "http://www.bignewsnetwork.com/news/279526480/7-palestinians-killed-in-israeli-attacks-across-gaza-strip-sources",
-   "kilde": "GDELT",
-   "domene": "bignewsnetwork.com",
-   "publisert": "2026-12-26T16:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Russia resumes strikes against Ukrainian targets after ceasefire expires",
-   "url": "http://www.bignewsnetwork.com/news/279526481/russia-resumes-strikes-against-ukrainian-targets-after-ceasefire-expires",
-   "kilde": "GDELT",
-   "domene": "bignewsnetwork.com",
-   "publisert": "2026-12-26T16:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Israeli fire kills at least four people in Gaza, and other Mideast news",
-   "url": "http://www.sitkasentinel.com/stories/israeli-fire-kills-at-least-four-people-in-gaza-and-other-mideast-news,195610",
-   "kilde": "GDELT",
-   "domene": "sitkasentinel.com",
-   "publisert": "2026-12-26T16:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -290,156 +721,6 @@
    ]
   },
   {
-   "tittel": "Hikmat Hajiyev holds talks with Iranian officials during Tehran visit",
-   "url": "https://news.az/news/hikmat-hajiyev-holds-talks-with-iranian-officials-during-tehran-visit",
-   "kilde": "GDELT",
-   "domene": "news.az",
-   "publisert": "2026-12-26T16:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "tehran"
-   ]
-  },
-  {
-   "tittel": "Seven Palestinians killed in Israeli attacks across Gaza Strip",
-   "url": "https://news.az/news/seven-palestinians-killed-in-israeli-attacks-across-gaza-strip",
-   "kilde": "GDELT",
-   "domene": "news.az",
-   "publisert": "2026-12-26T16:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Israeli attacks on Gaza kill at least four Palestinians, wound girl",
-   "url": "https://www.aljazeera.com/news/2026/12/26/israeli-attacks-on-gaza-kill-at-least-four-palestinians-wound-girl",
-   "kilde": "GDELT",
-   "domene": "aljazeera.com",
-   "publisert": "2026-12-26T16:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Russia Resumes Ukraine Strikes As Finland Tensions Rise",
-   "url": "https://www.worthynews.com/120013-russia-ukraine-strikes-finland-tensions",
-   "kilde": "GDELT",
-   "domene": "worthynews.com",
-   "publisert": "2026-12-26T16:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Iraq's Kataib Hezbollah warns residents near US embassy to move away – The Frontier Post",
-   "url": "https://thefrontierpost.com/iraqs-kataib-hezbollah-warns-residents-near-us-embassy-to-move-away/",
-   "kilde": "GDELT",
-   "domene": "thefrontierpost.com",
-   "publisert": "2026-12-26T15:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Israeli forces kill four in Gaza: civil defense",
-   "url": "https://thefrontierpost.com/israeli-forces-kill-four-in-gaza-civil-defense/",
-   "kilde": "GDELT",
-   "domene": "thefrontierpost.com",
-   "publisert": "2026-12-26T15:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Santa was entertaining Palestinian children when Israel struck near Gaza church",
-   "url": "https://www.albawaba.net/news/santa-was-entertaining-palestinian-1644100",
-   "kilde": "GDELT",
-   "domene": "albawaba.net",
-   "publisert": "2026-12-26T15:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Russia attacks Kyiv with missiles after ceasefire ends, mayor says",
-   "url": "https://www.aol.com/articles/russia-attacks-kyiv-missiles-ceasefire-012937000.html",
-   "kilde": "GDELT",
-   "domene": "aol.com",
-   "publisert": "2026-12-26T15:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "missile",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Israeli forces kill 4 in Gaza, says civil defence agency",
-   "url": "https://www.freemalaysiatoday.com/category/world/2026/12/26/israeli-forces-kill-4-in-gaza-says-civil-defence-agency",
-   "kilde": "GDELT",
-   "domene": "freemalaysiatoday.com",
-   "publisert": "2026-12-26T15:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Tension builds in Iraq after Kataeb Hezbollah members arrested",
-   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/tension-builds-iraq-after-kataib-hezbollah-members-arrested",
-   "kilde": "GDELT",
-   "domene": "middleeasteye.net",
-   "publisert": "2026-12-26T15:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iraq"
-   ]
-  },
-  {
    "tittel": "PM Modi's three trade deals left the entire world astonished: Shah",
    "url": "https://www.thehindu.com/news/national/gujarat/pm-modis-three-trade-deals-left-the-entire-world-astonished-shah/article71859728.ece",
    "kilde": "GDELT",
@@ -451,67 +732,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "Iran says more tankers caught fire after hitting mines in Hormuz Strait",
-   "url": "https://www.africanews.com/2026/12/26/iran-says-more-tankers-caught-fire-after-hitting-mines-in-hormuz-strait/",
-   "kilde": "GDELT",
-   "domene": "africanews.com",
-   "publisert": "2026-12-26T15:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Iraq vows 'iron fist' response after Iranian militia Kataib Hezbollah threats",
-   "url": "https://www.arabtimesonline.com/news/iraq-vows-iron-fist-response-after-iranian-militia-kataib-hezbollah-threats/",
-   "kilde": "GDELT",
-   "domene": "arabtimesonline.com",
-   "publisert": "2026-12-26T15:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iranian",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Russia alleges 5,924 ceasefire violations as Germany plans intel sharing with Ukraine",
-   "url": "https://www.bankingnews.gr/diethni/articles/919314/russia-alleges-5-924-ceasefire-violations-as-germany-plans-intel-sharing-with-ukraine",
-   "kilde": "GDELT",
-   "domene": "bankingnews.gr",
-   "publisert": "2026-12-26T15:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Polish F-16s intercept Russian Su-24MR as Moscow claims Flamingo missile in Finland",
-   "url": "https://www.bankingnews.gr/diethni/articles/919323/polish-f-16s-intercept-russian-su-24mr-as-moscow-claims-flamingo-missile-in-finland",
-   "kilde": "GDELT",
-   "domene": "bankingnews.gr",
-   "publisert": "2026-12-26T15:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "missile"
    ]
   },
   {
@@ -529,36 +749,6 @@
    ]
   },
   {
-   "tittel": "Russia hits Kyiv with missiles as Christmas ceasefire ends",
-   "url": "https://www.naharnet.com:443/stories/en/324663-russia-hits-kyiv-with-missiles-as-christmas-ceasefire-ends",
-   "kilde": "GDELT",
-   "domene": "naharnet.com",
-   "publisert": "2026-12-26T15:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "missile",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Iraq's Kataeb Hezbollah claims Thursday attack on Kuwait",
-   "url": "https://www.naharnet.com:443/stories/en/324664-iraq-s-kataeb-hezbollah-claims-thursday-attack-on-kuwait",
-   "kilde": "GDELT",
-   "domene": "naharnet.com",
-   "publisert": "2026-12-26T15:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iraq"
-   ]
-  },
-  {
    "tittel": "Two more oil tankers suffer explosions after hitting naval mines in Strait of Hormuz: IRGC Navy",
    "url": "https://www.presstv.co.uk/Detail/2026/12/26/784114/two-more-oil-tankers-suffer-explosions-after-hitting-naval-mines-in-strait-of-hormuz-irgc-navy",
    "kilde": "GDELT",
@@ -570,51 +760,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Iran urges dialogue, offers to help resolve Iraq's internal disputes",
-   "url": "https://www.presstv.co.uk/Detail/2026/12/26/784124/iran-urges-dialogue-understanding-to-resolve-iraqs-internal-disputes",
-   "kilde": "GDELT",
-   "domene": "presstv.co.uk",
-   "publisert": "2026-12-26T15:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Ukraine Hit By Deadly Russian Strikes After Christmas Cease-Fire Ends",
-   "url": "https://www.rferl.org/a/ukraine-hit-by-strikes-after-cease-fire/33928291.html",
-   "kilde": "GDELT",
-   "domene": "rferl.org",
-   "publisert": "2026-12-26T15:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Russia pounds Kyiv with missiles shortly after first Christmas ceasefire ends",
-   "url": "https://cyprus-mail.com/2026/12/26/russia-pounds-kyiv-with-missiles-shortly-after-first-christmas-ceasefire-ends",
-   "kilde": "GDELT",
-   "domene": "cyprus-mail.com",
-   "publisert": "2026-12-26T15:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "missile",
-    "russia"
    ]
   },
   {
@@ -632,36 +777,6 @@
    ]
   },
   {
-   "tittel": "Russia resumes strikes against Ukrainian targets after ceasefire expires-Xinhua",
-   "url": "https://english.news.cn/europe/20261226/6015a92be4b847179a65ca65ffdec3e6/c.html",
-   "kilde": "GDELT",
-   "domene": "english.news.cn",
-   "publisert": "2026-12-26T15:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Exclusive: NATO's top intelligence official says Russia is losing the battlefield but not changing course – WTOP News",
-   "url": "https://wtop.com/jj-green-national-security/2026/12/exclusive-natos-top-intelligence-official-says-russia-is-losing-the-battlefield-but-not-changing-course/",
-   "kilde": "GDELT",
-   "domene": "wtop.com",
-   "publisert": "2026-12-26T15:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "nato"
-   ]
-  },
-  {
    "tittel": "Gold prices slide, lenders feel the heat: Why RBI is weighing relief for gold loan NBFCs, borrowers",
    "url": "https://www.livemint.com/industry/banking/gold-prices-slide-lenders-feel-the-heat-why-rbi-is-weighing-relief-for-gold-loan-nbfcs-borrowers-11798285244218.html",
    "kilde": "GDELT",
@@ -676,52 +791,6 @@
    ]
   },
   {
-   "tittel": "Russian missiles hit Ukrainian capital as Christmas truce ends",
-   "url": "https://www.borehamwoodtimes.co.uk/news/national/26847567.russian-missiles-hit-ukrainian-capital-christmas-truce-ends/",
-   "kilde": "GDELT",
-   "domene": "borehamwoodtimes.co.uk",
-   "publisert": "2026-12-26T10:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russian",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Russia hits Kyiv with missiles after Christmas truce ends – Ghanamma.com",
-   "url": "https://www.ghanamma.com/2026/12/26/russia-hits-kyiv-with-missiles-after-christmas-truce-ends-2/",
-   "kilde": "GDELT",
-   "domene": "ghanamma.com",
-   "publisert": "2026-12-26T10:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "missile",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Russia hits Kyiv with missiles after Christmas truce ends",
-   "url": "https://www.ksut.org/2026-12-26/russia-hits-kyiv-with-missiles-after-christmas-truce-ends",
-   "kilde": "GDELT",
-   "domene": "ksut.org",
-   "publisert": "2026-12-26T10:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "missile",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Gold prices may rebound over 20 pc in 2027 after sharp sell-off: Experts",
    "url": "https://www.morungexpress.com/gold-prices-may-rebound-over-20-pc-in-2027-after-sharp-sell-off-experts",
    "kilde": "GDELT",
@@ -733,37 +802,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "INT: Russia attacks Ukraine after Christmas ceasefire ends",
-   "url": "https://inlandnewstoday.com/story.php?s=81590",
-   "kilde": "GDELT",
-   "domene": "inlandnewstoday.com",
-   "publisert": "2026-12-26T10:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "EU and NATO condemn incursion by likely Russian missile into Finnish airspace",
-   "url": "https://tert.am/en/news/2026/12/26/EU%20and%20NATO/4295436",
-   "kilde": "GDELT",
-   "domene": "tert.am",
-   "publisert": "2026-12-26T10:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "missile",
-    "nato"
    ]
   },
   {
@@ -1017,76 +1055,6 @@
    ],
    "matchede_ord": [
     "export control"
-   ]
-  },
-  {
-   "tittel": "Trump to sign bill tightening chip export controls | New Spotlight Magazine",
-   "url": "https://www.spotlightnepal.com/2026/12/25/trump-sign-bill-tightening-chip-export-controls/",
-   "kilde": "GDELT",
-   "domene": "spotlightnepal.com",
-   "publisert": "2026-12-25T17:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "Japan seeks to tap rare earths near Minamitori Island",
-   "url": "https://www.taipeitimes.com/News/biz/archives/2026/12/26/2003870098",
-   "kilde": "GDELT",
-   "domene": "taipeitimes.com",
-   "publisert": "2026-12-25T17:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Why Taiwan Needs More Than Subsidies to Speed Up Subsea Cable Repairs",
-   "url": "https://circleid.com/posts/why-taiwan-needs-more-than-subsidies-to-speed-up-subsea-cable-repairs",
-   "kilde": "GDELT",
-   "domene": "circleid.com",
-   "publisert": "2026-12-25T17:00:00Z",
-   "tema": "nordic_arctic",
-   "temaer": [
-    "nordic_arctic"
-   ],
-   "matchede_ord": [
-    "subsea cable"
-   ]
-  },
-  {
-   "tittel": "China may leverage rare earth, chip dominance against US restrictions: Experts",
-   "url": "https://aa.com.tr/en/economy/china-may-leverage-rare-earth-chip-dominance-against-us-restrictions-experts/4170995",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-25T16:45:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Zimbabwe may delay lithium concentrate export ban, grant quotas",
-   "url": "https://www.thezimbabwean.co/2026/12/zimbabwe-may-delay-lithium-concentrate-export-ban-grant-quotas/",
-   "kilde": "GDELT",
-   "domene": "thezimbabwean.co",
-   "publisert": "2026-12-25T16:45:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "export ban"
    ]
   },
   {
