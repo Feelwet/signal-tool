@@ -1,10 +1,10 @@
 {
- "hentet": "2026-12-27T07:25:52+0100",
+ "hentet": "2026-12-27T14:53:49+0100",
  "dato": "2026-12-27",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (3205) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (3968) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
   "Oslo Børs Newsweb": "fra forrige henting"
@@ -12,27 +12,27 @@
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 104
+   "antall": 127
   },
   {
    "tema": "conflict_defense",
-   "antall": 89
+   "antall": 73
   },
   {
    "tema": "tariffs_trade",
-   "antall": 6
+   "antall": 7
   },
   {
    "tema": "risk_off_haven",
-   "antall": 5
+   "antall": 4
   },
   {
    "tema": "rare_earths_semis",
-   "antall": 4
+   "antall": 3
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 4
+   "antall": 3
   },
   {
    "tema": "elections_political",
@@ -41,19 +41,195 @@
   {
    "tema": "nordic_arctic",
    "antall": 2
-  },
-  {
-   "tema": "sentralbanker",
-   "antall": 1
   }
  ],
  "saker": [
   {
-   "tittel": "Israeli military says Hezbollah chief of staff targeted in C. Lebanon--China Economic Net",
-   "url": "http://en.ce.cn/main/latest/202612/t20261227_3343428.shtml",
+   "tittel": "Putin says Russia ready to restore Europe ties, hopes for Ukraine peace",
+   "url": "https://aa.com.tr/en/eurasia/putin-says-russia-ready-to-restore-europe-ties-hopes-for-ukraine-peace/4172467",
    "kilde": "GDELT",
-   "domene": "en.ce.cn",
-   "publisert": "2026-12-27T06:30:00Z",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-27T14:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Iran says 4 oil tankers hit naval mines near Strait of Hormuz",
+   "url": "https://aa.com.tr/en/middle-east/iran-says-4-oil-tankers-hit-naval-mines-near-strait-of-hormuz/4172207",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-27T14:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Iraq names new navy, air defense commanders",
+   "url": "https://aa.com.tr/en/middle-east/iraq-names-new-navy-air-defense-commanders/4172486",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-27T14:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defense"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy says 4 killed, 12 injured in Russian strikes on Ukraine",
+   "url": "https://aa.com.tr/en/russia-ukraine-war/zelenskyy-says-4-killed-12-injured-in-russian-strikes-on-ukraine/4172378",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-27T14:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Nuclear weapons",
+   "url": "https://theelders.org/programmes/nuclear-weapons",
+   "kilde": "GDELT",
+   "domene": "theelders.org",
+   "publisert": "2026-12-27T14:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "nuclear weapon"
+   ]
+  },
+  {
+   "tittel": "Israeli fire kills 10 in Gaza; threat issued to US Embassy | The Arkansas Democrat-Gazette",
+   "url": "https://www.arkansasonline.com/news/2026/dec/27/israeli-fire-kills-10-in-gaza-threat-issued-to-us/",
+   "kilde": "GDELT",
+   "domene": "arkansasonline.com",
+   "publisert": "2026-12-27T14:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Russia hits Ukraine after truce for holiday | The Arkansas Democrat-Gazette",
+   "url": "https://www.arkansasonline.com/news/2026/dec/27/russia-hits-ukraine-after-truce-for-holiday/",
+   "kilde": "GDELT",
+   "domene": "arkansasonline.com",
+   "publisert": "2026-12-27T14:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Russian attacks kill 10 in Ukraine as European nations report drone crashes",
+   "url": "https://www.burytimes.co.uk/news/national/26848682.russian-attacks-kill-10-ukraine-european-nations-report-drone-crashes/",
+   "kilde": "GDELT",
+   "domene": "burytimes.co.uk",
+   "publisert": "2026-12-27T14:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Israel Kills Hezbollah Military Chief in First Major Lebanon Strike of Eisenkot's Administration",
+   "url": "https://www.ibtimes.com/idf-says-hezbollah-chief-killed-near-beirut-3811309",
+   "kilde": "GDELT",
+   "domene": "ibtimes.com",
+   "publisert": "2026-12-27T14:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Russian attacks kill 10 in Ukraine as European nations report drone crashes and incursions",
+   "url": "https://www.wpbf.com/article/russia-drone-crash-southeastern-poland/74797767",
+   "kilde": "GDELT",
+   "domene": "wpbf.com",
+   "publisert": "2026-12-27T14:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "\"People not going to elect Congress for next 30 years\": Amit Shah slams Rahul Gandhi; accuses him of spreading misinformation on trade deals",
+   "url": "http://www.calcuttanews.net/news/279527725/people-not-going-to-elect-congress-for-next-30-years-amit-shah-slams-rahul-gandhi-accuses-him-of-spreading-misinformation-on-trade-deals",
+   "kilde": "GDELT",
+   "domene": "calcuttanews.net",
+   "publisert": "2026-12-27T13:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Edmonton fundraises for Ukraine opera hit by Russian drone",
+   "url": "https://edmontonjournal.com/news/edmonton-nutcracker-shumka-ukraine-russia-drone/",
+   "kilde": "GDELT",
+   "domene": "edmontonjournal.com",
+   "publisert": "2026-12-27T13:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Lebanon Condemns Israeli Strikes After Hezbollah Commander Killed Near Beirut",
+   "url": "https://gulfnews.com/world/mena/lebanon-condemns-israeli-strikes-after-hezbollah-chief-killed-1.500797263",
+   "kilde": "GDELT",
+   "domene": "gulfnews.com",
+   "publisert": "2026-12-27T13:45:00Z",
    "tema": "mideast_energy",
    "temaer": [
     "mideast_energy"
@@ -61,6 +237,468 @@
    "matchede_ord": [
     "hezbollah",
     "israeli"
+   ]
+  },
+  {
+   "tittel": "Russian defector says Putin's troops fight for money, fear not patriotism",
+   "url": "https://www.foxnews.com/politics/russian-soldier-defected-ukraine-reveals-putin-troops-keep-fighting-despite-heavy-casualties",
+   "kilde": "GDELT",
+   "domene": "foxnews.com",
+   "publisert": "2026-12-27T13:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy says Russia strikes Ukraine energy infrastructure, 4 killed",
+   "url": "https://www.foxnews.com/world/zelenskyy-accuses-russia-deadly-overnight-strikes-energy-residential-targets-looks-response",
+   "kilde": "GDELT",
+   "domene": "foxnews.com",
+   "publisert": "2026-12-27T13:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Who was Bilal Abu Issa, the last Hezbollah commander killed by Israel",
+   "url": "https://www.odnako.org/who-was-bilal-abu-issa-the-last-hezbollah-commander-killed-by-israel/",
+   "kilde": "GDELT",
+   "domene": "odnako.org",
+   "publisert": "2026-12-27T13:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Boy among 10 Palestinians killed in Israeli attacks across Gaza",
+   "url": "https://article.wn.com/view/2026/12/27/Boy_among_10_Palestinians_killed_in_Israeli_attacks_across_G_w/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Iran voices concern over Iraq developments, offers assistance",
+   "url": "https://article.wn.com/view/2026/12/27/Iran_voices_concern_over_Iraq_developments_offers_assistance/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iran",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Israel says it targets Hezbollah official in Lebanon",
+   "url": "https://article.wn.com/view/2026/12/27/Israel_says_it_targets_Hezbollah_official_in_Lebanon/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Israel strikes Bekaa Valley day after killing Hezbollah commander",
+   "url": "https://article.wn.com/view/2026/12/27/Israel_strikes_Bekaa_Valley_day_after_killing_Hezbollah_comm/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Stubb calls Russia top 'security threat', says direct Putin talks needed",
+   "url": "https://article.wn.com/view/2026/12/27/Stubb_calls_Russia_top_security_threat_says_direct_Putin_tal/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russia",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "US Embassy praises Finland's response to suspected Russian missile violation",
+   "url": "https://article.wn.com/view/2026/12/27/US_Embassy_praises_Finlands_response_to_suspected_Russian_mi/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "EA on LBC News: Ukraine - Russia Resumes Killing After Christmas Ceasefire",
+   "url": "https://eaworldview.com/2026/12/ukraine-russia-resumes-killing-after-christmas-ceasefire/",
+   "kilde": "GDELT",
+   "domene": "eaworldview.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Top Hezbollah commander killed in Israeli airstrike, sources say - Jowhar News Leader",
+   "url": "https://jowhar.com/top-hezbollah-commander-killed-in-israeli-airstrike-sources-say/",
+   "kilde": "GDELT",
+   "domene": "jowhar.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israeli"
+   ]
+  },
+  {
+   "tittel": "Russia vows 'massive' response if Ukraine violates Christmas truce",
+   "url": "https://naharnet.com/stories/en/324631-russia-vows-massive-response-if-ukraine-violates-christmas-truce",
+   "kilde": "GDELT",
+   "domene": "naharnet.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Russian missile barrages kill civilians in Ukrainian cities on eve of Christmas ceasefire",
+   "url": "https://naharnet.com/stories/en/324635-russian-missile-barrages-kill-civilians-in-ukrainian-cities-on-eve-of-christmas-ceasefire",
+   "kilde": "GDELT",
+   "domene": "naharnet.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russian",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "Russian army accuses Ukraine of breaking Christmas ceasefire",
+   "url": "https://naharnet.com/stories/en/324654-russian-army-accuses-ukraine-of-breaking-christmas-ceasefire",
+   "kilde": "GDELT",
+   "domene": "naharnet.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Russia hits Kyiv with missiles as Christmas ceasefire ends",
+   "url": "https://naharnet.com/stories/en/324663-russia-hits-kyiv-with-missiles-as-christmas-ceasefire-ends",
+   "kilde": "GDELT",
+   "domene": "naharnet.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Middle East conflict: Senior Hezbollah commander killed in Israeli strike south of Beirut",
+   "url": "https://www.channelnewsasia.com/watch/middle-east-conflict-senior-hezbollah-commander-killed-in-israeli-strike-south-beirut-6738266",
+   "kilde": "GDELT",
+   "domene": "channelnewsasia.com",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israeli"
+   ]
+  },
+  {
+   "tittel": "Hezbollah's top military commander killed in Israeli airstrike",
+   "url": "https://www.thejournal.ie:443/hezbollah-top-commanded-killed-in-strike-7269529-Dec2026/",
+   "kilde": "GDELT",
+   "domene": "thejournal.ie",
+   "publisert": "2026-12-27T13:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israeli"
+   ]
+  },
+  {
+   "tittel": "Israeli Attacks Kill Seven Palestinians Across Gaza Despite Ceasefire",
+   "url": "https://countercurrents.org/2026/12/israeli-attacks-kill-seven-palestinians-across-gaza-despite-ceasefire/",
+   "kilde": "GDELT",
+   "domene": "countercurrents.org",
+   "publisert": "2026-12-27T13:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "What will move Indian stock markets this week? US Fed minutes, IIP data, crude oil prices among key triggers - List",
+   "url": "https://www.livemint.com/market/stock-market-news/stock-market-this-week-us-fed-minutes-iip-data-crude-oil-prices-among-key-triggers-for-final-week-of-2026-11798367769817.html",
+   "kilde": "GDELT",
+   "domene": "livemint.com",
+   "publisert": "2026-12-27T13:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Israel strikes Hezbollah targets in Lebanon's Bekaa Valley",
+   "url": "https://www.straitstimes.com/world/middle-east/israeli-airstrikes-hit-lebanons-eastern-bekaa-valley-security-sources-say",
+   "kilde": "GDELT",
+   "domene": "straitstimes.com",
+   "publisert": "2026-12-27T13:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Government removes customs duty on vehicle batteries from January 1  - Breaking News",
+   "url": "https://www.dailymirror.lk/recomended-news/Government-removes-customs-duty-on-vehicle-batteries-from-January-1/277-358080",
+   "kilde": "GDELT",
+   "domene": "dailymirror.lk",
+   "publisert": "2026-12-27T13:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "customs duty"
+   ]
+  },
+  {
+   "tittel": "Israel says it targets Hezbollah official in the first strike near the Lebanese capital in months",
+   "url": "https://www.orissapost.com/israel-says-it-targets-hezbollah-official-in-the-first-strike-near-the-lebanese-capital-in-months/",
+   "kilde": "GDELT",
+   "domene": "orissapost.com",
+   "publisert": "2026-12-27T13:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Iraq appoints new navy and air defence commanders amid heightened security alert",
+   "url": "https://www.thestar.com.my/news/world/2026/12/27/iraq-appoints-new-navy-and-air-defence-commanders-amid-heightened-security-alert",
+   "kilde": "GDELT",
+   "domene": "thestar.com.my",
+   "publisert": "2026-12-27T13:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defence"
+   ]
+  },
+  {
+   "tittel": "Israel launches strikes on Lebanon after killing Hezbollah military leader - Middle East and Africa",
+   "url": "http://www.thejakartapost.com/world/2026/12/27/israel-launches-strikes-on-lebanon-after-killing-hezbollah-military-leader",
+   "kilde": "GDELT",
+   "domene": "thejakartapost.com",
+   "publisert": "2026-12-27T12:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Israel kills Hezbollah military chief in first major attack in Lebanon since Eisenkot took office",
+   "url": "https://kesq.com/news/national-world/cnn-world/2026/12/27/israel-says-it-targeted-hezbollah-military-chief-in-first-strike-near-beirut-since-june/",
+   "kilde": "GDELT",
+   "domene": "kesq.com",
+   "publisert": "2026-12-27T12:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Zelensky warns of more Russian attacks after strikes on Kyiv leave swaths without water and power",
+   "url": "https://krdo.com/news/national-world/cnn-world/2026/12/27/russian-missiles-and-drones-pummel-ukraine-as-christmas-truce-ends/",
+   "kilde": "GDELT",
+   "domene": "krdo.com",
+   "publisert": "2026-12-27T12:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Arab News | Saudi Arabia's G20 presidency offers platform to shape global economic agenda",
+   "url": "https://www.arabnews.com/opinion/saudi-arabias-g20-presidency-offers-platform-to-shape-global-economic-agenda-3017927",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-12-27T12:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Lebanon slams 'dangerous escalation' after Israeli strike kills Hezbollah commander",
+   "url": "https://www.geo.tv/latest/696691-israel-launches-wave-of-strikes-on-eastern-lebanon-in-escalating-attacks-on-hezbollah",
+   "kilde": "GDELT",
+   "domene": "geo.tv",
+   "publisert": "2026-12-27T12:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israeli"
+   ]
+  },
+  {
+   "tittel": "Zelensky warns of Russian strikes before New Year",
+   "url": "https://www.hurriyetdailynews.com/zelensky-warns-of-russian-strikes-before-new-year-231065",
+   "kilde": "GDELT",
+   "domene": "hurriyetdailynews.com",
+   "publisert": "2026-12-27T12:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelensky",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Chief Secretaries conference puts trade deals to states",
+   "url": "https://www.newdelhitimes.com/chief-secretaries-conference-2026-states-trade-deals-exports/",
+   "kilde": "GDELT",
+   "domene": "newdelhitimes.com",
+   "publisert": "2026-12-27T12:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Russia says it struck cargo vessel near Ukraine's Odesa",
+   "url": "https://www.asiaone.com/world/russia-says-it-struck-cargo-vessel-near-ukraines-odesa",
+   "kilde": "GDELT",
+   "domene": "asiaone.com",
+   "publisert": "2026-12-27T12:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
    ]
   },
   {
@@ -79,36 +717,6 @@
    ]
   },
   {
-   "tittel": "Hezbollah Confirms Death of Its Chief of Staff in Israeli Strike",
-   "url": "https://sputnikglobe.com/20261227/hezbollah-confirms-death-of-its-chief-of-staff-in-israeli-strike--1125309650.html",
-   "kilde": "GDELT",
-   "domene": "sputnikglobe.com",
-   "publisert": "2026-12-27T06:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israeli"
-   ]
-  },
-  {
-   "tittel": "Ukraine's Attempt to Block Russia From IAEA Board of Governors Failed - Russian Envoy",
-   "url": "https://sputnikglobe.com/20261227/ukraines-attempt-to-block-russia-from-iaea-board-of-governors-failed---russian-envoy-1125309395.html",
-   "kilde": "GDELT",
-   "domene": "sputnikglobe.com",
-   "publisert": "2026-12-27T06:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
    "tittel": "India-UK free trade deal launch propels ties in 2026",
    "url": "https://theshillongtimes.com/2026/12/27/india-uk-free-trade-deal-launch-propels-ties-in-2026/",
    "kilde": "GDELT",
@@ -120,66 +728,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "Israeli fire kills four in Gaza | The Shillong Times",
-   "url": "https://theshillongtimes.com/2026/12/27/israeli-fire-kills-four-in-gaza/",
-   "kilde": "GDELT",
-   "domene": "theshillongtimes.com",
-   "publisert": "2026-12-27T06:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Israeli fire kills at least 4 people in Gaza, and other Mideast news – Ghanamma.com",
-   "url": "https://www.ghanamma.com/2026/12/27/israeli-fire-kills-at-least-4-people-in-gaza-and-other-mideast-news-26/",
-   "kilde": "GDELT",
-   "domene": "ghanamma.com",
-   "publisert": "2026-12-27T06:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Russia resumes Ukraine attacks after 2-day Christmas truce",
-   "url": "https://www.twincities.com/2026/12/26/russia-resumes-ukraine-attacks-after-2-day-christmas-truce-3/",
-   "kilde": "GDELT",
-   "domene": "twincities.com",
-   "publisert": "2026-12-27T06:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Israel says Hezbollah Chief Of Staff Bilal Abu Issa killed in airstrike near Beirut",
-   "url": "http://www.arabherald.com/news/279527132/israel-says-hezbollah-chief-of-staff-bilal-abu-issa-killed-in-airstrike-near-beirut",
-   "kilde": "GDELT",
-   "domene": "arabherald.com",
-   "publisert": "2026-12-27T06:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
    ]
   },
   {
@@ -197,410 +745,6 @@
    ]
   },
   {
-   "tittel": "Israel–Lebanon tensions  LIVE : Israeli strikes, Hezbollah and latest developments",
-   "url": "https://news.az/news/israel-lebanon-tensions-live-israeli-strikes-hezbollah-and-latest-developments",
-   "kilde": "GDELT",
-   "domene": "news.az",
-   "publisert": "2026-12-27T06:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israeli"
-   ]
-  },
-  {
-   "tittel": "Israeli military says it has 'struck and eliminated' Hezbollah's chief of staff in strikes on Lebanon",
-   "url": "https://www.aol.com/articles/israeli-military-says-struck-eliminated-211535000.html",
-   "kilde": "GDELT",
-   "domene": "aol.com",
-   "publisert": "2026-12-27T06:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israeli"
-   ]
-  },
-  {
-   "tittel": "NATO 'running' toward war with Russia - retired US Army officer",
-   "url": "http://www.heraldglobe.com/news/279527101/nato-running-toward-war-with-russia-retired-us-army-officer",
-   "kilde": "GDELT",
-   "domene": "heraldglobe.com",
-   "publisert": "2026-12-27T06:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "nato"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy accuses Russia of using ceasefire to inflict pain, warns of possible massive strikes ahead of new year",
-   "url": "http://www.heraldglobe.com/news/279527120/zelenskyy-accuses-russia-of-using-ceasefire-to-inflict-pain-warns-of-possible-massive-strikes-ahead-of-new-year",
-   "kilde": "GDELT",
-   "domene": "heraldglobe.com",
-   "publisert": "2026-12-27T06:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Israel says Hamas Judea and Samaria Chief Shakeeb Owewi killed in Gaza airstrike",
-   "url": "http://www.iranherald.com/news/279527134/israel-says-hamas-judea-and-samaria-chief-shakeeb-owewi-killed-in-gaza-airstrike",
-   "kilde": "GDELT",
-   "domene": "iranherald.com",
-   "publisert": "2026-12-27T06:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Israel Targets Hezbollah Military Chief Near Beirut Amid Fragile Lebanon Ceasefire",
-   "url": "https://openthemagazine.com/world/israel-targets-hezbollahs-military-chief-near-beirut-whatever-happened-to-the-lebanon-ceasefire",
-   "kilde": "GDELT",
-   "domene": "openthemagazine.com",
-   "publisert": "2026-12-27T06:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
-   ]
-  },
-  {
-   "tittel": "Israel strikes Hezbollah leader near Beirut amid rising tensions in Lebanon",
-   "url": "https://www.business-standard.com/world-news/israel-strikes-hezbollah-leader-near-beirut-amid-rising-tensions-in-lebanon-126122700039_1.html",
-   "kilde": "GDELT",
-   "domene": "business-standard.com",
-   "publisert": "2026-12-27T06:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
-   ]
-  },
-  {
-   "tittel": "Israeli fire kills at least 10 people in Gaza as West Asia tensions persist",
-   "url": "https://www.business-standard.com/world-news/israeli-fire-kills-at-least-10-people-in-gaza-as-west-asia-tensions-persist-126122700045_1.html",
-   "kilde": "GDELT",
-   "domene": "business-standard.com",
-   "publisert": "2026-12-27T06:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Russia pounds Ukraine with missiles shortly after Christmas ceasefire ends",
-   "url": "https://www.business-standard.com/world-news/russia-pounds-ukraine-with-missiles-shortly-after-christmas-ceasefire-ends-126122700115_1.html",
-   "kilde": "GDELT",
-   "domene": "business-standard.com",
-   "publisert": "2026-12-27T06:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "missile",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "UNRWA Gaza director seeks renewed ties with Israel despite October 7 rift",
-   "url": "https://www.jpost.com/middle-east/article-919430",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-12-27T06:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Israel hits senior Hezbollah member near Beirut, closest in months",
-   "url": "https://www.siasat.com/israel-hits-senior-hezbollah-member-near-beirut-closest-in-months-3608783/",
-   "kilde": "GDELT",
-   "domene": "siasat.com",
-   "publisert": "2026-12-27T06:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
-   ]
-  },
-  {
-   "tittel": "Russia hits Kyiv with missiles after Christmas truce ends, killing 1",
-   "url": "https://www.siasat.com/russia-hits-kyiv-with-missiles-after-christmas-truce-ends-killing-1-3608779/",
-   "kilde": "GDELT",
-   "domene": "siasat.com",
-   "publisert": "2026-12-27T06:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "missile",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Kuwait, Qatar, UAE, Jordan, Bahrain, Turkey and Pakistan Condemn Houthi Attack on Saudi Arabia",
-   "url": "https://www.arabtimesonline.com/news/kuwait-qatar-uae-jordan-bahrain-turkey-and-pakistan-condemn-houthi-attack-on-saudi-arabia/",
-   "kilde": "GDELT",
-   "domene": "arabtimesonline.com",
-   "publisert": "2026-12-27T05:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Israel Claims Hezbollah Chief of Staff Bilal Abu Issa Killed",
-   "url": "https://www.deccanchronicle.com/west-asia/israel-claims-hezbollah-chief-of-staff-bilal-abu-issa-killed-in-lebanon-airstrike-2017742",
-   "kilde": "GDELT",
-   "domene": "deccanchronicle.com",
-   "publisert": "2026-12-27T05:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia Builds a European Defence Shield: Greece's Strategic Role and the Houthi Threat - Saudi Arabia Builds a European Defence Shield: Greece's Strategic Role and the Houthi Threat",
-   "url": "https://www.inewsgr.com/330/Saudi-Arabia-Builds-a-European-Defence-Shield-Greeces-Strategic-Role-and-the-Houthi-Threat.htm",
-   "kilde": "GDELT",
-   "domene": "inewsgr.com",
-   "publisert": "2026-12-27T05:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
-   "tittel": "Israeli military kills Hezbollah commander, group says",
-   "url": "https://www.internazionale.it/ultime-notizie-reuters/2026/12/27/israeli-military-says-it-struck-senior-hezbollah-member",
-   "kilde": "GDELT",
-   "domene": "internazionale.it",
-   "publisert": "2026-12-27T05:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israeli"
-   ]
-  },
-  {
-   "tittel": "Israeli military says it struck Hezbollah's chief of staff",
-   "url": "https://www.koreatimes.co.kr/world/20261227/israeli-military-says-it-struck-hezbollahs-chief-of-staff",
-   "kilde": "GDELT",
-   "domene": "koreatimes.co.kr",
-   "publisert": "2026-12-27T05:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israeli"
-   ]
-  },
-  {
-   "tittel": "Israel strikes Hezbollah commander near Beirut in closest attack since June ceasefire",
-   "url": "https://krcgtv.com/news/nation-world/israel-strikes-hezbollah-commander-near-beirut-in-closest-attack-since-june-ceasefire",
-   "kilde": "GDELT",
-   "domene": "krcgtv.com",
-   "publisert": "2026-12-27T05:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
-   ]
-  },
-  {
-   "tittel": "Russia hits Kyiv with missiles as Christmas ceasefire ends – Ghanamma.com",
-   "url": "https://www.ghanamma.com/2026/12/27/russia-hits-kyiv-with-missiles-as-christmas-ceasefire-ends-3/",
-   "kilde": "GDELT",
-   "domene": "ghanamma.com",
-   "publisert": "2026-12-27T05:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "missile",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Israeli forces kill 11 in Gaza, including top Hamas official",
-   "url": "https://www.philstar.com/world/2026/12/27/2579403/israeli-forces-kill-11-gaza-including-top-hamas-official",
-   "kilde": "GDELT",
-   "domene": "philstar.com",
-   "publisert": "2026-12-27T05:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Zelensky warns of Russia strikes before New Year as thousands without heating in Kyiv",
-   "url": "https://www.philstar.com/world/2026/12/27/2579406/zelensky-warns-russia-strikes-new-year-thousands-without-heating-kyiv",
-   "kilde": "GDELT",
-   "domene": "philstar.com",
-   "publisert": "2026-12-27T05:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Russian drone breaches Polish airspace amid growing tensions on NATO's eastern flank",
-   "url": "https://www.thenews.com.pk/latest/1429264-russian-drone-breaches-polish-airspace-amid-growing-tensions-on-natos-eastern-flank",
-   "kilde": "GDELT",
-   "domene": "thenews.com.pk",
-   "publisert": "2026-12-27T05:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "nato"
-   ]
-  },
-  {
-   "tittel": "Russia strikes Ukraine as Christmas ceasefire ends",
-   "url": "https://www.abc.net.au/listen/programs/abc-news-audio-on-demand/latest-news-russia-ukraine-ceasefire-ends-deadly/107538942",
-   "kilde": "GDELT",
-   "domene": "abc.net.au",
-   "publisert": "2026-12-27T05:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Russia and Ukraine launch mutual attacks post-ceasefire",
-   "url": "https://www.dailyadvertiser.com.au/story/9414178/russia-and-ukraine-launch-mutual-attacks-post-ceasefire/",
-   "kilde": "GDELT",
-   "domene": "dailyadvertiser.com.au",
-   "publisert": "2026-12-27T00:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy warns Russia could launch massive attack a few days before New Year's",
-   "url": "https://www.kosovarja-ks.com/en/2026/12/zelenskyy-warns-russia-launch-massive-attack-days/",
-   "kilde": "GDELT",
-   "domene": "kosovarja-ks.com",
-   "publisert": "2026-12-27T00:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Zelensky condemns those 'standing on sidelines' during Russian strikes",
-   "url": "https://www.theage.com.au/world/europe/zelensky-condemns-those-standing-on-sidelines-during-russian-strikes-20261227-p61ovs.html",
-   "kilde": "GDELT",
-   "domene": "theage.com.au",
-   "publisert": "2026-12-27T00:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Aftermath of Russian attack on Ukraine after Christmas truce ends",
-   "url": "https://www.brisbanetimes.com.au/world/aftermath-of-russian-attack-on-ukraine-after-christmas-truce-ends-20261227-p61ovx.html",
-   "kilde": "GDELT",
-   "domene": "brisbanetimes.com.au",
-   "publisert": "2026-12-26T23:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
    "tittel": "Taiwan Semiconductor (TSMC) Makes Chips for Nvidia, AMD, Apple, and Broadcom. Here's Why That's a Superpower.",
    "url": "https://www.fool.com/investing/2026/12/26/taiwan-semiconductor-tsmc-makes-chips-for-nvidia-amd-apple-and-broadcom-here-s-why-that-s-a-superpower/",
    "kilde": "GDELT",
@@ -614,96 +758,6 @@
     "semiconductor",
     "taiwan",
     "tsmc"
-   ]
-  },
-  {
-   "tittel": "Russian drone crashes in Poland after a missile was downed in Finland",
-   "url": "https://www.nzherald.co.nz/world/russian-drone-crashes-in-poland-after-a-missile-was-downed-in-finland/NMY2JXGJ4VELLAXOY4FWRS3QTE/",
-   "kilde": "GDELT",
-   "domene": "nzherald.co.nz",
-   "publisert": "2026-12-26T23:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy warns of imminent Russian strikes as Kyiv suffers without heating",
-   "url": "https://www.nzherald.co.nz/world/zelenskyy-warns-of-imminent-russian-strikes-as-kyiv-suffers-without-heating/C5IN6MJC7JEEBN5VE4K7IN5XYQ/",
-   "kilde": "GDELT",
-   "domene": "nzherald.co.nz",
-   "publisert": "2026-12-26T23:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Finland, the Russian missile shot down and the risk of escalation: «No scenario can be ruled out»",
-   "url": "https://www.odnako.org/finland-the-russian-missile-shot-down-and-the-risk-of-escalation-no-scenario-can-be-ruled-out/",
-   "kilde": "GDELT",
-   "domene": "odnako.org",
-   "publisert": "2026-12-26T23:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Russia, the fear of an escalation in Europe is growing: NATO strengthens its eastern flank",
-   "url": "https://www.odnako.org/russia-the-fear-of-an-escalation-in-europe-is-growing-nato-strengthens-its-eastern-flank/",
-   "kilde": "GDELT",
-   "domene": "odnako.org",
-   "publisert": "2026-12-26T23:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "nato"
-   ]
-  },
-  {
-   "tittel": "Finland calls Russia top 'security threat', says direct talks with Putin needed",
-   "url": "https://aa.com.tr/en/europe/finland-calls-russia-top-security-threat-says-direct-talks-with-putin-needed/4172110",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-26T23:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Zelensky Warns of Potential Massive Russian Strikes Before New Year, Urges De-escalation",
-   "url": "https://gulfnews.com/world/europe/zelensky-warns-of-possible-massive-russian-strikes-before-new-year-1.500796909",
-   "kilde": "GDELT",
-   "domene": "gulfnews.com",
-   "publisert": "2026-12-26T23:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "russian"
    ]
   },
   {
@@ -874,101 +928,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "Gold prices may rebound over 20 pc in 2027 after sharp sell-off: Experts",
-   "url": "https://www.morungexpress.com/gold-prices-may-rebound-over-20-pc-in-2027-after-sharp-sell-off-experts",
-   "kilde": "GDELT",
-   "domene": "morungexpress.com",
-   "publisert": "2026-12-26T10:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "India-UK free trade deal  implementation propels ties in 2026",
-   "url": "https://www.dailyexcelsior.com/india-uk-free-trade-deal-implementation-propels-ties-in-2026/",
-   "kilde": "GDELT",
-   "domene": "dailyexcelsior.com",
-   "publisert": "2026-12-26T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "China vows to retaliate against US chip export controls",
-   "url": "https://www.enca.com/business/china-vows-retaliate-against-us-chip-export-controls",
-   "kilde": "GDELT",
-   "domene": "enca.com",
-   "publisert": "2026-12-26T10:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "International Business: $2.3bn rare earth venture planned in remote Pacific",
-   "url": "https://www.gdnonline.com:443/Details/1416898/$23bn-rare-earth-venture-planned-in-remote-Pacific",
-   "kilde": "GDELT",
-   "domene": "gdnonline.com",
-   "publisert": "2026-12-26T09:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Houthis report airstrikes on 2 Red Sea ports in western Yemen",
-   "url": "https://aa.com.tr/en/middle-east/houthis-report-airstrikes-on-2-red-sea-ports-in-western-yemen/4171477",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2026-12-26T09:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "red sea",
-    "houthi"
-   ]
-  },
-  {
-   "tittel": "Fuel, gold prices up in Kabul",
-   "url": "https://pajhwok.com/2026/12/26/fuel-gold-prices-up-in-kabul/",
-   "kilde": "GDELT",
-   "domene": "pajhwok.com",
-   "publisert": "2026-12-26T09:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Isabel Schnabel: Interview with Frankfurter Allgemeine Zeitung",
-   "url": "https://www.ecb.europa.eu//press/inter/date/2026/html/ecb.in261224~e2c981aef6.en.html",
-   "kilde": "ECB",
-   "publisert": "2026-12-24T07:00:00Z",
-   "tema": "sentralbanker",
-   "temaer": [
-    "sentralbanker"
    ]
   }
  ]
