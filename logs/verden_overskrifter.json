@@ -1,30 +1,30 @@
 {
- "hentet": "2026-12-28T13:19:45+0100",
+ "hentet": "2026-12-28T23:55:36+0100",
  "dato": "2026-12-28",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (6189) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (7801) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
   "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
-   "tema": "mideast_energy",
-   "antall": 103
+   "tema": "conflict_defense",
+   "antall": 85
   },
   {
-   "tema": "conflict_defense",
-   "antall": 97
+   "tema": "mideast_energy",
+   "antall": 56
   },
   {
    "tema": "tariffs_trade",
-   "antall": 62
+   "antall": 52
   },
   {
    "tema": "risk_off_haven",
-   "antall": 14
+   "antall": 20
   },
   {
    "tema": "shipping_chokepoints",
@@ -32,11 +32,11 @@
   },
   {
    "tema": "rare_earths_semis",
-   "antall": 6
+   "antall": 4
   },
   {
    "tema": "food_agri",
-   "antall": 2
+   "antall": 3
   },
   {
    "tema": "elections_political",
@@ -44,6 +44,765 @@
   }
  ],
  "saker": [
+  {
+   "tittel": "Explainer: What's behind Israel's latest strikes in Lebanon and Gaza?",
+   "url": "http://www.iranherald.com/news/279530404/explainer-what-behind-israel-latest-strikes-in-lebanon-and-gaza",
+   "kilde": "GDELT",
+   "domene": "iranherald.com",
+   "publisert": "2026-12-28T23:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Arab News | 2026 Year in Review: How Hezbollah's confrontation shifted from Israel to Lebanese state",
+   "url": "https://www.arabnews.com/middle-east/2026-year-in-review-how-hezbollahs-confrontation-shifted-from-israel-to-lebanese-state-3018086",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2026-12-28T23:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Russia's Putin admits Finland missile incursion, blames technical fault",
+   "url": "https://www.channelnewsasia.com/world/putin-admits-finland-missile-incursion-6740201",
+   "kilde": "GDELT",
+   "domene": "channelnewsasia.com",
+   "publisert": "2026-12-28T23:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "russia",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Putin admits Russian cruise missile entered Finnish airspace – Ghanamma.com",
+   "url": "https://www.ghanamma.com/2026/12/28/putin-admits-russian-cruise-missile-entered-finnish-airspace-5/",
+   "kilde": "GDELT",
+   "domene": "ghanamma.com",
+   "publisert": "2026-12-28T23:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Middle East war: More vessels come under attack in the Persian Gulf | Hellenic Shipping News Worldwide",
+   "url": "https://www.hellenicshippingnews.com/middle-east-war-more-vessels-come-under-attack-in-the-persian-gulf/",
+   "kilde": "GDELT",
+   "domene": "hellenicshippingnews.com",
+   "publisert": "2026-12-28T23:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "persian gulf"
+   ]
+  },
+  {
+   "tittel": "Fico Defends Russian Gas Imports During Moscow Talks With Putin - Novinite.com",
+   "url": "https://www.novinite.com/view_news.php?id=242229",
+   "kilde": "GDELT",
+   "domene": "novinite.com",
+   "publisert": "2026-12-28T23:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Crude Oil Prices Pull Back Sharply After Overnight Surge",
+   "url": "https://www.rttnews.com/3725723/crude-oil-prices-pull-back-sharply-after-overnight-surge.aspx",
+   "kilde": "GDELT",
+   "domene": "rttnews.com",
+   "publisert": "2026-12-28T23:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Putin admits Russian missile crossed into Finland last week, says it was an 'unintentional' incident | National & World",
+   "url": "http://www.dailyadvance.com/news/national/putin-admits-russian-missile-crossed-into-finland-last-week-says-it-was-an-unintentional-incident/article_e4281701-907a-5958-82b5-2280fdcb61b6.html",
+   "kilde": "GDELT",
+   "domene": "dailyadvance.com",
+   "publisert": "2026-12-28T22:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "China's rare-earth exports to Japan drop 45% nearly 1 year after new curbs",
+   "url": "https://asia.nikkei.com/spotlight/supply-chain/china-s-rare-earth-exports-to-japan-drop-45-nearly-1-year-after-new-curbs",
+   "kilde": "GDELT",
+   "domene": "nikkei.com",
+   "publisert": "2026-12-28T22:45:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Putin confirms Russian missile crossed into Finland last week in 'unintentional' incident - Boston News, Weather, Sports",
+   "url": "https://whdh.com/news/putin-confirms-russian-missile-crossed-into-finland-last-week-in-unintentional-incident/",
+   "kilde": "GDELT",
+   "domene": "whdh.com",
+   "publisert": "2026-12-28T22:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Iran Confirms Fatalities from Iraq Drone Strike Were IRGC Officers",
+   "url": "https://www.breitbart.com/national-security/2026/12/27/report-iran-sources-claim-fatalities-from-iraq-drone-strike-were-irgc-officers/",
+   "kilde": "GDELT",
+   "domene": "breitbart.com",
+   "publisert": "2026-12-28T22:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iran",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Oil prices settle lower, shaking off US strike on Cuba",
+   "url": "https://www.businesstimes.com.sg/companies-markets/oil-prices-settle-lower-shaking-us-strike-cuba",
+   "kilde": "GDELT",
+   "domene": "businesstimes.com.sg",
+   "publisert": "2026-12-28T22:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Putin says missile crossed into Finland last week in 'unintentional' incident",
+   "url": "https://www.hackneygazette.co.uk/news/national/26850321.putin-says-missile-crossed-finland-last-week-unintentional-incident/",
+   "kilde": "GDELT",
+   "domene": "hackneygazette.co.uk",
+   "publisert": "2026-12-28T22:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Oil prices slip as stronger dollar offsets Cuba strikes, Middle East tensions",
+   "url": "https://www.hindustantimes.com/business/oil-prices-slip-as-stronger-dollar-offsets-cuba-strikes-middle-east-tensions-101798492359029.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2026-12-28T22:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "State of emergency declared and National Guard put on alert as more cyberattacks sweep across US",
+   "url": "https://www.investmentwatchblog.com/state-of-emergency-declared-and-national-guard-put-on-alert-as-more-cyberattacks-sweep-across-us/",
+   "kilde": "GDELT",
+   "domene": "investmentwatchblog.com",
+   "publisert": "2026-12-28T22:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "The Next Chapter Of World War 3 Has Begun, And Trump Warns That Cuba Could Soon Be Bombed Again",
+   "url": "https://www.investmentwatchblog.com/the-next-chapter-of-world-war-3-has-begun-and-trump-warns-that-cuba-could-soon-be-bombed-again/",
+   "kilde": "GDELT",
+   "domene": "investmentwatchblog.com",
+   "publisert": "2026-12-28T22:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "world war"
+   ]
+  },
+  {
+   "tittel": "Putin regrets Finland missile incursion",
+   "url": "https://www.newcastleherald.com.au/story/9414757/putin-regrets-finland-missile-incursion/",
+   "kilde": "GDELT",
+   "domene": "newcastleherald.com.au",
+   "publisert": "2026-12-28T22:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "'We'll always have different doctrines': NATO pushes for a single data language as daily drone and missile threats climb past 1,500",
+   "url": "https://www.techradar.com/pro/were-not-just-talking-about-it-were-doing-it-us-army-pledges-new-data-driven-approach-to-helping-boost-eastern-europe-defenses",
+   "kilde": "GDELT",
+   "domene": "techradar.com",
+   "publisert": "2026-12-28T22:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Putin says Russian missile entering Finnish airspace caused by technical fault",
+   "url": "http://www.heraldglobe.com/news/279530460/putin-says-russian-missile-entering-finnish-airspace-caused-by-technical-fault",
+   "kilde": "GDELT",
+   "domene": "heraldglobe.com",
+   "publisert": "2026-12-28T22:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Putin admits Russian missile crossed into Finland last week, says it was an 'unintentional' incident | World News",
+   "url": "http://www.thegazette.com/news/world/putin-admits-russian-missile-crossed-into-finland-last-week-says-it-was-an-unintentional-incident/article_745edd3f-13ac-5ffd-8955-31b1ce794214.html",
+   "kilde": "GDELT",
+   "domene": "thegazette.com",
+   "publisert": "2026-12-28T22:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Seems Like Ships Can't Stop Getting Hit In Strait Of Hormuz",
+   "url": "https://dailycaller.com/2026/12/28/ships-struck-strait-hormuz-iran-ukmto-centcom/",
+   "kilde": "GDELT",
+   "domene": "dailycaller.com",
+   "publisert": "2026-12-28T22:30:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Large shipment of missiles for NASAMS still not delivered – Zelenskyy",
+   "url": "https://en.interfax.com.ua/news/general/1258946.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2026-12-28T22:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "Stubb holds phone call with Putin; latter acknowledges that missile shot down over Finland belongs to Russia",
+   "url": "https://en.interfax.com.ua/news/general/1258974.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2026-12-28T22:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "russia",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Putin confirms Russian missile crossed into Finland last week in 'unintentional' incident",
+   "url": "https://mymotherlode.com/news/world/11418827/putin-confirms-russian-missile-crossed-into-finland-last-week-in-unintentional-incident.html",
+   "kilde": "GDELT",
+   "domene": "mymotherlode.com",
+   "publisert": "2026-12-28T22:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Russian Drones Hit Ukraine's Dnipro Center for Contemporary Culture",
+   "url": "https://www.artforum.com/news/russian-drones-ukraines-dnipro-center-for-culture-1234766851/",
+   "kilde": "GDELT",
+   "domene": "artforum.com",
+   "publisert": "2026-12-28T22:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Hamas Cairo talks test Trump's Board of Peace and Israel's Gaza timeline",
+   "url": "https://www.jpost.com:443/israel-news/politics-and-diplomacy/article-919619",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-12-28T22:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Putin regrets Russian missile's entry into Finnish airspace",
+   "url": "https://www.kosovarja-ks.com/en/2026/12/putin-regrets-russian-missiles-entry-finnish-airspace/",
+   "kilde": "GDELT",
+   "domene": "kosovarja-ks.com",
+   "publisert": "2026-12-28T22:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Stocks under pressure from strikes on Cuba, US chip export ban",
+   "url": "https://www.nzherald.co.nz/business/stocks-under-pressure-from-strikes-on-cuba-us-chip-export-ban/DXMJLUG73ZGDRMTTB57VTQGTJQ/",
+   "kilde": "GDELT",
+   "domene": "nzherald.co.nz",
+   "publisert": "2026-12-28T22:30:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "export ban"
+   ]
+  },
+  {
+   "tittel": "Putin admits 'responsibility' for missile entering Finland",
+   "url": "https://www.nzherald.co.nz/world/putin-admits-responsibility-for-missile-entering-finland/BZVWEQBHY5GIZAAYLASWOO5M24/",
+   "kilde": "GDELT",
+   "domene": "nzherald.co.nz",
+   "publisert": "2026-12-28T22:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "Putin admits Russian missile crossed into Finland last week, says it was an 'unintentional' incident | News",
+   "url": "http://www.goskagit.com/news/world/putin-admits-russian-missile-crossed-into-finland-last-week-says-it-was-an-unintentional-incident/article_540b03f5-172b-5cae-9871-db5a0f5cf498.html",
+   "kilde": "GDELT",
+   "domene": "goskagit.com",
+   "publisert": "2026-12-28T22:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "More ships ablaze in Strait of Hormuz as Iran unveils defence spending hikes",
+   "url": "https://morningstaronline.co.uk/article/more-ships-ablaze-strait-hormuz-iran-unveils-defence-spending-hikes",
+   "kilde": "GDELT",
+   "domene": "morningstaronline.co.uk",
+   "publisert": "2026-12-28T22:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense",
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "defence spending"
+   ]
+  },
+  {
+   "tittel": "Russia inflicts $220 billion in damages on Ukraine",
+   "url": "https://nypost.com/2026/12/28/world-news/russia-inflicts-220-billion-in-damages-on-ukraine/",
+   "kilde": "GDELT",
+   "domene": "nypost.com",
+   "publisert": "2026-12-28T22:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Putin confirms Russian missile crossed into Finland last week in 'unintentional' incident | National",
+   "url": "https://www.dailygazette.com/hv360/ap/national/putin-confirms-russian-missile-crossed-into-finland-last-week-in-unintentional-incident/article_a372498e-ea12-5ae7-be72-604c2d15b54b.html",
+   "kilde": "GDELT",
+   "domene": "dailygazette.com",
+   "publisert": "2026-12-28T22:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "missile",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "IRAN'S INSIDE MAN: Tehran Taps Fugitive Ex-MK Azmi Bishara To Stoke Jewish-Arab Unrest In Israel – The Yeshiva World",
+   "url": "https://www.theyeshivaworld.com/news/israel-news/2642547/irans-inside-man-tehran-taps-fugitive-ex-mk-azmi-bishara-to-stoke-jewish-arab-unrest-in-israel.html",
+   "kilde": "GDELT",
+   "domene": "theyeshivaworld.com",
+   "publisert": "2026-12-28T22:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "🌧 ⚠️ POWERFUL STORM SLAMS NY AND NJ: Bomb Cyclone Slams NY And NJ With Heavy Rain, Flooding And Threat Of 70 MPH Wind Gusts; NJ Under State Of Emergency",
+   "url": "https://www.theyeshivaworld.com/news/liveblogs/live-blog/2642504/%F0%9F%8C%A7-%E2%9A%A0%EF%B8%8F-powerful-storm-slams-ny-and-nj-bomb-cyclone-slams-ny-and-nj-with-heavy-rain-flooding-and-threat-of-70-mph-wind-gusts-nj-under-state-of-emergency.html",
+   "kilde": "GDELT",
+   "domene": "theyeshivaworld.com",
+   "publisert": "2026-12-28T22:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Tanker struck by projectile while leaving Strait of Hormuz",
+   "url": "https://middle-east-online.com/en/tanker-struck-projectile-while-leaving-strait-hormuz",
+   "kilde": "GDELT",
+   "domene": "middle-east-online.com",
+   "publisert": "2026-12-28T22:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "US Airstrike on Cuba Could Affect Stocks, Oil Prices and Retirement Accounts - What Experts Say",
+   "url": "https://www.aol.com/articles/us-airstrike-cuba-could-affect-203032000.html",
+   "kilde": "GDELT",
+   "domene": "aol.com",
+   "publisert": "2026-12-28T22:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Gold price declines in line with equities after US strike on Cuba",
+   "url": "https://www.mining.com/web/gold-price-declines-in-line-with-equities-after-us-strike-on-cuba/",
+   "kilde": "GDELT",
+   "domene": "mining.com",
+   "publisert": "2026-12-28T22:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "'Iran sold them out': Lebanese Shiites voice disillusionment with Hezbollah",
+   "url": "https://www.israelnationalnews.com/news/439811",
+   "kilde": "GDELT",
+   "domene": "israelnationalnews.com",
+   "publisert": "2026-12-28T21:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Gaza death toll from Israeli attacks reaches 75,000",
+   "url": "https://www.rte.ie/news/world/2026/1228/1604186-gaza-israel-attacks/",
+   "kilde": "GDELT",
+   "domene": "rte.ie",
+   "publisert": "2026-12-28T21:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "WATCH: Israeli major charged with using classified war secrets to make Polymarket bet on Iran strikes * WorldNetDaily * by Pete Peterson, Daily Caller News Foundation",
+   "url": "https://www.wnd.com/2026/12/watch-israeli-major-charged-using-classified-war-secrets/",
+   "kilde": "GDELT",
+   "domene": "wnd.com",
+   "publisert": "2026-12-28T21:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Crude oil, gold prices fall in early US trade amid geopolitical tensions following US strike on Cuba",
+   "url": "http://www.sanantoniopost.com/news/279530087/crude-oil-gold-prices-fall-in-early-us-trade-amid-geopolitical-tensions-following-us-strike-on-cuba",
+   "kilde": "GDELT",
+   "domene": "sanantoniopost.com",
+   "publisert": "2026-12-28T21:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Halftime Report: Why Chip Export Controls Matter More Than Cuba",
+   "url": "https://247wallst.com/cards/the-committee-is-treating-the-cuba-headlines-as-noise-calli-lng-podcast-episode-01maz3y9cyrt5x8y44v7rf3zzq",
+   "kilde": "GDELT",
+   "domene": "247wallst.com",
+   "publisert": "2026-12-28T21:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "export control"
+   ]
+  },
+  {
+   "tittel": "Gold Prices Drop as Central Banks Shift from Reserve Anchors to Liquid Assets",
+   "url": "https://pravdareport.com/news/business/178494-gold-market-structural-correction/",
+   "kilde": "GDELT",
+   "domene": "pravdareport.com",
+   "publisert": "2026-12-28T21:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Iran war live: Trump boasts US in 'total control' of Hormuz | US-Israel war on Iran News",
+   "url": "https://www.aljazeera.com/news/liveblog/2026/12/28/iran-war-live-tehran-to-boost-defence-spending-claims-to-down-us-drone?update=5285531",
+   "kilde": "GDELT",
+   "domene": "aljazeera.com",
+   "publisert": "2026-12-28T21:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Iran War Day 304: Anti-Government Protests in Israel Continue",
+   "url": "https://www.theamericanconservative.com/iran-war-day-304-anti-government-protests-in-israel-continue/",
+   "kilde": "GDELT",
+   "domene": "theamericanconservative.com",
+   "publisert": "2026-12-28T21:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Winter weather in West Virginia; state of emergency | News",
+   "url": "https://www.wvgazettemail.com/news/powerful-storm-brings-up-to-20-inches-of-snow-to-wv-slows-post-christmas-traffic/article_ee5be57e-b3d8-4f33-ba35-d6764365b62d.html",
+   "kilde": "GDELT",
+   "domene": "wvgazettemail.com",
+   "publisert": "2026-12-28T21:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Sailor Injured in Attack Near Strait of Hormuz",
+   "url": "https://english.globalarabnetwork.com/2026/12/28/sailor-injured-in-attack-near-strait-of-hormuz/",
+   "kilde": "GDELT",
+   "domene": "globalarabnetwork.com",
+   "publisert": "2026-12-28T21:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Trump says Iran war in \"final period\", claims US has \"total control\" of Hormuz",
+   "url": "https://news.webindia123.com/news/Articles/World/20261229/4537822.html",
+   "kilde": "GDELT",
+   "domene": "webindia123.com",
+   "publisert": "2026-12-28T21:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Iran's Nuclear Ambitions and Israel's Political Turmoil Underscore the Need for Peace – PJ Media",
+   "url": "https://pjmedia.com/rabbi-michael-barclay/2026/12/28/irans-nuclear-ambitions-and-israels-political-turmoil-underscore-the-need-for-peace-n4960848",
+   "kilde": "GDELT",
+   "domene": "pjmedia.com",
+   "publisert": "2026-12-28T21:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "US stocks open lower following strikes on Cuba as investors move assets to safe havens",
+   "url": "https://wlec.com/uncategorized/us-stocks-open-lower-following-strikes-on-cuba-as-investors-move-assets-to-safe-havens/",
+   "kilde": "GDELT",
+   "domene": "wlec.com",
+   "publisert": "2026-12-28T21:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "safe haven"
+   ]
+  },
   {
    "tittel": "India-US interim trade deal gives competitive edge to labour-intensive sectors despite tariff: Jitan Ram Manjhi",
    "url": "http://www.calcuttanews.net/news/279529389/india-us-interim-trade-deal-gives-competitive-edge-to-labour-intensive-sectors-despite-tariff-jitan-ram-manjhi",
@@ -57,21 +816,6 @@
    "matchede_ord": [
     "trade deal",
     "tariff"
-   ]
-  },
-  {
-   "tittel": "Russian strikes on Ukraine kill 4 and bring new blackouts in the capital, Kyiv",
-   "url": "http://www.gazettextra.com/news/nation_world/russian-strikes-on-ukraine-kill-4-and-bring-new-blackouts-in-the-capital-kyiv/article_b871d655-8bd8-56f9-9c87-3e923445b4e3.html",
-   "kilde": "GDELT",
-   "domene": "gazettextra.com",
-   "publisert": "2026-12-28T12:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
    ]
   },
   {
@@ -103,21 +847,6 @@
    ]
   },
   {
-   "tittel": "Ukrainian forces strike aviation plant in Russia's Smolensk",
-   "url": "https://en.apa.az/cis-countries/ukrainian-forces-strike-aviation-plant-in-russias-smolensk-544974",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-12-28T12:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Lebanon: Hezbollah claims chemical reaction, not Israeli strike, led to factory fire in Beirut",
    "url": "https://news.webindia123.com/news/Articles/World/20261228/4537453.html",
    "kilde": "GDELT",
@@ -130,82 +859,6 @@
    "matchede_ord": [
     "hezbollah",
     "israeli"
-   ]
-  },
-  {
-   "tittel": "From Hitler's V-2 to Ukraine's FP-7 strike on Russia, how the ballistic missile became the hardest weapon to build",
-   "url": "https://www.hindustantimes.com/ht-explainers/russia-ukraine-war-ukraine-strikes-on-russia-with-ballistic-missiles-how-ballistic-missiles-are-made-history-of-ballistic-missiles-explained-101798454172601.html",
-   "kilde": "GDELT",
-   "domene": "hindustantimes.com",
-   "publisert": "2026-12-28T12:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "missile",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Russian strikes on Ukraine kill 4 and bring new blackouts in Kyiv",
-   "url": "https://www.thehindu.com/news/international/russian-strikes-on-ukraine-kill-4-and-bring-new-blackouts-in-kyiv/article71864909.ece",
-   "kilde": "GDELT",
-   "domene": "thehindu.com",
-   "publisert": "2026-12-28T12:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Russian assets in Australia: Calls mount for government to seize and repurpose billions to fund Ukraine's defence",
-   "url": "https://www.watoday.com.au/politics/federal/where-is-russia-s-missing-7b-in-australian-dollars-canberra-urged-to-act-20261228-p61kwv.html",
-   "kilde": "GDELT",
-   "domene": "watoday.com.au",
-   "publisert": "2026-12-28T12:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Six wounded in Ukrainian drone raid on Russian region",
-   "url": "http://www.russiaherald.com/news/279529040/six-wounded-in-ukrainian-drone-raid-on-russian-region-governor",
-   "kilde": "GDELT",
-   "domene": "russiaherald.com",
-   "publisert": "2026-12-28T12:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Russia rejects permanent ceasefire in Ukraine",
-   "url": "http://www.russiaherald.com/news/279529091/russia-rejects-permanent-ceasefire-in-ukraine",
-   "kilde": "GDELT",
-   "domene": "russiaherald.com",
-   "publisert": "2026-12-28T12:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -252,20 +905,6 @@
    ]
   },
   {
-   "tittel": "Saudi Arabia, South Korea to Strengthen Cultural Exchange in Visual Arts",
-   "url": "https://english.aawsat.com/culture/5357649-saudi-arabia-south-korea-strengthen-cultural-exchange-visual-arts",
-   "kilde": "GDELT",
-   "domene": "aawsat.com",
-   "publisert": "2026-12-28T12:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "Chip stocks under pressure as Trump allows export control bill to advance",
    "url": "https://seekingalpha.com/news/4686802-chip-stocks-under-pressure-as-trump-allows-export-control-bill-to-advance",
    "kilde": "GDELT",
@@ -280,35 +919,6 @@
    ]
   },
   {
-   "tittel": "Iran reports new Hormuz tanker mine strikes: How do they impact India?",
-   "url": "https://www.business-standard.com/blueprint-defence-magazine/reports/iran-reports-new-hormuz-tanker-mine-strikes-how-do-they-impact-india-126122800764_1.html",
-   "kilde": "GDELT",
-   "domene": "business-standard.com",
-   "publisert": "2026-12-28T12:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia extends tourist visa stay to 90 days, eases rules for Indians",
-   "url": "https://www.business-standard.com/immigration/saudi-arabia-extends-tourist-visa-stay-to-90-days-eases-rules-for-indians-126122800582_1.html",
-   "kilde": "GDELT",
-   "domene": "business-standard.com",
-   "publisert": "2026-12-28T12:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "SMM Announcement: Launch of 5 New Rare Earth Industry Price Benchmarks (Including Dysprosium Metal FOB) — Shanghai Metals Market (SMM)",
    "url": "https://www.metal.com/announcements/EXGO4UWCTH3YTAWEW5AZATII5MC4JSDZAGTGC7I-smm-announcement-launch-of-5-new-rare-earth-industry-price-benchmarks-including-dysprosium-metal-fob",
    "kilde": "GDELT",
@@ -320,37 +930,6 @@
    ],
    "matchede_ord": [
     "rare earth"
-   ]
-  },
-  {
-   "tittel": "Israel strikes Hezbollah Chief of Staff Bilal Abu Issa in Lebanon",
-   "url": "https://www.newdelhitimes.com/israel-strikes-hezbollah-chief-of-staff-bilal-abu-issa-in-lebanon/",
-   "kilde": "GDELT",
-   "domene": "newdelhitimes.com",
-   "publisert": "2026-12-28T12:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy reviews restoration of essential services following Russian strikes across Ukraine",
-   "url": "https://www.newdelhitimes.com/zelenskyy-reviews-restoration-of-essential-services-following-russian-strikes-across-ukraine/",
-   "kilde": "GDELT",
-   "domene": "newdelhitimes.com",
-   "publisert": "2026-12-28T12:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine",
-    "russian"
    ]
   },
   {
@@ -382,21 +961,6 @@
    ]
   },
   {
-   "tittel": "Putin, Fico to Discuss Relations Between Russia, European Union at Meeting",
-   "url": "https://sputnikglobe.com/20261228/putin-fico-to-discuss-relations-between-russia-european-union-at-meeting-kremlin-aide-1125313409.html",
-   "kilde": "GDELT",
-   "domene": "sputnikglobe.com",
-   "publisert": "2026-12-28T11:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "putin"
-   ]
-  },
-  {
    "tittel": "Trump Refuses To Sign AI Chip Export Control Bill",
    "url": "https://www.rttnews.com/3725619/trump-refuses-to-sign-ai-chip-export-control-bill.aspx",
    "kilde": "GDELT",
@@ -408,21 +972,6 @@
    ],
    "matchede_ord": [
     "export control"
-   ]
-  },
-  {
-   "tittel": "Putin Orders 286,000 Russian Military Conscripts for 2027",
-   "url": "https://blueprint.ng/2027-putin-orders-massive-military-draft-in-2nd-largest-russian-call-up/",
-   "kilde": "GDELT",
-   "domene": "blueprint.ng",
-   "publisert": "2026-12-28T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "putin"
    ]
   },
   {
@@ -441,127 +990,6 @@
    ]
   },
   {
-   "tittel": "Nuncio: Missiles strike Kyiv as Christmas truce ends in Ukraine | News Headlines",
-   "url": "https://www.catholicculture.org/news/headlines/index.cfm?storyid=71662",
-   "kilde": "GDELT",
-   "domene": "catholicculture.org",
-   "publisert": "2026-12-28T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Russia condemns US air strike on Cuba: Putin's adviser brands military action an 'unprovoked act of aggression' and accuses Trump of breaking international law",
-   "url": "https://www.dailymail.com/news/article-16397333/Russia-condemns-US-air-strike-Cuba-Putins-adviser-brands-military-action-unprovoked-act-aggression-accuses-Trump-breaking-international-law.html",
-   "kilde": "GDELT",
-   "domene": "dailymail.com",
-   "publisert": "2026-12-28T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russia",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "10 months of Iran war: The economic cost of Hormuz disruption and what lies ahead in 2027",
-   "url": "https://www.moneycontrol.com/world/10-months-of-iran-war-the-economic-cost-of-hormuz-disruption-and-what-lies-ahead-in-2027-article-14112475.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-28T11:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Finland investigates Russian missile shot down in airspace",
-   "url": "https://www.straitstimes.com/world/europe/presidents-of-finland-ukraine-discuss-russian-cruise-missile-incident",
-   "kilde": "GDELT",
-   "domene": "straitstimes.com",
-   "publisert": "2026-12-28T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Iraq deploys counterterrorism forces amid Kataib Hezbollah tensions",
-   "url": "https://article.wn.com/view/2026/12/28/Iraq_deploys_counterterrorism_forces_amid_Kataib_Hezbollah_t/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-12-28T11:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Israeli fire kills 5 Palestinians in Gaza amid ceasefire violations",
-   "url": "https://article.wn.com/view/2026/12/28/Israeli_fire_kills_5_Palestinians_in_Gaza_amid_ceasefire_vio/",
-   "kilde": "GDELT",
-   "domene": "wn.com",
-   "publisert": "2026-12-28T11:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Slovak PM Fico, Putin discuss Ukraine and energy supplies at informal Kremlin talks",
-   "url": "https://whbl.com/2026/12/28/slovak-pm-fico-putin-discuss-ukraine-and-energy-supplies-at-informal-kremlin-talks/",
-   "kilde": "GDELT",
-   "domene": "whbl.com",
-   "publisert": "2026-12-28T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "kremlin",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "War continues for profit, Regiment of Death fails, Zelensky's Italian villa bans Ukrainians",
-   "url": "https://www.bankingnews.gr/diethni/articles/919549/war-continues-for-profit-regiment-of-death-fails-zelenskys-italian-villa-bans-ukrainians",
-   "kilde": "GDELT",
-   "domene": "bankingnews.gr",
-   "publisert": "2026-12-28T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "zelensky"
-   ]
-  },
-  {
    "tittel": "Ringgit ends lower on safe-haven demand",
    "url": "https://www.freemalaysiatoday.com/category/business/2026/12/28/ringgit-ends-lower-on-safe-haven-demand",
    "kilde": "GDELT",
@@ -573,84 +1001,6 @@
    ],
    "matchede_ord": [
     "safe haven"
-   ]
-  },
-  {
-   "tittel": "Ukraine-Russia war latest: Kyiv strikes Russian missile plant with own ballistic missiles, says Zelensky",
-   "url": "https://www.independent.co.uk/news/world/europe/ukraine-russia-war-live-trump-putin-zelensky-ballistic-missile-truce-b3108967.html",
-   "kilde": "GDELT",
-   "domene": "independent.co.uk",
-   "publisert": "2026-12-28T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "russian",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Russia won't agree to a permanent ceasefire with Ukraine, warns Kremlin, as strikes continue",
-   "url": "https://www.lbc.co.uk/article/russia-permanent-ceasefire-ukraine-5HjdpyF_2/",
-   "kilde": "GDELT",
-   "domene": "lbc.co.uk",
-   "publisert": "2026-12-28T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "kremlin",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "PH, Russia discuss recruitment of Filipinos to join war vs Ukraine",
-   "url": "https://www.manilatimes.net/2026/12/28/news/ph-russia-discuss-recruitment-of-filipinos-to-join-war-vs-ukraine/2498070",
-   "kilde": "GDELT",
-   "domene": "manilatimes.net",
-   "publisert": "2026-12-28T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Israeli attacks kill 103 Palestinians in Gaza in first 16 days since Eisenkot took office: Rights group",
-   "url": "https://www.presstv.co.uk/Detail/2026/12/28/784244/103-palestinians-killed-in-gaza-in-first-16-days-of-eisenkot-cabinet",
-   "kilde": "GDELT",
-   "domene": "presstv.co.uk",
-   "publisert": "2026-12-28T11:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Three tankers catch fire after striking sea mines in eastern Strait of Hormuz: Iran's Navy",
-   "url": "https://www.presstv.co.uk/Detail/2026/12/28/784254/three-tankers-catch-fire-after-striking-sea-mines-in-eastern-strait-of-hormuz-irans-navy",
-   "kilde": "GDELT",
-   "domene": "presstv.co.uk",
-   "publisert": "2026-12-28T11:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
    ]
   },
   {
@@ -696,67 +1046,6 @@
    ]
   },
   {
-   "tittel": "Iran reports two oil tankers hit naval mines in Strait of Hormuz",
-   "url": "https://www.trend.az/iran/4262268.html",
-   "kilde": "GDELT",
-   "domene": "trend.az",
-   "publisert": "2026-12-28T11:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Russian strikes on Ukraine kill 4 and bring new blackouts in the capital, Kyiv – Winnipeg Free Press",
-   "url": "https://www.winnipegfreepress.com/world/2026/12/28/russian-strikes-on-ukraine-kill-4-and-bring-new-blackouts-in-the-capital-kyiv",
-   "kilde": "GDELT",
-   "domene": "winnipegfreepress.com",
-   "publisert": "2026-12-28T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Finnish Fighters Down Suspected Russian Cruise Missile",
-   "url": "https://aero-news.net:443/FullsizeImage.cfm?do=main.textpost&id=44D2A98A-D33B-4705-89F1-14FEA55FD24C",
-   "kilde": "GDELT",
-   "domene": "aero-news.net",
-   "publisert": "2026-12-28T11:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Hezbollah Commander: Israel strikes Nabi Chit after Mohammed Ali Sharf",
-   "url": "https://el-balad.com/17080343",
-   "kilde": "GDELT",
-   "domene": "el-balad.com",
-   "publisert": "2026-12-28T11:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
-   ]
-  },
-  {
    "tittel": "Asian chip stocks slide as Trump lets sweeping U.S. export-control bill become law without his signature",
    "url": "https://fortune.com/2026/12/28/asian-chip-stocks-slide-trump-export-control-bill/",
    "kilde": "GDELT",
@@ -771,21 +1060,6 @@
    ]
   },
   {
-   "tittel": "Israel strikes civilian homes in Lebanon after senior Hezbollah commander killed in Israeli attack",
-   "url": "https://tert.am/en/news/2026/12/28/Israel%20strikes/4295600",
-   "kilde": "GDELT",
-   "domene": "tert.am",
-   "publisert": "2026-12-28T11:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israeli"
-   ]
-  },
-  {
    "tittel": "The Real Nvidia Chip Scandal Is Trump's China Trade War",
    "url": "https://washingtonmonthly.com/2026/12/28/nvidia-chip-scandal-trump-china-trade-war/",
    "kilde": "GDELT",
@@ -797,50 +1071,6 @@
    ],
    "matchede_ord": [
     "trade war"
-   ]
-  },
-  {
-   "tittel": "Iran vows to accelerate nuclear programme despite US and Israeli strikes",
-   "url": "https://www.azernews.az/region/270021.html",
-   "kilde": "GDELT",
-   "domene": "azernews.az",
-   "publisert": "2026-12-28T11:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Investing in 2027: How war, oil prices and interest rates could shape markets",
-   "url": "https://www.deccanherald.com/business/personal-finance/the-three-big-assumptions-investors-got-wrong-and-the-risks-2027-may-bring-4269783",
-   "kilde": "GDELT",
-   "domene": "deccanherald.com",
-   "publisert": "2026-12-28T11:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
-   ]
-  },
-  {
-   "tittel": "Hezbollah says commander's killing by Israel will have 'dangerous consequences' on region – Ghanamma.com",
-   "url": "https://www.ghanamma.com/2026/12/28/hezbollah-says-commanders-killing-by-israel-will-have-dangerous-consequences-on-region/",
-   "kilde": "GDELT",
-   "domene": "ghanamma.com",
-   "publisert": "2026-12-28T11:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israel"
    ]
   },
   {
@@ -883,37 +1113,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "Strait of Hormuz Tensions Escalate: Iran Reports Three Tankers Hit by Naval Mines",
-   "url": "https://openthemagazine.com/world/strait-of-hormuz-iran-claims-three-more-tankers-caught-fire-after-hitting-naval-mines",
-   "kilde": "GDELT",
-   "domene": "openthemagazine.com",
-   "publisert": "2026-12-28T10:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy",
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Iran's unfinished revolution: One year after Tehran's bazaar uprising",
-   "url": "https://www.jpost.com:443/middle-east/iran-news/article-919552",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-12-28T10:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "tehran",
-    "iran"
    ]
   },
   {
@@ -1157,20 +1356,6 @@
    ]
   },
   {
-   "tittel": "Trump says he won't sign chips export control bill but it will become law without him | Associated Press National",
-   "url": "https://www.nvdaily.com/associated_press_national/trump-says-he-won-t-sign-chips-export-control-bill-but-it-will-become-law/article_17f810bb-957d-5973-9e22-bd4513d02e11.html",
-   "kilde": "GDELT",
-   "domene": "nvdaily.com",
-   "publisert": "2026-12-28T02:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
    "tittel": "Trump warns new chip export bans could spur China to invade Taiwan, trigger World War III — says Taiwan 'is China,' demands emergency meeting with Congress",
    "url": "https://www.tomshardware.com/tech-industry/semiconductors/trump-warns-new-chip-export-restrictions-could-spur-china-to-invade-taiwan-trigger-world-war-iii-says-taiwan-is-china-demands-emergency-meeting-with-congress",
    "kilde": "GDELT",
@@ -1238,104 +1423,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Tanker hit by unidentified projectile in Strait of Hormuz, UKMTO says",
-   "url": "https://en.apa.az/asia/tanker-hit-by-unidentified-projectile-in-strait-of-hormuz-ukmto-says-544779",
-   "kilde": "GDELT",
-   "domene": "en.apa.az",
-   "publisert": "2026-12-27T22:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Strait of Hormuz: Why are vessels under attack as commercial traffic remains low?",
-   "url": "https://economictimes.indiatimes.com/world/us/strait-of-hormuz-why-are-vessels-under-attack-as-commercial-traffic-remains-low/articleshow/137091089.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2026-12-27T22:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Beijing's \"No rare earth's for you!\" option hangs over Trump's AI chip decision",
-   "url": "https://investinglive.com/commodities/beijing-s-no-rare-earth-s-for-you-option-hangs-over-trump-s-ai-chip-decision/",
-   "kilde": "GDELT",
-   "domene": "investinglive.com",
-   "publisert": "2026-12-27T22:00:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "New Jersey Governor Sherrill to Declare Statewide State of Emergency Ahead of Nor'easter",
-   "url": "https://newsroomamerica.com/a/LE8dZqNzBLBBFoIwlBPegmPrH0j/governor_mikie_sherrill_will_declare_a_state_of_emergency_across_all_21_counties_from_midnight_with_heavy_rain_high_winds_and_flooding_expected_through_monday_evening.html",
-   "kilde": "GDELT",
-   "domene": "newsroomamerica.com",
-   "publisert": "2026-12-27T21:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Japan plans $2.3 billion rare earth push at remote Pacific island",
-   "url": "https://www.mining.com/web/japan-plans-2-3-billion-rare-earth-push-at-remote-pacific-island/",
-   "kilde": "GDELT",
-   "domene": "mining.com",
-   "publisert": "2026-12-27T21:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Rare-earth stocks rebound as Trump vows to sign chip curbs bill",
-   "url": "https://www.mining.com/web/rare-earth-stocks-rebound-as-trump-vows-to-sign-chip-curbs-bill/",
-   "kilde": "GDELT",
-   "domene": "mining.com",
-   "publisert": "2026-12-27T21:30:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Nuclear weapons",
-   "url": "https://theelders.org/programmes/nuclear-weapons",
-   "kilde": "GDELT",
-   "domene": "theelders.org",
-   "publisert": "2026-12-27T14:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear weapon"
    ]
   }
  ]
