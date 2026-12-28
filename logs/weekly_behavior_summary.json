@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-21T16:38:47Z",
-  "as_of": "2026-12-21",
+  "generated_at": "2026-12-28T00:28:50Z",
+  "as_of": "2026-12-28",
   "rules": {
     "reentry_gap_trading_days": 20,
     "entry_price": "t+1 sluttkurs (første lukkede handelsdag etter event_date)",
@@ -36,344 +36,419 @@
     }
   },
   "missing_price_count": {
-    "total": 19,
-    "intakes": 6,
-    "exits": 13,
+    "total": 106,
+    "intakes": 32,
+    "exits": 74,
     "intakes_tickers": [
+      "2020.OL",
       "ACGHO.OL",
+      "AHTS.OL",
       "ALPE.OL",
+      "APD",
+      "BBIO",
+      "C",
       "CADLR.OL",
+      "CHGCF",
       "CMMB.OL",
       "COLOC.OL",
-      "NPRO.OL"
+      "EWBC",
+      "GM",
+      "HAUTO.OL",
+      "HLT",
+      "JACK.OL",
+      "KMB",
+      "KMI",
+      "KO",
+      "LEN",
+      "LYB",
+      "NPRO.OL",
+      "NSC",
+      "R",
+      "RBGLY",
+      "SHEL",
+      "SOMA.OL",
+      "SSNC",
+      "TEKNA.OL",
+      "TMUS",
+      "UPS",
+      "YAR.OL"
     ],
     "exits_tickers": [
+      "2020.OL",
       "ACGHO.OL",
+      "AKRBP.OL",
+      "AKSO.OL",
       "ALPE.OL",
+      "AME",
+      "ASML",
+      "AVGO",
+      "BHE",
+      "BNS",
       "BRUT.OL",
       "CADLR.OL",
+      "CAPSL.OL",
       "CMMB.OL",
       "COLOC.OL",
-      "NPRO.OL"
+      "CSCO",
+      "DLTR",
+      "EIOF.OL",
+      "ENVIP.OL",
+      "EQNR.OL",
+      "EWW",
+      "FRO.OL",
+      "GEV",
+      "GIS",
+      "GOOG",
+      "GOOGL",
+      "GTES",
+      "HAFNI.OL",
+      "IDEX.OL",
+      "ITERA.OL",
+      "LYB",
+      "MU",
+      "NKT.CO",
+      "NOD.OL",
+      "NOFIN.OL",
+      "NOHAL.OL",
+      "NOW",
+      "NPRO.OL",
+      "PFE",
+      "PG",
+      "PLD",
+      "PLSV.OL",
+      "PLT.OL",
+      "REACH.OL",
+      "SCHW",
+      "SNTIA.OL",
+      "STNG",
+      "STRC",
+      "T",
+      "TECH.OL",
+      "TGS.OL",
+      "TLN",
+      "TXN",
+      "VAR.OL",
+      "WEC",
+      "WY"
     ]
   },
   "intakes": {
     "total": {
-      "n_events": 285,
-      "n_tickers": 268,
-      "n_dates": 34,
-      "non_overlapping_20d_windows": 1,
+      "n_events": 319,
+      "n_tickers": 292,
+      "n_dates": 37,
+      "non_overlapping_20d_windows": 2,
       "flag": true,
       "status": "FLAG",
       "flag_reasons": [
-        "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+        "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
       ],
-      "missing_price_count": 6,
-      "pending_horizon_event_count": 103,
+      "missing_price_count": 32,
+      "pending_horizon_event_count": 102,
       "returns": {
         "5d": {
-          "n": 257,
-          "mean": -0.007094,
-          "median": -0.005347,
-          "excess_n": 257,
-          "excess_mean": -0.002881,
-          "excess_median": -0.000937,
-          "max_drop_mean": -0.037668,
-          "max_drop_median": -0.025
+          "n": 262,
+          "mean": -0.005778,
+          "median": -0.00461,
+          "excess_n": 262,
+          "excess_mean": -0.002581,
+          "excess_median": -0.001171,
+          "max_drop_mean": -0.036656,
+          "max_drop_median": -0.024936
         },
         "10d": {
-          "n": 237,
-          "mean": -0.016172,
-          "median": -0.010417,
-          "excess_n": 237,
-          "excess_mean": 0.000466,
-          "excess_median": 0.006707,
-          "max_drop_mean": -0.066019,
-          "max_drop_median": -0.042439
+          "n": 242,
+          "mean": -0.012084,
+          "median": -0.00758,
+          "excess_n": 242,
+          "excess_mean": 0.003293,
+          "excess_median": 0.00671,
+          "max_drop_mean": -0.061906,
+          "max_drop_median": -0.042137
         },
         "20d": {
-          "n": 176,
-          "mean": -0.021094,
-          "median": -0.025045,
-          "excess_n": 176,
-          "excess_mean": 0.009407,
-          "excess_median": 0.012821,
-          "max_drop_mean": -0.092424,
-          "max_drop_median": -0.074169
+          "n": 191,
+          "mean": -0.016676,
+          "median": -0.024323,
+          "excess_n": 191,
+          "excess_mean": 0.007837,
+          "excess_median": 0.005715,
+          "max_drop_mean": -0.091069,
+          "max_drop_median": -0.073399
         }
       },
       "buckets_5d": {
-        "n_classified": 257,
+        "n_classified": 262,
         "counts": {
           "rett opp": {
-            "count": 51,
-            "share": 0.198444
+            "count": 54,
+            "share": 0.206107
           },
           "fall-og-henting": {
             "count": 11,
-            "share": 0.042802
+            "share": 0.041985
           },
           "fallende kniv": {
-            "count": 79,
-            "share": 0.307393
+            "count": 80,
+            "share": 0.305344
           },
           "øvrig": {
-            "count": 116,
-            "share": 0.451362
+            "count": 117,
+            "share": 0.446565
           }
         }
       },
       "buckets_20d": {
-        "n_classified": 176,
+        "n_classified": 191,
         "counts": {
           "rett opp": {
-            "count": 28,
-            "share": 0.159091
+            "count": 34,
+            "share": 0.17801
           },
           "fall-og-henting": {
-            "count": 23,
-            "share": 0.130682
+            "count": 24,
+            "share": 0.125654
           },
           "fallende kniv": {
-            "count": 66,
-            "share": 0.375
+            "count": 70,
+            "share": 0.366492
           },
           "øvrig": {
-            "count": 59,
-            "share": 0.335227
+            "count": 63,
+            "share": 0.329843
           }
         }
       },
       "red_flags": {
-        "count": 110,
-        "checked": 259,
-        "share_of_events": 0.385965,
-        "share_of_checked": 0.42471,
+        "count": 115,
+        "checked": 283,
+        "share_of_events": 0.360502,
+        "share_of_checked": 0.40636,
         "by_flag": {
-          "illiquid": 69,
+          "illiquid": 73,
           "weak_px": 47,
-          "crash": 39,
-          "high_vol": 37,
-          "penny": 34,
-          "neg_ebit": 28,
+          "crash": 41,
+          "high_vol": 38,
+          "penny": 35,
+          "neg_ebit": 30,
           "placement": 10,
           "december": 8,
-          "volume_only": 6
+          "volume_only": 7
         }
       }
     },
     "by_market": {
       "oslo": {
-        "n_events": 130,
-        "n_tickers": 118,
-        "n_dates": 33,
-        "non_overlapping_20d_windows": 1,
+        "n_events": 138,
+        "n_tickers": 122,
+        "n_dates": 35,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 6,
-        "pending_horizon_event_count": 46,
+        "missing_price_count": 13,
+        "pending_horizon_event_count": 42,
         "returns": {
           "5d": {
-            "n": 116,
-            "mean": -0.001672,
-            "median": 0.006954,
-            "excess_n": 116,
-            "excess_mean": -0.001339,
-            "excess_median": 0.003975,
-            "max_drop_mean": -0.035797,
-            "max_drop_median": -0.017891
+            "n": 118,
+            "mean": -0.000673,
+            "median": 0.006002,
+            "excess_n": 118,
+            "excess_mean": -0.000886,
+            "excess_median": 0.003052,
+            "max_drop_mean": -0.03446,
+            "max_drop_median": -0.019015
           },
           "10d": {
             "n": 109,
-            "mean": -0.005957,
-            "median": 0.0048,
+            "mean": 0.000641,
+            "median": 0.005587,
             "excess_n": 109,
-            "excess_mean": -0.000162,
-            "excess_median": 0.011009,
-            "max_drop_mean": -0.056327,
+            "excess_mean": 0.006453,
+            "excess_median": 0.011475,
+            "max_drop_mean": -0.049049,
             "max_drop_median": -0.026253
           },
           "20d": {
-            "n": 78,
-            "mean": 4.9e-05,
-            "median": -0.000565,
-            "excess_n": 78,
-            "excess_mean": 0.016428,
-            "excess_median": 0.017007,
-            "max_drop_mean": -0.076733,
-            "max_drop_median": -0.044411
+            "n": 85,
+            "mean": 0.007255,
+            "median": -0.001129,
+            "excess_n": 85,
+            "excess_mean": 0.017207,
+            "excess_median": 0.016551,
+            "max_drop_mean": -0.077648,
+            "max_drop_median": -0.042212
           }
         },
         "buckets_5d": {
-          "n_classified": 116,
+          "n_classified": 118,
           "counts": {
             "rett opp": {
               "count": 30,
-              "share": 0.258621
+              "share": 0.254237
             },
             "fall-og-henting": {
               "count": 6,
-              "share": 0.051724
+              "share": 0.050847
             },
             "fallende kniv": {
-              "count": 32,
-              "share": 0.275862
+              "count": 33,
+              "share": 0.279661
             },
             "øvrig": {
-              "count": 48,
-              "share": 0.413793
+              "count": 49,
+              "share": 0.415254
             }
           }
         },
         "buckets_20d": {
-          "n_classified": 78,
+          "n_classified": 85,
           "counts": {
             "rett opp": {
-              "count": 20,
-              "share": 0.25641
+              "count": 23,
+              "share": 0.270588
             },
             "fall-og-henting": {
               "count": 6,
-              "share": 0.076923
+              "share": 0.070588
             },
             "fallende kniv": {
-              "count": 25,
-              "share": 0.320513
+              "count": 27,
+              "share": 0.317647
             },
             "øvrig": {
-              "count": 27,
-              "share": 0.346154
+              "count": 29,
+              "share": 0.341176
             }
           }
         },
         "red_flags": {
-          "count": 89,
-          "checked": 124,
-          "share_of_events": 0.684615,
-          "share_of_checked": 0.717742,
+          "count": 92,
+          "checked": 128,
+          "share_of_events": 0.666667,
+          "share_of_checked": 0.71875,
           "by_flag": {
-            "illiquid": 68,
+            "illiquid": 71,
             "weak_px": 47,
-            "high_vol": 37,
-            "penny": 34,
-            "neg_ebit": 28,
-            "crash": 18,
+            "high_vol": 38,
+            "penny": 35,
+            "neg_ebit": 30,
+            "crash": 19,
             "placement": 10,
             "december": 8,
-            "volume_only": 6
+            "volume_only": 7
           }
         }
       },
       "usa": {
-        "n_events": 151,
-        "n_tickers": 146,
-        "n_dates": 27,
-        "non_overlapping_20d_windows": 1,
+        "n_events": 176,
+        "n_tickers": 166,
+        "n_dates": 30,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 0,
-        "pending_horizon_event_count": 56,
+        "missing_price_count": 19,
+        "pending_horizon_event_count": 59,
         "returns": {
           "5d": {
-            "n": 137,
-            "mean": -0.012785,
-            "median": -0.012826,
-            "excess_n": 137,
-            "excess_mean": -0.005352,
-            "excess_median": -0.006714,
-            "max_drop_mean": -0.039943,
-            "max_drop_median": -0.031482
+            "n": 140,
+            "mean": -0.011118,
+            "median": -0.010332,
+            "excess_n": 140,
+            "excess_mean": -0.005142,
+            "excess_median": -0.006359,
+            "max_drop_mean": -0.039155,
+            "max_drop_median": -0.030625
           },
           "10d": {
-            "n": 124,
-            "mean": -0.024544,
-            "median": -0.022777,
-            "excess_n": 124,
-            "excess_mean": 0.001513,
-            "excess_median": 0.003935,
-            "max_drop_mean": -0.074035,
-            "max_drop_median": -0.063121
+            "n": 129,
+            "mean": -0.022126,
+            "median": -0.016145,
+            "excess_n": 129,
+            "excess_mean": 0.001186,
+            "excess_median": 0.003658,
+            "max_drop_mean": -0.072159,
+            "max_drop_median": -0.058575
           },
           "20d": {
-            "n": 95,
-            "mean": -0.036103,
-            "median": -0.037555,
-            "excess_n": 95,
-            "excess_mean": 0.005124,
-            "excess_median": 0.0,
-            "max_drop_mean": -0.103131,
-            "max_drop_median": -0.099487
+            "n": 102,
+            "mean": -0.035463,
+            "median": -0.036486,
+            "excess_n": 102,
+            "excess_mean": 0.00068,
+            "excess_median": -0.006629,
+            "max_drop_mean": -0.10108,
+            "max_drop_median": -0.098437
           }
         },
         "buckets_5d": {
-          "n_classified": 137,
+          "n_classified": 140,
           "counts": {
             "rett opp": {
-              "count": 20,
-              "share": 0.145985
+              "count": 23,
+              "share": 0.164286
             },
             "fall-og-henting": {
               "count": 5,
-              "share": 0.036496
+              "share": 0.035714
             },
             "fallende kniv": {
               "count": 47,
-              "share": 0.343066
+              "share": 0.335714
             },
             "øvrig": {
               "count": 65,
-              "share": 0.474453
+              "share": 0.464286
             }
           }
         },
         "buckets_20d": {
-          "n_classified": 95,
+          "n_classified": 102,
           "counts": {
             "rett opp": {
-              "count": 8,
-              "share": 0.084211
+              "count": 10,
+              "share": 0.098039
             },
             "fall-og-henting": {
-              "count": 16,
-              "share": 0.168421
+              "count": 17,
+              "share": 0.166667
             },
             "fallende kniv": {
-              "count": 39,
-              "share": 0.410526
+              "count": 41,
+              "share": 0.401961
             },
             "øvrig": {
-              "count": 32,
-              "share": 0.336842
+              "count": 34,
+              "share": 0.333333
             }
           }
         },
         "red_flags": {
-          "count": 21,
-          "checked": 135,
-          "share_of_events": 0.139073,
-          "share_of_checked": 0.155556,
+          "count": 23,
+          "checked": 155,
+          "share_of_events": 0.130682,
+          "share_of_checked": 0.148387,
           "by_flag": {
-            "crash": 21,
-            "illiquid": 1
+            "crash": 22,
+            "illiquid": 2
           }
         }
       },
       "other": {
-        "n_events": 4,
+        "n_events": 5,
         "n_tickers": 4,
-        "n_dates": 3,
-        "non_overlapping_20d_windows": 1,
+        "n_dates": 4,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "n_events < 30 (4)",
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "n_events < 30 (5)",
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
         "missing_price_count": 0,
         "pending_horizon_event_count": 1,
@@ -399,14 +474,14 @@
             "max_drop_median": -0.059594
           },
           "20d": {
-            "n": 3,
-            "mean": -0.095523,
-            "median": -0.089347,
-            "excess_n": 3,
-            "excess_mean": -0.037479,
-            "excess_median": -0.02324,
-            "max_drop_mean": -0.161321,
-            "max_drop_median": -0.109475
+            "n": 4,
+            "mean": -0.046132,
+            "median": -0.001507,
+            "excess_n": 4,
+            "excess_mean": -0.008788,
+            "excess_median": 0.027024,
+            "max_drop_mean": -0.120991,
+            "max_drop_median": -0.080159
           }
         },
         "buckets_5d": {
@@ -431,19 +506,19 @@
           }
         },
         "buckets_20d": {
-          "n_classified": 3,
+          "n_classified": 4,
           "counts": {
             "rett opp": {
-              "count": 0,
-              "share": 0.0
+              "count": 1,
+              "share": 0.25
             },
             "fall-og-henting": {
               "count": 1,
-              "share": 0.333333
+              "share": 0.25
             },
             "fallende kniv": {
               "count": 2,
-              "share": 0.666667
+              "share": 0.5
             },
             "øvrig": {
               "count": 0,
@@ -461,6 +536,22 @@
       }
     },
     "top5_20d": [
+      {
+        "event_date": "2026-11-24",
+        "entry_date": "2026-11-25",
+        "ticker": "HUNT.OL",
+        "market": "oslo",
+        "benchmark": "OSEBX.OL",
+        "types": [
+          "ose_contracts",
+          "ose_insider_notices"
+        ],
+        "ret": 0.47494,
+        "excess": 0.41328,
+        "max_drop": -0.026253,
+        "bucket": "rett opp",
+        "has_red_flag": true
+      },
       {
         "event_date": "2026-11-16",
         "entry_date": "2026-11-17",
@@ -520,22 +611,6 @@
         "ret": 0.322835,
         "excess": 0.336719,
         "max_drop": -0.070866,
-        "bucket": "fall-og-henting",
-        "has_red_flag": true
-      },
-      {
-        "event_date": "2026-11-18",
-        "entry_date": "2026-11-19",
-        "ticker": "REACH.OL",
-        "market": "oslo",
-        "benchmark": "OSEBX.OL",
-        "types": [
-          "ose_contracts",
-          "price_move"
-        ],
-        "ret": 0.196388,
-        "excess": 0.192758,
-        "max_drop": -0.051919,
         "bucket": "fall-og-henting",
         "has_red_flag": true
       }
@@ -699,16 +774,16 @@
     "bottom5_5d": [
       {
         "event_date": "2026-11-28",
-        "entry_date": "2026-11-30",
+        "entry_date": "2026-12-01",
         "ticker": "2020.OL",
         "market": "oslo",
         "benchmark": "OSEBX.OL",
         "types": [
           "price_move"
         ],
-        "ret": -0.47685,
-        "excess": -0.504671,
-        "max_drop": -0.47685,
+        "ret": -0.288163,
+        "excess": -0.303985,
+        "max_drop": -0.288163,
         "bucket": "fallende kniv",
         "has_red_flag": true
       },
@@ -777,115 +852,115 @@
     ],
     "by_signal_type": {
       "congress_buys": {
-        "n_events": 90,
-        "n_tickers": 88,
-        "n_dates": 24,
-        "non_overlapping_20d_windows": 1,
+        "n_events": 112,
+        "n_tickers": 108,
+        "n_dates": 27,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 0,
-        "pending_horizon_event_count": 45,
+        "missing_price_count": 19,
+        "pending_horizon_event_count": 48,
         "returns": {
           "5d": {
-            "n": 79,
-            "mean": -0.013839,
-            "median": -0.016988,
-            "excess_n": 79,
-            "excess_mean": -0.008943,
+            "n": 81,
+            "mean": -0.011887,
+            "median": -0.012826,
+            "excess_n": 81,
+            "excess_mean": -0.008633,
             "excess_median": -0.013868,
-            "max_drop_mean": -0.043141,
-            "max_drop_median": -0.038422
+            "max_drop_mean": -0.042146,
+            "max_drop_median": -0.036795
           },
           "10d": {
-            "n": 67,
-            "mean": -0.019573,
-            "median": -0.023849,
-            "excess_n": 67,
-            "excess_mean": 0.005613,
-            "excess_median": 0.005675,
-            "max_drop_mean": -0.07612,
-            "max_drop_median": -0.058575
+            "n": 71,
+            "mean": -0.016862,
+            "median": -0.015352,
+            "excess_n": 71,
+            "excess_mean": 0.004489,
+            "excess_median": 0.004298,
+            "max_drop_mean": -0.073015,
+            "max_drop_median": -0.057613
           },
           "20d": {
-            "n": 45,
-            "mean": -0.022425,
-            "median": -0.024323,
-            "excess_n": 45,
-            "excess_mean": 0.015398,
-            "excess_median": 0.013561,
-            "max_drop_mean": -0.112017,
-            "max_drop_median": -0.112207
+            "n": 49,
+            "mean": -0.026444,
+            "median": -0.031475,
+            "excess_n": 49,
+            "excess_mean": 0.005611,
+            "excess_median": -0.012231,
+            "max_drop_mean": -0.11202,
+            "max_drop_median": -0.111995
           }
         },
         "buckets_5d": {
-          "n_classified": 79,
+          "n_classified": 81,
           "counts": {
             "rett opp": {
-              "count": 10,
-              "share": 0.126582
+              "count": 12,
+              "share": 0.148148
             },
             "fall-og-henting": {
               "count": 4,
-              "share": 0.050633
+              "share": 0.049383
             },
             "fallende kniv": {
               "count": 29,
-              "share": 0.367089
+              "share": 0.358025
             },
             "øvrig": {
               "count": 36,
-              "share": 0.455696
+              "share": 0.444444
             }
           }
         },
         "buckets_20d": {
-          "n_classified": 45,
+          "n_classified": 49,
           "counts": {
             "rett opp": {
               "count": 5,
-              "share": 0.111111
+              "share": 0.102041
             },
             "fall-og-henting": {
-              "count": 10,
-              "share": 0.222222
+              "count": 11,
+              "share": 0.22449
             },
             "fallende kniv": {
-              "count": 18,
-              "share": 0.4
+              "count": 20,
+              "share": 0.408163
             },
             "øvrig": {
-              "count": 12,
-              "share": 0.266667
+              "count": 13,
+              "share": 0.265306
             }
           }
         },
         "red_flags": {
-          "count": 17,
-          "checked": 88,
-          "share_of_events": 0.188889,
-          "share_of_checked": 0.193182,
+          "count": 19,
+          "checked": 105,
+          "share_of_events": 0.169643,
+          "share_of_checked": 0.180952,
           "by_flag": {
-            "crash": 17,
-            "illiquid": 1
+            "crash": 18,
+            "illiquid": 2
           }
         }
       },
       "federal_award": {
-        "n_events": 2,
-        "n_tickers": 2,
-        "n_dates": 2,
+        "n_events": 3,
+        "n_tickers": 3,
+        "n_dates": 3,
         "non_overlapping_20d_windows": 0,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "n_events < 30 (2)",
+          "n_events < 30 (3)",
           "færre enn 3 ikke-overlappende 20-dagersvinduer (0)"
         ],
         "missing_price_count": 0,
-        "pending_horizon_event_count": 2,
+        "pending_horizon_event_count": 3,
         "returns": {
           "5d": {
             "n": 1,
@@ -898,14 +973,14 @@
             "max_drop_median": -0.044179
           },
           "10d": {
-            "n": 0,
-            "mean": null,
-            "median": null,
-            "excess_n": 0,
-            "excess_mean": null,
-            "excess_median": null,
-            "max_drop_mean": null,
-            "max_drop_median": null
+            "n": 1,
+            "mean": 0.074985,
+            "median": 0.074985,
+            "excess_n": 1,
+            "excess_mean": 0.022775,
+            "excess_median": 0.022775,
+            "max_drop_mean": -0.044179,
+            "max_drop_median": -0.044179
           },
           "20d": {
             "n": 0,
@@ -962,129 +1037,129 @@
         },
         "red_flags": {
           "count": 1,
-          "checked": 2,
-          "share_of_events": 0.5,
-          "share_of_checked": 0.5,
+          "checked": 3,
+          "share_of_events": 0.333333,
+          "share_of_checked": 0.333333,
           "by_flag": {
             "crash": 1
           }
         }
       },
       "ose_contracts": {
-        "n_events": 65,
-        "n_tickers": 59,
-        "n_dates": 23,
-        "non_overlapping_20d_windows": 1,
+        "n_events": 68,
+        "n_tickers": 61,
+        "n_dates": 25,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 5,
-        "pending_horizon_event_count": 21,
+        "missing_price_count": 7,
+        "pending_horizon_event_count": 17,
         "returns": {
           "5d": {
-            "n": 56,
-            "mean": -0.007586,
-            "median": 0.010941,
-            "excess_n": 56,
-            "excess_mean": -0.008318,
-            "excess_median": 0.013615,
-            "max_drop_mean": -0.043118,
-            "max_drop_median": -0.018485
+            "n": 57,
+            "mean": -0.007418,
+            "median": 0.008811,
+            "excess_n": 57,
+            "excess_mean": -0.008801,
+            "excess_median": 0.012975,
+            "max_drop_mean": -0.042823,
+            "max_drop_median": -0.019608
           },
           "10d": {
-            "n": 52,
-            "mean": 0.001701,
-            "median": 0.002908,
-            "excess_n": 52,
-            "excess_mean": 0.002926,
-            "excess_median": 0.013985,
-            "max_drop_mean": -0.055958,
-            "max_drop_median": -0.027277
+            "n": 53,
+            "mean": 0.002678,
+            "median": 0.0048,
+            "excess_n": 53,
+            "excess_mean": 0.003855,
+            "excess_median": 0.016495,
+            "max_drop_mean": -0.055508,
+            "max_drop_median": -0.028302
           },
           "20d": {
-            "n": 39,
-            "mean": 0.012928,
-            "median": 0.036364,
-            "excess_n": 39,
-            "excess_mean": 0.024631,
-            "excess_median": 0.02401,
-            "max_drop_mean": -0.086718,
-            "max_drop_median": -0.051919
+            "n": 44,
+            "mean": 0.02612,
+            "median": 0.03779,
+            "excess_n": 44,
+            "excess_mean": 0.029487,
+            "excess_median": 0.023761,
+            "max_drop_mean": -0.088978,
+            "max_drop_median": -0.049265
           }
         },
         "buckets_5d": {
-          "n_classified": 56,
+          "n_classified": 57,
           "counts": {
             "rett opp": {
               "count": 15,
-              "share": 0.267857
+              "share": 0.263158
             },
             "fall-og-henting": {
               "count": 3,
-              "share": 0.053571
+              "share": 0.052632
             },
             "fallende kniv": {
               "count": 17,
-              "share": 0.303571
+              "share": 0.298246
             },
             "øvrig": {
-              "count": 21,
-              "share": 0.375
+              "count": 22,
+              "share": 0.385965
             }
           }
         },
         "buckets_20d": {
-          "n_classified": 39,
+          "n_classified": 44,
           "counts": {
             "rett opp": {
-              "count": 13,
-              "share": 0.333333
+              "count": 16,
+              "share": 0.363636
             },
             "fall-og-henting": {
               "count": 5,
-              "share": 0.128205
+              "share": 0.113636
             },
             "fallende kniv": {
-              "count": 13,
-              "share": 0.333333
+              "count": 15,
+              "share": 0.340909
             },
             "øvrig": {
               "count": 8,
-              "share": 0.205128
+              "share": 0.181818
             }
           }
         },
         "red_flags": {
-          "count": 50,
-          "checked": 63,
-          "share_of_events": 0.769231,
-          "share_of_checked": 0.793651,
+          "count": 52,
+          "checked": 65,
+          "share_of_events": 0.764706,
+          "share_of_checked": 0.8,
           "by_flag": {
-            "illiquid": 41,
+            "illiquid": 43,
             "weak_px": 25,
-            "penny": 22,
-            "high_vol": 19,
-            "neg_ebit": 16,
-            "crash": 8,
-            "december": 4,
+            "penny": 23,
+            "high_vol": 20,
+            "neg_ebit": 17,
+            "crash": 9,
+            "december": 5,
             "placement": 3
           }
         }
       },
       "ose_insider_notices": {
-        "n_events": 52,
+        "n_events": 53,
         "n_tickers": 51,
-        "n_dates": 24,
-        "non_overlapping_20d_windows": 1,
+        "n_dates": 25,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 2,
-        "pending_horizon_event_count": 19,
+        "missing_price_count": 4,
+        "pending_horizon_event_count": 14,
         "returns": {
           "5d": {
             "n": 48,
@@ -1107,13 +1182,13 @@
             "max_drop_median": -0.02422
           },
           "20d": {
-            "n": 31,
-            "mean": -0.003451,
+            "n": 35,
+            "mean": 0.007453,
             "median": -0.003363,
-            "excess_n": 31,
-            "excess_mean": 0.011897,
-            "excess_median": 0.016041,
-            "max_drop_mean": -0.065333,
+            "excess_n": 35,
+            "excess_mean": 0.013999,
+            "excess_median": -0.011221,
+            "max_drop_mean": -0.066745,
             "max_drop_median": -0.037559
           }
         },
@@ -1139,30 +1214,30 @@
           }
         },
         "buckets_20d": {
-          "n_classified": 31,
+          "n_classified": 35,
           "counts": {
             "rett opp": {
-              "count": 6,
-              "share": 0.193548
+              "count": 7,
+              "share": 0.2
             },
             "fall-og-henting": {
               "count": 1,
-              "share": 0.032258
+              "share": 0.028571
             },
             "fallende kniv": {
-              "count": 8,
-              "share": 0.258065
+              "count": 9,
+              "share": 0.257143
             },
             "øvrig": {
-              "count": 16,
-              "share": 0.516129
+              "count": 18,
+              "share": 0.514286
             }
           }
         },
         "red_flags": {
           "count": 35,
           "checked": 48,
-          "share_of_events": 0.673077,
+          "share_of_events": 0.660377,
           "share_of_checked": 0.729167,
           "by_flag": {
             "illiquid": 27,
@@ -1172,7 +1247,7 @@
             "neg_ebit": 11,
             "crash": 10,
             "placement": 5,
-            "december": 3
+            "december": 2
           }
         }
       },
@@ -1180,15 +1255,15 @@
         "n_events": 28,
         "n_tickers": 28,
         "n_dates": 12,
-        "non_overlapping_20d_windows": 1,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
           "n_events < 30 (28)",
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
         "missing_price_count": 0,
-        "pending_horizon_event_count": 4,
+        "pending_horizon_event_count": 2,
         "returns": {
           "5d": {
             "n": 27,
@@ -1211,14 +1286,14 @@
             "max_drop_median": -0.063202
           },
           "20d": {
-            "n": 24,
-            "mean": -0.033549,
+            "n": 26,
+            "mean": -0.035393,
             "median": -0.036486,
-            "excess_n": 24,
-            "excess_mean": 0.001688,
-            "excess_median": -0.006629,
-            "max_drop_mean": -0.094351,
-            "max_drop_median": -0.100066
+            "excess_n": 26,
+            "excess_mean": -0.005392,
+            "excess_median": -0.008337,
+            "max_drop_mean": -0.092764,
+            "max_drop_median": -0.098819
           }
         },
         "buckets_5d": {
@@ -1243,23 +1318,23 @@
           }
         },
         "buckets_20d": {
-          "n_classified": 24,
+          "n_classified": 26,
           "counts": {
             "rett opp": {
               "count": 1,
-              "share": 0.041667
+              "share": 0.038462
             },
             "fall-og-henting": {
               "count": 5,
-              "share": 0.208333
+              "share": 0.192308
             },
             "fallende kniv": {
-              "count": 8,
-              "share": 0.333333
+              "count": 9,
+              "share": 0.346154
             },
             "øvrig": {
-              "count": 10,
-              "share": 0.416667
+              "count": 11,
+              "share": 0.423077
             }
           }
         },
@@ -1274,131 +1349,131 @@
         }
       },
       "price_move": {
-        "n_events": 120,
-        "n_tickers": 119,
-        "n_dates": 30,
-        "non_overlapping_20d_windows": 1,
+        "n_events": 140,
+        "n_tickers": 136,
+        "n_dates": 33,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 0,
-        "pending_horizon_event_count": 55,
+        "missing_price_count": 16,
+        "pending_horizon_event_count": 59,
         "returns": {
           "5d": {
-            "n": 111,
-            "mean": -0.012974,
-            "median": -0.005871,
-            "excess_n": 111,
-            "excess_mean": -0.011663,
-            "excess_median": -0.006714,
-            "max_drop_mean": -0.04025,
-            "max_drop_median": -0.026898
+            "n": 112,
+            "mean": -0.010589,
+            "median": -0.005739,
+            "excess_n": 112,
+            "excess_mean": -0.009748,
+            "excess_median": -0.006359,
+            "max_drop_mean": -0.038241,
+            "max_drop_median": -0.026475
           },
           "10d": {
-            "n": 100,
-            "mean": -0.021024,
-            "median": -0.012036,
-            "excess_n": 100,
-            "excess_mean": 0.001495,
-            "excess_median": 0.007664,
-            "max_drop_mean": -0.071519,
-            "max_drop_median": -0.051299
+            "n": 99,
+            "mean": -0.014581,
+            "median": -0.011316,
+            "excess_n": 99,
+            "excess_mean": 0.008181,
+            "excess_median": 0.006938,
+            "max_drop_mean": -0.063904,
+            "max_drop_median": -0.05068
           },
           "20d": {
-            "n": 65,
-            "mean": -0.005851,
-            "median": -0.011704,
-            "excess_n": 65,
-            "excess_mean": 0.01787,
-            "excess_median": 0.013561,
-            "max_drop_mean": -0.087586,
+            "n": 71,
+            "mean": -0.009585,
+            "median": -0.031008,
+            "excess_n": 71,
+            "excess_mean": 0.008659,
+            "excess_median": -0.007793,
+            "max_drop_mean": -0.089968,
             "max_drop_median": -0.079752
           }
         },
         "buckets_5d": {
-          "n_classified": 111,
+          "n_classified": 112,
           "counts": {
             "rett opp": {
-              "count": 20,
-              "share": 0.18018
+              "count": 21,
+              "share": 0.1875
             },
             "fall-og-henting": {
               "count": 6,
-              "share": 0.054054
+              "share": 0.053571
             },
             "fallende kniv": {
               "count": 36,
-              "share": 0.324324
+              "share": 0.321429
             },
             "øvrig": {
               "count": 49,
-              "share": 0.441441
+              "share": 0.4375
             }
           }
         },
         "buckets_20d": {
-          "n_classified": 65,
+          "n_classified": 71,
           "counts": {
             "rett opp": {
-              "count": 9,
-              "share": 0.138462
+              "count": 10,
+              "share": 0.140845
             },
             "fall-og-henting": {
               "count": 14,
-              "share": 0.215385
+              "share": 0.197183
             },
             "fallende kniv": {
-              "count": 22,
-              "share": 0.338462
+              "count": 25,
+              "share": 0.352113
             },
             "øvrig": {
-              "count": 20,
-              "share": 0.307692
+              "count": 22,
+              "share": 0.309859
             }
           }
         },
         "red_flags": {
-          "count": 45,
-          "checked": 112,
-          "share_of_events": 0.375,
-          "share_of_checked": 0.401786,
+          "count": 47,
+          "checked": 126,
+          "share_of_events": 0.335714,
+          "share_of_checked": 0.373016,
           "by_flag": {
-            "illiquid": 26,
+            "illiquid": 28,
             "crash": 25,
             "weak_px": 22,
             "high_vol": 14,
             "penny": 12,
-            "neg_ebit": 10,
+            "neg_ebit": 11,
             "placement": 4,
-            "december": 3,
-            "volume_only": 3
+            "volume_only": 4,
+            "december": 3
           }
         }
       },
       "theme_attention": {
-        "n_events": 63,
+        "n_events": 69,
         "n_tickers": 58,
-        "n_dates": 18,
-        "non_overlapping_20d_windows": 1,
+        "n_dates": 20,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 0,
-        "pending_horizon_event_count": 13,
+        "missing_price_count": 2,
+        "pending_horizon_event_count": 14,
         "returns": {
           "5d": {
-            "n": 61,
-            "mean": -0.001945,
-            "median": -0.005853,
-            "excess_n": 61,
-            "excess_mean": 0.006917,
-            "excess_median": 0.0,
-            "max_drop_mean": -0.02723,
-            "max_drop_median": -0.022757
+            "n": 62,
+            "mean": -0.000765,
+            "median": -0.005036,
+            "excess_n": 62,
+            "excess_mean": 0.006987,
+            "excess_median": 0.000497,
+            "max_drop_mean": -0.026853,
+            "max_drop_median": -0.021708
           },
           "10d": {
             "n": 59,
@@ -1411,63 +1486,63 @@
             "max_drop_median": -0.059172
           },
           "20d": {
-            "n": 50,
-            "mean": -0.065755,
-            "median": -0.056119,
-            "excess_n": 50,
-            "excess_mean": -0.021318,
-            "excess_median": -0.018214,
-            "max_drop_mean": -0.106721,
-            "max_drop_median": -0.076866
+            "n": 53,
+            "mean": -0.05763,
+            "median": -0.055621,
+            "excess_n": 53,
+            "excess_mean": -0.017415,
+            "excess_median": -0.009267,
+            "max_drop_mean": -0.10068,
+            "max_drop_median": -0.073399
           }
         },
         "buckets_5d": {
-          "n_classified": 61,
+          "n_classified": 62,
           "counts": {
             "rett opp": {
-              "count": 12,
-              "share": 0.196721
+              "count": 13,
+              "share": 0.209677
             },
             "fall-og-henting": {
               "count": 1,
-              "share": 0.016393
+              "share": 0.016129
             },
             "fallende kniv": {
               "count": 20,
-              "share": 0.327869
+              "share": 0.322581
             },
             "øvrig": {
               "count": 28,
-              "share": 0.459016
+              "share": 0.451613
             }
           }
         },
         "buckets_20d": {
-          "n_classified": 50,
+          "n_classified": 53,
           "counts": {
             "rett opp": {
-              "count": 4,
-              "share": 0.08
+              "count": 7,
+              "share": 0.132075
             },
             "fall-og-henting": {
               "count": 3,
-              "share": 0.06
+              "share": 0.056604
             },
             "fallende kniv": {
               "count": 28,
-              "share": 0.56
+              "share": 0.528302
             },
             "øvrig": {
               "count": 15,
-              "share": 0.3
+              "share": 0.283019
             }
           }
         },
         "red_flags": {
           "count": 7,
-          "checked": 45,
-          "share_of_events": 0.111111,
-          "share_of_checked": 0.155556,
+          "checked": 49,
+          "share_of_events": 0.101449,
+          "share_of_checked": 0.142857,
           "by_flag": {
             "crash": 3,
             "high_vol": 3,
@@ -1477,104 +1552,104 @@
         }
       },
       "unusual_volume": {
-        "n_events": 71,
-        "n_tickers": 71,
-        "n_dates": 22,
-        "non_overlapping_20d_windows": 1,
+        "n_events": 88,
+        "n_tickers": 87,
+        "n_dates": 24,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 0,
-        "pending_horizon_event_count": 22,
+        "missing_price_count": 12,
+        "pending_horizon_event_count": 24,
         "returns": {
           "5d": {
-            "n": 61,
-            "mean": -0.012671,
-            "median": -0.013757,
-            "excess_n": 61,
-            "excess_mean": -0.005222,
-            "excess_median": -0.006252,
-            "max_drop_mean": -0.040583,
-            "max_drop_median": -0.036795
+            "n": 62,
+            "mean": -0.013702,
+            "median": -0.015502,
+            "excess_n": 62,
+            "excess_mean": -0.00701,
+            "excess_median": -0.006663,
+            "max_drop_mean": -0.041158,
+            "max_drop_median": -0.037609
           },
           "10d": {
-            "n": 58,
-            "mean": -0.017686,
-            "median": -0.023101,
-            "excess_n": 58,
-            "excess_mean": 0.005317,
-            "excess_median": 0.004986,
-            "max_drop_mean": -0.074299,
-            "max_drop_median": -0.07364
+            "n": 59,
+            "mean": -0.016826,
+            "median": -0.022353,
+            "excess_n": 59,
+            "excess_mean": 0.00556,
+            "excess_median": 0.005675,
+            "max_drop_mean": -0.073347,
+            "max_drop_median": -0.071659
           },
           "20d": {
-            "n": 49,
-            "mean": -0.01986,
-            "median": -0.022472,
-            "excess_n": 49,
-            "excess_mean": 0.015979,
-            "excess_median": 0.013561,
-            "max_drop_mean": -0.0979,
-            "max_drop_median": -0.099755
+            "n": 53,
+            "mean": -0.01382,
+            "median": -0.013749,
+            "excess_n": 53,
+            "excess_mean": 0.016988,
+            "excess_median": 0.016041,
+            "max_drop_mean": -0.092625,
+            "max_drop_median": -0.099487
           }
         },
         "buckets_5d": {
-          "n_classified": 61,
+          "n_classified": 62,
           "counts": {
             "rett opp": {
               "count": 10,
-              "share": 0.163934
+              "share": 0.16129
             },
             "fall-og-henting": {
               "count": 2,
-              "share": 0.032787
+              "share": 0.032258
             },
             "fallende kniv": {
-              "count": 24,
-              "share": 0.393443
+              "count": 25,
+              "share": 0.403226
             },
             "øvrig": {
               "count": 25,
-              "share": 0.409836
+              "share": 0.403226
             }
           }
         },
         "buckets_20d": {
-          "n_classified": 49,
+          "n_classified": 53,
           "counts": {
             "rett opp": {
-              "count": 4,
-              "share": 0.081633
+              "count": 7,
+              "share": 0.132075
             },
             "fall-og-henting": {
-              "count": 10,
-              "share": 0.204082
+              "count": 11,
+              "share": 0.207547
             },
             "fallende kniv": {
               "count": 16,
-              "share": 0.326531
+              "share": 0.301887
             },
             "øvrig": {
               "count": 19,
-              "share": 0.387755
+              "share": 0.358491
             }
           }
         },
         "red_flags": {
-          "count": 27,
-          "checked": 65,
-          "share_of_events": 0.380282,
-          "share_of_checked": 0.415385,
+          "count": 31,
+          "checked": 79,
+          "share_of_events": 0.352273,
+          "share_of_checked": 0.392405,
           "by_flag": {
-            "crash": 16,
-            "illiquid": 10,
-            "weak_px": 9,
-            "penny": 7,
-            "high_vol": 6,
-            "neg_ebit": 6,
-            "volume_only": 4,
+            "crash": 18,
+            "illiquid": 13,
+            "weak_px": 10,
+            "neg_ebit": 8,
+            "penny": 8,
+            "high_vol": 7,
+            "volume_only": 5,
             "placement": 3,
             "december": 2
           }
@@ -1587,14 +1662,14 @@
         "n_events": 43,
         "n_tickers": 43,
         "n_dates": 17,
-        "non_overlapping_20d_windows": 1,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 1,
-        "pending_horizon_event_count": 11,
+        "missing_price_count": 2,
+        "pending_horizon_event_count": 6,
         "returns": {
           "5d": {
             "n": 42,
@@ -1617,13 +1692,13 @@
             "max_drop_median": -0.025413
           },
           "20d": {
-            "n": 31,
-            "mean": -0.003451,
+            "n": 35,
+            "mean": 0.007453,
             "median": -0.003363,
-            "excess_n": 31,
-            "excess_mean": 0.011897,
-            "excess_median": 0.016041,
-            "max_drop_mean": -0.065333,
+            "excess_n": 35,
+            "excess_mean": 0.013999,
+            "excess_median": -0.011221,
+            "max_drop_mean": -0.066745,
             "max_drop_median": -0.037559
           }
         },
@@ -1649,23 +1724,23 @@
           }
         },
         "buckets_20d": {
-          "n_classified": 31,
+          "n_classified": 35,
           "counts": {
             "rett opp": {
-              "count": 6,
-              "share": 0.193548
+              "count": 7,
+              "share": 0.2
             },
             "fall-og-henting": {
               "count": 1,
-              "share": 0.032258
+              "share": 0.028571
             },
             "fallende kniv": {
-              "count": 8,
-              "share": 0.258065
+              "count": 9,
+              "share": 0.257143
             },
             "øvrig": {
-              "count": 16,
-              "share": 0.516129
+              "count": 18,
+              "share": 0.514286
             }
           }
         },
@@ -1686,17 +1761,17 @@
         }
       },
       "from_split_date": {
-        "n_events": 9,
-        "n_tickers": 9,
-        "n_dates": 7,
+        "n_events": 10,
+        "n_tickers": 10,
+        "n_dates": 8,
         "non_overlapping_20d_windows": 0,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "n_events < 30 (9)",
+          "n_events < 30 (10)",
           "færre enn 3 ikke-overlappende 20-dagersvinduer (0)"
         ],
-        "missing_price_count": 1,
+        "missing_price_count": 2,
         "pending_horizon_event_count": 8,
         "returns": {
           "5d": {
@@ -1715,7 +1790,7 @@
             "median": 0.014885,
             "excess_n": 6,
             "excess_mean": 0.02855,
-            "excess_median": 0.030235,
+            "excess_median": 0.030237,
             "max_drop_mean": -0.024033,
             "max_drop_median": -0.008334
           },
@@ -1775,16 +1850,16 @@
         "red_flags": {
           "count": 8,
           "checked": 9,
-          "share_of_events": 0.888889,
+          "share_of_events": 0.8,
           "share_of_checked": 0.888889,
           "by_flag": {
             "illiquid": 8,
             "weak_px": 7,
             "high_vol": 5,
             "penny": 5,
-            "december": 3,
             "neg_ebit": 3,
             "crash": 2,
+            "december": 2,
             "placement": 2
           }
         }
@@ -1793,27 +1868,27 @@
     "theme_attention_split": {
       "confirmation_rule": "med bekreftelse = theme_attention sammen med minst én annen signaltype i learn_raw.types; uten bekreftelse = kun theme_attention",
       "with_confirmation": {
-        "n_events": 38,
-        "n_tickers": 37,
-        "n_dates": 16,
-        "non_overlapping_20d_windows": 1,
+        "n_events": 44,
+        "n_tickers": 39,
+        "n_dates": 18,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 0,
-        "pending_horizon_event_count": 12,
+        "missing_price_count": 2,
+        "pending_horizon_event_count": 13,
         "returns": {
           "5d": {
-            "n": 36,
-            "mean": 0.001936,
-            "median": 0.001326,
-            "excess_n": 36,
-            "excess_mean": 0.005585,
-            "excess_median": 0.000407,
-            "max_drop_mean": -0.027404,
-            "max_drop_median": -0.025737
+            "n": 37,
+            "mean": 0.003808,
+            "median": 0.00513,
+            "excess_n": 37,
+            "excess_mean": 0.005737,
+            "excess_median": 0.000994,
+            "max_drop_mean": -0.026767,
+            "max_drop_median": -0.025422
           },
           "10d": {
             "n": 34,
@@ -1826,63 +1901,63 @@
             "max_drop_median": -0.041574
           },
           "20d": {
-            "n": 26,
-            "mean": -0.056469,
-            "median": -0.067016,
-            "excess_n": 26,
-            "excess_mean": -0.021616,
-            "excess_median": -0.040421,
-            "max_drop_mean": -0.109509,
-            "max_drop_median": -0.075663
+            "n": 29,
+            "mean": -0.042582,
+            "median": -0.055621,
+            "excess_n": 29,
+            "excess_mean": -0.014452,
+            "excess_median": -0.022138,
+            "max_drop_mean": -0.09818,
+            "max_drop_median": -0.067156
           }
         },
         "buckets_5d": {
-          "n_classified": 36,
+          "n_classified": 37,
           "counts": {
             "rett opp": {
-              "count": 8,
-              "share": 0.222222
+              "count": 9,
+              "share": 0.243243
             },
             "fall-og-henting": {
               "count": 1,
-              "share": 0.027778
+              "share": 0.027027
             },
             "fallende kniv": {
               "count": 12,
-              "share": 0.333333
+              "share": 0.324324
             },
             "øvrig": {
               "count": 15,
-              "share": 0.416667
+              "share": 0.405405
             }
           }
         },
         "buckets_20d": {
-          "n_classified": 26,
+          "n_classified": 29,
           "counts": {
             "rett opp": {
-              "count": 3,
-              "share": 0.115385
+              "count": 6,
+              "share": 0.206897
             },
             "fall-og-henting": {
               "count": 2,
-              "share": 0.076923
+              "share": 0.068966
             },
             "fallende kniv": {
               "count": 15,
-              "share": 0.576923
+              "share": 0.517241
             },
             "øvrig": {
               "count": 6,
-              "share": 0.230769
+              "share": 0.206897
             }
           }
         },
         "red_flags": {
           "count": 5,
-          "checked": 28,
-          "share_of_events": 0.131579,
-          "share_of_checked": 0.178571,
+          "checked": 32,
+          "share_of_events": 0.113636,
+          "share_of_checked": 0.15625,
           "by_flag": {
             "crash": 3,
             "high_vol": 1,
@@ -1992,154 +2067,154 @@
   },
   "exits": {
     "total": {
-      "n_events": 445,
-      "n_tickers": 242,
-      "n_dates": 42,
-      "non_overlapping_20d_windows": 1,
+      "n_events": 493,
+      "n_tickers": 258,
+      "n_dates": 45,
+      "non_overlapping_20d_windows": 2,
       "flag": true,
       "status": "FLAG",
       "flag_reasons": [
-        "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+        "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
       ],
-      "missing_price_count": 13,
-      "pending_horizon_event_count": 266,
+      "missing_price_count": 74,
+      "pending_horizon_event_count": 239,
       "returns": {
         "5d": {
-          "n": 362,
-          "mean": -0.002933,
-          "median": -0.000476,
-          "excess_n": 362,
-          "excess_mean": 0.000298,
-          "excess_median": 0.0,
-          "max_drop_mean": -0.03837,
-          "max_drop_median": -0.022627
+          "n": 403,
+          "mean": 0.001791,
+          "median": 0.00319,
+          "excess_n": 403,
+          "excess_mean": -0.00085,
+          "excess_median": -0.001209,
+          "max_drop_mean": -0.034967,
+          "max_drop_median": -0.018347
         },
         "10d": {
-          "n": 310,
-          "mean": -0.005691,
-          "median": -0.00965,
-          "excess_n": 310,
-          "excess_mean": 0.00657,
-          "excess_median": 0.00283,
-          "max_drop_mean": -0.059345,
+          "n": 334,
+          "mean": 6.7e-05,
+          "median": -0.005909,
+          "excess_n": 334,
+          "excess_mean": 0.010101,
+          "excess_median": 0.004625,
+          "max_drop_mean": -0.056924,
           "max_drop_median": -0.044849
         },
         "20d": {
-          "n": 166,
-          "mean": -0.001659,
-          "median": 0.0,
-          "excess_n": 166,
-          "excess_mean": 0.014126,
+          "n": 194,
+          "mean": 0.010132,
+          "median": 0.008737,
+          "excess_n": 194,
+          "excess_mean": 0.016976,
           "excess_median": 0.010731,
-          "max_drop_mean": -0.084035,
-          "max_drop_median": -0.071387
+          "max_drop_mean": -0.07803,
+          "max_drop_median": -0.062287
         }
       }
     },
     "by_market": {
       "oslo": {
-        "n_events": 223,
-        "n_tickers": 115,
-        "n_dates": 41,
-        "non_overlapping_20d_windows": 1,
+        "n_events": 243,
+        "n_tickers": 118,
+        "n_dates": 44,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 13,
-        "pending_horizon_event_count": 128,
+        "missing_price_count": 43,
+        "pending_horizon_event_count": 109,
         "returns": {
           "5d": {
-            "n": 188,
-            "mean": 0.006079,
-            "median": 0.00852,
-            "excess_n": 188,
-            "excess_mean": 0.002554,
-            "excess_median": 0.005442,
-            "max_drop_mean": -0.032534,
-            "max_drop_median": -0.013213
+            "n": 200,
+            "mean": 0.008451,
+            "median": 0.011464,
+            "excess_n": 200,
+            "excess_mean": 0.002306,
+            "excess_median": 0.003854,
+            "max_drop_mean": -0.030555,
+            "max_drop_median": -0.012083
           },
           "10d": {
-            "n": 164,
-            "mean": 0.003243,
-            "median": 0.003837,
-            "excess_n": 164,
-            "excess_mean": 0.004356,
-            "excess_median": 0.004732,
-            "max_drop_mean": -0.046437,
-            "max_drop_median": -0.027366
+            "n": 176,
+            "mean": 0.010222,
+            "median": 0.007196,
+            "excess_n": 176,
+            "excess_mean": 0.010977,
+            "excess_median": 0.007158,
+            "max_drop_mean": -0.041012,
+            "max_drop_median": -0.026381
           },
           "20d": {
-            "n": 82,
-            "mean": 0.030285,
-            "median": 0.030774,
-            "excess_n": 82,
-            "excess_mean": 0.016508,
-            "excess_median": 0.022396,
-            "max_drop_mean": -0.062115,
-            "max_drop_median": -0.042182
+            "n": 99,
+            "mean": 0.042281,
+            "median": 0.044493,
+            "excess_n": 99,
+            "excess_mean": 0.021047,
+            "excess_median": 0.02374,
+            "max_drop_mean": -0.059035,
+            "max_drop_median": -0.037135
           }
         }
       },
       "usa": {
-        "n_events": 215,
-        "n_tickers": 124,
-        "n_dates": 37,
-        "non_overlapping_20d_windows": 1,
+        "n_events": 242,
+        "n_tickers": 136,
+        "n_dates": 40,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 0,
-        "pending_horizon_event_count": 133,
+        "missing_price_count": 30,
+        "pending_horizon_event_count": 126,
         "returns": {
           "5d": {
-            "n": 167,
-            "mean": -0.012622,
-            "median": -0.017197,
-            "excess_n": 167,
-            "excess_mean": -0.002519,
-            "excess_median": -0.002759,
-            "max_drop_mean": -0.045349,
-            "max_drop_median": -0.031708
+            "n": 196,
+            "mean": -0.004448,
+            "median": -0.007222,
+            "excess_n": 196,
+            "excess_mean": -0.004349,
+            "excess_median": -0.005985,
+            "max_drop_mean": -0.039697,
+            "max_drop_median": -0.025678
           },
           "10d": {
-            "n": 139,
-            "mean": -0.015965,
-            "median": -0.022781,
-            "excess_n": 139,
-            "excess_mean": 0.009049,
+            "n": 151,
+            "mean": -0.011256,
+            "median": -0.021288,
+            "excess_n": 151,
+            "excess_mean": 0.009133,
             "excess_median": 0.001187,
-            "max_drop_mean": -0.075374,
-            "max_drop_median": -0.061659
+            "max_drop_mean": -0.076095,
+            "max_drop_median": -0.064908
           },
           "20d": {
-            "n": 82,
-            "mean": -0.035577,
-            "median": -0.040442,
-            "excess_n": 82,
-            "excess_mean": 0.008559,
-            "excess_median": 0.004507,
-            "max_drop_mean": -0.106162,
-            "max_drop_median": -0.09811
+            "n": 92,
+            "mean": -0.026767,
+            "median": -0.033376,
+            "excess_n": 92,
+            "excess_mean": 0.009244,
+            "excess_median": 0.004084,
+            "max_drop_mean": -0.099374,
+            "max_drop_median": -0.092124
           }
         }
       },
       "other": {
-        "n_events": 7,
-        "n_tickers": 3,
-        "n_dates": 7,
+        "n_events": 8,
+        "n_tickers": 4,
+        "n_dates": 8,
         "non_overlapping_20d_windows": 1,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "n_events < 30 (7)",
+          "n_events < 30 (8)",
           "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
         ],
-        "missing_price_count": 0,
-        "pending_horizon_event_count": 5,
+        "missing_price_count": 1,
+        "pending_horizon_event_count": 4,
         "returns": {
           "5d": {
             "n": 7,
@@ -2156,112 +2231,112 @@
             "mean": -0.011012,
             "median": -0.018354,
             "excess_n": 7,
-            "excess_mean": 0.009211,
+            "excess_mean": 0.008979,
             "excess_median": 0.002417,
             "max_drop_mean": -0.043448,
             "max_drop_median": -0.042812
           },
           "20d": {
-            "n": 2,
-            "mean": 0.079311,
-            "median": 0.079311,
-            "excess_n": 2,
-            "excess_mean": 0.14467,
-            "excess_median": 0.14467,
-            "max_drop_mean": -0.075559,
-            "max_drop_median": -0.075559
+            "n": 3,
+            "mean": 0.080784,
+            "median": 0.08373,
+            "excess_n": 3,
+            "excess_mean": 0.119756,
+            "excess_median": 0.132979,
+            "max_drop_mean": -0.050373,
+            "max_drop_median": -0.062407
           }
         }
       }
     },
     "by_source": {
       "list_exits": {
-        "n_events": 299,
-        "n_tickers": 202,
-        "n_dates": 26,
+        "n_events": 342,
+        "n_tickers": 220,
+        "n_dates": 29,
         "non_overlapping_20d_windows": 1,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
           "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
         ],
-        "missing_price_count": 4,
-        "pending_horizon_event_count": 246,
+        "missing_price_count": 55,
+        "pending_horizon_event_count": 225,
         "returns": {
           "5d": {
-            "n": 226,
-            "mean": -0.004684,
-            "median": -0.001961,
-            "excess_n": 226,
-            "excess_mean": -0.000301,
-            "excess_median": 0.00021,
-            "max_drop_mean": -0.041727,
-            "max_drop_median": -0.022627
+            "n": 267,
+            "mean": 0.002696,
+            "median": 0.006369,
+            "excess_n": 267,
+            "excess_mean": -0.001954,
+            "excess_median": -0.001514,
+            "max_drop_mean": -0.036076,
+            "max_drop_median": -0.017915
           },
           "10d": {
-            "n": 177,
-            "mean": 0.007069,
-            "median": 0.004419,
-            "excess_n": 177,
-            "excess_mean": 0.011423,
-            "excess_median": 0.005763,
-            "max_drop_mean": -0.056494,
+            "n": 201,
+            "mean": 0.014999,
+            "median": 0.009952,
+            "excess_n": 201,
+            "excess_mean": 0.016605,
+            "excess_median": 0.008703,
+            "max_drop_mean": -0.052813,
             "max_drop_median": -0.043404
           },
           "20d": {
-            "n": 49,
-            "mean": 0.012207,
-            "median": 0.00675,
-            "excess_n": 49,
-            "excess_mean": 0.0369,
+            "n": 75,
+            "mean": 0.034551,
+            "median": 0.030962,
+            "excess_n": 75,
+            "excess_mean": 0.034711,
             "excess_median": 0.011253,
-            "max_drop_mean": -0.079548,
-            "max_drop_median": -0.087379
+            "max_drop_mean": -0.065938,
+            "max_drop_median": -0.051203
           }
         }
       },
       "learn_exits": {
-        "n_events": 358,
-        "n_tickers": 205,
-        "n_dates": 39,
-        "non_overlapping_20d_windows": 1,
+        "n_events": 401,
+        "n_tickers": 223,
+        "n_dates": 42,
+        "non_overlapping_20d_windows": 2,
         "flag": true,
         "status": "FLAG",
         "flag_reasons": [
-          "færre enn 3 ikke-overlappende 20-dagersvinduer (1)"
+          "færre enn 3 ikke-overlappende 20-dagersvinduer (2)"
         ],
-        "missing_price_count": 9,
-        "pending_horizon_event_count": 193,
+        "missing_price_count": 68,
+        "pending_horizon_event_count": 187,
         "returns": {
           "5d": {
-            "n": 309,
-            "mean": -0.002664,
-            "median": 0.0,
-            "excess_n": 309,
-            "excess_mean": 0.001275,
-            "excess_median": 9.5e-05,
-            "max_drop_mean": -0.039644,
-            "max_drop_median": -0.025079
+            "n": 319,
+            "mean": -0.000507,
+            "median": 0.001206,
+            "excess_n": 319,
+            "excess_mean": 0.00136,
+            "excess_median": -0.000407,
+            "max_drop_mean": -0.038388,
+            "max_drop_median": -0.022596
           },
           "10d": {
-            "n": 267,
-            "mean": -0.008222,
-            "median": -0.011396,
-            "excess_n": 267,
-            "excess_mean": 0.007903,
-            "excess_median": 0.005697,
-            "max_drop_mean": -0.062794,
-            "max_drop_median": -0.048302
+            "n": 281,
+            "mean": -0.002033,
+            "median": -0.005814,
+            "excess_n": 281,
+            "excess_mean": 0.011792,
+            "excess_median": 0.006681,
+            "max_drop_mean": -0.060251,
+            "max_drop_median": -0.048458
           },
           "20d": {
-            "n": 156,
-            "mean": -0.00293,
-            "median": -0.001456,
-            "excess_n": 156,
-            "excess_mean": 0.011555,
+            "n": 160,
+            "mean": 0.000615,
+            "median": 0.0,
+            "excess_n": 160,
+            "excess_mean": 0.013557,
             "excess_median": 0.010239,
-            "max_drop_mean": -0.084482,
-            "max_drop_median": -0.071387
+            "max_drop_mean": -0.083365,
+            "max_drop_median": -0.07064
           }
         }
       }

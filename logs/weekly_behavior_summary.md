@@ -1,16 +1,16 @@
 # Ukentlig atferdsoppsummering (intern logg)
 
-- **Per dato (`as_of`):** 2026-12-21
-- **Generert (UTC):** 2026-12-21T16:38:47Z
-- **Samlet inntaksstatus:** FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1))
-- **Samlet utgangsstatus:** FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1))
+- **Per dato (`as_of`):** 2026-12-28
+- **Generert (UTC):** 2026-12-28T00:28:50Z
+- **Samlet inntaksstatus:** FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2))
+- **Samlet utgangsstatus:** FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2))
 
 ## Nøkkeltall
 
-- **Unike inntakshendelser:** `n_events=285`, `n_tickers=268`, `n_dates=34`, ikke-overlappende 20d-vinduer=1
-- **Rød-flagg-andel (inntak, logget separat):** 110 av 285 hendelser (38.6 %); 110 av 259 sjekket i `categories.csv` (42.5 %)
-- **Utganger (`list_exits.csv` + kanonisk `learn_exits.csv`):** `n_events=445`, `n_tickers=242`, `n_dates=42`, ikke-overlappende 20d-vinduer=1
-- **Manglende kurser (`missing_price_count`):** totalt **19** (inntak: 6, utganger: 13)
+- **Unike inntakshendelser:** `n_events=319`, `n_tickers=292`, `n_dates=37`, ikke-overlappende 20d-vinduer=2
+- **Rød-flagg-andel (inntak, logget separat):** 115 av 319 hendelser (36.1 %); 115 av 283 sjekket i `categories.csv` (40.6 %)
+- **Utganger (`list_exits.csv` + kanonisk `learn_exits.csv`):** `n_events=493`, `n_tickers=258`, `n_dates=45`, ikke-overlappende 20d-vinduer=2
+- **Manglende kurser (`missing_price_count`):** totalt **106** (inntak: 32, utganger: 74)
 
 ## Definisjoner og bøtteterskler
 
@@ -26,28 +26,28 @@
 
 | Utsnitt | n_events | n_tickers | n_dates | 20d-vinduer | n målt | Snitt | Median | Meravk. snitt | Meravk. median | Maks fall median | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Samlet | 285 | 268 | 34 | 1 | 257 | -0.71 % | -0.53 % | -0.29 % | -0.09 % | -2.50 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Oslo (.OL vs OSEBX.OL) | 130 | 118 | 33 | 1 | 116 | -0.17 % | +0.70 % | -0.13 % | +0.40 % | -1.79 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| USA (vs SPY) | 151 | 146 | 27 | 1 | 137 | -1.28 % | -1.28 % | -0.54 % | -0.67 % | -3.15 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Øvrige børser (vs SPY) | 4 | 4 | 3 | 1 | 4 | +3.06 % | +1.90 % | +3.70 % | +3.74 % | -1.52 % | FLAG (n_events < 30 (4); færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| Samlet | 319 | 292 | 37 | 2 | 262 | -0.58 % | -0.46 % | -0.26 % | -0.12 % | -2.49 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Oslo (.OL vs OSEBX.OL) | 138 | 122 | 35 | 2 | 118 | -0.07 % | +0.60 % | -0.09 % | +0.31 % | -1.90 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| USA (vs SPY) | 176 | 166 | 30 | 2 | 140 | -1.11 % | -1.03 % | -0.51 % | -0.64 % | -3.06 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Øvrige børser (vs SPY) | 5 | 4 | 4 | 2 | 4 | +3.06 % | +1.90 % | +3.70 % | +3.74 % | -1.52 % | FLAG (n_events < 30 (5); færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
 
 ### Horisont 10d
 
 | Utsnitt | n_events | n_tickers | n_dates | 20d-vinduer | n målt | Snitt | Median | Meravk. snitt | Meravk. median | Maks fall median | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Samlet | 285 | 268 | 34 | 1 | 237 | -1.62 % | -1.04 % | +0.05 % | +0.67 % | -4.24 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Oslo (.OL vs OSEBX.OL) | 130 | 118 | 33 | 1 | 109 | -0.60 % | +0.48 % | -0.02 % | +1.10 % | -2.63 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| USA (vs SPY) | 151 | 146 | 27 | 1 | 124 | -2.45 % | -2.28 % | +0.15 % | +0.39 % | -6.31 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Øvrige børser (vs SPY) | 4 | 4 | 3 | 1 | 4 | -3.50 % | -1.88 % | -1.48 % | +1.24 % | -5.96 % | FLAG (n_events < 30 (4); færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| Samlet | 319 | 292 | 37 | 2 | 242 | -1.21 % | -0.76 % | +0.33 % | +0.67 % | -4.21 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Oslo (.OL vs OSEBX.OL) | 138 | 122 | 35 | 2 | 109 | +0.06 % | +0.56 % | +0.65 % | +1.15 % | -2.63 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| USA (vs SPY) | 176 | 166 | 30 | 2 | 129 | -2.21 % | -1.61 % | +0.12 % | +0.37 % | -5.86 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Øvrige børser (vs SPY) | 5 | 4 | 4 | 2 | 4 | -3.50 % | -1.88 % | -1.48 % | +1.24 % | -5.96 % | FLAG (n_events < 30 (5); færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
 
 ### Horisont 20d
 
 | Utsnitt | n_events | n_tickers | n_dates | 20d-vinduer | n målt | Snitt | Median | Meravk. snitt | Meravk. median | Maks fall median | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Samlet | 285 | 268 | 34 | 1 | 176 | -2.11 % | -2.50 % | +0.94 % | +1.28 % | -7.42 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Oslo (.OL vs OSEBX.OL) | 130 | 118 | 33 | 1 | 78 | +0.00 % | -0.06 % | +1.64 % | +1.70 % | -4.44 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| USA (vs SPY) | 151 | 146 | 27 | 1 | 95 | -3.61 % | -3.76 % | +0.51 % | +0.00 % | -9.95 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Øvrige børser (vs SPY) | 4 | 4 | 3 | 1 | 3 | -9.55 % | -8.93 % | -3.75 % | -2.32 % | -10.95 % | FLAG (n_events < 30 (4); færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| Samlet | 319 | 292 | 37 | 2 | 191 | -1.67 % | -2.43 % | +0.78 % | +0.57 % | -7.34 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Oslo (.OL vs OSEBX.OL) | 138 | 122 | 35 | 2 | 85 | +0.73 % | -0.11 % | +1.72 % | +1.66 % | -4.22 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| USA (vs SPY) | 176 | 166 | 30 | 2 | 102 | -3.55 % | -3.65 % | +0.07 % | -0.66 % | -9.84 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Øvrige børser (vs SPY) | 5 | 4 | 4 | 2 | 4 | -4.61 % | -0.15 % | -0.88 % | +2.70 % | -8.02 % | FLAG (n_events < 30 (5); færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
 
 ## Bøtter – Oslo vs USA (og samlet)
 
@@ -55,19 +55,19 @@
 
 | Utsnitt | Klassifisert | rett opp | fall-og-henting | fallende kniv | øvrig | Status |
 |---|---:|---:|---:|---:|---:|---|
-| Samlet | 257 | 51 (19.8 %) | 11 (4.3 %) | 79 (30.7 %) | 116 (45.1 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Oslo (.OL vs OSEBX.OL) | 116 | 30 (25.9 %) | 6 (5.2 %) | 32 (27.6 %) | 48 (41.4 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| USA (vs SPY) | 137 | 20 (14.6 %) | 5 (3.6 %) | 47 (34.3 %) | 65 (47.4 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Øvrige børser (vs SPY) | 4 | 1 (25.0 %) | 0 (0.0 %) | 0 (0.0 %) | 3 (75.0 %) | FLAG (n_events < 30 (4); færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| Samlet | 262 | 54 (20.6 %) | 11 (4.2 %) | 80 (30.5 %) | 117 (44.7 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Oslo (.OL vs OSEBX.OL) | 118 | 30 (25.4 %) | 6 (5.1 %) | 33 (28.0 %) | 49 (41.5 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| USA (vs SPY) | 140 | 23 (16.4 %) | 5 (3.6 %) | 47 (33.6 %) | 65 (46.4 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Øvrige børser (vs SPY) | 4 | 1 (25.0 %) | 0 (0.0 %) | 0 (0.0 %) | 3 (75.0 %) | FLAG (n_events < 30 (5); færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
 
 ### Bøttefordeling (20d)
 
 | Utsnitt | Klassifisert | rett opp | fall-og-henting | fallende kniv | øvrig | Status |
 |---|---:|---:|---:|---:|---:|---|
-| Samlet | 176 | 28 (15.9 %) | 23 (13.1 %) | 66 (37.5 %) | 59 (33.5 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Oslo (.OL vs OSEBX.OL) | 78 | 20 (25.6 %) | 6 (7.7 %) | 25 (32.1 %) | 27 (34.6 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| USA (vs SPY) | 95 | 8 (8.4 %) | 16 (16.8 %) | 39 (41.1 %) | 32 (33.7 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Øvrige børser (vs SPY) | 3 | 0 (0.0 %) | 1 (33.3 %) | 2 (66.7 %) | 0 (0.0 %) | FLAG (n_events < 30 (4); færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| Samlet | 191 | 34 (17.8 %) | 24 (12.6 %) | 70 (36.6 %) | 63 (33.0 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Oslo (.OL vs OSEBX.OL) | 85 | 23 (27.1 %) | 6 (7.1 %) | 27 (31.8 %) | 29 (34.1 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| USA (vs SPY) | 102 | 10 (9.8 %) | 17 (16.7 %) | 41 (40.2 %) | 34 (33.3 %) | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Øvrige børser (vs SPY) | 4 | 1 (25.0 %) | 1 (25.0 %) | 2 (50.0 %) | 0 (0.0 %) | FLAG (n_events < 30 (5); færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
 
 ## Topp 5 og bunn 5 (20d)
 
@@ -75,11 +75,11 @@
 
 | Dato | Ticker | Marked | Avkastning | Meravkastning | Maks fall | Bøtte | Rødt flagg | Signaltyper |
 |---|---|---|---:|---:|---:|---|---|---|
+| 2026-11-24 | HUNT.OL | oslo | +47.49 % | +41.33 % | -2.63 % | rett opp | ja | ose_contracts, ose_insider_notices |
 | 2026-11-16 | IDEX.OL | oslo | +43.42 % | +44.80 % | +0.00 % | rett opp | ja | ose_contracts |
 | 2026-11-02 | DVD.OL | oslo | +39.91 % | +39.74 % | -3.76 % | rett opp | ja | ose_insider_notices, price_move |
 | 2026-11-04 | OKTA | usa | +33.45 % | +34.12 % | -1.44 % | rett opp | ja | congress_buys, unusual_volume |
 | 2026-11-16 | DFENS.OL | oslo | +32.28 % | +33.67 % | -7.09 % | fall-og-henting | ja | ose_contracts |
-| 2026-11-18 | REACH.OL | oslo | +19.64 % | +19.28 % | -5.19 % | fall-og-henting | ja | ose_contracts, price_move |
 
 ### Bunn 5
 
@@ -107,7 +107,7 @@
 
 | Dato | Ticker | Marked | Avkastning | Meravkastning | Maks fall | Bøtte | Rødt flagg | Signaltyper |
 |---|---|---|---:|---:|---:|---|---|---|
-| 2026-11-28 | 2020.OL | oslo | -47.69 % | -50.47 % | -47.69 % | fallende kniv | ja | price_move |
+| 2026-11-28 | 2020.OL | oslo | -28.82 % | -30.40 % | -28.82 % | fallende kniv | ja | price_move |
 | 2026-11-27 | HUDL.OL | oslo | -21.67 % | -24.45 % | -21.67 % | fallende kniv | ja | ose_contracts |
 | 2026-10-29 | VRT | usa | -21.35 % | -18.65 % | -23.99 % | fallende kniv | ja | pead |
 | 2026-11-24 | ELABS.OL | oslo | -21.13 % | -26.33 % | -21.13 % | fallende kniv | ja | ose_contracts, price_move |
@@ -117,22 +117,22 @@
 
 | Signaltype | n_events | n_tickers | n_dates | 20d-vinduer | n målt | Snitt | Median | Meravk. snitt | Meravk. median | Maks fall median | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| congress_buys | 90 | 88 | 24 | 1 | 45 | -2.24 % | -2.43 % | +1.54 % | +1.36 % | -11.22 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| federal_award | 2 | 2 | 2 | 0 | 0 | – | – | – | – | – | FLAG (n_events < 30 (2); færre enn 3 ikke-overlappende 20-dagersvinduer (0)) |
-| ose_contracts | 65 | 59 | 23 | 1 | 39 | +1.29 % | +3.64 % | +2.46 % | +2.40 % | -5.19 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| ose_insider_notices | 52 | 51 | 24 | 1 | 31 | -0.35 % | -0.34 % | +1.19 % | +1.60 % | -3.76 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| pead | 28 | 28 | 12 | 1 | 24 | -3.35 % | -3.65 % | +0.17 % | -0.66 % | -10.01 % | FLAG (n_events < 30 (28); færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| price_move | 120 | 119 | 30 | 1 | 65 | -0.59 % | -1.17 % | +1.79 % | +1.36 % | -7.98 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| theme_attention | 63 | 58 | 18 | 1 | 50 | -6.58 % | -5.61 % | -2.13 % | -1.82 % | -7.69 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| unusual_volume | 71 | 71 | 22 | 1 | 49 | -1.99 % | -2.25 % | +1.60 % | +1.36 % | -9.98 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| congress_buys | 112 | 108 | 27 | 2 | 49 | -2.64 % | -3.15 % | +0.56 % | -1.22 % | -11.20 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| federal_award | 3 | 3 | 3 | 0 | 0 | – | – | – | – | – | FLAG (n_events < 30 (3); færre enn 3 ikke-overlappende 20-dagersvinduer (0)) |
+| ose_contracts | 68 | 61 | 25 | 2 | 44 | +2.61 % | +3.78 % | +2.95 % | +2.38 % | -4.93 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| ose_insider_notices | 53 | 51 | 25 | 2 | 35 | +0.75 % | -0.34 % | +1.40 % | -1.12 % | -3.76 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| pead | 28 | 28 | 12 | 2 | 26 | -3.54 % | -3.65 % | -0.54 % | -0.83 % | -9.88 % | FLAG (n_events < 30 (28); færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| price_move | 140 | 136 | 33 | 2 | 71 | -0.96 % | -3.10 % | +0.87 % | -0.78 % | -7.98 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| theme_attention | 69 | 58 | 20 | 2 | 53 | -5.76 % | -5.56 % | -1.74 % | -0.93 % | -7.34 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| unusual_volume | 88 | 87 | 24 | 2 | 53 | -1.38 % | -1.37 % | +1.70 % | +1.60 % | -9.95 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
 
 ## Spesialsplitt: innsidevarsler og theme_attention (20d)
 
 | Utsnitt | n_events | n_tickers | n_dates | 20d-vinduer | n målt | Snitt | Median | Meravk. snitt | Meravk. median | Maks fall median | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| ose_insider_notices (< 2026-11-28) | 43 | 43 | 17 | 1 | 31 | -0.35 % | -0.34 % | +1.19 % | +1.60 % | -3.76 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| ose_insider_notices (>= 2026-11-28) | 9 | 9 | 7 | 0 | 0 | – | – | – | – | – | FLAG (n_events < 30 (9); færre enn 3 ikke-overlappende 20-dagersvinduer (0)) |
-| theme_attention med bekreftelse | 38 | 37 | 16 | 1 | 26 | -5.65 % | -6.70 % | -2.16 % | -4.04 % | -7.57 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| ose_insider_notices (< 2026-11-28) | 43 | 43 | 17 | 2 | 35 | +0.75 % | -0.34 % | +1.40 % | -1.12 % | -3.76 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| ose_insider_notices (>= 2026-11-28) | 10 | 10 | 8 | 0 | 0 | – | – | – | – | – | FLAG (n_events < 30 (10); færre enn 3 ikke-overlappende 20-dagersvinduer (0)) |
+| theme_attention med bekreftelse | 44 | 39 | 18 | 2 | 29 | -4.26 % | -5.56 % | -1.45 % | -2.21 % | -6.72 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
 | theme_attention uten bekreftelse | 25 | 25 | 4 | 1 | 24 | -7.58 % | -5.33 % | -2.10 % | +0.29 % | -8.01 % | FLAG (n_events < 30 (25); færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
 
 ## Avkastning etter utgang (`list_exits.csv` + `learn_exits.csv`)
@@ -141,34 +141,34 @@
 
 | Utsnitt | n_events | n_tickers | n_dates | 20d-vinduer | n målt | Snitt | Median | Meravk. snitt | Meravk. median | Maks fall median | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Alle utganger | 445 | 242 | 42 | 1 | 362 | -0.29 % | -0.05 % | +0.03 % | +0.00 % | -2.26 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Oslo (.OL vs OSEBX.OL) | 223 | 115 | 41 | 1 | 188 | +0.61 % | +0.85 % | +0.26 % | +0.54 % | -1.32 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| USA (vs SPY) | 215 | 124 | 37 | 1 | 167 | -1.26 % | -1.72 % | -0.25 % | -0.28 % | -3.17 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Kilde: list_exits.csv | 299 | 202 | 26 | 1 | 226 | -0.47 % | -0.20 % | -0.03 % | +0.02 % | -2.26 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Kilde: learn_exits.csv | 358 | 205 | 39 | 1 | 309 | -0.27 % | +0.00 % | +0.13 % | +0.01 % | -2.51 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| Alle utganger | 493 | 258 | 45 | 2 | 403 | +0.18 % | +0.32 % | -0.08 % | -0.12 % | -1.83 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Oslo (.OL vs OSEBX.OL) | 243 | 118 | 44 | 2 | 200 | +0.85 % | +1.15 % | +0.23 % | +0.39 % | -1.21 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| USA (vs SPY) | 242 | 136 | 40 | 2 | 196 | -0.44 % | -0.72 % | -0.43 % | -0.60 % | -2.57 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Kilde: list_exits.csv | 342 | 220 | 29 | 1 | 267 | +0.27 % | +0.64 % | -0.20 % | -0.15 % | -1.79 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| Kilde: learn_exits.csv | 401 | 223 | 42 | 2 | 319 | -0.05 % | +0.12 % | +0.14 % | -0.04 % | -2.26 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
 
 ### Etter utgang – 10d
 
 | Utsnitt | n_events | n_tickers | n_dates | 20d-vinduer | n målt | Snitt | Median | Meravk. snitt | Meravk. median | Maks fall median | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Alle utganger | 445 | 242 | 42 | 1 | 310 | -0.57 % | -0.97 % | +0.66 % | +0.28 % | -4.48 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Oslo (.OL vs OSEBX.OL) | 223 | 115 | 41 | 1 | 164 | +0.32 % | +0.38 % | +0.44 % | +0.47 % | -2.74 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| USA (vs SPY) | 215 | 124 | 37 | 1 | 139 | -1.60 % | -2.28 % | +0.90 % | +0.12 % | -6.17 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Kilde: list_exits.csv | 299 | 202 | 26 | 1 | 177 | +0.71 % | +0.44 % | +1.14 % | +0.58 % | -4.34 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Kilde: learn_exits.csv | 358 | 205 | 39 | 1 | 267 | -0.82 % | -1.14 % | +0.79 % | +0.57 % | -4.83 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| Alle utganger | 493 | 258 | 45 | 2 | 334 | +0.01 % | -0.59 % | +1.01 % | +0.46 % | -4.48 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Oslo (.OL vs OSEBX.OL) | 243 | 118 | 44 | 2 | 176 | +1.02 % | +0.72 % | +1.10 % | +0.72 % | -2.64 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| USA (vs SPY) | 242 | 136 | 40 | 2 | 151 | -1.13 % | -2.13 % | +0.91 % | +0.12 % | -6.49 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Kilde: list_exits.csv | 342 | 220 | 29 | 1 | 201 | +1.50 % | +1.00 % | +1.66 % | +0.87 % | -4.34 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| Kilde: learn_exits.csv | 401 | 223 | 42 | 2 | 281 | -0.20 % | -0.58 % | +1.18 % | +0.67 % | -4.85 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
 
 ### Etter utgang – 20d
 
 | Utsnitt | n_events | n_tickers | n_dates | 20d-vinduer | n målt | Snitt | Median | Meravk. snitt | Meravk. median | Maks fall median | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Alle utganger | 445 | 242 | 42 | 1 | 166 | -0.17 % | +0.00 % | +1.41 % | +1.07 % | -7.14 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Oslo (.OL vs OSEBX.OL) | 223 | 115 | 41 | 1 | 82 | +3.03 % | +3.08 % | +1.65 % | +2.24 % | -4.22 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| USA (vs SPY) | 215 | 124 | 37 | 1 | 82 | -3.56 % | -4.04 % | +0.86 % | +0.45 % | -9.81 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Kilde: list_exits.csv | 299 | 202 | 26 | 1 | 49 | +1.22 % | +0.68 % | +3.69 % | +1.13 % | -8.74 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
-| Kilde: learn_exits.csv | 358 | 205 | 39 | 1 | 156 | -0.29 % | -0.15 % | +1.16 % | +1.02 % | -7.14 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| Alle utganger | 493 | 258 | 45 | 2 | 194 | +1.01 % | +0.87 % | +1.70 % | +1.07 % | -6.23 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Oslo (.OL vs OSEBX.OL) | 243 | 118 | 44 | 2 | 99 | +4.23 % | +4.45 % | +2.10 % | +2.37 % | -3.71 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| USA (vs SPY) | 242 | 136 | 40 | 2 | 92 | -2.68 % | -3.34 % | +0.92 % | +0.41 % | -9.21 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
+| Kilde: list_exits.csv | 342 | 220 | 29 | 1 | 75 | +3.46 % | +3.10 % | +3.47 % | +1.13 % | -5.12 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (1)) |
+| Kilde: learn_exits.csv | 401 | 223 | 42 | 2 | 160 | +0.06 % | +0.00 % | +1.36 % | +1.02 % | -7.06 % | FLAG (færre enn 3 ikke-overlappende 20-dagersvinduer (2)) |
 
 ## Manglende kurser (`missing_price_count`)
 
-- Totalt: **19** (inntak: 6, utganger: 13)
-- Inntak-tickere med manglende kurs: ACGHO.OL, ALPE.OL, CADLR.OL, CMMB.OL, COLOC.OL, NPRO.OL
-- Utgang-tickere med manglende kurs: ACGHO.OL, ALPE.OL, BRUT.OL, CADLR.OL, CMMB.OL, COLOC.OL, NPRO.OL
+- Totalt: **106** (inntak: 32, utganger: 74)
+- Inntak-tickere med manglende kurs: 2020.OL, ACGHO.OL, AHTS.OL, ALPE.OL, APD, BBIO, C, CADLR.OL, CHGCF, CMMB.OL, COLOC.OL, EWBC, GM, HAUTO.OL, HLT, JACK.OL, KMB, KMI, KO, LEN, LYB, NPRO.OL, NSC, R, RBGLY, SHEL, SOMA.OL, SSNC, TEKNA.OL, TMUS, UPS, YAR.OL
+- Utgang-tickere med manglende kurs: 2020.OL, ACGHO.OL, AKRBP.OL, AKSO.OL, ALPE.OL, AME, ASML, AVGO, BHE, BNS, BRUT.OL, CADLR.OL, CAPSL.OL, CMMB.OL, COLOC.OL, CSCO, DLTR, EIOF.OL, ENVIP.OL, EQNR.OL, EWW, FRO.OL, GEV, GIS, GOOG, GOOGL, GTES, HAFNI.OL, IDEX.OL, ITERA.OL, LYB, MU, NKT.CO, NOD.OL, NOFIN.OL, NOHAL.OL, NOW, NPRO.OL, PFE, PG, PLD, PLSV.OL, PLT.OL, REACH.OL, SCHW, SNTIA.OL, STNG, STRC, T, TECH.OL, TGS.OL, TLN, TXN, VAR.OL, WEC, WY
