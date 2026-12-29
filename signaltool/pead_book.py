@@ -2,8 +2,11 @@
 
 Frosne regler (endres aldri uten ny versjon; vernet av pytest-test):
   - Univers: US (S&P 500 via data/cache/earn + us.pkl, Yahoo Finance / yfinance uten API-nøkkel).
-  - Kjøpssignal: topp 20 % (80-persentil, rullerende 365 dager før rapportdag, min 200 rapporter)
-    på BÅDE EPS-overraskelse og kursreaksjon mot SPY (ear) på reaksjonsdagen d0.
+  - Kjøpssignal: EPS-overraskelse >= EPS_SURPRISE_MIN (%) OG kursreaksjon mot SPY (ear) >= REACTION_MIN
+    på reaksjonsdagen d0. Faste terskler = 80-persentilen av alle rapporter i pead_scan-dataene med
+    rapportdato 30.12.2025–31.12.2026 (scripts/pead_freeze_thresholds.py, krav >= 800 rapporter).
+    AnalBot FLAG 29.12: rullerende persentil er fjernet. Fram til endelig frysing 02.01.2027 er begge None,
+    og boka handler ikke (logger pead_book_terskel_ikke_frosset i dq_flags).
   - Likviditet: gjennomsnittlig dagsomsetning siste 20 handelsdager >= 20 MUSD.
   - Inngang: neste sluttkurs (d0 + 1 handelsdag).
   - Utgang: etter 60 handelsdager ELLER -12 % stop-loss (målt i USD mot innkurs), fylt på neste sluttkurs.
@@ -34,10 +37,9 @@ log = logging.getLogger(__name__)
 # ---- Frosne regelkonstanter (vernet av test_pead_book_frozen_constants) ----
 BOOK_ID = "pead_us_v1"
 START_DATE = "2027-01-04"
-SURPRISE_QUANTILE = 80
-REACTION_QUANTILE = 80
-ROLLING_WINDOW_DAYS = 365
-ROLLING_MIN_EVENTS = 200
+# Faste terskler. None = ikke frosset ennå (endelig frysing 02.01.2027). Ikke sett foreløpige tall.
+EPS_SURPRISE_MIN = None   # prosent, 80-persentil av EPS-overraskelse 30.12.2025–31.12.2026
+REACTION_MIN = None       # andel, 80-persentil av kursreaksjon mot SPY samme periode
 ENTRY_LAG_TRADING_DAYS = 1
 MIN_ADV20_USD = 20_000_000.0
 HOLD_TRADING_DAYS = 60
@@ -52,10 +54,8 @@ MAX_OPEN = 20
 FROZEN_RULES = MappingProxyType({
     "book_id": BOOK_ID,
     "start_date": START_DATE,
-    "surprise_quantile": SURPRISE_QUANTILE,
-    "reaction_quantile": REACTION_QUANTILE,
-    "rolling_window_days": ROLLING_WINDOW_DAYS,
-    "rolling_min_events": ROLLING_MIN_EVENTS,
+    "eps_surprise_min": EPS_SURPRISE_MIN,
+    "reaction_min": REACTION_MIN,
     "entry_lag_trading_days": ENTRY_LAG_TRADING_DAYS,
     "min_adv20_usd": MIN_ADV20_USD,
     "hold_trading_days": HOLD_TRADING_DAYS,
@@ -256,6 +256,11 @@ def step(
                 "new_nav": 0,
             }
 
+        if EPS_SURPRISE_MIN is None or REACTION_MIN is None:
+            log_dq_error("EPS_SURPRISE_MIN/REACTION_MIN er ikke frosset (None) – boka handler ikke",
+                         kind="pead_book_terskel_ikke_frosset", dq_path=dq_path)
+            return {"ok": True, "status": "thresholds_not_frozen", "date": day, "new_trades": 0, "new_nav": 0}
+
         nav_rows = _read_csv(nav_path)
         if any((r.get("date") or "") == day for r in nav_rows):
             return {"ok": True, "status": "already_ran", "date": day, "new_trades": 0, "new_nav": 0}
@@ -409,8 +414,7 @@ def step(
                 st["pending"][oid] = order_row
 
         # 3. Nye PEAD-kandidater på dagens US-handelsdag (spy_date)
-        th = pead_roll.thresholds(on=date.fromisoformat(day), E=events_df)
-        if th is not None and events_df is not None and not events_df.empty:
+        if events_df is not None and not events_df.empty:
             d0_ts = pd.Timestamp(spy_date)
             day_events = events_df[pd.to_datetime(events_df["date"]) == d0_ts]
             pending_buy_tickers = {o["ticker"] for o in st["pending"].values() if o.get("side") == "buy"}
@@ -421,7 +425,7 @@ def step(
                     continue
                 surp = float(ev["surprise"])
                 ear = float(ev["ear"])
-                if surp < th["surprise"] or ear < th["reaction"]:
+                if surp < EPS_SURPRISE_MIN or ear < REACTION_MIN:
                     continue
                 adv20 = _adv20_usd(prices.get(t), d0_ts)
                 if adv20 is None or adv20 < MIN_ADV20_USD:
@@ -440,7 +444,7 @@ def step(
                     "signal_date": day,
                     "ticker": t,
                     "side": "buy",
-                    "reason": "PEAD topp 20% overraskelse og reaksjon",
+                    "reason": "PEAD fast terskel overraskelse og reaksjon",
                     "price_date": spy_date,
                     "price": "",
                     "currency": "USD",
@@ -452,8 +456,8 @@ def step(
                     "pnl_nok": "",
                     "surprise_pct": round(surp, 3),
                     "reaction_vs_spy": round(ear, 5),
-                    "surprise_p80": round(th["surprise"], 3),
-                    "reaction_p80": round(th["reaction"], 5),
+                    "surprise_p80": EPS_SURPRISE_MIN,
+                    "reaction_p80": REACTION_MIN,
                     "adv20_usd": round(adv20, 2),
                     "bench": BENCHMARK,
                     "bench_signal": round(spy_close, 4),

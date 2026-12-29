@@ -218,10 +218,9 @@ def test_pead_book_frozen_constants():
     """Verner de frosne reglene for portfolio_pead_us_v1. Enhver endring skal feile denne testen."""
     assert pead_book.BOOK_ID == "pead_us_v1"
     assert pead_book.START_DATE == "2027-01-04"
-    assert pead_book.SURPRISE_QUANTILE == 80
-    assert pead_book.REACTION_QUANTILE == 80
-    assert pead_book.ROLLING_WINDOW_DAYS == 365
-    assert pead_book.ROLLING_MIN_EVENTS == 200
+    # Ikke frosset før 02.01.2027: begge skal være None. Når de fryses, låses de faktiske tallene her.
+    assert pead_book.EPS_SURPRISE_MIN is None
+    assert pead_book.REACTION_MIN is None
     assert pead_book.ENTRY_LAG_TRADING_DAYS == 1
     assert pead_book.MIN_ADV20_USD == 20_000_000.0
     assert pead_book.HOLD_TRADING_DAYS == 60
@@ -245,7 +244,9 @@ def _synthetic_pead_history(n=220, end_before="2027-01-04"):
     })
 
 
-def test_pead_book_empty_before_start_date_and_lifecycle_after(tmp_path):
+def test_pead_book_empty_before_start_date_and_lifecycle_after(tmp_path, monkeypatch):
+    monkeypatch.setattr(pead_book, "EPS_SURPRISE_MIN", 176.0)
+    monkeypatch.setattr(pead_book, "REACTION_MIN", 0.176)
     trades_p = tmp_path / "portfolio_pead_us_v1_trades.csv"
     nav_p = tmp_path / "portfolio_pead_us_v1_nav.csv"
     dq_p = tmp_path / "dq_flags.jsonl"

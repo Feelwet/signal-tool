@@ -16,6 +16,22 @@ def merge(ours: str, theirs: str, path_hint: str) -> str:
         key = lambda l: tuple(l.split(",")[:3])
         have = {key(l) for l in b[1:] if l}
         return "\n".join(b + [l for l in a[1 if b else 0:] if l and key(l) not in have and not have.add(key(l))]) + "\n"
+    if path_hint.endswith("hypoteser.csv"):   # append-only, nøkkel id (kol 1); origin-radene endres aldri, bare nye id-er legges til
+        import csv as _csv, io as _io
+        def _rows(lines):
+            return list(_csv.reader(_io.StringIO("\n".join(lines))))
+        rb = _rows(b)
+        have = {r[0] for r in rb[1:] if r}
+        add = [r for r in _rows(a[1:] if a else []) if r and r[0] not in have and not have.add(r[0])]
+        # origin-linjene beholdes byte for byte; nye rader legges til som de står i vår kopi
+        ids = {r[0] for r in add}
+        extra = [l for l in a[1:] if l and next(iter(_csv.reader([l])), [""])[0] in ids]
+        base = b if b else a[:1]
+        return "\n".join(base + extra) + "\n"
+    if any(path_hint.endswith(n) for n in ("spaadom.csv", "spaadom_utfall.csv")):   # append-only; origin-radene endres aldri
+        key = lambda l: tuple(l.split(",")[:2])
+        have = {key(l) for l in b[1:] if l}
+        return "\n".join(b + [l for l in a[1 if b else 0:] if l and key(l) not in have and not have.add(key(l))]) + "\n"
     if path_hint.endswith("merker_logg.csv"):   # AnalBot 02.12: append-only, origin-radene endres aldri (heller ikke ved lik date,ticker); bare nye (date,ticker) legges til
         key = lambda l: tuple(l.split(",")[:2])
         have = {key(l) for l in b[1:] if l}
