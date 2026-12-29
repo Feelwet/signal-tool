@@ -1,7 +1,8 @@
 """Markedsbredde Oslo (UxBot-spec 29.12.2026, Leveranse 1 + Leveranse 3; AnalBot: ren statistikk, ingen signaltekst).
 
-Bredde regnes på vårt eget Oslo-univers (signaltool/oslo_universe.txt) fra de eksisterende Oslo-kursfilene
-(data/cache/universe/oslo_recent.pkl og oslo.pkl) – ingen nye nedlastinger. Likviditetsgulv: snitt dagsomsetning
+Bredde regnes på vårt eget Oslo-univers (signaltool/oslo_universe.txt) fra ett kursgrunnlag: 5 år Yahoo-kurser
+(auto_adjust=True, samme som oslo_recent.pkl) lagret i data/cache/universe/oslo_bredde_5y.pkl og hentet på nytt når siste
+bar er eldre enn forventet Oslo-handelsdag. Den gamle oslo.pkl (slutter 25.09.2025) brukes ikke. Likviditetsgulv: snitt dagsomsetning
 (sluttkurs × volum) over 10 handelsdager ≥ 5 MNOK. Alle funksjoner feiler mykt: manglende data gir «–».
 """
 from __future__ import annotations
@@ -70,38 +71,92 @@ def _cache_dir() -> Path:
     return Path(ROOT) / "data" / "cache" / "universe"
 
 
+LONG = "oslo_bredde_5y.pkl"
+MIN_LONG_DAYS = 450   # 12 mnd punkter + 200 handelsdager til 200d-snittet på første punkt
+
+
+def _read_long(p: Path):
+    import pandas as pd
+    if not p.exists():
+        return None
+    try:
+        d = pd.read_pickle(p)
+        return d if isinstance(d, dict) and d else None
+    except Exception as ex:
+        log.warning("bredde: kan ikke lese %s: %s", p, ex)
+        return None
+
+
+def _long_ok(d) -> bool:
+    """Sant når siste bar er minst forventet Oslo-handelsdag og indeksen har minst MIN_LONG_DAYS handelsdager."""
+    try:
+        idx = d.get(INDEX)
+        if idx is None or len(idx) < MIN_LONG_DAYS:
+            return False
+        last = max(v.index[-1] for v in d.values() if len(v)).date()
+        from .freshness import expected_session
+        exp = expected_session(INDEX)
+        if exp is None:
+            return (date.today() - last).days <= 5
+        return last >= min(exp, date.today())
+    except Exception:
+        return False
+
+
+def _download_long(p: Path):
+    """5 år Yahoo-kurser for Oslo-universet (auto_adjust=True). None ved feil."""
+    import pandas as pd
+    tick = universe()
+    if INDEX not in tick:
+        tick = tick + [INDEX]
+    try:
+        from . import http as _http
+        d = _http.yf_download(tick, period="5y", progress=False, auto_adjust=True, group_by="ticker", threads=True)
+    except Exception as ex:
+        log.warning("bredde: nedlasting av 5 år kurser feilet: %s", ex)
+        return None
+    out = {}
+    for t in tick:
+        try:
+            df = d[t][[c for c in ("Close", "Volume", "High") if c in d[t]]].dropna(subset=["Close"])
+            if len(df) > 60:
+                df.index = pd.to_datetime(df.index).tz_localize(None)
+                out[t] = df
+        except (KeyError, TypeError):
+            pass
+    if not out:
+        return None
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".tmp")
+        pd.to_pickle(out, tmp)
+        tmp.replace(p)
+    except Exception as ex:
+        log.warning("bredde: kunne ikke lagre %s: %s", p, ex)
+    return out
+
+
 def load_frames() -> dict:
-    """{ticker: DataFrame(Close, Volume)} fra eksisterende cache. oslo.pkl (lang historikk) fyller inn eldre dager,
-    oslo_recent.pkl (fersk 14 mnd) har forrang på overlappende dager. Leser bare fra disk."""
+    """{ticker: DataFrame(Close, Volume)} fra ett kursgrunnlag: oslo_bredde_5y.pkl (5 år, auto_adjust=True).
+    Hentes på nytt når fila mangler, er for kort eller er eldre enn forventet Oslo-handelsdag. Ingen sammenslåing
+    med oslo.pkl eller oslo_recent.pkl. Feiler nedlastingen, brukes den lagrede fila hvis den finnes."""
+    import os
     import pandas as pd
     if "frames" in _MEMO:
         return _MEMO["frames"]
-    base = _cache_dir()
-    parts = []
-    for name in ("oslo.pkl", "oslo_recent.pkl"):
-        p = base / name
-        if p.exists():
-            try:
-                parts.append(pd.read_pickle(p))
-            except Exception as ex:
-                log.warning("bredde: kan ikke lese %s: %s", p, ex)
+    p = _cache_dir() / LONG
+    d = _read_long(p)
+    if (d is None or not _long_ok(d)) and not os.environ.get("PYTEST_CURRENT_TEST"):
+        nd = _download_long(p)
+        if nd:
+            d = nd
     out: dict = {}
-    tick = set()
-    for d in parts:
-        tick |= set(d)
-    for t in tick:
-        dfs = []
-        for d in parts:
-            df = d.get(t)
-            if df is None or not len(df) or "Close" not in df:
-                continue
-            x = pd.DataFrame({"Close": pd.to_numeric(df["Close"], errors="coerce")})
-            x["Volume"] = pd.to_numeric(df["Volume"], errors="coerce") if "Volume" in df else float("nan")
-            x.index = pd.to_datetime(df.index).tz_localize(None).normalize()
-            dfs.append(x)
-        if not dfs:
+    for t, df in (d or {}).items():
+        if df is None or not len(df) or "Close" not in df:
             continue
-        x = pd.concat(dfs)
+        x = pd.DataFrame({"Close": pd.to_numeric(df["Close"], errors="coerce")})
+        x["Volume"] = pd.to_numeric(df["Volume"], errors="coerce") if "Volume" in df else float("nan")
+        x.index = pd.to_datetime(df.index).tz_localize(None).normalize()
         x = x[~x.index.duplicated(keep="last")].sort_index().dropna(subset=["Close"])
         x = x[x["Close"] > 0]
         if len(x):
@@ -249,66 +304,6 @@ def compute(frames: dict | None = None, tickers: list[str] | None = None) -> dic
     return {"asof": str(cal[end_i].date()), "periods": periods, "months": months, "line200": line}
 
 
-HIST_200D = Path(__file__).with_name("bredde_historikk_200d.json")
-
-
-def _read_hist(path: Path) -> dict:
-    try:
-        import json
-        if path.exists():
-            d = json.loads(path.read_text(encoding="utf-8"))
-            pts = d.get("months", d) if isinstance(d, dict) else {}
-            return pts if isinstance(pts, dict) else {}
-    except Exception as ex:
-        log.warning("bredde: kan ikke lese historikk %s: %s", path, ex)
-    return {}
-
-
-def fill_line_history(d: dict, seed: dict, cached: dict) -> dict:
-    """Fyll bare manglende månedspunkter med tidligere beregnede, ekte verdier fra samme regel."""
-    for i, pt in enumerate(d.get("line200") or []):
-        if pt.get("share") is not None:
-            continue
-        month = str(pt["date"])[:7]
-        for src in (cached, seed):
-            old = src.get(month)
-            if (isinstance(old, dict) and old.get("share") is not None and _ok(old.get("share"))
-                    and str(old.get("date", ""))[:7] == month):
-                d["line200"][i] = {"date": str(old["date"]), "share": float(old["share"]), "n": int(old.get("n") or 0)}
-                break
-    return d
-
-
-def _hist_cache_path() -> Path:
-    return _cache_dir().parent / "bredde_historikk_200d.json"
-
-
-def _with_line_history(d: dict) -> dict:
-    import json, os
-    seed = _read_hist(HIST_200D)
-    cpath = _hist_cache_path()
-    cached = _read_hist(cpath)
-    d = fill_line_history(d, seed, cached)
-    try:
-        if not os.environ.get("PYTEST_CURRENT_TEST"):
-            new = dict(cached)
-            asof = str(d.get("asof") or "")
-            for pt in d.get("line200") or []:
-                month = str(pt["date"])[:7]
-                # Bare avsluttede måneder lagres
-                if pt.get("share") is not None and month < asof[:7]:
-                    new[month] = {"date": pt["date"], "share": pt["share"], "n": pt["n"]}
-            if new != cached:
-                new = {k: new[k] for k in sorted(new)[-36:]}
-                cpath.parent.mkdir(parents=True, exist_ok=True)
-                tmp = cpath.with_suffix(".tmp")
-                tmp.write_text(json.dumps({"months": new}, ensure_ascii=False), encoding="utf-8")
-                tmp.replace(cpath)
-    except Exception as ex:
-        log.warning("bredde: kunne ikke lagre historikk: %s", ex)
-    return d
-
-
 def _period_stats_between(P, a: int, b: int) -> dict:
     import numpy as np
     cal = P["cal"]
@@ -330,11 +325,6 @@ def safe_compute() -> dict | None:
     except Exception as ex:
         log.warning("bredde: beregning feilet: %s", ex)
         d = None
-    if d:
-        try:
-            d = _with_line_history(d)
-        except Exception as ex:
-            log.warning("bredde: historikk feilet: %s", ex)
     _MEMO["data"] = d
     return d
 

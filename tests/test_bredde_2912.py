@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import numpy as np
+from pathlib import Path
 import pandas as pd
 import pytest
 
@@ -130,18 +131,53 @@ def test_52w_ignores_older_than_252_days():
     assert d["hi"] == 200.0
 
 
-def test_line_history_fills_only_missing_months():
-    d = {"line200": [
-        {"date": "2026-01-30", "share": None, "n": 0},
-        {"date": "2026-02-27", "share": 0.4, "n": 10},
-        {"date": "2026-03-31", "share": None, "n": 0},
-    ]}
-    seed = {"2026-01": {"date": "2026-01-30", "share": 0.6, "n": 8},
-            "2026-02": {"date": "2026-02-27", "share": 0.9, "n": 8}}
-    B.fill_line_history(d, seed, {})
-    assert d["line200"][0] == {"date": "2026-01-30", "share": 0.6, "n": 8}
-    assert d["line200"][1]["share"] == 0.4
-    assert d["line200"][2]["share"] is None
+def test_line200_n_equals_stocks_in_each_point():
+    """AnalBot 29.12: n for hvert punkt = antall aksjer som faktisk inngår (likvide og med 200d snitt den dagen)."""
+    fr = _frames(n_days=520, n_stocks=8)
+    # S5 har bare 260 dager historikk: mangler 200d snitt på de første månedspunktene
+    fr["S5.OL"] = fr["S5.OL"].iloc[-260:]
+    d = B.compute(fr, TICK)
+    P = B._panel(fr, TICK)
+    cal = P["cal"]
+    pos = {str(x.date()): i for i, x in enumerate(cal)}
+    assert len(d["line200"]) == 13
+    short_seen = False
+    for pt in d["line200"]:
+        i = pos[pt["date"]]
+        el = [t for t in TICK if bool(P["liq"][t].iloc[i]) and np.isfinite(P["sma200"][t].iloc[i])]
+        assert pt["n"] == len(el), pt
+        over = sum(1 for t in el if P["c"][t].iloc[i] > P["sma200"][t].iloc[i])
+        if el:
+            assert abs(pt["share"] - over / len(el)) < 1e-12
+        else:
+            assert pt["share"] is None
+        if "S5.OL" not in el and bool(P["liq"]["S5.OL"].iloc[i]):
+            short_seen = True
+    assert short_seen  # testdataene dekker tilfellet med for kort historikk
+    assert d["line200"][0]["n"] < d["line200"][-1]["n"]
+
+
+def test_no_stored_history_merge():
+    assert not hasattr(B, "fill_line_history") and not hasattr(B, "_with_line_history")
+    assert not (Path(__file__).resolve().parents[1] / "signaltool" / "bredde_historikk_200d.json").exists()
+
+
+def test_load_frames_uses_single_long_source(tmp_path, monkeypatch):
+    """Bare oslo_bredde_5y.pkl leses; gammel oslo.pkl og oslo_recent.pkl blandes ikke inn."""
+    fr = _frames(n_days=520)
+    old = {t: df * 3 for t, df in fr.items()}
+    pd.to_pickle(fr, tmp_path / "oslo_bredde_5y.pkl")
+    pd.to_pickle(old, tmp_path / "oslo.pkl")
+    pd.to_pickle(old, tmp_path / "oslo_recent.pkl")
+    monkeypatch.setattr(B, "_cache_dir", lambda: tmp_path)
+    monkeypatch.setattr(B, "_long_ok", lambda d: True)
+    B._MEMO.pop("frames", None)
+    try:
+        got = B.load_frames()
+        assert set(got) == set(fr)
+        assert abs(float(got["S0.OL"]["Close"].iloc[-1]) - float(fr["S0.OL"]["Close"].iloc[-1])) < 1e-9
+    finally:
+        B._MEMO.pop("frames", None)
 
 
 def test_chart_axis_labels_are_fixed_size_html():
