@@ -36,6 +36,7 @@ def shown_level(r: dict | None, ticker: str | None = None) -> str | None:
 RANK_TIP = {"USA": "rangert mot S&P 500", "Oslo": "rangert mot Oslo-universet"}
 WHY_SHORT = "under 252 kursdager"
 WHY_NOTRADE = "ingen handel siste 5 dager"
+WHY_DD = "for kort kurshistorikk (maks fall krever ca. 2 år)"   # AnalBot CLEAR 29.12 (a): dd=NaN i risk._metrics
 _PX: dict | None = None
 
 
@@ -63,8 +64,12 @@ def _prices() -> dict:
 
 
 def missing_reason(ticker: str | None, px: dict | None = None) -> str:
-    """Grunn til manglende nivå, bare når kursdata viser det: «under 252 kursdager» eller «ingen handel siste 5 dager».
-    Ukjent grunn gir tom streng (aldri gjettet). Samme krav som risk.compute_market: ≥ 252 kursdager og kurs siste 5 dager."""
+    """Grunn til manglende nivå, bare når kursdata viser det:
+    «under 252 kursdager», «ingen handel siste 5 dager», eller «for kort kurshistorikk (maks fall krever ca. 2 år)».
+    Ukjent grunn gir tom streng (aldri gjettet).
+    «under 252 kursdager» er risk.compute_market sin egen sjekk (hist >= 252) og beholdes for serier under 252 dager.
+    Største fall (dd) i risk._metrics er en dobbel rullering over 252 dager (min_periods=240), så dd blir først et tall
+    etter minst ca. 480 handelsdager. Er dd NaN på siste rad og ingen av de to første grunnene gjelder, brukes WHY_DD."""
     if not ticker or bors_of(ticker) not in RANKED:
         return ""
     src = _prices() if px is None else px
@@ -77,7 +82,24 @@ def missing_reason(ticker: str | None, px: dict | None = None) -> str:
         return WHY_SHORT
     if closes and all(x[1] is None for x in closes[-5:]):
         return WHY_NOTRADE
+    if _dd_is_nan(closes):
+        return WHY_DD
     return ""
+
+
+def _dd_is_nan(closes: list) -> bool:
+    """True når største fall (dd), regnet nøyaktig som risk._metrics, er NaN på siste rad. False hvis det ikke kan regnes."""
+    try:
+        import pandas as pd
+        from . import risk
+        idx = pd.to_datetime([x[0] for x in closes])
+        s = pd.Series([float(x[1]) if x[1] is not None else float("nan") for x in closes], index=idx).sort_index()
+        C = s.to_frame("t")
+        V = pd.DataFrame(1.0, index=C.index, columns=["t"])
+        dd = risk._metrics(C, V)[1]["t"]
+        return bool(pd.isna(dd.iloc[-1]))
+    except Exception:
+        return False
 
 
 def dash(ticker: str | None, px: dict | None = None) -> str:

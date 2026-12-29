@@ -6,6 +6,8 @@ Kompositten regnes likt som signaltool/backtest/risk_levels.py, per marked og pe
   liq = median omsetning (kurs · volum) siste 60 dager
   comp = (rank(vol) + rank(-dd) + rank(-liq)) / 3, prosentrang innen markedets univers den uka.
 Krav: ≥ 252 kursdager, handlet siste 5 dager, alle tre mål finnes; Oslo også kurs ≥ 1,0.
+Merk: dd er en dobbel rullering over 252 dager (min_periods=240), så «alle tre mål finnes» krever i praksis
+minst ca. 480 handelsdager (ca. 2 år) kurshistorikk, ikke 252.
 Univers: US = S&P 500 (risk_universe_us.txt), Oslo = oslo_universe.txt. Tickere utenfor universet rangeres mot universet.
 Grenser (fryst på IS): US Lav < 0,407 ≤ Middels < 0,596 ≤ Høy; Oslo Lav < 0,387 ≤ Middels < 0,609 ≤ Høy.
 Nivået sier ingenting om avkastning. Resultat lagres i data/cache/risk_levels.json og logs/risk_levels.csv (privat).

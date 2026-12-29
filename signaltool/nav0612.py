@@ -284,13 +284,13 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
  .n6-ch .n6-c{{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;padding:0;color:#94a3b8;text-align:left;font-weight:600}}
  .n6-ch .n6-sort{{cursor:pointer;text-decoration:underline dotted;display:inline-flex;align-items:center;min-height:24px;min-width:24px;padding:4px 0;margin:-4px 0;box-sizing:border-box}}
  .n6-ch .n6-c-5,.n6-ch .n6-c-20,.n6-ch .n6-c-fe,.n6-ch .n6-c-pt{{text-align:right;justify-content:flex-end}}
- .n6-ch .n6-cols,{_R}{{grid-template-columns:minmax(0,1.45fr) 98px 76px 96px minmax(210px,1.7fr) 54px 54px 112px 50px 44px!important;column-gap:8px!important}}
+ .n6-ch .n6-cols,{_R}{{grid-template-columns:minmax(200px,1.45fr) 98px 76px 72px minmax(210px,1.7fr) minmax(64px,64px) minmax(64px,64px) 112px 50px 44px!important;column-gap:8px!important}}
  .n6-ch{{position:relative}}.n6-ch .n6-cols{{padding:0 0 0 12px;margin:0 17px}}   /* 17 px = kortets kant + padding, så kolonnene står over cellene */
  .n6-ch .n6-i{{position:absolute!important;left:66px;top:-1px;margin:0!important}}
  {_R}{{grid-template-rows:minmax(47px,auto)!important;grid-template-areas:"nm tk rk fl sg r5 r20 fe pt st"!important;height:auto!important;min-height:48px!important;max-height:64px!important;padding:0 0 0 12px!important;row-gap:0!important;align-items:center}}
  {_R}>td.n6-l2{{display:none!important}}
  {_R}>td.sg-c{{min-width:0!important;overflow:hidden!important;white-space:normal!important}}{_R}>td.n6-fl{{overflow:visible!important}}
- {_R}>td.n6-5,{_R}>td.n6-20{{text-align:right;font-size:13px}}
+ {_R}>td.n6-5,{_R}>td.n6-20{{text-align:right;font-size:13px;min-width:64px!important;white-space:nowrap!important;overflow:visible!important}}
  {_R} .pill{{font-size:12px!important;max-width:100%!important;overflow:hidden!important;text-overflow:clip!important;white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:20px!important;max-height:40px!important;height:auto!important;box-sizing:border-box;hyphens:none;-webkit-hyphens:none}}
 }}
 .fchip .fchip-n{{display:none}}
