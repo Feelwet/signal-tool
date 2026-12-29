@@ -21,7 +21,7 @@ def test_ingen_pluss_n_kolonne():
     assert "n6-c-pn" not in ch and ">+n<" not in ch
     h = S.ticker_row(_e({"theme": 1.2, "volume": 0.8, "insider": 0.4}))
     assert "n6-pn" not in h and "data-m=" not in h
-    assert " pn " not in NAV6.CSS and "td.n6-pn" not in NAV6.CSS and "minmax(210px,1.7fr)" in NAV6.CSS
+    assert " pn " not in NAV6.CSS and "td.n6-pn" not in NAV6.CSS and "grid-template-columns:minmax(150px,1fr) 84px 72px 64px 150px 60px 64px 108px 48px 44px!important;column-gap:10px!important" in NAV6.CSS
 
 
 def test_sig_more_med_title_bare_n_minst_1():
