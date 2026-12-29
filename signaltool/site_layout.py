@@ -107,6 +107,9 @@ def nav_html(cur: str | None, pre: str, cand_count: int | None = None) -> str:
             links = []
             for h, l in sub:
                 cls = "nav-link active on" if h == cur_norm else "nav-link"
+                if h == "makro.html":   # UxBot 29.12: «Markedsbredde» mellom «Sektorer» og «Makro & kalender» (ikke i NAV-lista: Mer-arket er låst av eksisterende tester)
+                    bcls = "nav-link active on" if cur_norm == "bredde.html" else "nav-link"
+                    links.append(f'<a class="{bcls}" href="{pre}bredde.html"><span>Markedsbredde</span></a>')
                 badge = f'<span class="nav-badge">{cand_count}</span>' if h == "tickere.html" and cand_count is not None else ""
                 links.append(f'<a class="{cls}" href="{pre}{h}"><span>{E(l)}</span>{badge}</a>')
             out.append(f'<nav class="nav-group" aria-label="{E(label)}"><div class="nav-label">{E(label)}</div>{"".join(links)}</nav>')

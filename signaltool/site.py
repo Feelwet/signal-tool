@@ -582,6 +582,7 @@ def page(title: str, body: str, depth=0, snap=None, *, stale_text: str | None = 
         "Makro": "makro.html", "Kalender": "kalender.html", "Oslo Børs": "oslo.html", "Røde flagg Oslo": "tickere.html?filter=flagg", "Sektorer": "sektorer.html",
         "Kilder og metode": "kilder.html", "Metode": "metode.html", "Signal-boka": "portefolje.html", "Papirporteføljer": "portefolje.html", "Kandidater": "tickere.html", "Om siden": "om.html",
         "Nyheter": "nyheter.html", "Flyt": "flyt.html", "Peter Brown": "peter-brown.html",
+        "Markedsbredde": "bredde.html",
     }
     cur = active.get(title)
     if cur is None:
@@ -1120,6 +1121,8 @@ def full_css() -> str:
                                    "@media(max-width:699px){main,.card{min-width:0;max-width:100%}.card{overflow-wrap:anywhere}pre{white-space:pre-wrap}svg{max-width:100%}}\n")
     css += PWA.CSS + UX2.CSS + TB.CSS + FY.LINK_CSS + TR.CSS + US.CSS + CHG.CSS + U390.CSS + TT.CSS + NP.PAGE_CSS + TL.CSS + MIN12.CSS + NAV6.CSS + G6.CSS   # U390 sist av mobilradene (≤ 599 px); TT etter; Nyheter; Tickere-filter sist så spesifikasjonen vinner over ux2
     css += FE.CSS + PBH.CSS + TD.CSS
+    from . import bredde as _BR_CSS
+    css += _BR_CSS.W52_CSS
     css += SPACE_BG   # stjernebakgrunn (UxBot SPACE-MOCK) helt sist, etter alle andre regler
     return css
 
@@ -1292,6 +1295,12 @@ def build(snap: dict) -> Path:
     _pages = _all_page_tickers
     (SITE / "gatt-ut.html").write_text(page("Gått ut siste 30 d", G6.exits_html(G6.exits_30d(str(snap["date"])), str(snap["date"]), _pages, fe_map=_fe_map), 0, snap))   # UxBot 06.12 (D) + Del 2 Siden 1. opptak
     (SITE / "makro.html").write_text(page("Makro", MOD_CSS + fold_tables(sec("Makro", makro_page, snap)), 0, snap))
+    try:  # UxBot 29.12 Leveranse 1: Markedsbredde Oslo; feil gir side med «–», stopper aldri bygget
+        from . import bredde as BR
+        _br = BR.page_body()
+    except Exception as _ex_br:
+        _br = f'<h1>Markedsbredde · Oslo Børs</h1><p class="mut">– ({E(type(_ex_br).__name__)})</p>'
+    (SITE / "bredde.html").write_text(page("Markedsbredde", _br, 0, snap))
     (SITE / "kalender.html").write_text(page("Kalender", sec("Kalender", kalender_page, snap), 0, snap))
     FB.maybe_convert()
     FY.write(SITE, snap)
@@ -1408,6 +1417,15 @@ def _pb_for_entry(e: dict) -> list[dict]:
         return []
 
 
+def _w52_html(px) -> str:
+    """UxBot/AnalBot 29.12 Leveranse 3: 52-ukersposisjon under nøkkeltallstripa. Feil gir «–»."""
+    try:
+        from . import bredde as BR
+        return BR.pos_52w_html(px)
+    except Exception:
+        return '<div class="w52"><span class="w52-l">52-ukersposisjon</span><span class="w52-t">–</span></div>'
+
+
 def tema_ticker_page(e):
     """Side for temakart-ticker (fremoverlogg-kategori «tema»): ikke kandidat, ingen Kjøp/Hold/Følg-vurdering."""
     s = e.get("_since")
@@ -1422,6 +1440,7 @@ def tema_ticker_page(e):
         f'{KJ.jump_html(e["ticker"])}'
         f'{line}'
         f'{TD.above_fold_strip(e, _cur_s, e.get("_idx_cl"))}'
+        f'{_w52_html(e.get("_px"))}'
     )
     _chdr = TD.chart_header_html(e["ticker"], _fe, e.get("_px"), _per, _cur_s, s, None)
     _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'
@@ -1493,6 +1512,7 @@ def historical_ticker_page(e):
         f'{TD.historical_banner_html(t, has_pb=bool(_pb), last_exit=_last_exit)}'
         f'{_rk_line}'
         f'{TD.above_fold_strip(e, _cur_s, e.get("_idx_cl"))}'
+        f'{_w52_html(e.get("_px"))}'
         f'{TD.tabs_wrap(ov_tab, nk_tab, ml_tab, n_meld=len(_sig_hist))}{RK.JS}'
     )
 
@@ -1519,6 +1539,7 @@ def ticker_page(e, tmap):
         f'{KJ.jump_html(e["ticker"])}'
         f'{SN.line_rk(None, SC.chip(e) + RK.chip(e.get("_risk"), ticker=e["ticker"]) + RK.date_after(e.get("_risk"), e["ticker"]) + RK.info_btn() + evs_risk, None).replace("class=\"since mut rk-line\"", "class=\"since mut rk-line has-sec\"", 1)}{RK.tip()}{SS.fb_line(e)}{RF.line(e)}'
         f'{TD.above_fold_strip(e, _cur_s, e.get("_idx_cl"))}'
+        f'{_w52_html(e.get("_px"))}'
     )
     _chdr = TD.chart_header_html(e["ticker"], _fe, e.get("_px"), _per, _cur_s, e.get("_since"), e.get("_ret"))
     _note = f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>'

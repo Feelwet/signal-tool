@@ -681,6 +681,14 @@ def _kpi_paperbook_html() -> str:
     )
 
 
+def _bredde_card() -> str:
+    try:
+        from . import bredde as BR
+        return BR.index_card_html()
+    except Exception:
+        return '<a class="pulse-bredde" href="bredde.html"><span>Bredde Oslo · <strong>–</strong></span></a>'
+
+
 def _pulse_html(snap: dict) -> str:
     """1-linjes markedspuls (34 px). AnalBot 21.12 bindende krav #2 + UxBot låst ordlyd:
     'Papirbok-regime: halv størrelse' (aldri handlingspåbudet 'Halver nye')."""
@@ -705,7 +713,8 @@ def _pulse_html(snap: dict) -> str:
             badge = '<span class="pulse-regime">Papirbok-regime: halv størrelse</span>'
         else:
             badge = '<span class="pulse-regime pulse-regime-ok">Papirbok-regime: normal størrelse</span>'
-    return f'<div class="pulse" aria-label="Markedspuls"><div class="pulse-items">{"".join(items)}</div>{badge}</div>'
+    # UxBot 29.12: lite kort «Bredde Oslo» ved siden av Brent/Bitcoin (på mobil etter de andre feltene, så raden ikke blir høyere)
+    return f'<div class="pulse" aria-label="Markedspuls"><div class="pulse-items">{"".join(items)}</div>{_bredde_card()}{badge}</div>'
 
 
 def _main_signal_parts(e: dict) -> tuple[str, str]:
