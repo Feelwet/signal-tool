@@ -1,0 +1,92 @@
+name: SEC bulk-data (AnalBot)
+
+# Egen workflow, utenfor nightly.yml, så nattkjøringen ikke forsinkes. Egen concurrency-gruppe.
+# Del 1: companyfacts (utvalgte tagger, alle innleveringer), company_tickers (datert), splittdatoer fra yfinance.
+# Data lagres som assets på releasen «sec-data» (holder repoet lite). Bare data/sec/MANIFEST.csv committes.
+# User-Agent «signal-tool <e-post>» bygges kun fra secret SEC_USER_AGENT_EMAIL og skrives aldri ut.
+on:
+  workflow_dispatch:
+    inputs:
+      del:
+        description: "Hvilken del som hentes"
+        type: choice
+        options: ["1"]
+        default: "1"
+      skip_splits:
+        description: "Hopp over splittdatoer fra yfinance"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "20 2 * * 6"   # lørdag 02:20 UTC (03:20 Oslo vinter), før nattkjøringen
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sec-bulk
+  cancel-in-progress: false
+
+env:
+  TZ: Europe/Oslo
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  hent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Hent SEC-data (del 1)
+        env:
+          SEC_USER_AGENT_EMAIL: ${{ secrets.SEC_USER_AGENT_EMAIL }}
+        run: |
+          args=""
+          if [ "${{ inputs.skip_splits }}" = "true" ]; then args="--skip-splits"; fi
+          python3 -m signaltool.sec_bulk --del 1 --out sec_out --work sec_work $args
+
+      - name: Last opp til release sec-data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view sec-data -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create sec-data -R "$GITHUB_REPOSITORY" --target master --title "SEC-data (AnalBot)" \
+              --notes "Rådata fra SEC og yfinance for AnalBots tester. Filer legges bare til, aldri overskrevet. Manifest: data/sec/MANIFEST.csv" \
+              --latest=false
+          fi
+          # ingen --clobber: eksisterende assets overskrives aldri
+          gh release upload sec-data -R "$GITHUB_REPOSITORY" sec_out/*.csv.gz sec_out/summary_del1_*.json
+          gh release view sec-data -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size)"'
+
+      - name: Commit MANIFEST.csv
+        run: |
+          mkdir -p /tmp/secm && cp data/sec/MANIFEST.csv /tmp/secm/base.csv 2>/dev/null || : > /tmp/secm/base.csv
+          cp sec_out/MANIFEST.csv /tmp/secm/new.csv
+          for i in 1 2 3 4 5; do
+            git fetch -q origin master && git reset -q --hard origin/master
+            mkdir -p data/sec
+            # påfylling: origin sin manifest + nye rader fra denne kjøringen
+            if [ -s data/sec/MANIFEST.csv ]; then
+              cp data/sec/MANIFEST.csv data/sec/MANIFEST.csv.tmp
+              tail -n +2 /tmp/secm/new.csv >> data/sec/MANIFEST.csv.tmp
+              mv data/sec/MANIFEST.csv.tmp data/sec/MANIFEST.csv
+            else
+              cp /tmp/secm/new.csv data/sec/MANIFEST.csv
+            fi
+            git add -f data/sec/MANIFEST.csv
+            git diff --cached --quiet && { echo "ingen endring"; exit 0; }
+            git -c user.name=GrokBot -c user.email=bot@box commit -q -m "SEC-data: manifest oppdatert $(date +%F) [skip ci]"
+            git push origin HEAD:master && { echo "manifest pushet"; exit 0; }
+            sleep $((i * 5))
+          done
+          echo "::error::kunne ikke pushe data/sec/MANIFEST.csv"; exit 1
