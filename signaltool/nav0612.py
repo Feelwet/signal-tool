@@ -274,6 +274,7 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 }}
 @media(max-width:768px){{{_R} .ex-desktop,.thead .tk1-country,{_R} .frs-name,{_R} .pt-none,{_R}>td.sg-c>.lowchip{{display:none!important}}}}
 @media(max-width:768px){{{_R}>td.sg-c .sg-old{{display:contents}}}}
+@media(max-width:768px){{{_R}>td.sg-c>.lowchip.low-short{{display:none!important}}}}
 @media(min-width:769px){{
  body.pg-tickere .tf-wrap .tf-top{{height:34px;min-height:0!important;align-items:center;overflow:visible}}
  body.pg-tickere .tf-wrap .tf-top :is(input,button){{height:30px!important;min-height:30px!important;box-sizing:border-box}}
@@ -306,7 +307,11 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
  {_R}>td.pt-c>.lowchip{{display:none!important}}
  {_R}>td.pt-c .pt-none{{display:block!important;text-align:right!important;color:#94a3b8!important;font-size:13px;line-height:16px}}
  {_R}>td.sg-c .sg-old{{display:none!important}}
+ {_R}>td.sg-c .sg-old.sg-keep{{display:block!important;min-width:0;overflow:hidden}}
+ {_R}>td.sg-c .sg-keep .sg-l1{{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-height:18px;-webkit-line-clamp:unset}}
+ {_R}>td.sg-c .sg-keep .sg-l2{{display:none!important}}
  {_R}>td.sg-c>.lowchip{{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;box-sizing:border-box;width:fit-content;max-width:100%;height:auto!important;min-height:0;max-height:40px;margin:0;padding:2px 5px!important;border:1px solid #30363d;border-radius:10px;background:#21262d;color:#cbd5e1;font-size:12px!important;line-height:16px!important;white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis}}
+ {_R}>td.sg-c>.lowchip.low-short{{display:inline-block!important;width:auto;max-width:none;height:auto!important;max-height:none;margin-top:2px;padding:0 6px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset;line-clamp:unset;font-size:12px!important;line-height:16px!important}}
  {_R}>td.n6-fl{{overflow:hidden!important;text-overflow:ellipsis}}
  {_R}>td.n6-fl .fchip{{max-width:100%;box-sizing:border-box;white-space:normal!important;overflow-wrap:normal}}
  .thead .tk1-country{{display:inline!important}}

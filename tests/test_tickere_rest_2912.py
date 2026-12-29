@@ -111,8 +111,9 @@ def test_poeng_kursvarsel_og_landskoder_i_nettleser(monkeypatch):
         assert d["BA.L"]["flag"] == ""
         low = d["CDLR.OL"]["low"]
         assert len(low) == 1 and low[0]["parent"] == "sg-c"
-        assert low[0]["text"] == "Registrert hendelse · for lite data (1/7)"
-        assert low[0]["fs"] == "12px" and low[0]["clamp"] == "2" and low[0]["h"] <= 40
+        # UxBot 29.12 + AnalBot CLEAR: har raden hovedsignal, vises kortformen «for lite data» på linje 2.
+        assert low[0]["text"] == "for lite data"
+        assert low[0]["fs"] == "12px" and low[0]["h"] <= 24
         assert low[0]["sh"] <= low[0]["ch"] + 1
     m = out[390]
     assert m["BA.L"]["tk"] == "BA.L · Storbritannia"

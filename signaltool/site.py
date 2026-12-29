@@ -848,8 +848,11 @@ def ticker_row(e, pre=""):
         _old_sig = " ".join(_old_sig.split())
         _low = DC.low_chip(e)
         if _old_sig and _old_sig != "–":
-            _low = _low.replace('<span class="lowchip">', f'<span class="lowchip" title="{E(__import__("html").unescape(_old_sig))}">', 1)
-        _main = f'<span class="sg-old">{_main}</span>' + _low
+            # UxBot 29.12 + AnalBot CLEAR: linje 1 hovedsignalet, linje 2 kortform «for lite data»; lang tekst i title.
+            _low = ('<span class="lowchip low-short" title="Registrert hendelse · for lite data">for lite data</span>')
+            _main = f'<span class="sg-old sg-keep">{_main}</span>' + _low
+        else:
+            _main = f'<span class="sg-old">{_main}</span>' + _low
     _fe = e.get("_fe")
     _fe_v = f'{_fe["ret"]:.6f}' if (_fe and _fe.get("ret") is not None) else ""
     _fe_r = int((_fe or {}).get("rounds") or 1)
