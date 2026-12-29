@@ -56,3 +56,12 @@ date,book_id,kind,order_id,ticker,side,order_run,fill_run,missed_runs,n_missed,n
 2026-11-23,kontroll_tilfeldig_v1,ingen_kjoring,runs-2026-11-19..2026-11-22,,,,,2026-11-19|2026-11-20|2026-11-21|2026-11-22,4,"hull: ingen kjøring (nattkjøringen feilet); ingen signaler i ettertid, dagene fylles ikke inn"
 2026-12-07,kontroll_tilfeldig_v1,intradag_fill,2026-10-29-0001,TECH.OL,buy,2026-10-29,2026-10-30,,,"fill-pris 1,835 mot Yahoo-sluttkurs 1,90 for 2026-10-30 (−3,42 %): intradagspris, ikke sluttkurs. Fillen er uendret; ikke vist på siden. Revisjon: logs/archive/portfolio_fills_audit_0712.csv"
 2026-12-07,kontroll_tilfeldig_v1,intradag_fill,2026-10-30-0018,TECH.OL,sell,2026-10-30,2026-11-02,,,"fill-pris 2,00 mot Yahoo-sluttkurs 2,17 for 2026-11-02 (−7,83 %): intradagspris, ikke sluttkurs. Fillen er uendret; ikke vist på siden. Revisjon: logs/archive/portfolio_fills_audit_0712.csv"
+2026-12-29,hypotese1_v1,sen_fylling,2026-12-22-0001,JBL,buy,2026-12-22,2026-12-29,2026-12-23|2026-12-24,2,fylt 2 kjøringer for sent (boka manglet kjøring; dagene fylles ikke inn)
+2026-12-29,hypotese1_v1,sen_fylling,2026-12-22-0002,VEI.OL,buy,2026-12-22,2026-12-29,2026-12-23|2026-12-24,2,fylt 2 kjøringer for sent (boka manglet kjøring; dagene fylles ikke inn)
+2026-12-29,hypotese1_v1,sen_fylling,2026-12-22-0006,DOFG.OL,buy,2026-12-22,2026-12-29,2026-12-23|2026-12-24,2,fylt 2 kjøringer for sent (boka manglet kjøring; dagene fylles ikke inn)
+2026-12-29,hypotese1_v1,sen_fylling,2026-12-22-0007,ENDUR.OL,buy,2026-12-22,2026-12-29,2026-12-23|2026-12-24,2,fylt 2 kjøringer for sent (boka manglet kjøring; dagene fylles ikke inn)
+2026-12-29,hypotese1_v1,sen_fylling,2026-12-22-0008,TGS.OL,buy,2026-12-22,2026-12-29,2026-12-23|2026-12-24,2,fylt 2 kjøringer for sent (boka manglet kjøring; dagene fylles ikke inn)
+2026-12-29,hypotese1_v1,sen_fylling,2026-12-22-0010,SUBC.OL,buy,2026-12-22,2026-12-29,2026-12-23|2026-12-24,2,fylt 2 kjøringer for sent (boka manglet kjøring; dagene fylles ikke inn)
+2026-12-29,hypotese1_v1,sen_fylling,2026-12-22-0011,AKSO.OL,buy,2026-12-22,2026-12-29,2026-12-23|2026-12-24,2,fylt 2 kjøringer for sent (boka manglet kjøring; dagene fylles ikke inn)
+2026-12-29,hypotese1_v1,sen_fylling,2026-12-22-0013,SNTIA.OL,buy,2026-12-22,2026-12-29,2026-12-23|2026-12-24,2,fylt 2 kjøringer for sent (boka manglet kjøring; dagene fylles ikke inn)
+2026-12-29,kontroll_tilfeldig_v1,sen_fylling,2026-12-24-0223,SWK,sell,2026-12-24,2026-12-29,2026-12-28,1,fylt 1 kjøringer for sent (boka manglet kjøring; dagene fylles ikke inn)
