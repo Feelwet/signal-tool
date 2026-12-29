@@ -38,7 +38,7 @@ def test_tickerside_beholder_lang_tekst(monkeypatch):
 
 
 @pytest.mark.skipif(not (shutil.which("google-chrome") or shutil.which("chromium")), reason="ingen headless Chrome")
-def test_pc_viser_signal_og_kortform_synlig_mobil_uendret(monkeypatch):
+def test_pc_viser_signal_og_kortform_synlig(monkeypatch):
     pw = pytest.importorskip("playwright.sync_api")
     monkeypatch.setattr(NM, "_load", lambda: {})
     monkeypatch.setattr(RK, "_PX", {})
@@ -94,6 +94,70 @@ def test_pc_viser_signal_og_kortform_synlig_mobil_uendret(monkeypatch):
         none = d["NOSIG.OL"]
         assert len(none["pills"]) == 1 and none["pills"][0]["text"].startswith("Registrert hendelse · for lite data")
         assert d["sw"] == w
-    m = out[390]
-    assert m["CDLR.OL"]["pills"] == [] or all(p["text"] != "for lite data" for p in m["CDLR.OL"]["pills"])
-    assert "Kontrakter (Newsweb)" in m["CDLR.OL"]["sg"]
+
+
+MOB_JS = """() => {
+  const vis=e=>!!e&&e.getClientRects().length>0;
+  const o={sw:document.documentElement.scrollWidth, rows:{}, small:[]};
+  for(const el of document.querySelectorAll('body *')){
+    if(!vis(el)) continue;
+    if(![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())) continue;
+    const fs=parseFloat(getComputedStyle(el).fontSize);
+    if(fs<12 && fs>0) o.small.push([el.className, el.textContent.trim().slice(0,40), fs]);
+  }
+  for(const r of document.querySelectorAll('tr.rowlink')){
+    const sg=r.querySelector('td.sg-c'), l1=sg.querySelector('.sg-l1'), pt=r.querySelector('td.pt-c');
+    const pills=[...r.querySelectorAll('.lowchip')].filter(vis).map(x=>{
+      const c=getComputedStyle(x), q=x.getBoundingClientRect();
+      return {text:x.textContent, title:x.getAttribute('title'), parent:x.parentElement.className, fs:c.fontSize, ws:c.whiteSpace,
+              to:c.textOverflow, pos:c.position, full:x.scrollWidth<=x.clientWidth+1,
+              below: !l1 || !vis(l1) || q.top>=l1.getBoundingClientRect().bottom-1};
+    });
+    const star=r.querySelector('.mstar'), sq=star&&vis(star)?star.getBoundingClientRect():null;
+    o.rows[r.dataset.t]={h:r.getBoundingClientRect().height, sgW:sg.getBoundingClientRect().width,
+      l2W:(r.querySelector('td.n6-l2')||sg).getBoundingClientRect().width,
+      l1:l1&&vis(l1)?{ws:getComputedStyle(l1).whiteSpace,to:getComputedStyle(l1).textOverflow,h:l1.getBoundingClientRect().height}:null,
+      ptVis:vis(pt), pills, star:sq?[sq.width,sq.height]:null};
+  }
+  return o;
+}"""
+
+
+@pytest.mark.skipif(not (shutil.which("google-chrome") or shutil.which("chromium")), reason="ingen headless Chrome")
+def test_mobil_390_signal_full_bredde_og_kortform_paa_linje_2(monkeypatch):
+    """UxBot 29.12: Tickere mobil 390 px – hovedsignal linje 1 full bredde, «for lite data» linje 2. Bare faste testdata."""
+    pw = pytest.importorskip("playwright.sync_api")
+    monkeypatch.setattr(NM, "_load", lambda: {})
+    monkeypatch.setattr(RK, "_PX", {})
+    monkeypatch.setattr(DC, "coverage", lambda e: {"etf": False, "have": 1, "of": 7, "missing": []})
+    rows = (S.ticker_row(entry()) + S.ticker_row(entry(ticker="NOSIG.OL", points={}))
+            + S.ticker_row(entry(ticker="AAA.OL", unranked=False, score=3.0)))
+    html = ('<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>' + S.full_css()
+            + '</style></head><body class="pg-tickere"><div id="tf-table"><div><table class="n6t ur-tab"><tbody>'
+            + rows + '</tbody></table></div></div></body></html>')
+    with pw.sync_playwright() as p:
+        b = p.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"))
+        try:
+            pg = b.new_page(viewport={"width": 390, "height": 900})
+            pg.set_content(html)
+            pg.evaluate("()=>document.querySelectorAll('tr[hidden]').forEach(r=>r.hidden=false)")
+            m = pg.evaluate(MOB_JS)
+        finally:
+            b.close()
+    assert m["sw"] == 390
+    assert m["small"] == [], m["small"]
+    both = m["rows"]["CDLR.OL"]
+    assert len(both["pills"]) == 1, both
+    pill = both["pills"][0]
+    assert pill["text"] == "for lite data" and pill["title"] == "Registrert hendelse · for lite data"
+    assert pill["parent"] == "sg-c" and pill["fs"] == "12px" and pill["ws"] == "nowrap"
+    assert pill["to"] != "ellipsis" and pill["pos"] == "static" and pill["full"] and pill["below"], pill
+    assert both["l1"]["ws"] == "nowrap" and both["l1"]["to"] == "ellipsis" and both["l1"]["h"] <= 20
+    assert both["sgW"] >= both["l2W"] - 1, both          # full bredde
+    assert not both["ptVis"]
+    assert both["h"] > m["rows"]["AAA.OL"]["h"], (both["h"], m["rows"]["AAA.OL"]["h"])   # raden vokser
+    for t, x in m["rows"].items():
+        for p_ in x["pills"]:
+            assert float(p_["fs"][:-2]) >= 12, (t, p_)
+        if x["star"]:
+            assert x["star"][0] >= 44 and x["star"][1] >= 44, (t, x["star"])

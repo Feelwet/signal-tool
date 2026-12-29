@@ -69,4 +69,4 @@ def test_pc_og_mobil_beregnet_oppsett(monkeypatch):
         assert d["sw"] == w
     m = out[390]
     assert len(m["cols"].split()) == 5 and m["gap"] == "4px"
-    assert m["low"] == 11          # mobil uendret
+    assert m["low"] >= 12         # UxBot 29.12: alle merker/piller på Tickere mobil minst 12 px

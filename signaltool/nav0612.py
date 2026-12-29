@@ -275,6 +275,16 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 @media(max-width:768px){{{_R} .ex-desktop,.thead .tk1-country,{_R} .frs-name,{_R} .pt-none,{_R}>td.sg-c>.lowchip{{display:none!important}}}}
 @media(max-width:768px){{{_R}>td.sg-c .sg-old{{display:contents}}}}
 @media(max-width:768px){{{_R}>td.sg-c>.lowchip.low-short{{display:none!important}}}}
+/* UxBot 29.12: Tickere mobil – rader med pillen «for lite data»: hovedsignalet på linje 1 i full bredde (én linje, ellipsis), kortformen på linje 2 i vanlig flyt. PC uendret. */
+@media(max-width:768px){{
+ body.pg-tickere .lowchip{{font-size:12px!important}}
+ {_R}:has(>td.sg-c>.lowchip.low-short){{grid-template-rows:20px auto auto!important;max-height:none!important}}
+ {_R}:has(>td.sg-c>.lowchip.low-short)>td.sg-c{{grid-column:1/5!important;grid-row:2!important;height:auto!important;align-self:stretch!important;min-width:0!important;overflow:hidden!important;white-space:normal!important}}
+ {_R}:has(>td.sg-c>.lowchip.low-short)>td.pt-c{{display:none!important}}
+ {_R}>td.sg-c .sg-old.sg-keep{{display:block!important;min-width:0;overflow:hidden}}
+ {_R}>td.sg-c .sg-keep .sg-l1{{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%}}
+ {_R}>td.sg-c>.lowchip.low-short{{display:inline-block!important;position:static!important;width:auto;max-width:none;height:auto!important;max-height:none;margin:2px 0 0;padding:0 6px!important;border:1px solid #30363d;border-radius:10px;background:#21262d;color:#cbd5e1;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:12px!important;line-height:16px!important}}
+}}
 @media(min-width:769px){{
  body.pg-tickere .tf-wrap .tf-top{{height:34px;min-height:0!important;align-items:center;overflow:visible}}
  body.pg-tickere .tf-wrap .tf-top :is(input,button){{height:30px!important;min-height:30px!important;box-sizing:border-box}}
