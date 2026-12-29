@@ -184,11 +184,11 @@ def test_exit_codes_only_when_run_decides(tmp_path):
     assert rows["LOW"]["code"] == "below_threshold" and rows["LOW"]["old_score"] == "2.1"
     assert C.reason_text(rows["LOW"]) == "Score under grensen (2,1 → 0,0)"
     assert rows["THM"]["code"] == "moved_to_theme" and C.reason_text(rows["THM"]) == "Flyttet til temakartet"
-    assert rows["GONE"]["code"] == ""              # ikke kandidat i dag: kan ikke avgjøres -> ingen kode
+    assert rows["GONE"]["code"] == "ukjent_ingen_signaler"   # ikke kandidat i dag -> eksplisitt ukjent-kode
     assert rows["REC.OL"]["code"] == "delisted"    # verdikjede-rettelse listed=false, strøket 25.06.2026
-    assert set(rows) == {"CUT", "LOW", "GONE", "REC.OL", "THM"} and all(r["code"] in C.CODES + ("",) for r in rows.values())
+    assert set(rows) == {"CUT", "LOW", "GONE", "REC.OL", "THM"} and all(r["code"] in C.ALL_CODES for r in rows.values())
     fr = copy.deepcopy(snap); fr["frozen_from"] = "2026-11-08"
-    assert {r["ticker"]: r["code"] for r in C.exit_rows(fr, ranked, p)}["CUT"] == ""   # fryst liste: ingen kode
+    assert {r["ticker"]: r["code"] for r in C.exit_rows(fr, ranked, p)}["CUT"] == "ukjent_fryst_liste"   # fryst liste -> eksplisitt ukjent-kode
     out = tmp_path / "list_exits.csv"
     assert C.record_exits(snap, ranked, out, p) == 5 and C.record_exits(snap, ranked, out, p) == 5   # ny kjøring samme dag erstatter
     got = list(csv.DictReader(out.open()))
@@ -198,7 +198,7 @@ def test_exit_codes_only_when_run_decides(tmp_path):
 def test_top60_code_never_when_cap_does_not_bite(tmp_path):
     p = _exit_log(tmp_path)
     snap, ranked = _snap_rank(n_kept=59)             # 59 rangerbare (+1 «Ikke rangert»): taket biter ikke
-    assert {r["ticker"]: r["code"] for r in C.exit_rows(snap, ranked, p)}["CUT"] == ""
+    assert {r["ticker"]: r["code"] for r in C.exit_rows(snap, ranked, p)}["CUT"] == "ukjent_under_60"
     assert C.TOP_CAP == 60 and "[:60]" in Path("signaltool/pipeline.py").read_text()
 
 

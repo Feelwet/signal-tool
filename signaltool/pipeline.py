@@ -703,6 +703,10 @@ def run(fast: bool = False) -> dict:
         status["Datakvalitet (kurs)"] = f"FAILED: {_err(ex)}"
     try:   # AnalBot 11.11: hele kandidatlista (= kandidattabellen, også uten sluttkurs) -> logs/list_members.csv, deretter
         # ut-grunner (logs/list_exits.csv) og inn/ut-perioder (data/list_periods.json). Rett før snapshotet lagres; bare lesing av snap.
+        try:
+            append_theme_scores(snap.get("themes") or [], str(snap.get("date")))
+        except Exception as ex:
+            log.warning("theme_score pre-exit log failed: %s", ex)
         from . import ov_changes as CHG
         n_m = CHG.write_members(snap)
         n_ex = CHG.record_exits(snap, ranked)

@@ -23,8 +23,11 @@ from .config import DATA, LOGS
 LOG = LOGS / "categories.csv"
 EXITS = LOGS / "list_exits.csv"
 PERIODS_JSON = DATA / "list_periods.json"
-EXIT_COLS = ["date", "ticker", "code", "old_score", "new_score"]
+THEME_SCORE_LOG = LOGS / "theme_score.csv"
+EXIT_COLS = ["date", "ticker", "code", "old_score", "new_score", "tema", "tema_score", "tema_score_kilde"]
 CODES = ("below_threshold", "out_of_top60", "no_price", "delisted", "moved_to_theme")
+UNKNOWN_CODES = ("ukjent_ingen_signaler", "ukjent_fryst_liste", "ukjent_i_snapshot", "ukjent_under_60", "ukjent_under_grense")
+ALL_CODES = CODES + UNKNOWN_CODES
 NO_REASON = "grunn ikke logget"
 # Kan slås på som " (før {dm})"; {dm} = første dato i logs/list_exits.csv (aldri hardkodet). Tom = av.
 NO_REASON_SUFFIX = ""
@@ -318,8 +321,52 @@ def _delisted(today: str) -> set:
 TOP_CAP = 60   # pipeline.run: snap["tickers"] = [score > 0][:60]; _coverage_cut: kept (rangerbare) [:60] + «Ikke rangert»
 
 
+def _ticker_themes() -> dict[str, list[str]]:
+    """{ticker: [theme_key, ...]} fra signaltool.themes.THEMES."""
+    from .themes import THEMES
+    out: dict[str, list[str]] = {}
+    for th in THEMES:
+        tks = th.all_tickers() if callable(th.all_tickers) else th.all_tickers
+        for tk in tks:
+            out.setdefault(tk, []).append(th.key)
+    return out
+
+
+def _theme_scores_on(day: str, path: Path | None = None) -> dict[str, str]:
+    """{theme_key: rå score-streng} for dato `day` fra logs/theme_score.csv (ingen omregning)."""
+    out: dict[str, str] = {}
+    for r in _read(path or THEME_SCORE_LOG):
+        if (r.get("date") or "").strip() == day:
+            k = (r.get("theme") or "").strip()
+            sc = (r.get("score") or "").strip()
+            if k and sc:
+                out[k] = sc
+    return out
+
+
+def _exit_theme_fields(ticker: str, t_themes: dict[str, list[str]], day_scores: dict[str, str]) -> tuple[str, str, str]:
+    """(tema, tema_score, tema_score_kilde) fra egen logs/theme_score.csv; mangler tema/score -> tom verdi + grunn."""
+    ths = t_themes.get(ticker) or []
+    if not ths:
+        return "", "", "mangler_tema"
+    scored: list[tuple[float, str, str]] = []
+    for k in ths:
+        raw = day_scores.get(k, "")
+        if raw:
+            try:
+                scored.append((float(raw), k, raw))
+            except ValueError:
+                pass
+    if not scored:
+        return ths[0], "", "mangler_tema_score"
+    scored.sort(key=lambda x: (-x[0], ths.index(x[1])))
+    _, best_k, best_raw = scored[0]
+    kilde = "logs/theme_score.csv" if len(scored) == 1 else "logs/theme_score.csv:flere_tema"
+    return best_k, best_raw, kilde
+
+
 def exit_rows(snap: dict, ranked: list[dict], log_path: Path | None = None, today: str | None = None, entry_path=_DEF,
-              members_path=_DEF) -> list[dict]:
+              members_path=_DEF, theme_score_path: Path | None = None) -> list[dict]:
     """Tickere på kandidatlista i forrige kjøring som mangler i dag. Nøyaktig én kode, eller tom (= «grunn ikke logget»):
     - delisted: strøket (verdikjede-rettelse med listed=false, strykedato ≤ i dag).
     - moved_to_theme: står i dagens logg med kategori «tema» (temakartet, utenfor kandidatlista).
@@ -348,28 +395,43 @@ def exit_rows(snap: dict, ranked: list[dict], log_path: Path | None = None, toda
     in_snap = {e["ticker"] for e in tk}
     n_kept = sum(1 for e in tk if not e.get("unranked"))
     frozen = bool(snap.get("frozen_from")) or any(e.get("frozen") for e in tk)
+    t_themes = _ticker_themes()
+    day_scores = _theme_scores_on(today, theme_score_path)
     out = []
     for t in gone:
         old, new = sc.get((prev, t), ""), cand.get(t)
-        code = ""
         if t in dl:
             code = "delisted"
         elif (today, t) in tema:
             code = "moved_to_theme"
-        elif frozen or new is None or t in in_snap:
-            code = ""
+        elif frozen:
+            code = "ukjent_fryst_liste"
+        elif t in in_snap:
+            code = "ukjent_i_snapshot"
+        elif new is None:
+            code = "ukjent_ingen_signaler"
         elif new <= 0 and old not in ("", None):
             code = "below_threshold"
+        elif new <= 0:
+            code = "ukjent_under_grense"
         elif new > 0 and n_kept == TOP_CAP:
             code = "out_of_top60"
-        out.append({"date": today, "ticker": t, "code": code, "old_score": old, "new_score": "" if new is None else new})
+        else:
+            code = "ukjent_under_60"
+        tm, ts_val, ts_src = _exit_theme_fields(t, t_themes, day_scores)
+        out.append({
+            "date": today, "ticker": t, "code": code, "old_score": old,
+            "new_score": "" if new is None else new,
+            "tema": tm, "tema_score": ts_val, "tema_score_kilde": ts_src,
+        })
     return out
 
 
-def record_exits(snap: dict, ranked: list[dict], path: Path | None = None, log_path: Path | None = None, members_path=_DEF) -> int:
+def record_exits(snap: dict, ranked: list[dict], path: Path | None = None, log_path: Path | None = None,
+                 members_path=_DEF, theme_score_path: Path | None = None) -> int:
     """Skriver dagens utfall til logs/list_exits.csv (en ny kjøring samme dag erstatter dagens rader). Leser bare snap/ranked."""
     p = Path(path or EXITS)
-    rows = exit_rows(snap, ranked, log_path, members_path=members_path)
+    rows = exit_rows(snap, ranked, log_path, members_path=members_path, theme_score_path=theme_score_path)
     today = str(snap.get("date") or "")
     old = [r for r in _read(p) if r.get("date") != today]
     p.parent.mkdir(parents=True, exist_ok=True)
