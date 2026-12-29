@@ -28,7 +28,17 @@ def merge(ours: str, theirs: str, path_hint: str) -> str:
         extra = [l for l in a[1:] if l and next(iter(_csv.reader([l])), [""])[0] in ids]
         base = b if b else a[:1]
         return "\n".join(base + extra) + "\n"
+    if path_hint.endswith("laerdom.csv"):   # append-only, nøkkel (dato, bot, kilde); origin-radene endres aldri
+        import csv as _csv
+        def _k(line: str) -> tuple[str, str, str]:
+            r = next(iter(_csv.reader([line])), [])
+            return (r[0] if len(r) > 0 else "", r[1] if len(r) > 1 else "", r[3] if len(r) > 3 else "")
+        have = {_k(l) for l in b[1:] if l}
+        return "\n".join(b + [l for l in a[1 if b else 0:] if l and _k(l) not in have and not have.add(_k(l))]) + "\n"
     if any(path_hint.endswith(n) for n in ("spaadom.csv", "spaadom_utfall.csv")):   # append-only; origin-radene endres aldri
+        if a and b and a[0] != b[0] and a[0].startswith(b[0] + ","):
+            extra = "," * (a[0].count(",") - b[0].count(","))
+            b = [a[0]] + [l + extra if l else l for l in b[1:]]
         key = lambda l: tuple(l.split(",")[:2])
         have = {key(l) for l in b[1:] if l}
         return "\n".join(b + [l for l in a[1 if b else 0:] if l and key(l) not in have and not have.add(key(l))]) + "\n"

@@ -136,6 +136,12 @@ jobs:
         continue-on-error: true
         run: python -m signaltool.spaadom
 
+      # Daglige bot=pipeline fakta-linjer til logs/laerdom.csv (bare når hovedkjøringen lykkes; feiler jobben skrives ingen rader).
+      - name: Lærdomslogg (bot=pipeline)
+        if: ${{ inputs.site_only != true && steps.run.outcome == 'success' }}
+        continue-on-error: true
+        run: python -m signaltool.laerdom
+
       - name: Fallback site build
         if: steps.run.outcome != 'success'
         run: |

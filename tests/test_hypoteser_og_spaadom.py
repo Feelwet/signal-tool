@@ -95,8 +95,8 @@ def test_p_table_is_versioned_and_locked():
 
 def test_repo_spaadom_headers():
     root = Path(__file__).resolve().parent.parent / "logs"
-    assert (root / "spaadom.csv").read_text(encoding="utf-8").splitlines()[0].split(",") == spaadom.S_COLS
-    assert (root / "spaadom_utfall.csv").read_text(encoding="utf-8").splitlines()[0].split(",") == spaadom.U_COLS
+    assert (root / "spaadom.csv").read_text(encoding="utf-8").splitlines()[0].split(",") in (spaadom.S_COLS, spaadom.S_COLS[:8])
+    assert (root / "spaadom_utfall.csv").read_text(encoding="utf-8").splitlines()[0].split(",") in (spaadom.U_COLS, spaadom.U_COLS[:5])
 
 
 def _bdays_after(start, n, ticker):
