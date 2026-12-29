@@ -19,6 +19,8 @@ from .portfolio_rules import RULES, RULES_VERSION
 log = logging.getLogger(__name__)
 TRADES = LOGS / "portfolio_trades.csv"
 NAV = LOGS / "portfolio_nav.csv"
+NAV_FLAGS = LOGS / "portfolio_nav_flags.csv"
+FLAG_COLS = ["date", "book", "kind", "tickers", "n_open", "nav_v0"]
 T_COLS = ["rules_version", "event", "order_id", "run_date", "signal_date", "ticker", "side", "reason", "price_date", "price",
           "currency", "fx", "shares", "nok_value", "cost_nok", "fx_effect_nok", "pnl_nok"]
 N_COLS = ["rules_version", "date", "nav", "nav_v0", "cash", "n_open", "usdnok", "osebx", "spx", "w_ose", "w_us", "bench_index",
@@ -474,12 +476,72 @@ def run_rows(path: Path) -> list[dict]:
     return [r for r in _read(path) if r.get("kilde") != "utledet"]
 
 
-def _write_nav_row(path: Path, row: dict) -> str:
+def _sync_nav_flag(flags_path: Path, book: str, D: str, *, has_nav: bool, missing: list[str] | None = None,
+                   n_open: int | str = "", nav_v0: str = "", kind: str = "missing_close") -> str:
+    """Hold portfolio_nav_flags.csv i takt med NAV-raden for (book, D).
+    Tom nav på åpen handelsdag -> alltid FLAG i flags_path (umulig å skrive tom nav uten flagg).
+    Utfylt nav -> fjern eventuelt FLAG for (book, D)."""
+    if not book or not D:
+        return "skip"
+    from . import handelskalender as HK
+    if HK.is_weekend(D) or (HK.closed_reason("OSLO", D) and HK.closed_reason("US", D)):
+        return "skip"
+    flags = _read(flags_path) if flags_path.exists() else []
+    if has_nav:
+        keep = [f for f in flags if not (f.get("book") == book and f.get("date") == D)]
+        if len(keep) == len(flags):
+            return "noop"
+        with flags_path.open("w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=FLAG_COLS, lineterminator="\n")
+            w.writeheader()
+            w.writerows([{k: r.get(k, "") for k in FLAG_COLS} for r in keep])
+        return "cleared"
+    tickers_s = "|".join(dict.fromkeys(str(x) for x in (missing or []) if x))
+    n_s = "" if n_open in (None, "") else str(n_open)
+    v0_s = "" if D >= NAV_V0_UNTIL else ("" if nav_v0 is None else str(nav_v0))
+    updated = False
+    found = False
+    out = []
+    for f in flags:
+        if f.get("book") == book and f.get("date") == D:
+            found = True
+            new_row = {
+                "date": D,
+                "book": book,
+                "kind": f.get("kind") or kind,
+                "tickers": tickers_s or f.get("tickers", ""),
+                "n_open": n_s if n_s != "" else f.get("n_open", ""),
+                "nav_v0": v0_s if v0_s != "" else f.get("nav_v0", ""),
+            }
+            if new_row != {k: f.get(k, "") for k in FLAG_COLS}:
+                updated = True
+            out.append(new_row)
+        else:
+            out.append({k: f.get(k, "") for k in FLAG_COLS})
+    if not found:
+        out.append({"date": D, "book": book, "kind": kind, "tickers": tickers_s, "n_open": n_s, "nav_v0": v0_s})
+        updated = True
+    if not updated:
+        return "exists"
+    flags_path.parent.mkdir(parents=True, exist_ok=True)
+    with flags_path.open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=FLAG_COLS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(out)
+    return "flagged"
+
+
+def _write_nav_row(path: Path, row: dict, *, missing: list[str] | None = None,
+                   flags_path: Path | None = None, kind: str = "missing_close") -> str:
     """Legg til rad for ny dato, eller fyll inn en ufullstendig rad (tom nav, eller manglende kurs/bench) på eksisterende dato.
-    Rører aldri en komplett rad (og skriver ikke om en ufullstendig rad når den nye raden heller ikke er komplett)."""
+    Rører aldri en komplett rad (og skriver ikke om en ufullstendig rad når den nye raden heller ikke er komplett).
+    Strukturell sikring (30.12): en rad med tom nav på åpen handelsdag får alltid FLAG i portfolio_nav_flags.csv ved skriving,
+    og når nav fylles inn fjernes flagget automatisk."""
     rows = _read(path)
     by_d = {r["date"]: i for i, r in enumerate(rows)}
     D = row["date"]
+    book = str(row.get("rules_version") or "")
+    fp = flags_path or (path.parent / NAV_FLAGS.name)
     if D in by_d:
         old = rows[by_d[D]]
         if _f(old.get("nav")) is not None:
@@ -488,14 +550,16 @@ def _write_nav_row(path: Path, row: dict) -> str:
             same_n = int(_f(old.get("n_open")) or 0) == int(_f(row.get("n_open")) or 0)
             new_ok = complete_row({k: ("" if row.get(k) is None else row.get(k)) for k in N_COLS})
             if same_cash and same_n and (complete_row(old) or not new_ok):
+                _sync_nav_flag(fp, book or str(old.get("rules_version") or ""), D, has_nav=True)
                 return "exists"
         # bevar nav_v0, usdnok_v0 og kilde. nav_v0 bare for rader før 07.12 (nye rader skal ha tom nav_v0, AnalBot 07.12 variant A)
         keep_cols = ("usdnok_v0", "kilde") if D >= NAV_V0_UNTIL else ("nav_v0", "usdnok_v0", "kilde")
         keep = {k: old[k] for k in keep_cols if old.get(k) not in (None, "") and not row.get(k)}
         row = {**row, **keep}
-        rows[by_d[D]] = {k: ("" if row.get(k) is None else row.get(k)) for k in N_COLS} | {
+        written = {k: ("" if row.get(k) is None else row.get(k)) for k in N_COLS} | {
             k: v for k, v in old.items() if k not in N_COLS
         }
+        rows[by_d[D]] = written
         # rewrite file – behold filens linjeskift (nav-loggene er LF; csv-standard CRLF ville endret alle rader som bytes)
         lt = "\r\n" if b"\r\n" in path.read_bytes() else "\n"
         with path.open("w", newline="") as f:
@@ -503,8 +567,13 @@ def _write_nav_row(path: Path, row: dict) -> str:
             w.writeheader()
             for r in rows:
                 w.writerow({k: r.get(k, "") for k in N_COLS})
+        _sync_nav_flag(fp, book or str(old.get("rules_version") or ""), D,
+                       has_nav=_f(written.get("nav")) is not None, missing=missing,
+                       n_open=written.get("n_open", ""), nav_v0=written.get("nav_v0", ""), kind=kind)
         return "filled"
     _append(path, N_COLS, [row])
+    _sync_nav_flag(fp, book, D, has_nav=_f(row.get("nav")) is not None, missing=missing,
+                   n_open=row.get("n_open", ""), nav_v0=row.get("nav_v0", ""), kind=kind)
     return "appended"
 
 
@@ -763,6 +832,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
                 prev = r
         return prev
 
+    missing_by_date: dict[str, list[str]] = {}
     for D in candidates:
         old = existing.get(D)
         st = state(fills_to(all_trades, D), corr)
@@ -773,6 +843,10 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
                 continue
         nav, pos, missing = mark_on(st, closes, D, (usdnok or fxmap.get(D)) if legacy_fx else None, fx, fxmap, strict_fx=not legacy_fx)
         if missing or nav is None:
+            missing_by_date[D] = list(missing or ["nav"])
+            if old and _f(old.get("nav")) is None:
+                _sync_nav_flag(logs / NAV_FLAGS.name, RULES_VERSION, D, has_nav=False,
+                               missing=missing_by_date[D], n_open=old.get("n_open", ""), nav_v0=old.get("nav_v0", ""))
             continue
         w_ose, w_us = _weights(pos, nav)
         bm = bench_on(closes, D)
@@ -789,7 +863,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
         row = {"rules_version": RULES_VERSION, "date": D, "nav": nav, "nav_v0": "" if D >= NAV_V0_UNTIL else (old or {}).get("nav_v0", ""),
                "cash": round(st["cash"], 2), "n_open": len(st["open"]), "usdnok": usd,
                "osebx": b_ose, "spx": b_spx, "w_ose": round(w_ose, 4), "w_us": round(w_us, 4), "bench_index": bi, "fx_kilde": fxk}
-        _write_nav_row(nav_path, row)
+        _write_nav_row(nav_path, row, flags_path=logs / NAV_FLAGS.name)
         existing[D] = row
     # I dag (hverdag) uten komplett kurs: rad med tom nav og tom bench (ikke T−1). Markerer at kjøringen er gjort.
     if not HK.is_weekend(today) and _f((existing.get(today) or {}).get("nav")) is None:
@@ -801,7 +875,7 @@ def step(snap: dict, usdnok: float | None, bench: dict, trades_path: Path = TRAD
             "n_open": len(st_t["open"]), "usdnok": (_f(old.get("usdnok")) or fxmap.get(today) or usdnok) if legacy_fx else fxmap.get(today),
             "osebx": "", "spx": "", "w_ose": old.get("w_ose", ""), "w_us": old.get("w_us", ""),
             "bench_index": "", "fx_kilde": "" if legacy_fx else fx_kinds.get(today, ""),
-        })
+        }, missing=missing_by_date.get(today) or ["pending_close"], flags_path=logs / NAV_FLAGS.name)
     return s
 
 

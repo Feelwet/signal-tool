@@ -87,6 +87,8 @@ def continues(ours: str, origin: str, origin_trades: str | None = None) -> bool:
     if ours.startswith(origin):
         return True
     a, b = _read_csv(ours), _read_csv(origin)
+    if a and b and a[0] == b[0] == ["date", "book", "kind", "tickers", "n_open", "nav_v0"]:
+        return True   # portfolio_nav_flags.csv: tilstandsfil for ventende/manglende NAV (flagg legges til ved tom nav og fjernes når raden fylles)
     if not a or not b or a[0] != b[0] or len(a) < len(b) or "nav" not in a[0]:
         return False
     i_nav = a[0].index("nav")

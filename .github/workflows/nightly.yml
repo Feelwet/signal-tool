@@ -172,6 +172,12 @@ jobs:
         run: |
           mkdir -p site/rapport && cp reports/latest.md site/rapport/latest.md 2>/dev/null || true
 
+      # Selvreparerende NAV-fyll og flagging (30.12): fyller ventende NAV-rader fra lagrede kurser/FX for alle bøker,
+      # eller skriver missing_close-flagg i logs/portfolio_nav_flags.csv hvis kurs mangler. Kjører før invariantene (også på site_only).
+      - name: Fyll eller flagg ventende NAV-rader
+        id: nav_heal
+        run: python3 scripts/fill_pending_nav.py --logs logs
+
       # AnalBot 14.12: invariantene mot de faktiske loggene (ingen tom nav uten FLAG, ingen ufylt ordre med fylldato <= i går, cash i nav = cash fra
       # fills, fx i USD-fyll = Norges Bank for price_date, bench_index-kjeden, nav_v0 tom fra 08.12). Etter pipelinen, før commit og deploy.
       # Brudd = exit ≠ 0 (ingen continue-on-error): jobben feiler, logger committes ikke, siden deployes ikke og står med gårsdagens tall.
@@ -211,7 +217,7 @@ jobs:
           # 07.12: «tillegg» = signaltool.logmerge.continues (prefiks, eller tomme/ventende NAV-rader i origin fylt inn; rader med nav/fills røres aldri).
           # 02.11: men bare når vår kopi er et tillegg til origin-versjonen; ellers beholdes origin (ingen overskriving av en annen kjørings rader).
           # 16.11 (AnalBot): logs/gs_index.csv er fryst historikk, samme prefiksregel: bare tillegg pushes, ellers beholdes origin.
-          FILES="logs/categories.csv logs/calendar.json logs/source_status.jsonl logs/theme_score.csv logs/portfolio_trades.csv logs/portfolio_nav.csv logs/portfolio_hoy_risiko_v1_trades.csv logs/portfolio_hoy_risiko_v1_nav.csv logs/portfolio_kontroll_tilfeldig_v1_trades.csv logs/portfolio_kontroll_tilfeldig_v1_nav.csv logs/portfolio_candidates.csv logs/portfolio_closes.csv logs/portfolio_fx_norgesbank.csv logs/portfolio_price_missing.csv logs/portfolio_deviations.csv logs/portfolio_corrections.csv logs/portfolio_fill_rettelser.csv logs/learn_raw.csv logs/learn_exits.csv logs/list_exits.csv logs/list_members.csv logs/price_log_times.csv logs/intraday_fills.csv logs/dq_flags.jsonl logs/risk_levels.csv logs/gs_index.csv logs/gs_invalid.csv logs/entry_prices.csv logs/price_source.csv logs/source_fallback.csv logs/verden_overskrifter.json logs/verden_state.json logs/oppsummering_avvik.csv logs/tema_match_sjekk.csv logs/merker_logg.csv logs/store_bevegelser.csv logs/spor_grunnrate.csv logs/portfolio_pead_us_v1_trades.csv logs/portfolio_pead_us_v1_nav.csv logs/hypoteser.csv logs/spaadom.csv logs/spaadom_utfall.csv"
+          FILES="logs/categories.csv logs/calendar.json logs/source_status.jsonl logs/theme_score.csv logs/portfolio_trades.csv logs/portfolio_nav.csv logs/portfolio_hoy_risiko_v1_trades.csv logs/portfolio_hoy_risiko_v1_nav.csv logs/portfolio_kontroll_tilfeldig_v1_trades.csv logs/portfolio_kontroll_tilfeldig_v1_nav.csv logs/portfolio_nav_flags.csv logs/portfolio_candidates.csv logs/portfolio_closes.csv logs/portfolio_fx_norgesbank.csv logs/portfolio_price_missing.csv logs/portfolio_deviations.csv logs/portfolio_corrections.csv logs/portfolio_fill_rettelser.csv logs/learn_raw.csv logs/learn_exits.csv logs/list_exits.csv logs/list_members.csv logs/price_log_times.csv logs/intraday_fills.csv logs/dq_flags.jsonl logs/risk_levels.csv logs/gs_index.csv logs/gs_invalid.csv logs/entry_prices.csv logs/price_source.csv logs/source_fallback.csv logs/verden_overskrifter.json logs/verden_state.json logs/oppsummering_avvik.csv logs/tema_match_sjekk.csv logs/merker_logg.csv logs/store_bevegelser.csv logs/spor_grunnrate.csv logs/portfolio_pead_us_v1_trades.csv logs/portfolio_pead_us_v1_nav.csv logs/hypoteser.csv logs/spaadom.csv logs/spaadom_utfall.csv"
           mkdir -p /tmp/ours && for f in $FILES; do test -f "$f" && cp "$f" "/tmp/ours/$(basename $f)"; done
           for i in 1 2 3 4 5; do
             git fetch -q origin "${GITHUB_REF_NAME}" && git reset -q --hard "origin/${GITHUB_REF_NAME}"
@@ -223,7 +229,8 @@ jobs:
               git add "$f"
             done
             python -m signaltool.logmerge --books /tmp/ours /tmp/origin logs
-            for f in logs/portfolio_*trades.csv logs/portfolio_*nav.csv logs/portfolio_nav.csv; do git add "$f"; done
+            python3 scripts/fill_pending_nav.py --logs logs
+            for f in logs/portfolio_*trades.csv logs/portfolio_*nav.csv logs/portfolio_nav.csv logs/portfolio_nav_flags.csv; do test -f "$f" && git add "$f"; done
             git diff --cached --quiet && { echo "forward log already up to date"; exit 0; }
             git -c user.name=GrokBot -c user.email=bot@box commit -q -m "Fremoverlogg: oppdatert $(date +%F) [skip ci]"
             git push origin "HEAD:${GITHUB_REF_NAME}" && { echo "forward log pushed ($(wc -l < logs/categories.csv) lines)"; exit 0; }
