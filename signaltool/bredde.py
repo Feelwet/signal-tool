@@ -249,6 +249,66 @@ def compute(frames: dict | None = None, tickers: list[str] | None = None) -> dic
     return {"asof": str(cal[end_i].date()), "periods": periods, "months": months, "line200": line}
 
 
+HIST_200D = Path(__file__).with_name("bredde_historikk_200d.json")
+
+
+def _read_hist(path: Path) -> dict:
+    try:
+        import json
+        if path.exists():
+            d = json.loads(path.read_text(encoding="utf-8"))
+            pts = d.get("months", d) if isinstance(d, dict) else {}
+            return pts if isinstance(pts, dict) else {}
+    except Exception as ex:
+        log.warning("bredde: kan ikke lese historikk %s: %s", path, ex)
+    return {}
+
+
+def fill_line_history(d: dict, seed: dict, cached: dict) -> dict:
+    """Fyll bare manglende månedspunkter med tidligere beregnede, ekte verdier fra samme regel."""
+    for i, pt in enumerate(d.get("line200") or []):
+        if pt.get("share") is not None:
+            continue
+        month = str(pt["date"])[:7]
+        for src in (cached, seed):
+            old = src.get(month)
+            if (isinstance(old, dict) and old.get("share") is not None and _ok(old.get("share"))
+                    and str(old.get("date", ""))[:7] == month):
+                d["line200"][i] = {"date": str(old["date"]), "share": float(old["share"]), "n": int(old.get("n") or 0)}
+                break
+    return d
+
+
+def _hist_cache_path() -> Path:
+    return _cache_dir().parent / "bredde_historikk_200d.json"
+
+
+def _with_line_history(d: dict) -> dict:
+    import json, os
+    seed = _read_hist(HIST_200D)
+    cpath = _hist_cache_path()
+    cached = _read_hist(cpath)
+    d = fill_line_history(d, seed, cached)
+    try:
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            new = dict(cached)
+            asof = str(d.get("asof") or "")
+            for pt in d.get("line200") or []:
+                month = str(pt["date"])[:7]
+                # Bare avsluttede måneder lagres
+                if pt.get("share") is not None and month < asof[:7]:
+                    new[month] = {"date": pt["date"], "share": pt["share"], "n": pt["n"]}
+            if new != cached:
+                new = {k: new[k] for k in sorted(new)[-36:]}
+                cpath.parent.mkdir(parents=True, exist_ok=True)
+                tmp = cpath.with_suffix(".tmp")
+                tmp.write_text(json.dumps({"months": new}, ensure_ascii=False), encoding="utf-8")
+                tmp.replace(cpath)
+    except Exception as ex:
+        log.warning("bredde: kunne ikke lagre historikk: %s", ex)
+    return d
+
+
 def _period_stats_between(P, a: int, b: int) -> dict:
     import numpy as np
     cal = P["cal"]
@@ -270,6 +330,11 @@ def safe_compute() -> dict | None:
     except Exception as ex:
         log.warning("bredde: beregning feilet: %s", ex)
         d = None
+    if d:
+        try:
+            d = _with_line_history(d)
+        except Exception as ex:
+            log.warning("bredde: historikk feilet: %s", ex)
     _MEMO["data"] = d
     return d
 
@@ -360,6 +425,19 @@ def _sector_table(p: dict) -> str:
             '<th class="num">Andel i pluss</th></tr></thead><tbody>' + "".join(trs) + "</tbody></table></div>")
 
 
+def _axis_label(kind: str, frac: float, text: str, extra: str = "") -> str:
+    pos = f"top:{frac * 100:.3f}%" if kind == "y" else f"left:{frac * 100:.3f}%"
+    return f'<span class="br-{kind}lab{extra}" style="{pos}">{E(text)}</span>'
+
+
+def _wrap_chart(out: list[str], labels: list[str], L_: float, W: int, R_: float, T_: float, H: int, B_: float) -> str:
+    svg = "".join(out) + "</svg>"
+    # Beskjær SVG til selve plotteflaten; aksene tegnes som HTML med fast skriftstørrelse
+    import re
+    svg = re.sub(r'viewBox="[^"]+"', f'viewBox="{L_:g} {T_:g} {W - L_ - R_:g} {H - T_ - B_:g}" preserveAspectRatio="none"', svg, count=1)
+    return f'<div class="br-plot"><div class="br-area">{svg}{"".join(labels)}</div></div>'
+
+
 def _bars_svg(months: list[dict]) -> str:
     W, H = 640, 260
     L_, R_, T_, B_ = 44, 8, 12, 30
@@ -373,12 +451,13 @@ def _bars_svg(months: list[dict]) -> str:
     fy = lambda v: T_ + (hi - v) / (hi - lo) * ph
     gw = pw / len(months)
     bw = min(16.0, gw * 0.36)
+    labels: list[str] = []
     out = [f'<svg class="br-svg" viewBox="0 0 {W} {H}" role="img" aria-label="Indeks mot median, per måned">']
     for k in range(5):
         v = lo + (hi - lo) * k / 4
         y = fy(v)
         out.append(f'<line x1="{L_}" x2="{W - R_}" y1="{y:.1f}" y2="{y:.1f}" stroke="#26303d"/>')
-        out.append(f'<text x="{L_ - 6}" y="{y + 4:.1f}" text-anchor="end" class="br-ax">{E(pct(v, 0))}</text>')
+        labels.append(_axis_label("y", (y - T_) / ph, pct(v, 0)))
     y0 = fy(0)
     out.append(f'<line x1="{L_}" x2="{W - R_}" y1="{y0:.1f}" y2="{y0:.1f}" stroke="#64748b"/>')
     for i, m in enumerate(months):
@@ -393,9 +472,9 @@ def _bars_svg(months: list[dict]) -> str:
             h = abs(fy(v) - y0)
             out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{max(h, 0.5):.1f}" fill="{col}"/>')
         out.append(f'<rect class="br-hit" x="{L_ + gw * i:.1f}" y="{T_}" width="{gw:.1f}" height="{ph}" fill="transparent" tabindex="0" data-tip="{E(tip)}"/>')
-        out.append(f'<text x="{cx:.1f}" y="{H - 10}" text-anchor="middle" class="br-ax">{E(m["label"])}</text>')
-    out.append("</svg>")
-    return "".join(out)
+        hide = " br-skip" if i % 2 != (len(months) - 1) % 2 else ""
+        labels.append(_axis_label("x", (cx - L_) / pw, m["label"], hide))
+    return _wrap_chart(out, labels, L_, W, R_, T_, H, B_)
 
 
 def _line_svg(pts: list[dict]) -> str:
@@ -408,12 +487,13 @@ def _line_svg(pts: list[dict]) -> str:
     fy = lambda v: T_ + (1 - v) * ph
     n = len(pts)
     fx = lambda i: L_ + (pw * i / (n - 1) if n > 1 else 0)
+    labels: list[str] = []
     out = [f'<svg class="br-svg" viewBox="0 0 {W} {H}" role="img" aria-label="Andel over 200d snitt">']
     for v in (0, 0.25, 0.5, 0.75, 1.0):
         y = fy(v)
         dash = ' stroke-dasharray="5 4"' if v == 0.5 else ""
         out.append(f'<line x1="{L_}" x2="{W - R_}" y1="{y:.1f}" y2="{y:.1f}" stroke="{"#94a3b8" if v == 0.5 else "#26303d"}"{dash}/>')
-        out.append(f'<text x="{L_ - 6}" y="{y + 4:.1f}" text-anchor="end" class="br-ax">{v * 100:.0f} %</text>')
+        labels.append(_axis_label("y", (y - T_) / ph, f"{v * 100:.0f} %"))
     seg, segs = [], []
     for i, p in enumerate(pts):
         if p.get("share") is None:
@@ -425,7 +505,7 @@ def _line_svg(pts: list[dict]) -> str:
     if seg:
         segs.append(seg)
     for s in segs:
-        out.append(f'<polyline points="{" ".join(s)}" fill="none" stroke="#60a5fa" stroke-width="2"/>')
+        out.append(f'<polyline points="{" ".join(s)}" fill="none" stroke="#60a5fa" stroke-width="2" vector-effect="non-scaling-stroke"/>')
     for i, p in enumerate(pts):
         lab = dm(p["date"])
         if p.get("share") is not None:
@@ -434,9 +514,13 @@ def _line_svg(pts: list[dict]) -> str:
         out.append(f'<circle class="br-hit" cx="{fx(i):.1f}" cy="{T_ + ph / 2:.1f}" r="{max(8, pw / n / 2):.1f}" fill="transparent" tabindex="0" data-tip="{E(tip)}"/>')
         if i % 2 == (n - 1) % 2:
             d = str(p["date"])
-            out.append(f'<text x="{fx(i):.1f}" y="{H - 10}" text-anchor="middle" class="br-ax">{d[5:7]}.{d[2:4]}</text>')
-    out.append("</svg>")
-    return "".join(out)
+            edge = " br-first" if i == 0 else (" br-last" if i == n - 1 else "")
+            if i == n - 3:
+                edge += " br-nearlast"
+            elif i != 0 and i < n - 1 and (i // 2) % 2 == 1:
+                edge += " br-line2"
+            labels.append(_axis_label("x", (fx(i) - L_) / pw, f"{d[5:7]}.{d[2:4]}", edge))
+    return _wrap_chart(out, labels, L_, W, R_, T_, H, B_)
 
 
 CSS = """
@@ -457,7 +541,16 @@ CSS = """
 .br-row2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;margin:0 0 14px}
 .br-card{background:#1c2430;border:1px solid #3b4757;border-radius:10px;padding:12px;min-width:0}
 .br-card h2{margin:0 0 6px;font-size:16px;line-height:22px}
-.br-svg{display:block;width:100%;height:260px}
+.br-svg{display:block;width:100%;height:100%;overflow:visible}
+.br-plot{position:relative;height:260px;padding:8px 18px 24px 46px;box-sizing:border-box;container-type:inline-size}
+.br-area{position:relative;width:100%;height:100%}
+.br-ylab{position:absolute;right:calc(100% + 6px);transform:translateY(-50%);font-size:12px;line-height:14px;color:#cbd5e1;white-space:nowrap}
+.br-xlab{position:absolute;top:calc(100% + 6px);transform:translateX(-50%);font-size:12px;line-height:14px;color:#cbd5e1;white-space:nowrap}
+.br-xlab.br-first{transform:none}
+.br-xlab.br-last{transform:translateX(-65%)}
+@container(max-width:480px){.br-plot .br-xlab.br-skip,.br-xlab.br-skip{display:none}}
+@container(max-width:280px){.br-xlab.br-nearlast{display:none}}
+@container(max-width:240px){.br-xlab.br-line2{display:none}}
 .br-ax{fill:#cbd5e1;font-size:12px}
 .br-hit{cursor:pointer;outline:none}
 .br-leg{display:flex;gap:14px;font-size:12px;color:#cbd5e1;margin:4px 0 0}
@@ -479,7 +572,8 @@ CSS = """
 .br-kpi{padding:8px 10px}
 .br-v{font-size:18px;line-height:24px}
 .br-row2{grid-template-columns:minmax(0,1fr)}
-.br-svg{height:220px}
+.br-plot{height:220px;padding-right:8px}
+.br-xlab.br-skip{display:none}
 .br-pill{min-height:44px;min-width:44px}
 .br-meta{text-align:left}
 .br-tab{font-size:12px}

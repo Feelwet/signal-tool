@@ -128,3 +128,24 @@ def test_52w_ignores_older_than_252_days():
     s = [("x", 1000.0)] + _series(252, 100.0, 200.0)
     d = B.pos_52w(s)
     assert d["hi"] == 200.0
+
+
+def test_line_history_fills_only_missing_months():
+    d = {"line200": [
+        {"date": "2026-01-30", "share": None, "n": 0},
+        {"date": "2026-02-27", "share": 0.4, "n": 10},
+        {"date": "2026-03-31", "share": None, "n": 0},
+    ]}
+    seed = {"2026-01": {"date": "2026-01-30", "share": 0.6, "n": 8},
+            "2026-02": {"date": "2026-02-27", "share": 0.9, "n": 8}}
+    B.fill_line_history(d, seed, {})
+    assert d["line200"][0] == {"date": "2026-01-30", "share": 0.6, "n": 8}
+    assert d["line200"][1]["share"] == 0.4
+    assert d["line200"][2]["share"] is None
+
+
+def test_chart_axis_labels_are_fixed_size_html():
+    h = B.page_body(B.compute(_frames(), TICK))
+    assert h.count('class="br-plot"') == 2
+    assert 'class="br-ylab"' in h and "br-xlab" in h
+    assert "<text" not in h
