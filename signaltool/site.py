@@ -1153,6 +1153,16 @@ def overview_html(snap: dict, bad=()) -> str:
 SPACE_BG = (Path(__file__).resolve().parent / "space_bg.css").read_text(encoding="utf-8")
 
 
+# UxBot 29.12: trykkflater minst 44×44 px på mobil. ⓘ-ikonene beholder størrelsen; ::before utvider trykkflaten sentrert.
+TAP44_CSS = (
+    "@media(max-width:768px){"
+    '.ri.ri-c::before,.sc-i.ri.ri-c::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);'
+    "min-width:44px;min-height:44px;transform:translate(-50%,-50%)}"
+    "header.top a.brand{min-height:44px;display:inline-flex;align-items:center;padding-right:12px}"
+    "}\n"
+)
+
+
 def full_css() -> str:
     """Hele style.css slik build() skriver den (også brukt av målingstestene)."""
     css = (CSS + RTAB_CSS + NK.CSS + "\n" + PC.CSS + "\n" + MINE.CSS + DC.CSS + SN.CSS + RK.CSS + CG.CSS + SS.CSS + FRZ_CSS + STAR_CSS + SCORE_CSS + CHIP_CSS + ES.CSS + RF.CSS + SC.CSS + POS.CSS + X.CSS_EXTRA + L.CSS + EV.CSS + OV.CSS + TL.CSS + NM.CSS + ".card.stale{border-left:4px solid var(--down)}\n"
@@ -1163,6 +1173,7 @@ def full_css() -> str:
     css += FE.CSS + PBH.CSS + TD.CSS
     from . import bredde as _BR_CSS
     css += _BR_CSS.W52_CSS
+    css += TAP44_CSS   # UxBot 29.12: trykkflater 44 px på mobil
     css += SPACE_BG   # stjernebakgrunn (UxBot SPACE-MOCK) helt sist, etter alle andre regler
     return css
 
