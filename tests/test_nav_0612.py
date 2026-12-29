@@ -111,7 +111,7 @@ def test_rad_linje2_5d_20d_siden():
 
 def test_rad_risiko_bare_med_shown_level():
     h = S.ticker_row(_e(_risk=None))
-    assert re.search(r'<td class="rk-c" data-v=""></td>', h)
+    assert re.search(r'<td class="rk-c" data-v=""><span class="rk-dash"[^>]*>–</span></td>', h)   # 29.12: grå «–» når nivå mangler
     assert "FLAG" not in h and "Ikke rangert" not in h.split('class="rk-c"')[1].split("</td>")[0]
 
 

@@ -130,7 +130,8 @@ def test_ticker_row_has_data_sektor_bors_and_unknown():
     assert 'data-bors="tyskland"' in h3
     assert 'data-sektor="industri"' in h3
     assert 'data-cat=""' in h3 and 'data-risk="0"' in h3
-    assert '<td class="rk-c" data-v=""></td>' in h3 and "ikke vurdert" not in h3   # UxBot 06.12: risiko bare når shown_level er satt
+    assert 'data-cat=""' in h3 and "ikke vurdert" not in h3
+    assert '<td class="rk-c" data-v=""><span class="rk-dash"' in h3   # 29.12: grå «–» når nivå mangler (annen børs)
 
 
 def test_css_contrast_tokens():
@@ -388,8 +389,8 @@ def test_shown_level_in_universe_and_market_matches_suffix():
         ("EQNR.OL", {"level": "Høy", "market": "Oslo", "in_universe": 1}, "Høy", "Oslo"),
         ("AAPL", {"level": "Lav", "market": "US", "in_universe": 1}, "Lav", "USA"),
         ("BRK.B", {"level": "Lav", "market": "US", "in_universe": 1}, "Lav", "USA"),
-        ("TSM", {"level": "Middels", "market": "US", "in_universe": 0}, None, "USA"),
-        ("YETI", {"level": "Høy", "market": "US", "in_universe": 0}, None, "USA"),
+        ("TSM", {"level": "Middels", "market": "US", "in_universe": 0}, "Middels", "USA"),   # AnalBot CLEAR 29.12
+        ("YETI", {"level": "Høy", "market": "US", "in_universe": 0}, "Høy", "USA"),
         ("RHM.DE", {"level": "Høy", "market": "US", "in_universe": 0}, None, "Tyskland"),
         ("RHM.DE", {"level": "Høy", "market": "US", "in_universe": 1}, None, "Tyskland"),
         ("NKT.CO", {"level": "Høy", "market": "US", "in_universe": 0}, None, "Danmark"),
@@ -415,11 +416,12 @@ def test_shown_level_in_universe_and_market_matches_suffix():
             assert risk.market(tkr) in ("US", "Oslo")
         else:
             assert 'data-risk="0"' in h and 'data-cat=""' in h
-            assert '<td class="rk-c" data-v=""></td>' in h and "ikke vurdert" not in h   # UxBot 06.12
+            assert '<td class="rk-c" data-v=""><span class="rk-dash"' in h and "ikke vurdert" not in h   # 29.12: grå «–» når nivå mangler
 
 
 def test_page_levels_from_csv_have_in_universe_and_matching_market():
-    """Hver ticker som får nivå på siden har in_universe=1, og market samsvarer med suffiks-børsen."""
+    """Hver ticker som får nivå på siden er på Oslo eller USA (in_universe=0 vises også, AnalBot CLEAR 29.12),
+    og market samsvarer med suffiks-børsen."""
     from signaltool.bors import bors_of
     from signaltool.risk import read_log
     rows = read_log()   # erstattet=1 filtrert bort
@@ -447,13 +449,13 @@ def test_page_levels_from_csv_have_in_universe_and_matching_market():
         h = S.ticker_row(e)
         if lv:
             shown += 1
-            assert rec["in_universe"] == 1, tkr
+            assert rec["in_universe"] in (0, 1), tkr
             b = bors_of(tkr)
             mk = rec["market"]
             assert (mk == "Oslo" and b == "Oslo") or (mk == "US" and b == "USA"), (tkr, mk, b)
             assert f'data-cat="{lv}"' in h and 'data-risk="1"' in h
         else:
-            assert 'data-risk="0"' in h and '<td class="rk-c" data-v=""></td>' in h and "ikke vurdert" not in h   # UxBot 06.12
+            assert 'data-risk="0"' in h and '<td class="rk-c" data-v=""><span class="rk-dash"' in h and "ikke vurdert" not in h   # 29.12: grå «–» når nivå mangler
     assert shown > 0
 
 

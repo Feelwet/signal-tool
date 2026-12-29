@@ -146,7 +146,9 @@ def test_colours_and_contrast():
 def test_risk_date_only_with_shown_level():
     r = {"level": "Høy", "in_universe": 1, "date": "2026-12-11"}
     assert RK.date_after(r, "AAPL").count("uke 11.12") == 1 and 'class="rk-d"' in RK.date_after(r, "AAPL")
-    assert RK.date_after({"level": "Høy", "in_universe": 0, "date": "2026-12-11"}, "AAPL") == ""
+    # AnalBot CLEAR 29.12: in_universe=0 viser nivået, og dermed også ukedatoen
+    assert RK.date_after({"level": "Høy", "in_universe": 0, "date": "2026-12-11"}, "AAPL").count("uke 11.12") == 1
+    assert RK.date_after({"level": "Høy", "in_universe": 0, "date": "2026-12-11"}, "BA.L") == ""   # annen børs: fortsatt skjult
     assert RK.date_after(None, "AAPL") == ""
     assert RK.NA_LABEL in RK.chip(None, ticker="AAPL") and "rk-na" in RK.chip(None, ticker="AAPL")
 

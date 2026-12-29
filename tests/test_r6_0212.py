@@ -54,7 +54,10 @@ def test_hidden_level_drops_evs_and_bestatt_everywhere_chip_cell_and_ticker_page
         else:
             n_shown += 1
             # chip/cell/src er de samme funksjonene som før (byte-uendret)
-            assert chip == f'<span class="rk rk-{RK.KEY[shown]}">Risiko: {shown}</span>', (tkr, chip)
+            # 29.12: utenfor universet ligger brikken i <span class="rk-w" title="rangert mot …">; selve brikken er byte-uendret
+            tip = RK.rank_tip(rk, tkr)
+            assert chip == f'<span class="rk rk-{RK.KEY[shown]}">Risiko: {shown}</span>' or \
+                chip == f'<span class="rk-w" title="{tip.replace("&", "&amp;")}"><span class="rk rk-{RK.KEY[shown]}">Risiko: {shown}</span></span>', (tkr, chip)
             assert f'data-v="{RK.ORDER[shown]}"' in cell and f">{shown}</span>" in cell
             assert "rk-na" not in cell and "ikke vurdert" not in cell
             date = RK._dm((rk or {}).get("date"))
@@ -70,7 +73,13 @@ def test_hidden_level_drops_evs_and_bestatt_everywhere_chip_cell_and_ticker_page
             assert evs_html in unwrapped and "evs-unit" not in unwrapped, tkr
             assert f"Risiko: {shown}" in intro
             assert "Bestått" in intro
-    assert n_hidden >= 1 and n_shown >= 1, (n_hidden, n_shown, [e["ticker"] for e in listed])
+    # AnalBot CLEAR 29.12: in_universe=0 skjuler ikke lenger nivået, så fiksturen har ingen skjult rad.
+    assert n_hidden == 0 and n_shown >= 1, (n_hidden, n_shown, [e["ticker"] for e in listed])
+    # Skjult nivå fortsatt for annen børs enn Oslo/USA: ingen evs/Bestått ved risikolinjen.
+    ba = _for_page({"ticker": "BA.L", "name": "BAE", "score": 2.0, "_risk": {"level": "Lav", "in_universe": 0, "market": "US", "date": "2026-11-13"}})
+    assert RK.shown_level(ba["_risk"], "BA.L") is None
+    intro_ba = _intro(S.ticker_page(ba, {}))
+    assert "evs" not in intro_ba and "Bestått" not in intro_ba and "Risiko: ikke vurdert" in intro_ba
 
 
 def test_ux_nowrap_secsrc_12px_h1_clamp():

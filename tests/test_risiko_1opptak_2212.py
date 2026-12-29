@@ -23,12 +23,12 @@ def test_exited_ticker_row_shows_risk_chip_when_in_universe():
 
 def test_exited_ticker_row_falls_back_to_ute_when_not_in_universe_or_missing():
     fe = {"first_date": "2026-09-27", "first_category": "Følg", "rounds": 1, "on_list": False, "ret": 0.05}
-    # in_universe=False skal ikke vises (AnalBot-regel)
+    # AnalBot CLEAR 29.12 (erstatter tidligere regel): in_universe=False på USA/Oslo viser nivået
     rk_out = {"date": "2026-12-18", "ticker": "KMX", "market": "US", "comp": 0.9, "level": "Høy", "in_universe": False}
     html_out = S.exited_ticker_row("KMX", fe, has_page=True, risk=rk_out)
-    assert 'data-cat=""' in html_out
-    assert 'data-risk="0"' in html_out
-    assert ">Ute<" in html_out
+    assert 'data-cat="Høy"' in html_out
+    assert 'data-risk="1"' in html_out
+    assert ">Ute<" not in html_out
 
     # risk=None (bakoverkompatibelt)
     html_none = S.exited_ticker_row("2020.OL", fe, has_page=True)

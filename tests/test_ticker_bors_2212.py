@@ -22,7 +22,7 @@ def test_utenlandsk_viser_bors(t, b):
 
 def test_uten_navn_viser_fortsatt_bors():
     r = _row("RHM.DE", name="")
-    assert '<td class="n6-tk"></td>' in r and '>Tyskland</span>' in r
+    assert '<td class="n6-tk">RHM.DE</td>' in r and '>Tyskland</span>' in r   # 29.12: ticker-kolonnen alltid fylt
 
 
 @pytest.mark.parametrize("t", ["DFENS.OL", "KOG.OL"])

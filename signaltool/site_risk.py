@@ -20,22 +20,71 @@ NA_LABEL = "ikke vurdert"   # UxBot/AnalBot 14.12, grå uten farge
 
 
 def shown_level(r: dict | None, ticker: str | None = None) -> str | None:
-    """Nivå som vises på siden. Bare Oslo/USA med in_universe=1 og Lav/Middels/Høy.
+    """Nivå som vises på siden. Oslo/USA med Lav/Middels/Høy, også når aksjen er rangert mot universet utenfra (in_universe=0).
 
+    AnalBot CLEAR 29.12: aksjer utenfor rangeringsuniverset viser nivået sitt, med «rangert mot …» i tooltip.
     Når ticker er None (enhetstester av chip/cell), brukes bare level-feltet.
     """
-    if ticker is not None:
-        if bors_of(ticker) not in RANKED:
-            return None
-        try:
-            if int((r or {}).get("in_universe") or 0) != 1:
-                return None
-        except (TypeError, ValueError):
-            return None
+    if ticker is not None and bors_of(ticker) not in RANKED:
+        return None
     if not r:
         return None
     lv = r.get("level")
     return lv if lv in ORDER else None
+
+
+RANK_TIP = {"USA": "rangert mot S&P 500", "Oslo": "rangert mot Oslo-universet"}
+WHY_SHORT = "under 252 kursdager"
+WHY_NOTRADE = "ingen handel siste 5 dager"
+_PX: dict | None = None
+
+
+def rank_tip(r: dict | None, ticker: str | None) -> str:
+    """«rangert mot S&P 500» / «rangert mot Oslo-universet» bare når nivået vises for en aksje utenfor universet."""
+    if ticker is None or shown_level(r, ticker) is None:
+        return ""
+    try:
+        outside = int((r or {}).get("in_universe") or 0) != 1
+    except (TypeError, ValueError):
+        outside = True
+    return RANK_TIP.get(bors_of(ticker), "") if outside else ""
+
+
+def _prices() -> dict:
+    """Daglige sluttkurser fra kursgraf-cachen (data/cache/pricechart_5y.json.gz). Tom dict hvis den mangler."""
+    global _PX
+    if _PX is None:
+        try:
+            from . import pricechart as PC
+            _PX = (PC._load_disk_cache(PC.DISK_CACHE) or {}).get("px") or {}
+        except Exception:
+            _PX = {}
+    return _PX
+
+
+def missing_reason(ticker: str | None, px: dict | None = None) -> str:
+    """Grunn til manglende nivå, bare når kursdata viser det: «under 252 kursdager» eller «ingen handel siste 5 dager».
+    Ukjent grunn gir tom streng (aldri gjettet). Samme krav som risk.compute_market: ≥ 252 kursdager og kurs siste 5 dager."""
+    if not ticker or bors_of(ticker) not in RANKED:
+        return ""
+    src = _prices() if px is None else px
+    ser = src.get(ticker)
+    if not ser:
+        return ""
+    closes = [x for x in ser if isinstance(x, (list, tuple)) and len(x) >= 2]
+    n = sum(1 for x in closes if x[1] is not None)
+    if n < 252:
+        return WHY_SHORT
+    if closes and all(x[1] is None for x in closes[-5:]):
+        return WHY_NOTRADE
+    return ""
+
+
+def dash(ticker: str | None, px: dict | None = None) -> str:
+    """Grå «–» (ikke pille) for manglende risikonivå, med grunn i tooltip når den er kjent."""
+    why = missing_reason(ticker, px)
+    a = f' title="{E(why)}" aria-label="{E("– " + why)}"' if why else ""
+    return f'<span class="rk-dash"{a}>–</span>'
 
 
 def level_counts(rows: list) -> dict:
@@ -54,7 +103,9 @@ def chip(r: dict | None, small: bool = False, bare: bool = False, ticker: str | 
     pre = "" if bare else "Risiko: "
     if lv not in ORDER:
         return f'<span class="rk rk-na{" rk-s" if small else ""}">{pre}{NA_LABEL}</span>'
-    return f'<span class="rk rk-{KEY[lv]}{" rk-s" if small else ""}">{pre}{lv}</span>'
+    tip = rank_tip(r, ticker)
+    chip_html = f'<span class="rk rk-{KEY[lv]}{" rk-s" if small else ""}">{pre}{lv}</span>'
+    return f'<span class="rk-w" title="{E(tip)}">{chip_html}</span>' if tip else chip_html
 
 
 def date_after(r: dict | None, ticker: str | None = None) -> str:
@@ -106,6 +157,7 @@ CSS = """
 /* UxBot 14.12 (erstatter 17.11): Lav grønn, Middels oransje, Høy rød på tekst og ramme; ordet står alltid i brikken. Ikke vurdert: grå uten farge. */
 .rk-lav,.rk-middels,.rk-hoy,.rk-na{background:transparent;color:var(--ink,#e6edf3);border:1px solid #6b7787}
 .rk-lav{color:#4ade80;border-color:#4ade80}.rk-middels{color:#fbbf24;border-color:#fbbf24}.rk-hoy{color:#f87171;border-color:#f87171}.rk-na{color:#94a3b8;border-color:#6b7787}
+.rk-dash{color:#94a3b8;font-size:13px;font-weight:400}
 .rk-d{flex:none;margin-left:6px;font-size:12px;line-height:16px;font-weight:400;color:#94a3b8;white-space:nowrap}
 .rk.rk-s{height:20px;padding:0 7px;font-size:12px;line-height:16px;border-radius:5px}
 p.since.rk-line{display:flex;align-items:center;gap:0;overflow:visible;white-space:nowrap;margin:0 0 8px;min-height:28px}

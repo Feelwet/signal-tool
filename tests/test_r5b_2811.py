@@ -70,17 +70,18 @@ def test_listed_tickers_is_ranked_candidates_drops_etf_and_tvangsinnlosning():
 
 
 def test_list_tsm_still_ingen_risikonivaa():
-    """Lista følger shown_level: TSM har Middels i loggen men in_universe=0 → «ikke vurdert»."""
+    """Oppdatert etter AnalBot CLEAR 29.12: TSM har Middels i loggen med in_universe=0 → nivået vises,
+    med «rangert mot S&P 500» i tooltip. (Før 29.12: «ikke vurdert».)"""
     s = _snap()
     tsm = next(e for e in s["tickers"] if e["ticker"] == "TSM")
-    assert RK.shown_level(tsm["_risk"], "TSM") is None
+    assert RK.shown_level(tsm["_risk"], "TSM") == "Middels"
     chip = RK.chip(tsm["_risk"], ticker="TSM")
-    assert "Risiko: ikke vurdert" in chip
-    assert "Risiko: Middels" not in chip
+    assert "Risiko: Middels" in chip and 'title="rangert mot S&amp;P 500"' in chip
+    assert "Risiko: ikke vurdert" not in chip
     table = OV.candidates_table_html(s)
     row = [r for r in table.split("<tr ") if "TSM" in r][0]
-    assert "ikke vurdert" in row
-    assert "Risiko: Middels" not in row
+    assert "Middels" in row
+    assert "ikke vurdert" not in row
 
 
 def _for_page(e: dict) -> dict:
@@ -173,15 +174,26 @@ def test_ticker_page_uses_shown_level_hides_level_outside_universe():
             expect = f'<p class="rk-src">Beregnet fra kursdata · {date}</p>'
             assert expect in h, (tkr, h[h.find("rk-src")-20:h.find("rk-src")+80] if "rk-src" in h else "no rk-src")
             assert RK.src(rk, ticker=tkr) == expect
-    assert n_hidden >= 1 and n_shown >= 1, (n_hidden, n_shown, [e["ticker"] for e in listed])
+    # AnalBot CLEAR 29.12: in_universe=0 skjuler ikke lenger nivået, så fiksturen har ingen skjult rad.
+    assert n_hidden == 0 and n_shown >= 1, (n_hidden, n_shown, [e["ticker"] for e in listed])
+    # Skjult nivå fortsatt: annen børs enn Oslo/USA, eller manglende nivå → «ikke vurdert», ingen beregningsdato.
+    for tkr, rk in (("BA.L", {"level": "Lav", "in_universe": 0, "market": "US", "date": "2026-11-27"}),
+                    ("SOMA.OL", None)):
+        assert RK.shown_level(rk, tkr) is None
+        assert "Risiko: ikke vurdert" in RK.chip(rk, ticker=tkr)
+        assert RK.src(rk, ticker=tkr) == ""
 
 
 def test_rk_src_date_only_when_shown_level():
-    """I universet vises datoen som før; utenfor universet ingen beregningsdato. Ingen ny forklaringstekst."""
+    """Vist nivå viser datoen som før; skjult nivå (annen børs) ingen beregningsdato. Ingen ny forklaringstekst.
+    Oppdatert etter AnalBot CLEAR 29.12: in_universe=0 på USA/Oslo viser nivå og dato."""
     inn = {"level": "Høy", "in_universe": 1, "market": "Oslo", "date": "2026-11-27"}
     assert RK.shown_level(inn, "EQNR.OL") == "Høy"
     assert RK.src(inn, ticker="EQNR.OL") == '<p class="rk-src">Beregnet fra kursdata · 27.11</p>'
     ut = {"level": "Middels", "in_universe": 0, "market": "US", "date": "2026-11-27"}
-    assert RK.shown_level(ut, "TSM") is None
-    assert RK.src(ut, ticker="TSM") == ""
-    assert "Beregnet fra kursdata" not in RK.src(ut, ticker="TSM")
+    assert RK.shown_level(ut, "TSM") == "Middels"
+    assert RK.src(ut, ticker="TSM") == '<p class="rk-src">Beregnet fra kursdata · 27.11</p>'
+    annen = {"level": "Lav", "in_universe": 0, "market": "US", "date": "2026-11-27"}
+    assert RK.shown_level(annen, "BA.L") is None
+    assert RK.src(annen, ticker="BA.L") == ""
+    assert "Beregnet fra kursdata" not in RK.src(annen, ticker="BA.L")

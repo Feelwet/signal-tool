@@ -555,6 +555,7 @@ OVERVIEW_V2_CSS = """
 .ov2 .risk.mid{color:#fbbf24;background:rgba(251,191,36,0.12);border-color:rgba(251,191,36,0.35)}
 .ov2 .risk.lo{color:#4ade80;background:rgba(74,222,128,0.12);border-color:rgba(74,222,128,0.35)}
 .ov2 .risk.na{color:#94a3b8;background:rgba(148,163,184,0.08);border-color:rgba(148,163,184,0.22)}
+.ov2 .rk-dash{color:#94a3b8;font-size:13px;font-weight:400}
 .ov2 .flag-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:12px;color:#f87171;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.32);white-space:nowrap}
 .ov2 .flag-mut{font-size:12px;color:#94a3b8;white-space:nowrap}
 .ov2 .sig-main{color:#f1f5f9;font-size:13px}
@@ -736,13 +737,15 @@ def _main_signal_parts(e: dict) -> tuple[str, str]:
 def _risk_pill(e: dict) -> tuple[str, str]:
     from . import site_risk as RK
     lv = RK.shown_level(e.get("_risk"), ticker=e.get("ticker"))
+    tip = RK.rank_tip(e.get("_risk"), e.get("ticker"))
+    ta = f' title="{E(tip)}"' if tip else ""
     if lv == "Høy":
-        return '<span class="risk hi">Høy</span>', "hi"
+        return f'<span class="risk hi"{ta}>Høy</span>', "hi"
     if lv == "Middels":
-        return '<span class="risk mid">Middels</span>', "mid"
+        return f'<span class="risk mid"{ta}>Middels</span>', "mid"
     if lv == "Lav":
-        return '<span class="risk lo">Lav</span>', "lo"
-    return '<span class="risk na">–</span>', "na"
+        return f'<span class="risk lo"{ta}>Lav</span>', "lo"
+    return RK.dash(e.get("ticker")), "na"
 
 
 def _flag_pill(t: str, checked: set, fm: dict) -> tuple[str, bool]:
@@ -826,6 +829,8 @@ def overview_v2_html(snap: dict, bad=(), search_html: str = "", date_pill: str =
         t = e["ticker"]
         href = f'ticker/{_slug(t)}.html'
         nm = NM.name(t, e.get("name")) or t
+        if nm.strip().upper() == t.upper():
+            nm = t
         is_new = t in new_set
         mkt = "oslo" if t.endswith(".OL") else "usa"
         fl_html, is_nf = _flag_pill(t, checked, fm)

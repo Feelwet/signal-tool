@@ -77,7 +77,7 @@ def test_risk_box_equals_table_per_level():
     lav, mid, hoy = map(int, m.groups())
     assert (lav, mid, hoy) == (chips["lav"], chips["middels"], chips["hoy"])
     na = int(re.search(r'(\d+) uten risikonivå', box).group(1))
-    assert na == chips["na"] == 2   # X.OL (in_universe=0, viste «ikke vurdert» men ble telt som Høy før) og D.OL
+    assert na == chips["na"] == 1   # D.OL uten nivå; X.OL (in_universe=0) viser Høy etter AnalBot CLEAR 29.12
     src = Path(OV.__file__).read_text()
     assert 'RK.level_counts(tk)' in src and '.get("level") == k' not in src
 
@@ -86,7 +86,7 @@ def test_level_counts_uses_shown_level():
     rows = [{"ticker": "A.OL", "_risk": {"level": "Høy", "in_universe": 1}}, {"ticker": "B.OL", "_risk": {"level": "Høy", "in_universe": 0}},
             {"ticker": "C", "_risk": None}, {"ticker": "D.XX", "_risk": {"level": "Lav", "in_universe": 1}}]
     c = RK.level_counts(rows)
-    assert c == {"Lav": 0, "Middels": 0, "Høy": 1, RK.NA_LABEL: 3} and sum(c.values()) == len(rows)
+    assert c == {"Lav": 0, "Middels": 0, "Høy": 2, RK.NA_LABEL: 2} and sum(c.values()) == len(rows)   # B.OL in_universe=0 vises (29.12)
     for e in rows:   # samme svar som merket
         lv = RK.shown_level(e["_risk"], e["ticker"])
         assert (RK.NA_LABEL if lv is None else lv) in RK.chip(e["_risk"], ticker=e["ticker"])

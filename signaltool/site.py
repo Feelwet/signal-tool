@@ -787,9 +787,11 @@ def ticker_row(e, pre=""):
     pts = chips_html([_pl(k, v) for k, v in sorted(e["points"].items(), key=lambda kv: -kv[1]) if v > 0] + ([] if unr else [an]))
     href = f"{pre}ticker/{slug(e['ticker'])}.html"
     ptc = DC.low_chip(e) if unr else score_badge(e["score"], 4, 2, muted=True)   # UxBot 29.10: 390 px viser poeng under risikobrikken (kolonne «Risiko · Poeng»)
-    _nm = (e.get("name") or "").strip()
+    _nm = (NM.name(e["ticker"], e.get("name")) or "").strip()
+    if _nm.upper() == e["ticker"].upper():
+        _nm = ""
     lab = E(_nm or e["ticker"])
-    _tk = "" if (not _nm or _nm == e["ticker"]) else E(e["ticker"])   # UxBot 07.12: ticker vises bare én gang når navn mangler
+    _tk = E(e["ticker"])   # 29.12: ticker-kolonnen alltid fylt; mangler navnet, står tickeren i begge kolonner
     _rk = e.get("_risk") if isinstance(e.get("_risk"), dict) else None
     _lv = RK.shown_level(_rk, e["ticker"])
     # UxBot 06.12 (3): hele raden er lenke; ingen Detaljer/Flyt/Data i raden (står på tickersiden). Cellerekkefølgen 0–8 er
@@ -812,7 +814,7 @@ def ticker_row(e, pre=""):
     else:
         _main = '<span class="mut">–</span>'
     _rk_td = (f'<td class="rk-c" data-v="{RK.ORDER.get(_lv, "")}">{RK.chip(_rk, small=True, bare=True, ticker=e["ticker"])}</td>' if _lv in RK.ORDER
-              else '<td class="rk-c" data-v=""></td>')
+              else f'<td class="rk-c" data-v="">{RK.dash(e["ticker"])}</td>')
     _fl = TL.chip(e.get("_flag")) + TL.nokurs(e) + RF.chips(e)
     _fe = e.get("_fe")
     _fe_v = f'{_fe["ret"]:.6f}' if (_fe and _fe.get("ret") is not None) else ""
@@ -842,7 +844,7 @@ def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "", r
     """Rad for utgått ticker fra logs/categories.csv (vises under statusbryter 'Ute nå' / 'Alle')."""
     nm = NM.name(t) or t
     lab = E(nm)
-    tk = "" if nm == t else E(t)
+    tk = E(t)   # 29.12: ticker-kolonnen alltid fylt
     href = f"{pre}ticker/{slug(t)}.html" if has_page else ""
     link_a = f'<a class="row-a" href="{E(href)}">{lab}</a>' if href else ""
     fe_v = f'{fe["ret"]:.6f}' if fe.get("ret") is not None else ""
