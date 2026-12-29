@@ -18,7 +18,12 @@ def _tkcell(html):
 def test_utenlandsk_viser_bors(t, b):
     r = _row(t)
     c = _tkcell(r)
-    assert f"{t} · " in c and f'class="tk-ex"' in c and f'>{b}</span>' in c
+    assert f"{t} · " in c and f'>{b}</span>' in c
+    if b == "USA":
+        assert 'class="tk-ex"' in c
+    else:
+        from signaltool.bors import CODES
+        assert f'class="tk-ex ex-desktop" title="{b}">{CODES[b]}</span>' in c
     assert "tk-ex" not in re.search(r'<td class="n6-nm"[^>]*>(.*?)</td>', r).group(1)
 
 

@@ -28,6 +28,12 @@ EXCHANGE = {
     "TW": "Taiwan",
 }
 UKJENT_BORS = "Ukjent børs"
+# UxBot 29.12: landskoder i ticker-kolonnen på Tickere PC.
+CODES = {
+    "USA": "USA", "Tyskland": "DE", "Danmark": "DK", "Sverige": "SE", "Finland": "FI",
+    "Storbritannia": "UK", "Frankrike": "FR", "Italia": "IT", "Nederland": "NL",
+    "Canada": "CA", "Australia": "AU", "Sør-Korea": "KR", "Japan": "JP", "Taiwan": "TW",
+}
 # Markeder som får risikonivå (rangert innen hver børs).
 RANKED = frozenset({"Oslo", "USA"})
 

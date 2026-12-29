@@ -775,6 +775,22 @@ def tk_ex(t: str) -> str:
     return f'<span class="tk-ex" title="{E(tit)}">{E(b)}</span>'
 
 
+def tk_ex_list(t: str) -> str:
+    """Tickere: landskode på PC, fullt landsnavn i title. Mobil beholder tidligere visning."""
+    h = tk_ex(t)
+    if not h:
+        return h
+    from . import bors as _BO
+    b = _BO.bors_of(t)
+    code = _BO.CODES[b]
+    if code == b:
+        return h
+    suf = _BO.suffix_of(t)
+    tit = f"Børs: {b}" + (f" (suffiks .{suf})" if suf else "")
+    return (f'<span class="tk-ex ex-mobile" title="{E(tit)}">{E(b)}</span>'
+            f'<span class="tk-ex ex-desktop" title="{E(b)}">{E(code)}</span>')
+
+
 def ticker_row(e, pre=""):
     st = e.get("stats") or {}
     an = AN.tag_html(e.get("_analyst"), st.get("close"))
@@ -786,12 +802,19 @@ def ticker_row(e, pre=""):
     an = an.replace('>DNB</span>', '><i class="evd evd-dnb" aria-hidden="true">◌</i>DNB</span>', 1) if an else an   # DNB forblir ◌
     pts = chips_html([_pl(k, v) for k, v in sorted(e["points"].items(), key=lambda kv: -kv[1]) if v > 0] + ([] if unr else [an]))
     href = f"{pre}ticker/{slug(e['ticker'])}.html"
-    ptc = DC.low_chip(e) if unr else score_badge(e["score"], 4, 2, muted=True)   # UxBot 29.10: 390 px viser poeng under risikobrikken (kolonne «Risiko · Poeng»)
+    _score = e.get("score")
+    _no_score = unr or not isinstance(_score, (int, float)) or isinstance(_score, bool) or _score != _score or abs(_score) == float("inf")
+    if unr:
+        ptc = DC.low_chip(e) + '<span class="pt-none">–</span>'
+    elif _no_score:
+        ptc = '<span class="pt-none">–</span>'
+    else:
+        ptc = score_badge(_score, 4, 2, muted=True)   # UxBot 29.10: 390 px viser poeng under risikobrikken (kolonne «Risiko · Poeng»)
     _nm = (NM.name(e["ticker"], e.get("name")) or "").strip()
     if _nm.upper() == e["ticker"].upper():
         _nm = ""
     lab = E(_nm or e["ticker"])
-    _ex = tk_ex(e["ticker"])
+    _ex = tk_ex_list(e["ticker"])
     _tk = f'{E(e["ticker"])} · {_ex}' if _ex else E(e["ticker"])   # UxBot 29.12: ticker alltid fylt, børsmerke i ticker-kolonnen («MP · USA»)
     _rk = e.get("_risk") if isinstance(e.get("_risk"), dict) else None
     _lv = RK.shown_level(_rk, e["ticker"])
@@ -816,12 +839,22 @@ def ticker_row(e, pre=""):
         _main = '<span class="mut">–</span>'
     _rk_td = (f'<td class="rk-c" data-v="{RK.ORDER.get(_lv, "")}">{RK.chip(_rk, small=True, bare=True, ticker=e["ticker"])}</td>' if _lv in RK.ORDER
               else f'<td class="rk-c" data-v="">{RK.dash(e["ticker"])}</td>')
-    _fl = TL.chip(e.get("_flag")) + TL.nokurs(e) + RF.chips(e)
+    _fresh = RF.chips(e)
+    _frs = "".join(re.findall(r'<span class="frs"[^>]*>.*?</span>', _fresh))
+    _fl = TL.chip(e.get("_flag")) + TL.nokurs(e) + _fresh
+    _frs_pc = _frs.replace('class="frs"', 'class="frs frs-name"')
+    if unr:
+        _old_sig = re.sub(r"<[^>]+>", " ", _main)
+        _old_sig = " ".join(_old_sig.split())
+        _low = DC.low_chip(e)
+        if _old_sig and _old_sig != "–":
+            _low = _low.replace('<span class="lowchip">', f'<span class="lowchip" title="{E(__import__("html").unescape(_old_sig))}">', 1)
+        _main = f'<span class="sg-old">{_main}</span>' + _low
     _fe = e.get("_fe")
     _fe_v = f'{_fe["ret"]:.6f}' if (_fe and _fe.get("ret") is not None) else ""
     _fe_r = int((_fe or {}).get("rounds") or 1)
     return (f'<tr class="rowlink" data-href="{E(href)}" data-cat="{E(_lv or "")}" data-t="{E(e["ticker"])}" data-sektor="{E(TL.sektor_slug(e))}" data-bors="{E(TL.bors_slug(e.get("ticker") or ""))}" data-risk="{"1" if _lv else "0"}" data-flag="{"1" if e.get("_flag") else "0"}" data-ny="{"1" if (e.get("_ret") or {}).get("new") else "0"}" data-onlist="1" data-rounds="{_fe_r}" data-fe="{E(_fe_v)}"{' data-unr="1"' if e.get("unranked") else ""}>'
-            f'<td class="n6-nm" title="{lab}"><a class="row-a" href="{E(href)}">{lab}</a><span class="tn"><span class="nm" title="{lab}">{lab}</span></span></td>'
+            f'<td class="n6-nm" title="{lab}"><a class="row-a" href="{E(href)}">{lab}</a><span class="tn"><span class="nm" title="{lab}">{lab}</span></span>{_frs_pc}</td>'
             f'{_rk_td}<td class="pt-c">{ptc}</td><td class="sg-c">{_main}</td>'
             f'{"<td class=\"n6-5\">–</td><td class=\"n6-20\">–</td>" if unr else _tint6(st.get("ret_5d"), "n6-5") + _tint6(st.get("ret_20d"), "n6-20")}'
             f'{SN.cell(e.get("_since"), _cur(e))}{"<td class=\"ret-c\">–</td>" if unr else SN.ret_cell(e.get("_ret"), e.get("_since"))}<td class="mcol">{MINE.star(e["ticker"])}</td>'
@@ -845,7 +878,7 @@ def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "", r
     """Rad for utgått ticker fra logs/categories.csv (vises under statusbryter 'Ute nå' / 'Alle')."""
     nm = NM.name(t) or t
     lab = E(nm)
-    _ex = tk_ex(t)
+    _ex = tk_ex_list(t)
     tk = f'{E(t)} · {_ex}' if _ex else E(t)   # UxBot 29.12: ticker alltid fylt, børsmerke i ticker-kolonnen («MP · USA»)
     href = f"{pre}ticker/{slug(t)}.html" if has_page else ""
     link_a = f'<a class="row-a" href="{E(href)}">{lab}</a>' if href else ""

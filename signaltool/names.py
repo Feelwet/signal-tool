@@ -77,8 +77,12 @@ def header(ticker: str, fallback: str | None = None, after: str = "", star: str 
     ch = f'<a class="chart" target="_blank" rel="noopener" href="{E(url)}">Chart ↗</a>' if url else ""
     w = website(ticker)
     ch += f'<a class="chart" target="_blank" rel="noopener" href="{E(w)}">Nettside ↗</a>' if w else ""
+    from . import bors as _BO
+    _country = _BO.bors_of(ticker)
+    _land = (f'<span class="tk1-country">{E(_country)}</span>'
+             if _country in _BO.CODES and _country != "USA" else "")
     return (f'<div class="thead{" has-star" if star else ""}">{star}<h1 class="nm1" title="{E(n or ticker)}">{E(n or ticker)}</h1>'
-            f'<div class="tk1">{"<span>" + tk + "</span>" if n else ""}{ch}{after}</div></div>')
+            f'<div class="tk1">{"<span>" + tk + _land + "</span>" if n else _land}{ch}{after}</div></div>')
 
 
 def refresh(tickers) -> list:

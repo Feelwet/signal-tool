@@ -272,6 +272,8 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
  {_R} .n6-l2-a{{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
  {_R} .n6-l2-fe{{display:block;margin-top:2px}}
 }}
+@media(max-width:768px){{{_R} .ex-desktop,.thead .tk1-country,{_R} .frs-name,{_R} .pt-none,{_R}>td.sg-c>.lowchip{{display:none!important}}}}
+@media(max-width:768px){{{_R}>td.sg-c .sg-old{{display:contents}}}}
 @media(min-width:769px){{
  body.pg-tickere .tf-wrap .tf-top{{height:34px;min-height:0!important;align-items:center;overflow:visible}}
  body.pg-tickere .tf-wrap .tf-top :is(input,button){{height:30px!important;min-height:30px!important;box-sizing:border-box}}
@@ -295,6 +297,20 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
  {_R}>td.sg-c .sg-l1{{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important;overflow:hidden!important;max-height:36px}}
  {_R}>td.n6-fl .fchip{{margin-left:0!important;padding-left:3px!important;padding-right:3px!important}}
  body.pg-tickere .lowchip{{font-size:12px!important}}
+ {_R}>td.n6-tk{{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}
+ {_R}>td.n6-tk .ex-mobile{{display:none!important}}
+ {_R}>td.n6-tk .ex-desktop{{display:inline-block!important}}
+ {_R}>td.n6-fl .frs{{display:none!important}}
+ {_R}>td.n6-nm:has(>.frs-name) .tn{{display:block!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
+ {_R}>td.n6-nm .frs.frs-name{{display:block!important;position:static!important;inset:auto!important;float:none!important;transform:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#f59e0b!important;font-size:12px!important;line-height:16px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}}
+ {_R}>td.pt-c>.lowchip{{display:none!important}}
+ {_R}>td.pt-c .pt-none{{display:block!important;text-align:right!important;color:#94a3b8!important;font-size:13px;line-height:16px}}
+ {_R}>td.sg-c .sg-old{{display:none!important}}
+ {_R}>td.sg-c>.lowchip{{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;box-sizing:border-box;width:fit-content;max-width:100%;height:auto!important;min-height:0;max-height:40px;margin:0;padding:2px 5px!important;border:1px solid #30363d;border-radius:10px;background:#21262d;color:#cbd5e1;font-size:12px!important;line-height:16px!important;white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis}}
+ {_R}>td.n6-fl{{overflow:hidden!important;text-overflow:ellipsis}}
+ {_R}>td.n6-fl .fchip{{max-width:100%;box-sizing:border-box;white-space:normal!important;overflow-wrap:normal}}
+ .thead .tk1-country{{display:inline!important}}
+ .thead .tk1>span>.tk1-country::before{{content:" · "}}
  {_R} .pill{{font-size:12px!important;max-width:100%!important;overflow:hidden!important;text-overflow:clip!important;white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:20px!important;max-height:40px!important;height:auto!important;box-sizing:border-box;hyphens:none;-webkit-hyphens:none}}
 }}
 .fchip .fchip-n{{display:none}}
