@@ -23,6 +23,7 @@ from . import tema_trend as TT
 from . import tabbar as TB
 from . import min12 as MIN12
 from . import graf0612 as G6
+from . import utenfor_topp60 as U60
 from .portfolio_pos import PosInvariantError as PP_InvariantError
 from . import nyheter_page as NP
 from . import sectors as SEC
@@ -1165,7 +1166,7 @@ TAP44_CSS = (
 
 def full_css() -> str:
     """Hele style.css slik build() skriver den (også brukt av målingstestene)."""
-    css = (CSS + RTAB_CSS + NK.CSS + "\n" + PC.CSS + "\n" + MINE.CSS + DC.CSS + SN.CSS + RK.CSS + CG.CSS + SS.CSS + FRZ_CSS + STAR_CSS + SCORE_CSS + CHIP_CSS + ES.CSS + RF.CSS + SC.CSS + POS.CSS + X.CSS_EXTRA + L.CSS + EV.CSS + OV.CSS + TL.CSS + NM.CSS + ".card.stale{border-left:4px solid var(--down)}\n"
+    css = (CSS + RTAB_CSS + NK.CSS + "\n" + PC.CSS + "\n" + MINE.CSS + DC.CSS + SN.CSS + RK.CSS + CG.CSS + SS.CSS + FRZ_CSS + STAR_CSS + U60.CSS + SCORE_CSS + CHIP_CSS + ES.CSS + RF.CSS + SC.CSS + POS.CSS + X.CSS_EXTRA + L.CSS + EV.CSS + OV.CSS + TL.CSS + NM.CSS + ".card.stale{border-left:4px solid var(--down)}\n"
                                    ".fold-sum{font-weight:400;font-size:.8em;color:var(--mut)}\n"
                                    ".xscroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.vis-alle{margin:6px 0 10px}.vis-alle summary{cursor:pointer;color:var(--acc);min-height:32px}\n"
                                    "@media(max-width:699px){main,.card{min-width:0;max-width:100%}.card{overflow-wrap:anywhere}pre{white-space:pre-wrap}svg{max-width:100%}}\n")
@@ -1289,6 +1290,7 @@ def build(snap: dict) -> Path:
                                             + TL.filter_row(snap, colhead=NAV6.colhead(ES.legend(dnb=True), ES.RISK_TIP, "Rangering, ikke testet")) + TL.flag_block(snap) + '<div id="tf-table">' + RK.status() + TL.empties() + '<div class="card">' + ES.legend(dnb=True).replace('class="evleg"', 'class="evleg evleg-pc"', 1) + '<div class="tw"><table class="n6t">' + TICKER_HEAD.replace('<tr>', '<tr class="n6-th">', 1) + ''
                                             + _sgr + "</tbody>"
                                             + '<tbody id="tf-exited" hidden>' + "".join(exited_ticker_row(t, fe, has_page=(t in _all_page_tickers), risk=_ex_risk.get(t)) for t, fe in sorted(_fe_map.items()) if not fe.get("on_list") and t not in {e["ticker"] for e in listed}) + "</tbody></table></div>"
+                                            + U60.section_html(listed=listed, ref_date=today, page_tickers=_all_page_tickers, slug_fn=slug)
                                             # UxBot 25.10: overskrift + (i)-tekst utenfor scrollboksen, full bredde, bryter linjer
                                             + ('<div class="ur-head"><b>Ikke rangert</b> <span class="mut">· for lite data (under 4/7 grunnfelt)</span>' + UR_I + "</div>"
                                                + '<div class="tw"><table class="ur-tab n6t">' + _sgu + "</table></div>" + UR_SYNC if any(e.get("unranked") for e in listed) else "")
