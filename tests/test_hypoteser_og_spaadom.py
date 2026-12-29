@@ -47,7 +47,7 @@ def test_logmerge_hypoteser_keeps_origin_and_appends_new_id():
     assert len(merged.strip().splitlines()) == len(seed.strip().splitlines()) + 1
 
 
-def test_spaadom_logs_only_new_names_after_start_and_leaves_p_empty(tmp_path):
+def test_spaadom_logs_new_names_with_p_v1(tmp_path):
     members = tmp_path / "list_members.csv"
     cats = tmp_path / "categories.csv"
     sp = tmp_path / "spaadom.csv"
@@ -70,26 +70,40 @@ def test_spaadom_logs_only_new_names_after_start_and_leaves_p_empty(tmp_path):
         ["2026-12-29", "OLD", "watch", "1", "2026-12-29", "SPY"],
     ])
     res = spaadom.run(members_path=members, categories_path=cats, spaadom_path=sp, utfall_path=ut,
-                      dq_path=dq, closes={}, start="2026-12-29")
+                      dq_path=dq, logged={}, start="2026-12-29", today="2026-12-31")
     assert res["ok"] is True
     rows = {r["ticker"]: r for r in _rows(sp)}
     assert set(rows) == {"NEW", "NY.OL", "BA.L", "STALE"}
-    assert rows["NEW"]["marked"] == "USA" and rows["NEW"]["indeks"] == "SPY"
-    assert rows["NEW"]["kategori"] == "watch" and rows["NEW"]["entry_close"] == "10.5"
-    assert rows["NEW"]["price_date"] == "2026-12-30"
-    assert rows["NY.OL"]["marked"] == "Oslo" and rows["NY.OL"]["indeks"] == "OSEBX"
-    assert rows["NY.OL"]["kategori"] == "hold"
-    assert rows["BA.L"]["kategori"] == "" and rows["BA.L"]["indeks"] == "" and rows["BA.L"]["entry_close"] == ""
-    assert rows["STALE"]["entry_close"] == "" and rows["STALE"]["price_date"] == ""
-    assert all(r["p"] == "" for r in rows.values())
+    assert rows["NEW"]["p"] == "0.50" and rows["NY.OL"]["p"] == "0.50" and rows["STALE"]["p"] == "0.50"
+    assert rows["BA.L"]["p"] == ""
+    assert all(r["p_versjon"] == "p_v1" for r in rows.values())
+    assert all(r["p_kilde"] == "logg 27.09–29.12, ingen kategori signifikant ≠ 0,5" for r in rows.values())
+    assert rows["NEW"]["entry_close"] == "10.5" and rows["STALE"]["entry_close"] == ""
     before = sp.read_bytes()
     res2 = spaadom.run(members_path=members, categories_path=cats, spaadom_path=sp, utfall_path=ut,
-                       dq_path=dq, closes={}, start="2026-12-29")
+                       dq_path=dq, logged={}, start="2026-12-29", today="2026-12-31")
     assert res2["new_spaadom"] == 0
     assert sp.read_bytes() == before
 
 
-def test_spaadom_outcome_after_20_trading_days_does_not_change_main_file(tmp_path):
+def test_p_table_is_versioned_and_locked():
+    assert spaadom.P_VERSION == "p_v1"
+    assert dict(spaadom.P_TABLE["p_v1"]) == {"hold": 0.50, "watch": 0.50, "tema": 0.50}
+    assert spaadom.p_for("buy") == ""
+    assert spaadom.P_KILDE == "logg 27.09–29.12, ingen kategori signifikant ≠ 0,5"
+
+
+def test_repo_spaadom_headers():
+    root = Path(__file__).resolve().parent.parent / "logs"
+    assert (root / "spaadom.csv").read_text(encoding="utf-8").splitlines()[0].split(",") == spaadom.S_COLS
+    assert (root / "spaadom_utfall.csv").read_text(encoding="utf-8").splitlines()[0].split(",") == spaadom.U_COLS
+
+
+def _bdays_after(start, n, ticker):
+    return spaadom.nth_open_after(ticker, start, n)
+
+
+def test_spaadom_outcome_uses_logged_closes_and_marks_missing(tmp_path):
     sp = tmp_path / "spaadom.csv"
     ut = tmp_path / "spaadom_utfall.csv"
     members = tmp_path / "list_members.csv"
@@ -97,36 +111,65 @@ def test_spaadom_outcome_after_20_trading_days_does_not_change_main_file(tmp_pat
     _write(members, "date,ticker", [["2026-12-29", "OLD"]])
     _write(cats, "date,ticker,category,price,price_date,benchmark", [])
     _write(sp, ",".join(spaadom.S_COLS), [
-        ["2026-12-30", "WIN", "USA", "watch", "", "SPY", "100", "2026-12-30"],
-        ["2026-12-30", "LOSE.OL", "Oslo", "hold", "", "OSEBX", "50", "2026-12-30"],
-        ["2026-12-30", "OPEN", "USA", "watch", "", "SPY", "10", "2026-12-30"],
+        ["2026-12-30", "WIN", "USA", "watch", "0.50", "SPY", "100", "2026-12-30", "p_v1", "x"],
+        ["2026-12-30", "LOSE.OL", "Oslo", "hold", "0.50", "OSEBX", "50", "2026-12-30", "p_v1", "x"],
+        ["2026-12-30", "GAP", "USA", "watch", "0.50", "SPY", "10", "2026-12-30", "p_v1", "x"],
+        ["2026-12-30", "OPEN", "USA", "watch", "0.50", "SPY", "10", "2026-12-30", "p_v1", "x"],
     ])
-    idx = pd.bdate_range("2026-12-30", periods=25)
-    # WIN: +10 % mens SPY +1 % -> netto 0.10 - 0.01 - 0.004 > 0
-    win = pd.Series([100.0] + [110.0] * 24, index=idx)
-    spy = pd.Series([100.0] + [101.0] * 24, index=idx)
-    # LOSE: +1 % mens OSEBX +2 % -> negativ netto
-    lose = pd.Series([50.0] + [50.5] * 24, index=idx)
-    ose = pd.Series([200.0] + [204.0] * 24, index=idx)
-    short = pd.bdate_range("2026-12-30", periods=10)
-    opn = pd.Series([10.0] * 10, index=short)
-    closes = {"WIN": win, "SPY": spy, "LOSE.OL": lose, "OSEBX.OL": ose, "OPEN": opn}
+    end_us = _bdays_after("2026-12-30", 20, "WIN")
+    end_ol = _bdays_after("2026-12-30", 20, "LOSE.OL")
+    logged = {
+        ("WIN", "2026-12-30"): 100.0, ("WIN", end_us): 110.0,
+        ("SPY", "2026-12-30"): 100.0, ("SPY", end_us): 101.0,
+        ("LOSE.OL", "2026-12-30"): 50.0, ("LOSE.OL", end_ol): 50.5,
+        ("OSEBX.OL", "2026-12-30"): 200.0, ("OSEBX.OL", end_ol): 204.0,
+        ("GAP", "2026-12-30"): 10.0,   # slutkurs mangler
+        ("OPEN", "2026-12-30"): 10.0,
+    }
     before = sp.read_bytes()
+    # dagen før sluttdato: ingenting skrives
+    early = spaadom.run(members_path=members, categories_path=cats, spaadom_path=sp, utfall_path=ut,
+                        dq_path=tmp_path / "dq.jsonl", logged=logged, start="2026-12-29", today=end_us)
+    assert early["new_utfall"] == 0
+
+    later = max(end_us, end_ol)
+    from datetime import date, timedelta
+    today = (date.fromisoformat(later) + timedelta(days=1)).isoformat()
     res = spaadom.run(members_path=members, categories_path=cats, spaadom_path=sp, utfall_path=ut,
-                      dq_path=tmp_path / "dq.jsonl", closes=closes, start="2026-12-29")
-    assert res["ok"] is True and res["new_utfall"] == 2
+                      dq_path=tmp_path / "dq.jsonl", logged=logged, start="2026-12-29", today=today)
+    assert res["ok"] is True
     assert sp.read_bytes() == before
     out = {r["ticker"]: r for r in _rows(ut)}
-    assert set(out) == {"WIN", "LOSE.OL"}
-    assert out["WIN"]["utfall"] == "1"
-    assert out["LOSE.OL"]["utfall"] == "0"
-    assert out["WIN"]["opptaksdato"] == "2026-12-30"
-    assert out["WIN"]["sluttdato"] == idx[20].date().isoformat()
+    assert out["WIN"]["utfall"] == "1" and out["WIN"]["grunn"] == ""
+    assert out["WIN"]["sluttdato"] == end_us
     net = (110 / 100 - 1) - (101 / 100 - 1) - 0.004
     assert abs(float(out["WIN"]["meravkastning_netto"]) - net) < 1e-6
+    assert out["LOSE.OL"]["utfall"] == "0"
+    assert out["GAP"]["utfall"] == "" and out["GAP"]["meravkastning_netto"] == ""
+    assert out["GAP"]["grunn"] == "mangler_logget_kurs"
     again = spaadom.run(members_path=members, categories_path=cats, spaadom_path=sp, utfall_path=ut,
-                        dq_path=tmp_path / "dq.jsonl", closes=closes, start="2026-12-29")
+                        dq_path=tmp_path / "dq.jsonl", logged=logged, start="2026-12-29", today=today)
     assert again["new_utfall"] == 0
+
+
+def test_logged_closes_read_own_logs_only(tmp_path):
+    pt = tmp_path / "price_log_times.csv"
+    ps = tmp_path / "price_source.csv"
+    cats = tmp_path / "categories.csv"
+    pc = tmp_path / "portfolio_closes.csv"
+    bf = tmp_path / "portfolio_closes_backfill.csv"
+    _write(pt, "date,ticker,price_date,price,logged_at,basis", [
+        ["2026-12-31", "WIN", "2026-12-30", "100", "", "run_start"],
+        ["2026-12-31", "SPY", "2026-12-30", "500", "", "run_start"],
+    ])
+    _write(ps, "date,ticker,price_date,close,source", [["2026-12-31", "WIN", "2026-12-30", "999", "daily"]])
+    _write(cats, "date,ticker,category,price,price_date,benchmark", [])
+    _write(pc, "date,ticker,close,price_date,source", [["2026-12-31", "OSEBX.OL", "2100", "2026-12-30", "yahoo"]])
+    _write(bf, "date,ticker,close,price_date,source,ref_date,replaces", [])
+    got = spaadom.load_logged_closes(pt, ps, cats, pc, bf)
+    assert got[("WIN", "2026-12-30")] == 100.0
+    assert got[("SPY", "2026-12-30")] == 500.0
+    assert got[("OSEBX.OL", "2026-12-30")] == 2100.0
 
 
 def test_spaadom_failure_writes_no_rows(tmp_path):
@@ -138,7 +181,7 @@ def test_spaadom_failure_writes_no_rows(tmp_path):
     # categories path is a directory -> read fails
     cats = tmp_path / "categories_dir"
     cats.mkdir()
-    res = spaadom.run(members_path=bad, categories_path=cats, spaadom_path=sp, utfall_path=ut, dq_path=dq, closes={})
+    res = spaadom.run(members_path=bad, categories_path=cats, spaadom_path=sp, utfall_path=ut, dq_path=dq, logged={})
     assert res["ok"] is False
     assert _rows(sp) == []
     assert _rows(ut) == []

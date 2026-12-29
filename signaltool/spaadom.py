@@ -1,19 +1,25 @@
 """Spådomslogg (AnalBot CLEAR 29.12): nye aksjer på kandidatlista.
 
 logs/spaadom.csv (append-only, raden endres aldri):
-  dato,ticker,marked,kategori,p,indeks,entry_close,price_date
+  dato,ticker,marked,kategori,p,indeks,entry_close,price_date,p_versjon,p_kilde
   dato = opptaksdag = dato i logs/list_members.csv der tickeren står, men ikke på forrige loggede listedato.
   Bare listedatoer etter START (siste listedato da loggen ble innført) gir nye rader; historikken fylles ikke inn.
   kategori og entry_close/price_date leses fra logs/categories.csv slik den er lagret for opptaksdagen.
   entry_close = lagret kurs bare når price_date er opptaksdagen (sluttkurs på opptaksdagen); ellers tom.
-  p = kategoriens dokumenterte grunnrate for «slår indeks over 20 handelsdager etter 0,4 % kostnad».
-  Ingen slik grunnrate per kategori er dokumentert (se GRUNNRATE), så p skrives tomt. Tall diktes ikke.
+  p = kategoriens grunnrate for «slår indeks over 20 handelsdager etter 0,4 % kostnad», fra P_TABLE[P_VERSION].
+  AnalBot CLEAR 29.12: p_v1 = 0,50 for hold, watch og tema. Andre kategorier: p tom.
+  Ny versjon = nye rader med ny p_versjon; gamle rader endres aldri.
 
 logs/spaadom_utfall.csv (egen append-only fil; hovedfila røres ikke):
-  ticker,opptaksdato,utfall,meravkastning_netto,sluttdato
+  ticker,opptaksdato,utfall,meravkastning_netto,sluttdato,grunn
   Når 20 handelsdager er gått etter price_date: meravkastning_netto = aksjeavkastning − indeksavkastning − 0,4 %,
-  utfall = 1 hvis meravkastning_netto > 0, ellers 0. Kurser: Yahoo daglig Close, auto_adjust=True, samme serie for
-  inngang og utgang. Mangler kurs, skrives ingen utfallsrad (prøves igjen neste kjøring).
+  utfall = 1 hvis meravkastning_netto > 0, ellers 0.
+  Kurser tas BARE fra egne loggede sluttkurser, aldri ny nedlasting:
+    aksjer og SPY: logs/price_log_times.csv (price_date, price), utfylt av logs/price_source.csv og logs/categories.csv
+    OSEBX: logs/portfolio_closes.csv og logs/portfolio_closes_backfill.csv (ticker OSEBX.OL, price_date, close)
+  Mangler logget kurs for aksjen eller indeksen på price_date eller sluttdato: utfall, meravkastning_netto og sluttdato
+  skrives, men utfall og meravkastning_netto er tomme og grunn = mangler_logget_kurs. Sluttdato = 20. åpne børsdag
+  etter price_date etter signaltool.handelskalender.
 
 Feil: ingen rader skrives, og feilen logges i logs/dq_flags.jsonl.
 """
@@ -21,11 +27,13 @@ from __future__ import annotations
 
 import csv
 import logging
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
+from types import MappingProxyType
 
 from .config import LOGS
 from .store_bevegelser import DQ_FLAGS, log_dq_error
+from . import handelskalender as HK
 
 log = logging.getLogger(__name__)
 
@@ -33,18 +41,30 @@ SPAADOM = LOGS / "spaadom.csv"
 UTFALL = LOGS / "spaadom_utfall.csv"
 MEMBERS = LOGS / "list_members.csv"
 CATEGORIES = LOGS / "categories.csv"
+PRICE_TIMES = LOGS / "price_log_times.csv"
+PRICE_SOURCE = LOGS / "price_source.csv"
+PORT_CLOSES = LOGS / "portfolio_closes.csv"
+PORT_CLOSES_BACKFILL = LOGS / "portfolio_closes_backfill.csv"
 
-S_COLS = ["dato", "ticker", "marked", "kategori", "p", "indeks", "entry_close", "price_date"]
-U_COLS = ["ticker", "opptaksdato", "utfall", "meravkastning_netto", "sluttdato"]
+S_COLS = ["dato", "ticker", "marked", "kategori", "p", "indeks", "entry_close", "price_date", "p_versjon", "p_kilde"]
+U_COLS = ["ticker", "opptaksdato", "utfall", "meravkastning_netto", "sluttdato", "grunn"]
 
 START = "2026-12-29"          # siste listedato ved innføring; bare senere listedatoer gir nye spådomsrader
 HORIZON = 20                  # handelsdager
 COST = 0.004                  # 0,4 % rundtur
+MISSING = "mangler_logget_kurs"
 
-# Dokumentert grunnrate per kategori for «slår indeks over 20 handelsdager etter 0,4 % kostnad»: ikke funnet.
-# reports/backtest_categories.md og signaltool/backtest/base_rates.py er brutto (før kurtasje) og per signaltype/hendelse.
-# data/cache/regeltest/*_cat.csv har kostnad 0,2 % (USA) / 0,5 % (Oslo), ikke 0,4 %, og er ikke en dokumentert grunnrate.
-GRUNNRATE: dict[str, float] = {}
+# Versjonert p-tabell (AnalBot CLEAR 29.12). Ny versjon legges til som ny nøkkel; eksisterende versjoner endres ikke.
+P_VERSION = "p_v1"
+P_KILDE = "logg 27.09–29.12, ingen kategori signifikant ≠ 0,5"
+P_TABLE = MappingProxyType({
+    "p_v1": MappingProxyType({"hold": 0.50, "watch": 0.50, "tema": 0.50}),
+})
+
+
+def p_for(category: str, version: str = P_VERSION) -> str:
+    v = P_TABLE.get(version, {}).get((category or "").strip())
+    return "" if v is None else f"{v:.2f}"
 
 
 def market_of(ticker: str) -> tuple[str, str]:
@@ -111,61 +131,84 @@ def build_rows(entries, categories: list[dict[str, str]], existing: set[tuple[st
         price_date = (c.get("price_date") or "").strip()
         price = (c.get("price") or "").strip()
         entry = price if price and price_date == d else ""
-        p = GRUNNRATE.get(kategori, "")
         rows.append({"dato": d, "ticker": t, "marked": marked, "kategori": kategori,
-                     "p": "" if p == "" else p, "indeks": indeks,
-                     "entry_close": entry, "price_date": price_date if entry else ""})
+                     "p": p_for(kategori), "indeks": indeks,
+                     "entry_close": entry, "price_date": price_date if entry else "",
+                     "p_versjon": P_VERSION, "p_kilde": P_KILDE})
         existing.add((d, t))
     return rows
 
 
-def download_closes(tickers: list[str]) -> dict[str, "object"]:
-    import pandas as pd
-    from . import http as _http
-    out = {}
-    tickers = sorted(set(tickers))
-    for i in range(0, len(tickers), 100):
-        chunk = tickers[i:i + 100]
-        d = _http.yf_download(chunk, period="6mo", progress=False, auto_adjust=True, group_by="ticker", threads=True)
-        if d is None or len(d) == 0:
-            continue
-        for t in chunk:
-            try:
-                s = d["Close"] if len(chunk) == 1 and not isinstance(d.columns, pd.MultiIndex) else d[t]["Close"]
-            except KeyError:
-                continue
-            s = s.dropna()
-            if len(s):
-                s.index = pd.to_datetime(s.index).tz_localize(None)
-                out[t] = s.sort_index()
+def _num(x) -> float | None:
+    try:
+        v = float(str(x).strip())
+    except (TypeError, ValueError):
+        return None
+    return v if v == v and v > 0 else None
+
+
+def load_logged_closes(
+    price_times: Path = PRICE_TIMES,
+    price_source: Path = PRICE_SOURCE,
+    categories: Path = CATEGORIES,
+    port_closes: Path = PORT_CLOSES,
+    port_backfill: Path = PORT_CLOSES_BACKFILL,
+) -> dict[tuple[str, str], float]:
+    """{(ticker, price_date): sluttkurs} fra egne logger. Første kilde vinner; senere kilder fyller bare hull."""
+    out: dict[tuple[str, str], float] = {}
+
+    def add(ticker, price_date, value):
+        t, d, v = (ticker or "").strip(), (price_date or "").strip()[:10], _num(value)
+        if t and len(d) == 10 and v is not None and (t, d) not in out:
+            out[(t, d)] = v
+
+    for r in _read(price_times):
+        add(r.get("ticker"), r.get("price_date"), r.get("price"))
+    for r in _read(price_source):
+        add(r.get("ticker"), r.get("price_date"), r.get("close"))
+    for r in _read(categories):
+        add(r.get("ticker"), r.get("price_date"), r.get("price"))
+    for path in (port_closes, port_backfill):
+        for r in _read(path):
+            if (r.get("ticker") or "").strip() == "OSEBX.OL":
+                add("OSEBX.OL", r.get("price_date"), r.get("close"))
     return out
 
 
-def build_outcomes(preds: list[dict[str, str]], done: set[tuple[str, str]], closes: dict) -> list[dict]:
-    import pandas as pd
+def nth_open_after(ticker: str, d: str, n: int) -> str:
+    ex = HK.exchange(ticker)
+    x = date.fromisoformat(d)
+    k = 0
+    while k < n:
+        x += timedelta(days=1)
+        if HK.open_day(ex, x.isoformat()):
+            k += 1
+    return x.isoformat()
+
+
+def build_outcomes(preds, done: set[tuple[str, str]], logged: dict[tuple[str, str], float], today: str) -> list[dict]:
     rows = []
     for r in preds:
         t, d0 = (r.get("ticker") or "").strip(), (r.get("dato") or "").strip()
         pdte, idx_name = (r.get("price_date") or "").strip(), (r.get("indeks") or "").strip()
-        if not t or not d0 or not pdte or idx_name not in INDEX_TICKER or (t, d0) in done:
+        if not t or not d0 or (t, d0) in done or idx_name not in INDEX_TICKER:
             continue
-        s, b = closes.get(t), closes.get(INDEX_TICKER[idx_name])
-        if s is None or b is None:
-            continue
-        ts = pd.Timestamp(pdte)
-        if ts not in s.index or ts not in b.index:
-            continue
-        later = s.index[s.index > ts]
-        if len(later) < HORIZON:
-            continue
-        end = later[HORIZON - 1]
-        if end not in b.index:
-            continue
-        rs = float(s.loc[end]) / float(s.loc[ts]) - 1
-        rb = float(b.loc[end]) / float(b.loc[ts]) - 1
-        net = rs - rb - COST
-        rows.append({"ticker": t, "opptaksdato": d0, "utfall": 1 if net > 0 else 0,
-                     "meravkastning_netto": f"{net:.6f}", "sluttdato": pd.Timestamp(end).date().isoformat()})
+        base = pdte or d0
+        end = nth_open_after(t, base, HORIZON)
+        if end >= today:
+            continue                      # 20 handelsdager er ikke gått
+        idx_t = INDEX_TICKER[idx_name]
+        s0 = logged.get((t, pdte)) if pdte else None
+        s1 = logged.get((t, end))
+        b0 = logged.get((idx_t, pdte)) if pdte else None
+        b1 = logged.get((idx_t, end))
+        if None in (s0, s1, b0, b1):
+            rows.append({"ticker": t, "opptaksdato": d0, "utfall": "", "meravkastning_netto": "",
+                         "sluttdato": end, "grunn": MISSING})
+        else:
+            net = (s1 / s0 - 1) - (b1 / b0 - 1) - COST
+            rows.append({"ticker": t, "opptaksdato": d0, "utfall": 1 if net > 0 else 0,
+                         "meravkastning_netto": f"{net:.6f}", "sluttdato": end, "grunn": ""})
         done.add((t, d0))
     return rows
 
@@ -176,8 +219,13 @@ def run(
     spaadom_path: Path = SPAADOM,
     utfall_path: Path = UTFALL,
     dq_path: Path = DQ_FLAGS,
-    closes: dict | None = None,
+    logged: dict | None = None,
     start: str = START,
+    today: str | None = None,
+    price_times: Path = PRICE_TIMES,
+    price_source: Path = PRICE_SOURCE,
+    port_closes: Path = PORT_CLOSES,
+    port_backfill: Path = PORT_CLOSES_BACKFILL,
 ) -> dict:
     try:
         _ensure(spaadom_path, S_COLS)
@@ -189,17 +237,13 @@ def run(
 
         all_preds = preds + new_rows
         done = {((r.get("ticker") or "").strip(), (r.get("opptaksdato") or "").strip()) for r in _read(utfall_path)}
-        pending = [r for r in all_preds if (r.get("price_date") or "").strip()
-                   and (r.get("indeks") or "") in INDEX_TICKER
-                   and ((r.get("ticker") or "").strip(), (r.get("dato") or "").strip()) not in done]
-        if closes is None and pending:
-            need = [r["ticker"] for r in pending] + [INDEX_TICKER[r["indeks"]] for r in pending]
-            closes = download_closes(need)
-        outcomes = build_outcomes(pending, done, closes or {})
+        if logged is None:
+            logged = load_logged_closes(price_times, price_source, categories_path, port_closes, port_backfill)
+        outcomes = build_outcomes(all_preds, done, logged, today or date.today().isoformat())
 
         _append(spaadom_path, S_COLS, new_rows)
         _append(utfall_path, U_COLS, outcomes)
-        return {"ok": True, "new_spaadom": len(new_rows), "new_utfall": len(outcomes), "p_dokumentert": bool(GRUNNRATE)}
+        return {"ok": True, "new_spaadom": len(new_rows), "new_utfall": len(outcomes), "p_versjon": P_VERSION}
     except Exception as exc:
         log.exception("spaadom feilet – ingen rader skrevet")
         log_dq_error(f"{type(exc).__name__}: {exc}", kind="spaadom_error", dq_path=dq_path)
