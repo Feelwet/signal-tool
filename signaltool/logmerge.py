@@ -9,6 +9,13 @@ def merge(ours: str, theirs: str, path_hint: str) -> str:
     if path_hint.endswith("tema_match_sjekk.csv"):   # AnalBot 04.11: append-only, origin-radene endres aldri; bare nye linjer legges til
         have = set(b)
         return "\n".join(b + [l for l in a[1 if b else 0:] if l and l not in have and not have.add(l)]) + "\n"
+    if path_hint.endswith("store_bevegelser.csv") or path_hint.endswith("spor_grunnrate.csv"):   # DEL A: append-only, nøkkel kol 1-3, origin-radene endres aldri
+        if a and b and a[0] != b[0] and a[0].startswith(b[0] + ","):
+            extra = "," * (a[0].count(",") - b[0].count(","))
+            b = [a[0]] + [l + extra if l else l for l in b[1:]]
+        key = lambda l: tuple(l.split(",")[:3])
+        have = {key(l) for l in b[1:] if l}
+        return "\n".join(b + [l for l in a[1 if b else 0:] if l and key(l) not in have and not have.add(key(l))]) + "\n"
     if path_hint.endswith("merker_logg.csv"):   # AnalBot 02.12: append-only, origin-radene endres aldri (heller ikke ved lik date,ticker); bare nye (date,ticker) legges til
         key = lambda l: tuple(l.split(",")[:2])
         have = {key(l) for l in b[1:] if l}
@@ -84,7 +91,8 @@ BOOK_PAIRS = [("logs/portfolio_trades.csv", "logs/portfolio_nav.csv"),
               ("logs/portfolio_signal_stoploss_v1_trades.csv", "logs/portfolio_signal_stoploss_v1_nav.csv"),
               ("logs/portfolio_hypotese1_v1_trades.csv", "logs/portfolio_hypotese1_v1_nav.csv"),
               ("logs/portfolio_hoy_risiko_v1_trades.csv", "logs/portfolio_hoy_risiko_v1_nav.csv"),
-              ("logs/portfolio_kontroll_tilfeldig_v1_trades.csv", "logs/portfolio_kontroll_tilfeldig_v1_nav.csv")]
+              ("logs/portfolio_kontroll_tilfeldig_v1_trades.csv", "logs/portfolio_kontroll_tilfeldig_v1_nav.csv"),
+              ("logs/portfolio_pead_us_v1_trades.csv", "logs/portfolio_pead_us_v1_nav.csv")]
 
 
 def trades_continues(ours: bytes, origin: bytes) -> bool:
