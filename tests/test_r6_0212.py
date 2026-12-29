@@ -54,10 +54,15 @@ def test_hidden_level_drops_evs_and_bestatt_everywhere_chip_cell_and_ticker_page
         else:
             n_shown += 1
             # chip/cell/src er de samme funksjonene som før (byte-uendret)
-            # 29.12: utenfor universet ligger brikken i <span class="rk-w" title="rangert mot …">; selve brikken er byte-uendret
-            tip = RK.rank_tip(rk, tkr)
-            assert chip == f'<span class="rk rk-{RK.KEY[shown]}">Risiko: {shown}</span>' or \
-                chip == f'<span class="rk-w" title="{tip.replace("&", "&amp;")}"><span class="rk rk-{RK.KEY[shown]}">Risiko: {shown}</span></span>', (tkr, chip)
+            # 29.12 (AnalBot): in_universe=0 SKAL ha «rangert mot …» i title; in_universe=1 SKAL mangle den.
+            in_u = int((rk or {}).get("in_universe") or 0) == 1
+            if in_u:
+                assert chip == f'<span class="rk rk-{RK.KEY[shown]}">Risiko: {shown}</span>', (tkr, chip)
+                assert "rangert mot" not in chip, (tkr, chip)
+            else:
+                tip = RK.rank_tip(rk, tkr)
+                assert tip.startswith("rangert mot "), (tkr, tip)
+                assert chip == f'<span class="rk-w" title="{tip.replace("&", "&amp;")}"><span class="rk rk-{RK.KEY[shown]}">Risiko: {shown}</span></span>', (tkr, chip)
             assert f'data-v="{RK.ORDER[shown]}"' in cell and f">{shown}</span>" in cell
             assert "rk-na" not in cell and "ikke vurdert" not in cell
             date = RK._dm((rk or {}).get("date"))

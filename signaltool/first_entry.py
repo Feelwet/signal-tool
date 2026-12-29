@@ -287,13 +287,41 @@ def sub_tickere(fe: dict | None) -> str:
     return f"{r} runder · {d} d"
 
 
+DAY1_TXT = "– (opptaksdag)"   # AnalBot + UxBot CLEAR 22.12: 0 handelsdager maalt (inngangsdato == siste kursdato)
+
+
+def is_day1(entry_px_date, last_px_date) -> bool:
+    """True naar inngangens kursdato er samme dag som siste sluttkurs (0 handelsdager maalt)."""
+    a, b = str(entry_px_date or "")[:10], str(last_px_date or "")[:10]
+    return bool(a) and a == b
+
+
+def is_day1_entry(fe: dict | None) -> bool:
+    """True naar fe har bekreftet kurs, men inntaksdato == siste kursdato (0 handelsdager maalt)."""
+    if not fe:
+        return False
+    if fe.get("entry_price") is None and fe.get("ret") is None:
+        return False
+    return is_day1(fe.get("first_price_date") or fe.get("first_date"), fe.get("last_price_date"))
+
+
+def fmt_fe(fe: dict | None) -> tuple[str, str]:
+    """Visningstekst og css-klasse for 'Siden 1. opptak'. Opptaksdag gir alltid '– (opptaksdag)', aldri 0,0 %."""
+    if not fe:
+        return "–", ""
+    if is_day1_entry(fe):
+        return DAY1_TXT, ""
+    return fmt_pct(fe.get("ret"))
+
+
 def cell_html(fe: dict | None, *, mode: str = "tickere") -> str:
     """Rendrer <td class="n6-fe ..."> eller kompakt innhold for 'Siden 1. opptak'."""
     if not fe:
         return '<td class="num n6-fe" data-fe=""><span class="fe-val">–</span></td>'
-    txt, cls = fmt_pct(fe.get("ret"))
+    day1 = is_day1_entry(fe)
+    txt, cls = fmt_fe(fe)
     sub = sub_overview(fe) if mode == "overview" else sub_tickere(fe)
-    val_attr = f'{fe["ret"]:.6f}' if fe.get("ret") is not None else ""
+    val_attr = "" if day1 else (f'{fe["ret"]:.6f}' if fe.get("ret") is not None else "")
     tip = fe.get("reason") or f'1. opptak {_dmy(fe.get("first_date"))} ({fe.get("first_category")}) · {fe.get("rounds")} runder · {fe.get("days_on_list")} d'
     sub_h = f'<span class="fe-sub">{E(sub)}</span>' if sub else ""
     return (
@@ -306,19 +334,10 @@ def mobile_inline_html(fe: dict | None) -> str:
     """Mobil-rad for aksjekort: 'Siden 1. opptak +14,2 % · 3 runder · 18 d'."""
     if not fe:
         return '<span class="fe-mob">Siden 1. opptak <strong class="fe-val">–</strong></span>'
-    txt, cls = fmt_pct(fe.get("ret"))
+    txt, cls = fmt_fe(fe)
     sub = sub_tickere(fe)
     sub_part = f" · {E(sub)}" if sub else ""
     return f'<span class="fe-mob">Siden 1. opptak <strong class="fe-val {cls}">{E(txt)}</strong>{sub_part}</span>'
-
-
-DAY1_TXT = "– (opptaksdag)"   # AnalBot + UxBot CLEAR 22.12: 0 handelsdager maalt (inngangsdato == siste kursdato)
-
-
-def is_day1(entry_px_date, last_px_date) -> bool:
-    """True naar inngangens kursdato er samme dag som siste sluttkurs (0 handelsdager maalt)."""
-    a, b = str(entry_px_date or "")[:10], str(last_px_date or "")[:10]
-    return bool(a) and a == b
 
 
 def since_item_html(label: str, val: str, cls: str, parts: list[str]) -> str:

@@ -10,19 +10,22 @@ def _row(t, name="Navn AS"):
 
 
 def _tkcell(html):
-    # merket står i navnecellen (n6-nm) så tickerkolonnen forblir ren (test_nav_0712)
-    return re.search(r'<td class="n6-nm">(.*?)</td>', html).group(1)
+    # UxBot 29.12: børsmerket står i ticker-kolonnen (n6-tk) som «TICKER · BØRS», ikke i navn-kolonnen
+    return re.search(r'<td class="n6-tk">(.*?)</td>', html).group(1)
 
 
 @pytest.mark.parametrize("t,b", [("NVDA", "USA"), ("BA.L", "Storbritannia"), ("SAAB-B.ST", "Sverige"), ("RHM.DE", "Tyskland")])
 def test_utenlandsk_viser_bors(t, b):
-    c = _tkcell(_row(t))
-    assert f'class="tk-ex"' in c and f'>{b}</span>' in c
+    r = _row(t)
+    c = _tkcell(r)
+    assert f"{t} · " in c and f'class="tk-ex"' in c and f'>{b}</span>' in c
+    assert "tk-ex" not in re.search(r'<td class="n6-nm"[^>]*>(.*?)</td>', r).group(1)
 
 
 def test_uten_navn_viser_fortsatt_bors():
     r = _row("RHM.DE", name="")
-    assert '<td class="n6-tk">RHM.DE</td>' in r and '>Tyskland</span>' in r   # 29.12: ticker-kolonnen alltid fylt
+    c = _tkcell(r)
+    assert "RHM.DE · " in c and ">Tyskland</span>" in c   # UxBot 29.12: ticker alltid fylt med børsmerke
 
 
 @pytest.mark.parametrize("t", ["DFENS.OL", "KOG.OL"])

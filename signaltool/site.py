@@ -791,7 +791,8 @@ def ticker_row(e, pre=""):
     if _nm.upper() == e["ticker"].upper():
         _nm = ""
     lab = E(_nm or e["ticker"])
-    _tk = E(e["ticker"])   # 29.12: ticker-kolonnen alltid fylt; mangler navnet, står tickeren i begge kolonner
+    _ex = tk_ex(e["ticker"])
+    _tk = f'{E(e["ticker"])} · {_ex}' if _ex else E(e["ticker"])   # UxBot 29.12: ticker alltid fylt, børsmerke i ticker-kolonnen («MP · USA»)
     _rk = e.get("_risk") if isinstance(e.get("_risk"), dict) else None
     _lv = RK.shown_level(_rk, e["ticker"])
     # UxBot 06.12 (3): hele raden er lenke; ingen Detaljer/Flyt/Data i raden (står på tickersiden). Cellerekkefølgen 0–8 er
@@ -820,7 +821,7 @@ def ticker_row(e, pre=""):
     _fe_v = f'{_fe["ret"]:.6f}' if (_fe and _fe.get("ret") is not None) else ""
     _fe_r = int((_fe or {}).get("rounds") or 1)
     return (f'<tr class="rowlink" data-href="{E(href)}" data-cat="{E(_lv or "")}" data-t="{E(e["ticker"])}" data-sektor="{E(TL.sektor_slug(e))}" data-bors="{E(TL.bors_slug(e.get("ticker") or ""))}" data-risk="{"1" if _lv else "0"}" data-flag="{"1" if e.get("_flag") else "0"}" data-ny="{"1" if (e.get("_ret") or {}).get("new") else "0"}" data-onlist="1" data-rounds="{_fe_r}" data-fe="{E(_fe_v)}"{' data-unr="1"' if e.get("unranked") else ""}>'
-            f'<td class="n6-nm"><a class="row-a" href="{E(href)}">{lab}</a><span class="tn"><span class="nm" title="{lab}">{lab}</span></span>{tk_ex(e["ticker"])}</td>'
+            f'<td class="n6-nm" title="{lab}"><a class="row-a" href="{E(href)}">{lab}</a><span class="tn"><span class="nm" title="{lab}">{lab}</span></span></td>'
             f'{_rk_td}<td class="pt-c">{ptc}</td><td class="sg-c">{_main}</td>'
             f'{"<td class=\"n6-5\">–</td><td class=\"n6-20\">–</td>" if unr else _tint6(st.get("ret_5d"), "n6-5") + _tint6(st.get("ret_20d"), "n6-20")}'
             f'{SN.cell(e.get("_since"), _cur(e))}{"<td class=\"ret-c\">–</td>" if unr else SN.ret_cell(e.get("_ret"), e.get("_since"))}<td class="mcol">{MINE.star(e["ticker"])}</td>'
@@ -844,7 +845,8 @@ def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "", r
     """Rad for utgått ticker fra logs/categories.csv (vises under statusbryter 'Ute nå' / 'Alle')."""
     nm = NM.name(t) or t
     lab = E(nm)
-    tk = E(t)   # 29.12: ticker-kolonnen alltid fylt
+    _ex = tk_ex(t)
+    tk = f'{E(t)} · {_ex}' if _ex else E(t)   # UxBot 29.12: ticker alltid fylt, børsmerke i ticker-kolonnen («MP · USA»)
     href = f"{pre}ticker/{slug(t)}.html" if has_page else ""
     link_a = f'<a class="row-a" href="{E(href)}">{lab}</a>' if href else ""
     fe_v = f'{fe["ret"]:.6f}' if fe.get("ret") is not None else ""
@@ -860,7 +862,7 @@ def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "", r
         f'<tr class="rowlink fe-exited" data-href="{E(href)}" data-cat="{E(_lv or "")}" data-t="{E(t)}" '
         f'data-sektor="ukjent-sektor" data-bors="{E(TL.bors_slug(t))}" data-risk="{"1" if _lv in RK.ORDER else "0"}" data-flag="0" '
         f'data-ny="0" data-onlist="0" data-rounds="{rounds}" data-fe="{E(fe_v)}" hidden>'
-        f'<td class="n6-nm">{link_a}<span class="tn"><span class="nm" title="{lab}">{lab}</span></span>{tk_ex(t)}</td>'
+        f'<td class="n6-nm" title="{lab}">{link_a}<span class="tn"><span class="nm" title="{lab}">{lab}</span></span></td>'
         f'{_rk_td}<td class="pt-c"><span class="mut">–</span></td>'
         f'<td class="sg-c"><span class="mut">1. opptak {E(FE._dm(fe.get("first_date")))} ({E(fe.get("first_category") or "–")})</span></td>'
         f'<td class="n6-5">–</td><td class="n6-20">–</td><td class="since-c">–</td><td class="ret-c">–</td>'

@@ -247,8 +247,7 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
 {_R}[hidden]{{display:none!important}}
 {_R}>td{{display:block!important;border:0!important;padding:0!important;margin:0!important;min-width:0!important;width:auto!important;max-width:none!important;height:auto!important;background:none!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:16px;position:static}}
 {_R}>td.n6-nm{{grid-area:nm!important}}{_R}>td.n6-tk{{grid-area:tk!important;color:#94a3b8}}{_R}>td.rk-c{{grid-area:rk!important;overflow:visible}}
-{_R}>td.n6-nm:has(.tk-ex){{display:flex!important;align-items:center;gap:4px}}{_R}>td.n6-nm:has(.tk-ex) .tn{{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block!important}}
-{_R} .tk-ex{{flex:none;display:inline-block;margin-left:4px;padding:0 4px;border:1px solid #334155;border-radius:4px;font-size:12px;line-height:14px;color:#94a3b8;white-space:nowrap}}
+{_R} .tk-ex{{flex:none;display:inline-block;margin-left:0;padding:0 4px;border:1px solid #334155;border-radius:4px;font-size:12px;line-height:14px;color:#94a3b8;white-space:nowrap}}
 {_R}>td.n6-fl{{grid-area:fl!important}}{_R}>td.pt-c{{grid-area:pt!important;text-align:right}}{_R}>td.mcol{{grid-area:st!important;position:relative;z-index:2;overflow:visible}}
 {_R}>td.sg-c{{grid-area:sg!important}}{_R}>td.n6-5{{grid-area:r5!important}}{_R}>td.n6-20{{grid-area:r20!important}}{_R}>td.n6-fe{{grid-area:fe!important;text-align:right;overflow:visible}}{_R}>td.n6-l2{{grid-area:l2!important;color:#94a3b8}}
 {_R}>td.since-c,{_R}>td.ret-c{{display:none!important}}
@@ -285,7 +284,7 @@ body.pg-tickere .tf-wrap .tf-top{{margin:0!important;padding:0!important}}
  .n6-ch .n6-c{{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;padding:0;color:#94a3b8;text-align:left;font-weight:600}}
  .n6-ch .n6-sort{{cursor:pointer;text-decoration:underline dotted;display:inline-flex;align-items:center;min-height:24px;min-width:24px;padding:4px 0;margin:-4px 0;box-sizing:border-box}}
  .n6-ch .n6-c-5,.n6-ch .n6-c-20,.n6-ch .n6-c-fe,.n6-ch .n6-c-pt{{text-align:right;justify-content:flex-end}}
- .n6-ch .n6-cols,{_R}{{grid-template-columns:minmax(0,1.45fr) 74px 76px 96px minmax(210px,1.7fr) 54px 54px 112px 50px 44px!important;column-gap:8px!important}}
+ .n6-ch .n6-cols,{_R}{{grid-template-columns:minmax(0,1.45fr) 98px 76px 96px minmax(210px,1.7fr) 54px 54px 112px 50px 44px!important;column-gap:8px!important}}
  .n6-ch{{position:relative}}.n6-ch .n6-cols{{padding:0 0 0 12px;margin:0 17px}}   /* 17 px = kortets kant + padding, så kolonnene står over cellene */
  .n6-ch .n6-i{{position:absolute!important;left:66px;top:-1px;margin:0!important}}
  {_R}{{grid-template-rows:minmax(47px,auto)!important;grid-template-areas:"nm tk rk fl sg r5 r20 fe pt st"!important;height:auto!important;min-height:48px!important;max-height:64px!important;padding:0 0 0 12px!important;row-gap:0!important;align-items:center}}

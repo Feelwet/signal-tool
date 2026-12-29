@@ -170,6 +170,13 @@ def test_ticker_page_uses_shown_level_hides_level_outside_universe():
             assert f"Risiko: {shown}" in list_chip, tkr
             assert f"Risiko: {shown}" in h, tkr
             assert "Risiko: ikke vurdert" not in h, tkr
+            in_u = int((rk or {}).get("in_universe") or 0) == 1
+            if in_u:
+                assert "rangert mot" not in list_chip, (tkr, list_chip)
+            else:
+                tip = RK.rank_tip(rk, tkr)
+                assert tip.startswith("rangert mot "), (tkr, tip)
+                assert f'title="{tip.replace("&", "&amp;")}"' in list_chip, (tkr, list_chip)
             date = RK._dm((rk or {}).get("date"))
             expect = f'<p class="rk-src">Beregnet fra kursdata · {date}</p>'
             assert expect in h, (tkr, h[h.find("rk-src")-20:h.find("rk-src")+80] if "rk-src" in h else "no rk-src")

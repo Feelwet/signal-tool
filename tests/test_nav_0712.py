@@ -82,12 +82,12 @@ def test_p5_ticker_en_gang_flagg_info_hovedsignal():
     e = {"ticker": "GILD", "name": "", "points": {}, "score": 1.0, "stats": {"close": 1, "ret_5d": 0.092, "ret_20d": 0.01},
          "unranked": False, "_risk": None, "_flag": None, "_ret": {}, "_since": None}
     row = S.ticker_row(e)
-    assert '<td class="n6-tk">GILD</td>' in row
+    assert '<td class="n6-tk">GILD · <span class="tk-ex"' in row
     assert 'class="nm" title="Gilead Sciences, Inc.">Gilead Sciences, Inc.</span>' in row   # navn fra names.json (Yahoo)
     # navn finnes: begge vises
     e2 = dict(e, name="Gilead")
     row2 = S.ticker_row(e2)
-    assert ">Gilead Sciences, Inc.<" in row2 and '<td class="n6-tk">GILD</td>' in row2
+    assert ">Gilead Sciences, Inc.<" in row2 and '<td class="n6-tk">GILD · <span class="tk-ex"' in row2
     # flaggbrikke: 390 = «⚑ n», 1280 = full nlabel
     r = {"flags": {"weak_px": "x", "placement": "y"}}
     # ntest teller bare TESTED-nøkler; vi sjekker strukturen

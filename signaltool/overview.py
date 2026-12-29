@@ -549,6 +549,7 @@ OVERVIEW_V2_CSS = """
 .ov2 .stock-name{font-weight:600;color:#fff;text-decoration:none}
 .ov2 .stock-name:hover{color:var(--acc,#6cb6ff)}
 .ov2 .stock-sub{font-size:12px;color:#94a3b8;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ov2 .tk-ex{display:inline-block;padding:0 4px;border:1px solid #334155;border-radius:4px;font-size:12px;line-height:14px;color:#94a3b8;white-space:nowrap}
 .ov2 .new-tag{display:inline-flex;align-items:center;padding:0 6px;border-radius:4px;background:rgba(148,163,184,0.16);color:#cbd5e1;font-size:12px;line-height:17px}
 .ov2 .risk{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid;white-space:nowrap}
 .ov2 .risk.hi{color:#f87171;background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.35)}
@@ -840,16 +841,19 @@ def overview_v2_html(snap: dict, bad=(), search_html: str = "", date_pill: str =
         p5, c5 = _pct_v2(st.get("ret_5d"))
         fe = fe_map.get(t)
         fe_td = FE.cell_html(fe, mode="overview")
-        fe_txt, fe_cls = FE.fmt_pct(fe.get("ret") if fe else None)
+        fe_txt, fe_cls = FE.fmt_fe(fe)
         fe_sub = FE.sub_overview(fe)
+        from .site import tk_ex
+        ex_h = tk_ex(t)
+        tk_disp = f'{E(t)} · {ex_h}' if ex_h else E(t)
         sc_txt = "–" if e.get("score") is None else _nb(e["score"], 2)
         new_tag = f' <span class="new-tag">Ny {E(last_dm)}</span>' if is_new and last_dm else ""
         hid = " hidden" if i >= TOP_N else ""
         attrs = f'data-nf="{1 if is_nf else 0}" data-new="{1 if is_new else 0}" data-mkt="{mkt}" data-top="{1 if i < TOP_N else 0}"{hid}'
         trows.append(
             f'<tr {attrs}>'
-            f'<td><div class="stock-cell"><a class="stock-name" href="{href}">{E(nm)}</a>'
-            f'<span class="stock-sub">{E(t)}{new_tag}</span></div></td>'
+            f'<td><div class="stock-cell"><a class="stock-name" href="{href}" title="{E(nm)}">{E(nm)}</a>'
+            f'<span class="stock-sub">{tk_disp}{new_tag}</span></div></td>'
             f'<td>{rk_html}</td>'
             f'<td>{fl_html}</td>'
             f'<td><div class="sig-main">{E(sig_main)}</div>' + (f'<div class="sig-ev">{E(sig_ev)}</div>' if sig_ev else "") + '</td>'
@@ -860,9 +864,9 @@ def overview_v2_html(snap: dict, bad=(), search_html: str = "", date_pill: str =
         )
         mrows.append(
             f'<a class="mob-row" href="{href}" {attrs}>'
-            f'<div class="mob-r1"><span class="stock-name">{E(nm)}</span>'
+            f'<div class="mob-r1"><span class="stock-name" title="{E(nm)}">{E(nm)}</span>'
             f'<span class="mob-pct"><span class="{c5}">5d {p5}</span><span class="score-box">{E(sc_txt)}</span></span></div>'
-            f'<div class="mob-r2"><span class="mob-r2-left"><span>{E(t)}</span>{rk_html}{fl_html}</span>'
+            f'<div class="mob-r2"><span class="mob-r2-left"><span>{tk_disp}</span>{rk_html}{fl_html}</span>'
             f'<span>{E(sig_main)}</span></div>'
             f'<div class="mob-r3"><span class="fe-mob">Siden 1. opptak <strong class="fe-val {fe_cls}">{E(fe_txt)}</strong>' + (f' · {E(fe_sub)}' if fe_sub else '') + '</span></div>'
             '</a>'
