@@ -65,7 +65,7 @@ def test_nav_and_tabbar_include_flyt():
     assert "pg-flyt" in h
 
 
-def test_ticker_row_and_page_have_flyt_link():
+def test_ticker_row_and_page_have_flyt_link(monkeypatch):
     # Lenke bare for tickere i det rangerte universet med publisert selskapskant (samme regel som k).
     from signaltool.flyt_schema import ticker_har_publisert_flyt, universe_tickers
     n = json.loads((Path(__file__).resolve().parents[1] / "flyt" / "noder.json").read_text(encoding="utf-8"))
@@ -83,8 +83,17 @@ def test_ticker_row_and_page_have_flyt_link():
     assert 'class="flyt-l"' not in row and f"fokus={uten}" not in row
     assert FY.jump(uten, "../") == '<p class="flyt-jump"></p>'
     linked = [t for t in uni if ticker_har_publisert_flyt(t, n, k)]
-    assert linked, "forventet minst én rangert ticker med publisert selskapskant"
-    t0 = linked[0]
+    if linked:
+        t0 = linked[0]
+    else:
+        # Ingen rangert ticker trenger å ha publisert selskapskant en gitt dag.
+        # Test positivtilfellet med ekte publiserte data og et kontrollert testunivers.
+        from signaltool.flyt_schema import ticker_of
+        published = sorted({ticker_of(x) for x in n if isinstance(x, dict) and ticker_of(x)
+                            and ticker_har_publisert_flyt(ticker_of(x), n, k)})
+        assert published, "forventet minst én ticker med publisert selskapskant i Flyt-dataene"
+        t0 = published[0]
+        monkeypatch.setattr(FY, "universe_tickers", lambda: sorted(uni | {t0}))
     e2 = {**e, "ticker": t0, "name": t0}
     row2 = S.ticker_row(e2)
     # UxBot 06.12: «Flyt»-lenken er flyttet fra raden til tickersiden
