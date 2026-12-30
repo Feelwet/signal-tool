@@ -169,13 +169,99 @@ def flyt_warnings(site: Path, root: Path | None = None, logs: Path | None = None
     if bad:
         bad = sorted(set(bad))
         out.append(f"Flyt-lenker på {len(bad)} tickersider stemmer ikke med grafen og den rangerte lista: {', '.join(bad[:20])}")
+    result = FlytWarnings(out)
+    result.count = len(linked)
+    return result
+
+
+class FlytWarnings(list):
+    count = 0
+
+
+FLYT_HEADER = "key,count,checked_at"
+
+
+def parse_flyt_state(text: str):
+    """(checked_at, count) eller None hvis lagret tilstand mangler eller er ugyldig."""
+    try:
+        import csv
+        import io
+        from datetime import datetime
+        rows = list(csv.DictReader(io.StringIO(text)))
+        if len(rows) != 1 or rows[0].get("key") != "flyt":
+            return None
+        count = int(rows[0]["count"])
+        at = datetime.fromisoformat(rows[0]["checked_at"])
+        if count < 0 or at.tzinfo is None:
+            return None
+        return at, count
+    except Exception:
+        return None
+
+
+def flyt_state_files() -> tuple[Path, Path]:
+    from .config import LOGS, ROOT
+    return LOGS / "flyt_varsel.csv", ROOT / ".flyt-varsel-cache" / "flyt_varsel.csv"
+
+
+def run_flyt_warnings(site: Path, paths=None, persist: bool = False, now=None) -> list[str]:
+    """Varsle bare når antallet er endret siden forrige kjøring eller er 0."""
+    warnings = flyt_warnings(site)
+    if paths is None:
+        paths = flyt_state_files()
+    count = warnings.count
+    previous = None
+    states = []
+    for path in paths:
+        try:
+            text = Path(path).read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            text = ""
+        state = parse_flyt_state(text)
+        states.append(state)
+        if state is not None and (previous is None or state[0] > previous[0]):
+            previous = state
+
+    changed = previous is not None and previous[1] != count
+    out = []
+    if changed or count == 0:
+        if changed:
+            out.append(f"antall rangerte selskaper med publisert selskapskant er endret fra {previous[1]} til {count}")
+        out.extend(warnings)
+
+    if persist:
+        from datetime import datetime, timezone, timedelta
+        try:
+            if changed or previous is None:
+                at = now or datetime.now(timezone.utc)
+                if previous is not None and at <= previous[0]:
+                    at = previous[0] + timedelta(microseconds=1)
+                current = (at, count)
+            else:
+                current = previous
+            text = f"{FLYT_HEADER}\nflyt,{current[1]},{current[0].isoformat()}\n"
+            for path, state in zip(paths, states):
+                if state == current:
+                    continue
+                try:
+                    path = Path(path)
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    tmp = path.with_name(path.name + ".tmp")
+                    tmp.write_text(text, encoding="utf-8")
+                    tmp.replace(path)
+                except Exception as ex:
+                    out.append(f"kunne ikke lagre forrige Flyt-antall i {path.name} ({type(ex).__name__}: {ex})")
+        except Exception as ex:
+            out.append(f"kunne ikke lagre forrige Flyt-antall ({type(ex).__name__}: {ex})")
     return out
 
 
 def print_flyt_warnings(site: Path) -> None:
     """Printer bare advarsler. Ingen feil her skal stoppe check-site."""
     try:
-        for w in flyt_warnings(site):
+        import os
+        persist = os.environ.get("SIGNAL_FLYT_PERSIST") == "1"
+        for w in run_flyt_warnings(site, persist=persist):
             w = str(w).replace("%", "%25").replace(chr(13), " ").replace(chr(10), " ")
             print(f"::warning::site check flyt: {w}")
     except Exception as ex:

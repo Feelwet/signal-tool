@@ -6,6 +6,28 @@ import sys
 
 def merge(ours: str, theirs: str, path_hint: str) -> str:
     a, b = ours.splitlines(), theirs.splitlines()
+    if path_hint.replace(chr(92), "/").split("/")[-1] == "flyt_varsel.csv":
+        # Tilstandsfil: nyeste gyldige telling vinner. En feil her skal ikke stoppe lagring av de andre loggene.
+        import csv as _csv, io as _io
+        from datetime import datetime as _dt
+
+        def _state(text):
+            try:
+                rows = list(_csv.DictReader(_io.StringIO(text)))
+                if len(rows) == 1 and rows[0].get("key") == "flyt" and int(rows[0]["count"]) >= 0:
+                    at = _dt.fromisoformat(rows[0]["checked_at"])
+                    if at.tzinfo is not None:
+                        return at
+            except Exception:
+                pass
+            return None
+
+        mine, other = _state(ours), _state(theirs)
+        if mine is not None and (other is None or mine >= other):
+            return ours
+        if other is not None:
+            return theirs
+        return ""
     if path_hint.endswith("tema_match_sjekk.csv"):   # AnalBot 04.11: append-only, origin-radene endres aldri; bare nye linjer legges til
         have = set(b)
         return "\n".join(b + [l for l in a[1 if b else 0:] if l and l not in have and not have.add(l)]) + "\n"

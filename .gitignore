@@ -4,6 +4,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.flyt-varsel-cache/
 .DS_Store
 
 # --- runtime data (regenerable; carried between CI runs via actions/cache, never committed) ---

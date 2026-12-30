@@ -211,9 +211,28 @@ jobs:
 
       # Sanity check before deploy (index.html exists, reasonable size, key sections present). If it fails, this job fails:
       # no artifact is uploaded, the deploy job does not run and the previous GitHub Pages version stays live.
+      # Flyt-antallet lagres både i git (logs/) og i en egen liten cache, slik at også site_only- og fast-kjøringer huskes.
+      - name: Hent forrige Flyt-antall
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: .flyt-varsel-cache
+          key: flyt-varsel-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: flyt-varsel-
+
       - name: Sanity check site before deploy
         id: check_site
+        env:
+          SIGNAL_FLYT_PERSIST: "1"
         run: python -m signaltool check-site
+
+      - name: Lagre Flyt-antall
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .flyt-varsel-cache
+          key: flyt-varsel-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Lagre state-cache først etter grønn pipeline, invarianter og check-site, og aldri på site_only/fast (driftsrevisjon 21.12).
       - name: Save state cache
@@ -241,7 +260,7 @@ jobs:
           # 07.12: «tillegg» = signaltool.logmerge.continues (prefiks, eller tomme/ventende NAV-rader i origin fylt inn; rader med nav/fills røres aldri).
           # 02.11: men bare når vår kopi er et tillegg til origin-versjonen; ellers beholdes origin (ingen overskriving av en annen kjørings rader).
           # 16.11 (AnalBot): logs/gs_index.csv er fryst historikk, samme prefiksregel: bare tillegg pushes, ellers beholdes origin.
-          FILES="logs/categories.csv logs/calendar.json logs/source_status.jsonl logs/theme_score.csv logs/portfolio_trades.csv logs/portfolio_nav.csv logs/portfolio_hoy_risiko_v1_trades.csv logs/portfolio_hoy_risiko_v1_nav.csv logs/portfolio_kontroll_tilfeldig_v1_trades.csv logs/portfolio_kontroll_tilfeldig_v1_nav.csv logs/portfolio_nav_flags.csv logs/portfolio_candidates.csv logs/portfolio_closes.csv logs/portfolio_fx_norgesbank.csv logs/portfolio_price_missing.csv logs/portfolio_deviations.csv logs/portfolio_corrections.csv logs/portfolio_fill_rettelser.csv logs/learn_raw.csv logs/learn_exits.csv logs/list_exits.csv logs/list_members.csv logs/price_log_times.csv logs/intraday_fills.csv logs/dq_flags.jsonl logs/risk_levels.csv logs/gs_index.csv logs/gs_invalid.csv logs/entry_prices.csv logs/price_source.csv logs/source_fallback.csv logs/verden_overskrifter.json logs/verden_state.json logs/oppsummering_avvik.csv logs/tema_match_sjekk.csv logs/merker_logg.csv logs/store_bevegelser.csv logs/spor_grunnrate.csv logs/portfolio_pead_us_v1_trades.csv logs/portfolio_pead_us_v1_nav.csv logs/hypoteser.csv logs/spaadom.csv logs/spaadom_utfall.csv"
+          FILES="logs/categories.csv logs/flyt_varsel.csv logs/calendar.json logs/source_status.jsonl logs/theme_score.csv logs/portfolio_trades.csv logs/portfolio_nav.csv logs/portfolio_hoy_risiko_v1_trades.csv logs/portfolio_hoy_risiko_v1_nav.csv logs/portfolio_kontroll_tilfeldig_v1_trades.csv logs/portfolio_kontroll_tilfeldig_v1_nav.csv logs/portfolio_nav_flags.csv logs/portfolio_candidates.csv logs/portfolio_closes.csv logs/portfolio_fx_norgesbank.csv logs/portfolio_price_missing.csv logs/portfolio_deviations.csv logs/portfolio_corrections.csv logs/portfolio_fill_rettelser.csv logs/learn_raw.csv logs/learn_exits.csv logs/list_exits.csv logs/list_members.csv logs/price_log_times.csv logs/intraday_fills.csv logs/dq_flags.jsonl logs/risk_levels.csv logs/gs_index.csv logs/gs_invalid.csv logs/entry_prices.csv logs/price_source.csv logs/source_fallback.csv logs/verden_overskrifter.json logs/verden_state.json logs/oppsummering_avvik.csv logs/tema_match_sjekk.csv logs/merker_logg.csv logs/store_bevegelser.csv logs/spor_grunnrate.csv logs/portfolio_pead_us_v1_trades.csv logs/portfolio_pead_us_v1_nav.csv logs/hypoteser.csv logs/spaadom.csv logs/spaadom_utfall.csv"
           mkdir -p /tmp/ours && for f in $FILES; do test -f "$f" && cp "$f" "/tmp/ours/$(basename $f)"; done
           for i in 1 2 3 4 5; do
             git fetch -q origin "${GITHUB_REF_NAME}" && git reset -q --hard "origin/${GITHUB_REF_NAME}"
