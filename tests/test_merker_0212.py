@@ -502,7 +502,13 @@ def _build_site(out: Path, data: Path) -> dict:
     """Bygger siden i en fersk, offline prosess med fast hash-frø (to bygg av samme data er da byte-like; modultilstand som
     tooltip-id-er teller opp i samme prosess, og settrekkefølge og nettdata ville ellers gi støy)."""
     import os
-    env = {**os.environ, "SIGNAL_DATA": str(data), "TZ": "Europe/Oslo", "PYTHONHASHSEED": "0"}
+    import shutil
+    # Én isolert kopi per test (data ligger i tmp_path), felles for begge byggene.
+    pb_cache = data.parent / "peter_brown_cache.json"
+    if not pb_cache.exists():
+        shutil.copyfile(ROOT / "signaltool" / "peter_brown_data.json", pb_cache)
+    env = {**os.environ, "SIGNAL_DATA": str(data), "TZ": "Europe/Oslo", "PYTHONHASHSEED": "0",
+           "PETER_BROWN_FETCH": "0", "PETER_BROWN_CACHE": str(pb_cache)}
     r = subprocess.run([sys.executable, "-c", BUILD, str(out), str(SNAP_FIX)], cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stderr[-2000:]
     return _tree(out)

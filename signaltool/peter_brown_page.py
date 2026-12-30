@@ -11,6 +11,8 @@ import html
 import io
 import json
 import os
+import stat
+import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -141,15 +143,44 @@ def fetch_market(now: datetime | None = None) -> dict | None:
     }
 
 
-def load_market(path: Path = CACHE) -> dict:
+def _cache_path(path: Path | None = None) -> Path:
+    """Eksplisitt sti > PETER_BROWN_CACHE > CACHE."""
+    if path is not None:
+        return Path(path)
+    env = os.environ.get("PETER_BROWN_CACHE")
+    return Path(env) if env else CACHE
+
+
+def load_market(path: Path | None = None) -> dict:
     try:
-        return json.loads(path.read_text())
+        return json.loads(_cache_path(path).read_text())
     except Exception:
         return {}
 
 
-def refresh_market(path: Path = CACHE, now: datetime | None = None) -> dict:
+def _write_cache(path: Path, doc: dict) -> None:
+    """Skriv hele cachen til en midlertidig fil i samme katalog og bytt atomisk."""
+    text = json.dumps(doc, separators=(",", ":"), ensure_ascii=False)
+    tmp = None
+    try:
+        fd, name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+        tmp = Path(name)
+        with os.fdopen(fd, "w") as f:
+            f.write(text)
+        try:
+            mode = stat.S_IMODE(path.stat().st_mode)
+        except FileNotFoundError:
+            mode = 0o644
+        os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
+
+
+def refresh_market(path: Path | None = None, now: datetime | None = None) -> dict:
     """Oppdaterer cache ved bygg når den er eldre enn REFRESH_H. PETER_BROWN_FETCH=0 skrur av nett."""
+    path = _cache_path(path)
     now = now or datetime.now(timezone.utc)
     doc = load_market(path)
     if os.environ.get("PETER_BROWN_FETCH", "1") == "0":
@@ -162,7 +193,7 @@ def refresh_market(path: Path = CACHE, now: datetime | None = None) -> dict:
         return doc
     new = fetch_market(now)
     if new:
-        path.write_text(json.dumps(new, separators=(",", ":"), ensure_ascii=False))
+        _write_cache(path, new)
         return new
     return doc
 
