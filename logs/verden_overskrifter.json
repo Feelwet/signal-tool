@@ -1,42 +1,43 @@
 {
- "hentet": "2026-12-30T03:09:49+0100",
+ "hentet": "2026-12-30T07:33:57+0100",
  "dato": "2026-12-30",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (6554) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (4981) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "fra forrige henting"
+  "Oslo Børs Newsweb": "ok (6775 i 95d-uttrekket)",
+  "Norges Bank": "ok (5)"
  },
  "temaer": [
   {
-   "tema": "conflict_defense",
-   "antall": 110
-  },
-  {
    "tema": "mideast_energy",
-   "antall": 100
+   "antall": 102
   },
   {
-   "tema": "risk_off_haven",
-   "antall": 35
+   "tema": "conflict_defense",
+   "antall": 96
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 31
+   "antall": 33
   },
   {
-   "tema": "tariffs_trade",
-   "antall": 10
+   "tema": "risk_off_haven",
+   "antall": 30
   },
   {
    "tema": "rare_earths_semis",
-   "antall": 9
+   "antall": 11
+  },
+  {
+   "tema": "tariffs_trade",
+   "antall": 11
   },
   {
    "tema": "food_agri",
-   "antall": 5
+   "antall": 4
   },
   {
    "tema": "elections_political",
@@ -52,6 +53,598 @@
   }
  ],
  "saker": [
+  {
+   "tittel": "Christmas Rubber Bust: Eight Trucks Intercepted as Customs Uncovers Suspected Export Ban Evasion in Tema – Ghanamma.com",
+   "url": "https://www.ghanamma.com/2026/12/30/christmas-rubber-bust-eight-trucks-intercepted-as-customs-uncovers-suspected-export-ban-evasion-in-tema-16/",
+   "kilde": "GDELT",
+   "domene": "ghanamma.com",
+   "publisert": "2026-12-30T06:30:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "export ban"
+   ]
+  },
+  {
+   "tittel": "Türkiye, UK eye broader trade deal by end of 2027",
+   "url": "https://www.hurriyetdailynews.com/turkiye-uk-eye-broader-trade-deal-by-end-of-2027-231175",
+   "kilde": "GDELT",
+   "domene": "hurriyetdailynews.com",
+   "publisert": "2026-12-30T06:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Iran Army Spokesman Warns US Against Adventurism in Strait of Hormuz",
+   "url": "https://www.islamicinvitationturkey.com/iran-army-spokesman-warns-us-against-adventurism-in-strait/",
+   "kilde": "GDELT",
+   "domene": "islamicinvitationturkey.com",
+   "publisert": "2026-12-30T06:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Kata'ib Hezbollah Reaffirms Commitment to Defending Iraq's Sovereignty and Independence",
+   "url": "https://www.islamicinvitationturkey.com/kata-ib-hezbollah-reaffirms-commitment-to-defending-iraq-s/",
+   "kilde": "GDELT",
+   "domene": "islamicinvitationturkey.com",
+   "publisert": "2026-12-30T06:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Kata'ib Hezbollah Reaffirms Commitment to Iraq's National Sovereignty Document",
+   "url": "https://www.islamicinvitationturkey.com/kata-ib-hezbollah-reaffirms-commitment-to-iraq-s-national/",
+   "kilde": "GDELT",
+   "domene": "islamicinvitationturkey.com",
+   "publisert": "2026-12-30T06:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Two Oil Tankers Explode East and West of Strait of Hormuz - Islamic Invitation Turkey",
+   "url": "https://www.islamicinvitationturkey.com/two-oil-tankers-explode-east-and-west-of-strait/",
+   "kilde": "GDELT",
+   "domene": "islamicinvitationturkey.com",
+   "publisert": "2026-12-30T06:30:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Mulino's Mar-a-Lago Visit Puts Panama Canal and Regional Diplomacy in Focus",
+   "url": "https://www.latinpost.com/articles/167951/20261230/mulinos-mar-lago-visit-puts-panama-canal-regional-diplomacy-focus.htm",
+   "kilde": "GDELT",
+   "domene": "latinpost.com",
+   "publisert": "2026-12-30T06:30:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "panama canal"
+   ]
+  },
+  {
+   "tittel": "Gold prices stabilize after hitting one-month low: 30 Dec, 2026",
+   "url": "https://www.samaa.tv/2087363080-gold-prices-stabilize-after-hitting-one-month-low-30-dec-2026",
+   "kilde": "GDELT",
+   "domene": "samaa.tv",
+   "publisert": "2026-12-30T06:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Stock markets rebound sharply in early trade amid easing crude oil prices, foreign fund inflows",
+   "url": "https://www.tribuneindia.com/news/business/stock-markets-rebound-sharply-in-early-trade-amid-easing-crude-oil-prices-foreign-fund-inflows/",
+   "kilde": "GDELT",
+   "domene": "tribuneindia.com",
+   "publisert": "2026-12-30T06:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Trump's Overnight Cuba Strike Puts Detroit on Edge: GM and Ford Say Nothing's Broken Yet, but Analysts Warn Gulf Shipping and Rare Earths Could Be Next",
+   "url": "https://www.autospies.com/news/index.aspx?submissionid=133287",
+   "kilde": "GDELT",
+   "domene": "autospies.com",
+   "publisert": "2026-12-30T06:15:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Ukrainian miners trapped by blackout after Russian strike",
+   "url": "https://www.freemalaysiatoday.com/category/world/2026/12/30/ukrainian-miners-trapped-by-blackout-after-russian-strike",
+   "kilde": "GDELT",
+   "domene": "freemalaysiatoday.com",
+   "publisert": "2026-12-30T06:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "RGC reports explosions, fires aboard two oil tankers in Strait of Hormuz",
+   "url": "https://www.trend.az/iran/4262798.html",
+   "kilde": "GDELT",
+   "domene": "trend.az",
+   "publisert": "2026-12-30T06:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "North Korean leader condemns US over Cuba, says nuclear weapons expansion protects his country",
+   "url": "http://www.idahopress.com/news/world/north-korean-leader-condemns-us-over-cuba-says-nuclear-weapons-expansion-protects-his-country/article_c4ff9139-9ee4-5e25-a26b-cc8cd825734e.html",
+   "kilde": "GDELT",
+   "domene": "idahopress.com",
+   "publisert": "2026-12-30T06:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "nuclear weapon"
+   ]
+  },
+  {
+   "tittel": "Iran's Revolutionary Guard Navy says 2 tankers caught fire in Strait of Hormuz",
+   "url": "https://aa.com.tr/en/middle-east/iran-s-revolutionary-guard-navy-says-2-tankers-caught-fire-in-strait-of-hormuz/4175197",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-30T06:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Tanker struck by unknown projectile at Saudi Arabia's Jizan refinery: UKMTO",
+   "url": "https://aa.com.tr/en/middle-east/tanker-struck-by-unknown-projectile-at-saudi-arabia-s-jizan-refinery-ukmto/4175190",
+   "kilde": "GDELT",
+   "domene": "aa.com.tr",
+   "publisert": "2026-12-30T06:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Iran says tanker catches fire after hitting mine in Strait of Hormuz",
+   "url": "https://article.wn.com/view/2026/12/30/Iran_says_tanker_catches_fire_after_hitting_mine_in_Strait_o/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2026-12-30T06:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Sensex and Nifty Surge as Crude Oil Prices Ease and Foreign Funds Flow In",
+   "url": "https://dailypioneer.com/business/stock-markets-rebound-sensex-nifty-crude-oil-prices-fii-inflows",
+   "kilde": "GDELT",
+   "domene": "dailypioneer.com",
+   "publisert": "2026-12-30T06:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Trump Was Briefed on Uncorroborated Israeli Intelligence About Alleged Iranian Drone Threat From Cuba",
+   "url": "https://news.antiwar.com/2026/12/29/trump-was-briefed-on-uncorroborated-israeli-intelligence-about-alleged-iranian-drone-threat-from-cuba/",
+   "kilde": "GDELT",
+   "domene": "antiwar.com",
+   "publisert": "2026-12-30T06:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "israeli"
+   ]
+  },
+  {
+   "tittel": "Israelis told Trump that Iran sent drones to Cuba — and they could be used to target Mar-a-Lago",
+   "url": "https://nypost.com/2026/12/29/us-news/israelis-told-trump-that-iran-sent-drones-to-cuba-and-they-could-be-used-to-target-mar-a-lago/",
+   "kilde": "GDELT",
+   "domene": "nypost.com",
+   "publisert": "2026-12-30T06:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Ukraine Invasion Day 1,770: another massive missile attack coming before ceasefire",
+   "url": "https://www.dailykos.com/stories/2026/12/29/800148371/community/1770/",
+   "kilde": "GDELT",
+   "domene": "dailykos.com",
+   "publisert": "2026-12-30T06:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "IndiGo shares rise nearly 3% as crude oil prices fall; airline announces international flights from Navi Mumbai",
+   "url": "https://www.moneycontrol.com/news/business/markets/indigo-shares-rise-nearly-3-as-crude-oil-prices-fall-airline-announces-international-flights-from-navi-mumbai-14113548.html",
+   "kilde": "GDELT",
+   "domene": "moneycontrol.com",
+   "publisert": "2026-12-30T06:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Cryptocurrency's 2026 rout shatters its safe-haven image",
+   "url": "https://www.moneycontrol.com/news/opinion/cryptocurrency-s-2026-rout-shatters-its-safe-haven-image-14113372.html",
+   "kilde": "GDELT",
+   "domene": "moneycontrol.com",
+   "publisert": "2026-12-30T06:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "safe haven"
+   ]
+  },
+  {
+   "tittel": "India's trade deals in 2026: EU signed, UK in force, US still pending",
+   "url": "https://www.siasat.com/indias-trade-deals-in-2026-eu-signed-uk-in-force-us-still-pending-3607640/",
+   "kilde": "GDELT",
+   "domene": "siasat.com",
+   "publisert": "2026-12-30T06:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Iraq's Kataib Hezbollah reaffirms backing for arms control pact",
+   "url": "https://bworldonline.com/world/2026/12/30/803975/iraqs-kataib-hezbollah-reaffirms-backing-for-arms-control-pact/",
+   "kilde": "GDELT",
+   "domene": "bworldonline.com",
+   "publisert": "2026-12-30T05:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Indian Shares Rally As Oil Prices Dip",
+   "url": "https://www.finanzen.ch/nachrichten/aktien/indian-shares-rally-as-oil-prices-dip-1036855842",
+   "kilde": "GDELT",
+   "domene": "finanzen.ch",
+   "publisert": "2026-12-30T05:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Gold prices hover near one-month low; Fed minutes in focus",
+   "url": "https://www.thehindubusinessline.com/markets/gold/gold-faces-biggest-annual-decline-since-2013-down-over-17-this-year/article71871274.ece",
+   "kilde": "GDELT",
+   "domene": "thehindubusinessline.com",
+   "publisert": "2026-12-30T05:30:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Donald Trump says Panama Canal handover was 'greatest real estate deal in history'",
+   "url": "https://www.jpost.com/international/article-919762",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2026-12-30T05:15:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "panama canal"
+   ]
+  },
+  {
+   "tittel": "Gold Price Today: Spot Near $3,542",
+   "url": "https://www.markets.com/news/gold-price-today-december-30-2026",
+   "kilde": "GDELT",
+   "domene": "markets.com",
+   "publisert": "2026-12-30T05:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Yemen's Houthis claim attacks on Saudi energy sites, warn Red Sea ports | Houthis News",
+   "url": "https://www.aljazeera.com/news/2026/12/30/yemens-houthis-claim-attacks-on-saudi-energy-sites-warn-red-sea-ports",
+   "kilde": "GDELT",
+   "domene": "aljazeera.com",
+   "publisert": "2026-12-30T05:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "red sea",
+    "houthi"
+   ]
+  },
+  {
+   "tittel": "Indian Shares Set For Steady Open As Oil Prices Slip On Surprise Inventory Build",
+   "url": "https://www.rttnews.com/3725960/indian-shares-set-for-steady-open-as-oil-prices-slip-on-surprise-inventory-build.aspx",
+   "kilde": "GDELT",
+   "domene": "rttnews.com",
+   "publisert": "2026-12-30T05:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Fate of Vision 2030: Will more mega projects in Saudi Arabia end up on the chopping block?",
+   "url": "https://www.thenationalnews.com/business/economy/2026/12/29/fate-of-vision-2030-will-more-mega-projects-end-up-on-the-chopping-block/",
+   "kilde": "GDELT",
+   "domene": "thenationalnews.com",
+   "publisert": "2026-12-30T05:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Vance meets Israeli security chief as Trump weighs next move in Iran – Ya Libnan",
+   "url": "https://yalibnan.com/2026/12/30/vance-meets-israeli-security-chief-as-trump-weighs-next-move-in-iran/",
+   "kilde": "GDELT",
+   "domene": "yalibnan.com",
+   "publisert": "2026-12-30T05:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "PLA conducts military patrols around Huangyan Dao in South China Sea",
+   "url": "http://www.bruneinews.net/news/279532718/pla-conducts-military-patrols-around-huangyan-dao-in-south-china-sea",
+   "kilde": "GDELT",
+   "domene": "bruneinews.net",
+   "publisert": "2026-12-30T04:45:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "south china sea"
+   ]
+  },
+  {
+   "tittel": "Las Cruces rally calls for U.S. hands off Cuba, urges end to sanctions and embargo",
+   "url": "https://kfoxtv.com/news/local/las-cruces-rally-calls-for-us-hands-off-cuba-urges-end-to-sanctions-and-embargo",
+   "kilde": "GDELT",
+   "domene": "kfoxtv.com",
+   "publisert": "2026-12-30T04:45:00Z",
+   "tema": "sanctions_energy",
+   "temaer": [
+    "sanctions_energy"
+   ],
+   "matchede_ord": [
+    "sanction",
+    "embargo"
+   ]
+  },
+  {
+   "tittel": "China nearing completion of new military runway in disputed South China Sea",
+   "url": "https://www.aol.co.uk/articles/china-nearing-completion-military-runway-040010000.html",
+   "kilde": "GDELT",
+   "domene": "aol.co.uk",
+   "publisert": "2026-12-30T04:45:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "south china sea"
+   ]
+  },
+  {
+   "tittel": "Trade War: Fedeli heads to U.S. to lobby lawmakers on trade",
+   "url": "https://www.cp24.com/politics/queens-park/2026/12/30/ontario-trade-minister-to-spend-most-of-january-in-us-for-tariff-talks/",
+   "kilde": "GDELT",
+   "domene": "cp24.com",
+   "publisert": "2026-12-30T04:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade war"
+   ]
+  },
+  {
+   "tittel": "PM Modi To Meet Union Council Of Ministers Today To Review Trade Deals With EU, US And Canada, Discuss Key Policy Reforms",
+   "url": "https://www.freepressjournal.in/india/pm-modi-to-meet-union-council-of-ministers-today-to-review-trade-deals-with-eu-us-and-canada-discuss-key-policy-reforms",
+   "kilde": "GDELT",
+   "domene": "freepressjournal.in",
+   "publisert": "2026-12-30T04:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia lifts Jazan alert; UKMTO says tanker hit at refinery",
+   "url": "https://www.internazionale.it/ultime-notizie-reuters/2026/12/30/saudi-civil-defence-lifts-danger-warning-in-jazan-after-houthi-threats",
+   "kilde": "GDELT",
+   "domene": "internazionale.it",
+   "publisert": "2026-12-30T04:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Hezbollah fears Israeli intelligence breach after Beirut blasts",
+   "url": "https://www.israelnationalnews.com/flashes/701951",
+   "kilde": "GDELT",
+   "domene": "israelnationalnews.com",
+   "publisert": "2026-12-30T04:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israeli"
+   ]
+  },
+  {
+   "tittel": "Houthis demand evacuation of Saudi Arabia's Red Sea ports",
+   "url": "https://www.israelnationalnews.com/flashes/701954",
+   "kilde": "GDELT",
+   "domene": "israelnationalnews.com",
+   "publisert": "2026-12-30T04:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "EXCLUSIVE | Why Didn't Cuba's Air Defenses Respond? General Corneliu Postu on the Reported U.S. F-35 Strike and the Drone Threat",
+   "url": "https://www.ziarulprofit.ro/exclusive-why-didnt-cubas-air-defenses-respond-general-corneliu-postu-on-the-reported-u-s-f-35-strike-and-the-drone-threat/",
+   "kilde": "GDELT",
+   "domene": "ziarulprofit.ro",
+   "publisert": "2026-12-30T04:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defense"
+   ]
+  },
   {
    "tittel": "Russia and Ukraine prepare for major POW exchange",
    "url": "http://www.russiaherald.com/news/279532313/russia-and-ukraine-prepare-for-major-pow-exchange",
@@ -112,36 +705,6 @@
    ]
   },
   {
-   "tittel": "South Korean parliament approves expanded naval mission near Hormuz, draws Iranian ire",
-   "url": "https://www.channelnewsasia.com/east-asia/south-korea-approve-expanded-naval-mission-hormuz-6742151",
-   "kilde": "GDELT",
-   "domene": "channelnewsasia.com",
-   "publisert": "2026-12-30T02:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "hormuz"
-   ]
-  },
-  {
-   "tittel": "Iran warns South Korea over decision to expand naval mission near Hormuz",
-   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/iran-warns-south-korea-over-decision-expand-naval-mission-near-hormuz",
-   "kilde": "GDELT",
-   "domene": "middleeasteye.net",
-   "publisert": "2026-12-30T02:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Tanker hit by projectile in Strait of Hormuz, UKMTO says",
    "url": "https://www.middleeasteye.net/live-blog/live-blog-update/tanker-hit-projectile-strait-hormuz-ukmto-says",
    "kilde": "GDELT",
@@ -188,36 +751,6 @@
    ]
   },
   {
-   "tittel": "\"Was Cuba enriching uranium too?\": Iranian leaders slam US strikes, draw parallel with Tehran",
-   "url": "http://www.austinglobe.com/news/279532513/was-cuba-enriching-uranium-too-iranian-leaders-slam-us-strikes-draw-parallel-with-tehran",
-   "kilde": "GDELT",
-   "domene": "austinglobe.com",
-   "publisert": "2026-12-30T02:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "tehran"
-   ]
-  },
-  {
-   "tittel": "Iraq's Kataib Hezbollah reaffirms commitment to weapons agreement with government amid tensions",
-   "url": "https://whbl.com/2026/12/29/iraqs-kataib-hezbollah-reaffirms-commitment-to-weapons-agreement-with-government-amid-tensions/",
-   "kilde": "GDELT",
-   "domene": "whbl.com",
-   "publisert": "2026-12-30T02:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iraq"
-   ]
-  },
-  {
    "tittel": "Russia trying to 'divide' NATO allies over airspace violations, warns Poland",
    "url": "https://www.independent.co.uk/news/world/europe/russia-nato-allies-airspace-violations-b3109599.html",
    "kilde": "GDELT",
@@ -261,35 +794,6 @@
    "matchede_ord": [
     "russian",
     "nato"
-   ]
-  },
-  {
-   "tittel": "Report: Vance to meet Israeli nat'l security advisor for talks on Iran conflict",
-   "url": "https://www.oann.com/newsroom/report-vance-to-meet-israeli-natl-security-advisor-for-talks-on-iran-conflict/",
-   "kilde": "GDELT",
-   "domene": "oann.com",
-   "publisert": "2026-12-30T02:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "North Korean leader condemns US over Cuba, says nuclear weapons expansion protects his country",
-   "url": "https://www.therecord.com/news/world/asia/north-korean-leader-vows-to-expand-nuclear-arsenal-and-condemns-us-over-cuba-strike/article_d98f3cab-658a-558b-a0a1-b6239d26f234.html",
-   "kilde": "GDELT",
-   "domene": "therecord.com",
-   "publisert": "2026-12-30T02:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear weapon"
    ]
   },
   {
@@ -352,20 +856,6 @@
    ]
   },
   {
-   "tittel": "Yemen's Houthis claim attacks on energy facilities, airport in Saudi Arabia",
-   "url": "http://www.middleeaststar.com/news/279532421/yemen-houthis-claim-attacks-on-energy-facilities-airport-in-saudi-arabia",
-   "kilde": "GDELT",
-   "domene": "middleeaststar.com",
-   "publisert": "2026-12-30T01:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "Russia and Ukraine to Swap 1,400 Prisoners Before 2027",
    "url": "https://avenuemail.in/russia-and-ukraine-to-swap-1400-prisoners-before-2027/",
    "kilde": "GDELT",
@@ -412,21 +902,6 @@
    ]
   },
   {
-   "tittel": "Israeli intelligence informed US that Iran delivered drones to Cuba",
-   "url": "https://www.jpost.com/israel-news/article-919751",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-12-30T01:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Yemen's Houthis call for evacuation of all Saudi Red Sea ports",
    "url": "https://www.jpost.com:443/middle-east/article-919755",
    "kilde": "GDELT",
@@ -439,20 +914,6 @@
    "matchede_ord": [
     "red sea",
     "houthi"
-   ]
-  },
-  {
-   "tittel": "\"Overwhelmed\": FIFA President Gianni Infantino lauds 47,000-seater Saudi Arabia's first operational 2034 World Cup stadium",
-   "url": "http://www.middleeaststar.com/news/279532325/overwhelmed-fifa-president-gianni-infantino-lauds-47000-seater-saudi-arabia-first-operational-2034-world-cup-stadium",
-   "kilde": "GDELT",
-   "domene": "middleeaststar.com",
-   "publisert": "2026-12-30T01:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -469,36 +930,6 @@
     "ukraine",
     "missile",
     "russia"
-   ]
-  },
-  {
-   "tittel": "Arab News | Iraq's Kataib Hezbollah reaffirms commitment to weapons agreement with government amid tensions",
-   "url": "https://www.arabnews.com/middle-east/iraqs-kataib-hezbollah-reaffirms-commitment-to-weapons-agreement-with-government-amid-tensions-3018229",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-12-30T01:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Iran and Hezbollah Accuse Trump of Violating International Law",
-   "url": "https://www.breitbart.com/national-security/2026/12/29/iran-and-hezbollah-accuse-trump-of-violating-international-law-with-cuba-strike/",
-   "kilde": "GDELT",
-   "domene": "breitbart.com",
-   "publisert": "2026-12-30T01:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "iran"
    ]
   },
   {
@@ -548,20 +979,6 @@
    ]
   },
   {
-   "tittel": "Yemen's Houthis say they attacked energy facilities across Saudi Arabia",
-   "url": "https://www.thehindu.com/news/international/yemens-houthis-say-they-attacked-energy-facilities-across-saudi-arabia/article71871095.ece",
-   "kilde": "GDELT",
-   "domene": "thehindu.com",
-   "publisert": "2026-12-30T01:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "Russia and Ukraine to exchange 1,400 prisoners before New Year - Trump",
    "url": "https://bnonews.com/index.php/2026/12/russia-and-ukraine-to-exchange-1400-prisoners-before-new-year-trump/",
    "kilde": "GDELT",
@@ -574,35 +991,6 @@
    "matchede_ord": [
     "ukraine",
     "russia"
-   ]
-  },
-  {
-   "tittel": "Israel Kills 10-Year-Old Girl in Gaza as IDF Continues Constant Ceasefire Violations",
-   "url": "https://news.antiwar.com/2026/12/29/israel-kills-10-year-old-girl-in-gaza-as-idf-continues-constant-ceasefire-violations/",
-   "kilde": "GDELT",
-   "domene": "antiwar.com",
-   "publisert": "2026-12-30T01:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Can Saudi Arabia Secure a Houthi Truce in 2027?",
-   "url": "https://oilprice.com/Geopolitics/Middle-East/Can-Saudi-Arabia-Secure-a-Houthi-Truce-in-2027.html",
-   "kilde": "GDELT",
-   "domene": "oilprice.com",
-   "publisert": "2026-12-30T01:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -621,95 +1009,6 @@
    ]
   },
   {
-   "tittel": "EXCLUSIVE | Why Didn't Cuba's Air Defenses Respond? General Corneliu Postu on the Reported U.S. F-35 Strike and the Drone Threat",
-   "url": "https://www.stiripesurse.ro/exclusive-why-didnt-cubas-air-defenses-respond-general-corneliu-postu-on-the-reported-us-f-35-strike-and-the-drone-threat_3948061",
-   "kilde": "GDELT",
-   "domene": "stiripesurse.ro",
-   "publisert": "2026-12-30T01:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defense"
-   ]
-  },
-  {
-   "tittel": "Trump weighs renewed military operations against Iran as US and Israel coordinate strategy",
-   "url": "https://www.thehindubusinessline.com/news/world/trump-weighs-resuming-major-military-operations-against-iran-in-coming-weeks/article71870428.ece",
-   "kilde": "GDELT",
-   "domene": "thehindubusinessline.com",
-   "publisert": "2026-12-30T01:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Poland's Tusk warns of Russian attempts to divide NATO with airspace violations – Ghanamma.com",
-   "url": "https://www.ghanamma.com/2026/12/30/polands-tusk-warns-of-russian-attempts-to-divide-nato-with-airspace-violations-25/",
-   "kilde": "GDELT",
-   "domene": "ghanamma.com",
-   "publisert": "2026-12-30T00:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "nato"
-   ]
-  },
-  {
-   "tittel": "Iran condemns South Korea's expanded naval mission near Hormuz as complicity in US aggression",
-   "url": "https://www.presstv.co.uk/Detail/2026/12/29/784407/iran-condemns-south-koreas-expanded-naval-mission-near-hormuz-as-complicity-in-us-aggression",
-   "kilde": "GDELT",
-   "domene": "presstv.co.uk",
-   "publisert": "2026-12-30T00:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Russia and Ukraine to swap more POWs as Kyiv warns of a major missile strike before ceasefire",
-   "url": "https://japantoday.com/category/world/russia-and-ukraine-set-to-swap-700-pows-as-kyiv-braces-for-a-major-missile-strike",
-   "kilde": "GDELT",
-   "domene": "japantoday.com",
-   "publisert": "2026-12-30T00:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "missile",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia, Qatar discuss easing regional tensions and maritime security",
-   "url": "https://sana.sy/en/middle-east/2372518/",
-   "kilde": "GDELT",
-   "domene": "sana.sy",
-   "publisert": "2026-12-30T00:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
-   ]
-  },
-  {
    "tittel": "Arab News | Tanker hit by projectile during Strait of Hormuz transit, UKMTO says",
    "url": "https://www.arabnews.com/middle-east/tanker-hit-by-projectile-during-strait-of-hormuz-transit-ukmto-says-3018235",
    "kilde": "GDELT",
@@ -721,21 +1020,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Trump reportedly warned by Israeli intelligence of Iranian drones in Cuba that could attack Mar-a-Lago",
-   "url": "https://www.independent.co.uk/news/world/americas/trump-israeli-intelligence-iran-drones-cuba-attack-b3109842.html",
-   "kilde": "GDELT",
-   "domene": "independent.co.uk",
-   "publisert": "2026-12-30T00:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "israeli"
    ]
   },
   {
@@ -779,35 +1063,6 @@
    ],
    "matchede_ord": [
     "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Hezbollah suspects Israeli 'sabotage' behind south Beirut blasts: source",
-   "url": "https://www.hindustantimes.com/world-news/us-news/hezbollah-suspects-israeli-sabotage-behind-south-beirut-blasts-source-101798575366141.html",
-   "kilde": "GDELT",
-   "domene": "hindustantimes.com",
-   "publisert": "2026-12-29T23:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hezbollah",
-    "israeli"
-   ]
-  },
-  {
-   "tittel": "Saudi Arabia clears way for Pakistan-GCC free trade agreemen",
-   "url": "https://www.pakistantoday.com.pk/2026/12/30/saudi-arabia-clears-way-for-pakistan-gcc-free-trade-agreement",
-   "kilde": "GDELT",
-   "domene": "pakistantoday.com.pk",
-   "publisert": "2026-12-29T23:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia"
    ]
   },
   {
@@ -1288,20 +1543,6 @@
    ]
   },
   {
-   "tittel": "Platinum Soars 4%! Silver Prices Bounce, Can Gold Prices Hold $3,600?",
-   "url": "https://www.zerohedge.com/news/2026-12-29/platinum-soars-4-silver-prices-bounce-can-gold-prices-hold-3600-metals-minute-phil",
-   "kilde": "GDELT",
-   "domene": "zerohedge.com",
-   "publisert": "2026-12-29T14:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
    "tittel": "IRGC Navy challenges US claims over Strait of Hormuz control after tanker incidents",
    "url": "https://news.az/news/irgc-navy-challenges-us-claims-over-strait-of-hormuz-control-after-tanker-incidents",
    "kilde": "GDELT",
@@ -1316,67 +1557,11 @@
    ]
   },
   {
-   "tittel": "Gold rate today, December 28, 2026: Gold prices decline in Delhi, Mumbai and Bengaluru; check 22K rates",
-   "url": "https://www.ibtimes.co.in/gold-rate-today-december-28-2026-gold-prices-decline-delhi-mumbai-bengaluru-check-22k-rates-909558",
-   "kilde": "GDELT",
-   "domene": "ibtimes.co.in",
-   "publisert": "2026-12-29T14:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Gold prices rise by Rs1,900 per tola after two-day pause",
-   "url": "https://dunyanews.tv/en/Business/990815-gold-prices-rise-by-rs1900-per-tola-after-twoday-pause-",
-   "kilde": "GDELT",
-   "domene": "dunyanews.tv",
-   "publisert": "2026-12-29T13:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Wyoming Governor Declares State of Emergency Following Cyberattacks",
-   "url": "https://sputnikglobe.com/20261229/wyoming-governor-declares-state-of-emergency-following-cyberattacks-1125321127.html",
-   "kilde": "GDELT",
-   "domene": "sputnikglobe.com",
-   "publisert": "2026-12-29T13:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
    "tittel": "Middle East News: Qatar's Nakilat says its Bu Samra vessel had incident in strait of Hormuz",
    "url": "https://www.gdnonline.com:443/Details/1417127",
    "kilde": "GDELT",
    "domene": "gdnonline.com",
    "publisert": "2026-12-29T13:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Seafarer Killed in Drone Attack on Vessel in the Strait of Hormuz — Ship & Bunker",
-   "url": "https://shipandbunker.com/news/emea/349740-seafarer-killed-in-drone-attack-on-vessel-in-the-strait-of-hormuz",
-   "kilde": "GDELT",
-   "domene": "shipandbunker.com",
-   "publisert": "2026-12-29T13:00:00Z",
    "tema": "shipping_chokepoints",
    "temaer": [
     "shipping_chokepoints"
@@ -1414,48 +1599,6 @@
    ]
   },
   {
-   "tittel": "Qatari LNG tanker hit in Strait of Hormuz, no crew member injured",
-   "url": "https://www.siasat.com/qatari-lng-tanker-hit-in-strait-of-hormuz-no-crew-member-injured-3610179/",
-   "kilde": "GDELT",
-   "domene": "siasat.com",
-   "publisert": "2026-12-29T12:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "'Matter of grave concern': India condemns attack on commercial vessel in Strait of Hormuz killing Indian",
-   "url": "https://ianslive.in/matter-of-grave-concern-india-condemns-attack-on-commercial-vessel-in-strait-of-hormuz-killing-indian--20261229142703",
-   "kilde": "GDELT",
-   "domene": "ianslive.in",
-   "publisert": "2026-12-29T12:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Indian sailor dies after drone hits ship in Strait of Hormuz",
-   "url": "https://punchng.com/indian-sailor-dies-after-drone-hits-bulk-carrier-in-strait-of-hormuz/",
-   "kilde": "GDELT",
-   "domene": "punchng.com",
-   "publisert": "2026-12-29T12:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
    "tittel": "India Eyes Reduced Rare Earth Magnet Import Dependence With 5,400 MT Annual Domestic Manufacturing Capacity Under ₹7,280 Crore Scheme",
    "url": "https://www.freepressjournal.in/business/india-eyes-reduced-rare-earth-magnet-import-dependence-with-5400-mt-annual-domestic-manufacturing-capacity-under-7280-crore-scheme",
    "kilde": "GDELT",
@@ -1481,92 +1624,6 @@
    ],
    "matchede_ord": [
     "rare earth"
-   ]
-  },
-  {
-   "tittel": "Free trade deal expected to attract high-quality investment, upgrade electronics value chain",
-   "url": "https://vietnamnews.vn/economy/talking-shop/1802672/free-trade-deal-expected-to-attract-high-quality-investment-upgrade-electronics-value-chain.html",
-   "kilde": "GDELT",
-   "domene": "vietnamnews.vn",
-   "publisert": "2026-12-29T04:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Stocks under pressure from strikes on Cuba, US chip export ban",
-   "url": "https://www.manilatimes.net/2026/12/29/business/foreign-business/stocks-under-pressure-from-strikes-on-cuba-us-chip-export-ban/2498400",
-   "kilde": "GDELT",
-   "domene": "manilatimes.net",
-   "publisert": "2026-12-29T04:15:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "export ban"
-   ]
-  },
-  {
-   "tittel": "Russian shadow fleet tankers go dark near North Atlantic deep-sea cable",
-   "url": "https://www.thenationalnews.com/news/uk/2026/12/28/russian-shadow-fleet-tankers-go-dark-near-north-atlantic-deep-sea-cable/",
-   "kilde": "GDELT",
-   "domene": "thenationalnews.com",
-   "publisert": "2026-12-29T04:15:00Z",
-   "tema": "sanctions_energy",
-   "temaer": [
-    "sanctions_energy"
-   ],
-   "matchede_ord": [
-    "shadow fleet"
-   ]
-  },
-  {
-   "tittel": "Wheat Falls 2.2% to a 12-Month Low | Grains Market Report, Dec 28",
-   "url": "https://www.riotimesonline.com/grains-soy-corn-latam-monday-december-28-2026/",
-   "kilde": "GDELT",
-   "domene": "riotimesonline.com",
-   "publisert": "2026-12-29T04:00:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "grain",
-    "wheat"
-   ]
-  },
-  {
-   "tittel": "The Most Ridiculous Parts of the President's Export Control Post | American Enterprise Institute",
-   "url": "https://www.aei.org/foreign-and-defense-policy/the-most-ridiculous-parts-of-the-presidents-export-control-post/",
-   "kilde": "GDELT",
-   "domene": "aei.org",
-   "publisert": "2026-12-29T03:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "US markets today: USA Rare Earth, MP Materials and other rare earth stocks jump after escalation in US-China trade war",
-   "url": "https://www.livemint.com/market/stock-market-news/us-markets-today-usa-rare-earth-mp-materials-and-other-rare-earth-stocks-jump-after-escalation-in-us-china-trade-war-11798510455088.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2026-12-29T03:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade",
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "trade war"
    ]
   }
  ]
