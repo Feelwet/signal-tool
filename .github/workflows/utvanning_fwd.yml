@@ -1,0 +1,90 @@
+name: H010 utvanning fremoverlogg
+
+# Egen workflow, ikke et steg i nightly.yml, så en feil her ikke kan stoppe nattkjøringen eller deploy.
+# Daglig cron. Signalrader skrives bare første amerikanske handelsdag etter et månedsskifte, fra 2027-01-04.
+# Utfallsrader skrives når 20 handelsdager etter inngang er gått. Feil gir advarsel (exit 0), ikke rød jobb.
+# User-Agent mot SEC bygges bare fra secret SEC_USER_AGENT_EMAIL og skrives aldri ut.
+# Ingenting herfra legges på siden.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Tørrtest: beregn siste D, ikke skriv loggen"
+        type: boolean
+        default: true
+  schedule:
+    - cron: "40 2 * * *"   # 02:40 UTC = 03:40 Oslo vintertid, etter amerikansk stengetid
+
+permissions:
+  contents: write
+
+concurrency:
+  group: utvanning-fwd
+  cancel-in-progress: false
+
+env:
+  TZ: Europe/Oslo
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  logg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer avhengigheter
+        run: pip install -r requirements.txt yfinance
+
+      - name: Beregn fremoverlogg
+        id: calc
+        continue-on-error: true
+        env:
+          SEC_USER_AGENT_EMAIL: ${{ secrets.SEC_USER_AGENT_EMAIL }}
+          GH_TOKEN: ${{ github.token }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set +e
+          TODAY=$(TZ=America/New_York date +%F)
+          echo "US-dato $TODAY"
+          if [ "$DRY" = "true" ]; then
+            python -m signaltool.utvanning_fwd --dry-run --today "$TODAY"
+          else
+            python -m signaltool.utvanning_fwd --today "$TODAY"
+          fi
+          code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "::warning::utvanning_fwd avsluttet med kode $code"
+          fi
+          exit 0
+
+      - name: Commit append-only
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        continue-on-error: true
+        run: |
+          set +e
+          test -f logs/utvanning_fwd.csv || { echo "ingen loggfil"; exit 0; }
+          cp logs/utvanning_fwd.csv /tmp/utv_ours.csv
+          for i in 1 2 3 4 5; do
+            git fetch -q origin master && git reset -q --hard origin/master
+            if [ -f logs/utvanning_fwd.csv ]; then
+              python -m signaltool.logmerge /tmp/utv_ours.csv logs/utvanning_fwd.csv logs/utvanning_fwd.csv
+            else
+              cp /tmp/utv_ours.csv logs/utvanning_fwd.csv
+            fi
+            git add logs/utvanning_fwd.csv
+            git diff --cached --quiet && { echo "uendret"; exit 0; }
+            git -c user.name=GrokBot -c user.email=bot@box commit -q -m "H010 fremoverlogg: utvanning_fwd [skip ci]"
+            git push origin HEAD:master && exit 0
+            sleep $((i * 5))
+          done
+          echo "::warning::kunne ikke pushe logs/utvanning_fwd.csv"
+          exit 0

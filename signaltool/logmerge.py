@@ -64,6 +64,10 @@ def merge(ours: str, theirs: str, path_hint: str) -> str:
         key = lambda l: tuple(l.split(",")[:2])
         have = {key(l) for l in b[1:] if l}
         return "\n".join(b + [l for l in a[1 if b else 0:] if l and key(l) not in have and not have.add(key(l))]) + "\n"
+    if path_hint.endswith("utvanning_fwd.csv"):   # H010 fremoverlogg: append-only, nøkkel (radtype, D, ticker); origin-radene endres aldri
+        key = lambda l: tuple(l.split(",")[:3])
+        have = {key(l) for l in b[1:] if l}
+        return "\n".join(b + [l for l in a[1 if b else 0:] if l and key(l) not in have and not have.add(key(l))]) + "\n"
     if path_hint.endswith("merker_logg.csv"):   # AnalBot 02.12: append-only, origin-radene endres aldri (heller ikke ved lik date,ticker); bare nye (date,ticker) legges til
         key = lambda l: tuple(l.split(",")[:2])
         have = {key(l) for l in b[1:] if l}
