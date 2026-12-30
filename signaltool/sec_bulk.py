@@ -10,9 +10,12 @@ Del 2 (Form 4, 2006 til nå):
   * Join SUBMISSION (DOCUMENT_TYPE 4 og 4/A), REPORTINGOWNER og NONDERIV_TRANS på ACCESSION_NUMBER.
   * Alle transaksjonskoder og 4/A beholdes. Ingen fjerning av duplikater. Én csv.gz-fil per kvartal.
 
-Del 3 (kurser fra 2005):
+Del 3 (kurser fra 2005 + historisk CIK-ticker-kobling + dekningsrapport):
+  * Historisk kobling CIK <-> ticker (gyldig_fra, gyldig_til) fra Form 4 per dato + company_tickers-snapshots.
   * Daglige justerte og ujusterte sluttkurser og volum fra 2005 for alle tickere med TRANS_CODE=P i del 2, pluss SPY.
   * Egen fil med tickere uten data hos Yahoo og antall P-hendelser per ticker.
+  * Egen dekningsfil per P-ticker (full / delvis / ingen_data, første/siste kursdato, første/siste Form 4-dato)
+    og periodestatistikk for 2006-14, 2015-20 og 2021-26 inkl. 80 %-krav for strøkne/oppkjøpte tickere.
 
 Rådata lagres urørt; nye hentinger legges som nye filer (påfylling), gamle filer overskrives aldri.
 User-Agent «signal-tool <e-post>» bygges kun fra miljøvariabelen SEC_USER_AGENT_EMAIL og skrives aldri ut.
@@ -30,7 +33,7 @@ import sys
 import time
 import zipfile
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -67,10 +70,22 @@ FORM4_COLS = [
     "kilde", "hentet_tid",
 ]
 P_TICKER_COLS = ["ticker", "p_hendelser", "forste_dato", "siste_dato", "kilde", "hentet_tid"]
+CIK_HISTORY_COLS = ["cik", "ticker", "gyldig_fra", "gyldig_til", "kilde", "hentet_tid"]
 PRICE_COLS = ["ticker", "dato", "close", "adj_close", "volume", "kilde", "hentet_tid"]
 PRICE_MISSING_COLS = ["ticker", "p_hendelser", "kilde", "hentet_tid"]
+COVERAGE_COLS = [
+    "ticker", "p_hendelser", "status", "forste_kursdato", "siste_kursdato",
+    "forste_form4_dato", "siste_form4_dato", "aktiv_i_company_tickers",
+    "antatt_stroket", "kurs_til_siste_handelsdag", "kilde", "hentet_tid",
+]
 
 MANIFEST_COLS = ["fil", "rader", "forste_dato", "siste_dato", "datofelt", "nedlastingstid", "kilde", "bytes", "sha256", "lagring"]
+
+PERIODS = [
+    ("2006-2014", 2006, 2014),
+    ("2015-2020", 2015, 2020),
+    ("2021-2026", 2021, 2026),
+]
 
 MAX_RPS = 8.0
 MAX_FILE_BYTES = 45 * 1024 * 1024   # margin under 50 MB
@@ -109,6 +124,27 @@ def parse_sec_date(val: str | None) -> str | None:
         mon = _MONTHS.get(m.group(2).upper())
         if mon:
             return f"{m.group(3)}-{mon}-{int(m.group(1)):02d}"
+    return None
+
+
+def _shift_iso_date(d_iso: str, days: int) -> str:
+    try:
+        dt = date.fromisoformat(d_iso)
+        return (dt + timedelta(days=days)).isoformat()
+    except Exception:
+        return d_iso
+
+
+def _period_for_date(d_iso: str | None) -> str | None:
+    if not d_iso or len(d_iso) < 4:
+        return None
+    try:
+        yr = int(d_iso[:4])
+    except ValueError:
+        return None
+    for label, y0, y1 in PERIODS:
+        if y0 <= yr <= y1:
+            return label
     return None
 
 
@@ -369,7 +405,10 @@ def extract_form4_quarter(zip_path: Path, quarter: str, outdir: Path, stamp: str
 
         submissions: dict[str, tuple[str, str, str, str, str]] = {}
         with z.open(sub_name) as raw:
-            reader = csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8-sig", errors="replace"), delimiter="\t", quoting=csv.QUOTE_NONE)
+            reader = csv.DictReader(
+                io.TextIOWrapper(raw, encoding="utf-8-sig", errors="replace"),
+                delimiter="\t", quoting=csv.QUOTE_NONE,
+            )
             for r in reader:
                 dt = (r.get("DOCUMENT_TYPE") or "").strip()
                 if dt.upper() not in ("4", "4/A"):
@@ -387,7 +426,10 @@ def extract_form4_quarter(zip_path: Path, quarter: str, outdir: Path, stamp: str
 
         owners: dict[str, list[tuple[str, str, str, str]]] = {}
         with z.open(own_name) as raw:
-            reader = csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8-sig", errors="replace"), delimiter="\t", quoting=csv.QUOTE_NONE)
+            reader = csv.DictReader(
+                io.TextIOWrapper(raw, encoding="utf-8-sig", errors="replace"),
+                delimiter="\t", quoting=csv.QUOTE_NONE,
+            )
             for r in reader:
                 accn = (r.get("ACCESSION_NUMBER") or "").strip()
                 if accn not in submissions:
@@ -400,7 +442,10 @@ def extract_form4_quarter(zip_path: Path, quarter: str, outdir: Path, stamp: str
                 ))
 
         with z.open(trn_name) as raw:
-            reader = csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8-sig", errors="replace"), delimiter="\t", quoting=csv.QUOTE_NONE)
+            reader = csv.DictReader(
+                io.TextIOWrapper(raw, encoding="utf-8-sig", errors="replace"),
+                delimiter="\t", quoting=csv.QUOTE_NONE,
+            )
             for r in reader:
                 accn = (r.get("ACCESSION_NUMBER") or "").strip()
                 sub = submissions.get(accn)
@@ -549,76 +594,220 @@ def is_queryable_ticker(sym: str) -> bool:
     return bool(_VALID_YF_TICKER_RE.match(s))
 
 
+def scan_form4_and_company_tickers(form4_paths: list[Path], company_tickers_paths: list[Path]):
+    """Én gjennomgang over alle Form 4- og company_tickers-filer for historisk CIK-ticker-kobling og P-statistikk."""
+    # (cik, ticker) -> [gyldig_fra, gyldig_til, set(kilder)]
+    spans: dict[tuple[int, str], list] = {}
+    p_counts: Counter[str] = Counter()
+    p_first: dict[str, str] = {}
+    p_last: dict[str, str] = {}
+    p_events_by_period: dict[str, Counter[str]] = {lbl: Counter() for lbl, _, _ in PERIODS}
+    active_tickers: set[str] = set()
+    latest_ct_date = ""
+
+    def _upd_span(cik: int, ticker: str, d_iso: str, src: str):
+        key = (cik, ticker)
+        cur = spans.get(key)
+        if cur is None:
+            spans[key] = [d_iso, d_iso, {src}]
+        else:
+            if d_iso < cur[0]:
+                cur[0] = d_iso
+            if d_iso > cur[1]:
+                cur[1] = d_iso
+            cur[2].add(src)
+
+    for fp in sorted(form4_paths):
+        with gzip.open(fp, "rt", encoding="utf-8", errors="replace", newline="") as f:
+            for r in csv.DictReader(f):
+                sym = (r.get("ISSUERTRADINGSYMBOL") or "").strip().upper()
+                f_iso = parse_sec_date(r.get("FILING_DATE")) or parse_sec_date(r.get("PERIOD_OF_REPORT"))
+                cik_raw = (r.get("ISSUERCIK") or "").strip()
+                if cik_raw and sym and sym not in _INVALID_TICKERS and f_iso:
+                    try:
+                        _upd_span(int(cik_raw), sym, f_iso, "form4")
+                    except ValueError:
+                        pass
+                if (r.get("TRANS_CODE") or "").strip().upper() == "P":
+                    p_counts[sym] += 1
+                    if f_iso:
+                        if sym not in p_first or f_iso < p_first[sym]:
+                            p_first[sym] = f_iso
+                        if sym not in p_last or f_iso > p_last[sym]:
+                            p_last[sym] = f_iso
+                        per = _period_for_date(f_iso)
+                        if per:
+                            p_events_by_period[per][sym] += 1
+
+    # company_tickers snapshots
+    ct_by_date: dict[str, set[str]] = {}
+    for cp in sorted(company_tickers_paths):
+        with gzip.open(cp, "rt", encoding="utf-8", errors="replace", newline="") as f:
+            for r in csv.DictReader(f):
+                sym = (r.get("ticker") or "").strip().upper()
+                d_iso = parse_sec_date(r.get("dato"))
+                cik_raw = (r.get("cik") or "").strip()
+                if not sym or sym in _INVALID_TICKERS:
+                    continue
+                if d_iso:
+                    ct_by_date.setdefault(d_iso, set()).add(sym)
+                    if d_iso > latest_ct_date:
+                        latest_ct_date = d_iso
+                    if cik_raw:
+                        try:
+                            _upd_span(int(cik_raw), sym, d_iso, "company_tickers")
+                        except ValueError:
+                            pass
+    if latest_ct_date:
+        active_tickers = ct_by_date.get(latest_ct_date, set())
+
+    return {
+        "spans": spans,
+        "p_counts": p_counts,
+        "p_first": p_first,
+        "p_last": p_last,
+        "p_events_by_period": p_events_by_period,
+        "active_tickers": active_tickers,
+        "latest_ct_date": latest_ct_date,
+    }
+
+
+def write_cik_ticker_history(spans: dict[tuple[int, str], list], outdir: Path, stamp: str, hentet: str):
+    path = outdir / f"cik_ticker_history_{stamp}.csv.gz"
+    ordered = sorted(spans.items(), key=lambda kv: (kv[0][0], kv[1][0], kv[0][1]))
+    rows = ([cik, t, v[0], v[1], "+".join(sorted(v[2])), hentet] for (cik, t), v in ordered)
+    n = write_csv_gz(path, CIK_HISTORY_COLS, rows)
+    first_d = min((v[0] for v in spans.values()), default="")
+    last_d = max((v[1] for v in spans.values()), default="")
+    return path, n, first_d, last_d
+
+
+def _is_rate_limit_err(msg) -> bool:
+    s = str(msg).lower()
+    return "ratelimit" in s or "too many requests" in s or "429" in s
+
+
 def fetch_prices_from_2005(
     p_counts: dict[str, int],
     outdir: Path,
     stamp: str,
     hentet: str,
     start: str = "2005-01-01",
-    batch: int = 100,
-    pause: float = 1.0,
+    batch: int = 50,
+    pause: float = 2.0,
+    threads: int = 4,
+    backoff_secs: tuple[int, ...] = (60, 120, 240, 360),
     download_fn=None,
+    errors_getter=None,
 ):
-    """Henter daglige Close, Adj Close og Volume fra 2005 for alle P-tickere + SPY via yfinance."""
+    """Henter daglige Close, Adj Close og Volume fra 2005 for alle P-tickere + SPY via yfinance.
+
+    Detekterer YFRateLimitError i yfinance sin feilbuffer og kjører rate-limitede tickere på nytt med backoff.
+    """
     import math
+    yf_mod = None
     if download_fn is None:
         import yfinance as yf
+        yf_mod = yf
         download_fn = yf.download
+    if errors_getter is None:
+        def errors_getter():
+            if yf_mod is not None and hasattr(yf_mod, "shared") and hasattr(yf_mod.shared, "_ERRORS"):
+                return dict(yf_mod.shared._ERRORS)
+            return {}
 
-    query_tickers = sorted({t for t in p_counts if is_queryable_ticker(t)} | {"SPY"})
+    # Hent SPY først, så resten sortert alfabetisk
+    others = sorted({t for t in p_counts if is_queryable_ticker(t)} - {"SPY"})
+    query_batches = [["SPY"]] + [others[i:i + batch] for i in range(0, len(others), batch)]
     missing: dict[str, int] = {t: c for t, c in p_counts.items() if not is_queryable_ticker(t)}
 
     w = GzCsvWriter(outdir, f"prices_yfinance_{stamp}", PRICE_COLS)
     total_rows = 0
     forste_dato = siste_dato = None
-    with_data: set[str] = set()
+    price_first: dict[str, str] = {}
+    price_last: dict[str, str] = {}
     spy_rows = 0
     spy_first = spy_last = None
+    rate_limit_retries = 0
+    rate_limited_unresolved: list[str] = []
 
-    for i in range(0, len(query_tickers), batch):
-        chunk = query_tickers[i:i + batch]
-        df = None
-        for attempt in range(4):
-            try:
-                df = download_fn(
-                    chunk, start=start, auto_adjust=False, actions=False,
-                    progress=False, threads=True, group_by="ticker",
-                )
-                break
-            except Exception:
-                time.sleep(5 * (attempt + 1))
-
-        for t in chunk:
-            close_s = _series(df, t, "Close", len(chunk)) if df is not None else None
-            adj_s = _series(df, t, "Adj Close", len(chunk)) if df is not None else None
-            vol_s = _series(df, t, "Volume", len(chunk)) if df is not None else None
-            if close_s is None or close_s.dropna().empty:
-                if t in p_counts:
-                    missing[t] = p_counts[t]
+    def _emit_ticker(t: str, df, n_chunk: int) -> bool:
+        nonlocal total_rows, forste_dato, siste_dato, spy_rows, spy_first, spy_last
+        close_s = _series(df, t, "Close", n_chunk) if df is not None else None
+        adj_s = _series(df, t, "Adj Close", n_chunk) if df is not None else None
+        vol_s = _series(df, t, "Volume", n_chunk) if df is not None else None
+        if close_s is None or close_s.dropna().empty:
+            return False
+        t_first = t_last = None
+        for idx, c_val in close_s.items():
+            if c_val is None or (isinstance(c_val, float) and math.isnan(c_val)):
                 continue
-            with_data.add(t)
-            for idx, c_val in close_s.items():
-                if c_val is None or (isinstance(c_val, float) and math.isnan(c_val)):
+            d_str = idx.strftime("%Y-%m-%d") if hasattr(idx, "strftime") else str(idx)[:10]
+            a_val = adj_s.get(idx) if adj_s is not None else None
+            v_val = vol_s.get(idx) if vol_s is not None else None
+            a_out = "" if (a_val is None or (isinstance(a_val, float) and math.isnan(a_val))) else f"{float(a_val):.6f}".rstrip("0").rstrip(".")
+            c_out = f"{float(c_val):.6f}".rstrip("0").rstrip(".")
+            v_out = "" if (v_val is None or (isinstance(v_val, float) and math.isnan(v_val))) else str(int(round(float(v_val))))
+            w.writerow([t, d_str, c_out, a_out, v_out, "yfinance", hentet])
+            total_rows += 1
+            if t_first is None or d_str < t_first:
+                t_first = d_str
+            if t_last is None or d_str > t_last:
+                t_last = d_str
+            if forste_dato is None or d_str < forste_dato:
+                forste_dato = d_str
+            if siste_dato is None or d_str > siste_dato:
+                siste_dato = d_str
+            if t == "SPY":
+                spy_rows += 1
+                if spy_first is None or d_str < spy_first:
+                    spy_first = d_str
+                if spy_last is None or d_str > spy_last:
+                    spy_last = d_str
+        if t_first:
+            price_first[t] = t_first
+            price_last[t] = t_last
+            return True
+        return False
+
+    for b_idx, chunk in enumerate(query_batches):
+        pending = list(chunk)
+        for attempt in range(len(backoff_secs) + 1):
+            df = None
+            exc_rl = False
+            try:
+                if yf_mod is not None and hasattr(yf_mod, "shared") and hasattr(yf_mod.shared, "_ERRORS"):
+                    yf_mod.shared._ERRORS.clear()
+                df = download_fn(
+                    pending, start=start, auto_adjust=False, actions=False,
+                    progress=False, threads=threads, group_by="ticker",
+                )
+            except Exception as e:
+                exc_rl = _is_rate_limit_err(e)
+            errs = errors_getter() or {}
+            next_pending = []
+            for t in pending:
+                if _emit_ticker(t, df, len(pending)):
                     continue
-                d_str = idx.strftime("%Y-%m-%d") if hasattr(idx, "strftime") else str(idx)[:10]
-                a_val = adj_s.get(idx) if adj_s is not None else None
-                v_val = vol_s.get(idx) if vol_s is not None else None
-                a_out = "" if (a_val is None or (isinstance(a_val, float) and math.isnan(a_val))) else f"{float(a_val):.6f}".rstrip("0").rstrip(".")
-                c_out = f"{float(c_val):.6f}".rstrip("0").rstrip(".")
-                v_out = "" if (v_val is None or (isinstance(v_val, float) and math.isnan(v_val))) else str(int(round(float(v_val))))
-                w.writerow([t, d_str, c_out, a_out, v_out, "yfinance", hentet])
-                total_rows += 1
-                if forste_dato is None or d_str < forste_dato:
-                    forste_dato = d_str
-                if siste_dato is None or d_str > siste_dato:
-                    siste_dato = d_str
-                if t == "SPY":
-                    spy_rows += 1
-                    if spy_first is None or d_str < spy_first:
-                        spy_first = d_str
-                    if spy_last is None or d_str > spy_last:
-                        spy_last = d_str
-        if pause > 0 and i + batch < len(query_tickers):
+                if exc_rl or _is_rate_limit_err(errs.get(t, "")):
+                    next_pending.append(t)
+                else:
+                    if t in p_counts:
+                        missing[t] = p_counts[t]
+            if not next_pending:
+                break
+            if attempt < len(backoff_secs):
+                rate_limit_retries += 1
+                wait_s = backoff_secs[attempt]
+                if wait_s > 0:
+                    time.sleep(wait_s)
+                pending = next_pending
+            else:
+                for t in next_pending:
+                    rate_limited_unresolved.append(t)
+                    if t in p_counts:
+                        missing[t] = p_counts[t]
+        if pause > 0 and b_idx + 1 < len(query_batches):
             time.sleep(pause)
 
     parts = w.close()
@@ -633,21 +822,115 @@ def fetch_prices_from_2005(
     stats = {
         "p_tickere_totalt": p_tot_tickers,
         "p_hendelser_totalt": p_tot_events,
-        "p_tickere_med_data": len([t for t in p_counts if t in with_data]),
+        "p_tickere_med_data": len([t for t in p_counts if t in price_first]),
         "p_tickere_uten_data": p_miss_tickers,
         "andel_p_tickere_uten_data_pct": round(100.0 * p_miss_tickers / p_tot_tickers, 2) if p_tot_tickers else 0.0,
         "p_hendelser_uten_data": p_miss_events,
         "andel_p_hendelser_uten_data_pct": round(100.0 * p_miss_events / p_tot_events, 2) if p_tot_events else 0.0,
+        "rate_limit_retries": rate_limit_retries,
+        "rate_limited_igjen": len(rate_limited_unresolved),
         "spy_rader": spy_rows,
         "spy_forste_dato": spy_first,
         "spy_siste_dato": spy_last,
         "kurser_rader_totalt": total_rows,
         "forste_dato": forste_dato,
         "siste_dato": siste_dato,
+        "price_first": price_first,
+        "price_last": price_last,
         "missing_path": mpath,
         "missing_rows": n_missing,
     }
     return parts, stats
+
+
+def build_coverage_report(
+    p_counts: dict[str, int],
+    p_first: dict[str, str],
+    p_last: dict[str, str],
+    p_events_by_period: dict[str, Counter[str]],
+    price_first: dict[str, str],
+    price_last: dict[str, str],
+    active_tickers: set[str],
+    outdir: Path,
+    stamp: str,
+    hentet: str,
+    active_cutoff: str = "2026-12-01",
+):
+    """Skriver prices_yfinance_dekning_<stamp>.csv.gz og beregner periodestatistikk + 80 %-krav for strøkne tickere."""
+    status_by_ticker: dict[str, str] = {}
+    stroket_by_ticker: dict[str, bool] = {}
+    til_slutt_by_ticker: dict[str, bool] = {}
+    rows = []
+
+    for t in sorted(p_counts, key=lambda x: (-p_counts[x], x)):
+        pf = price_first.get(t, "")
+        pl = price_last.get(t, "")
+        f4f = p_first.get(t, "")
+        f4l = p_last.get(t, "")
+        aktiv = t in active_tickers
+        stroket = (not aktiv) and (pl < active_cutoff)
+        if not pf:
+            status = "ingen_data"
+            til_slutt = False
+        else:
+            start_need = max(f4f, "2005-01-03") if f4f else "2005-01-03"
+            start_ok = pf <= _shift_iso_date(start_need, 7)
+            if stroket:
+                end_ok = bool(f4l) and pl >= _shift_iso_date(f4l, -7)
+            else:
+                end_ok = pl >= active_cutoff
+            til_slutt = end_ok
+            status = "full" if (start_ok and end_ok) else "delvis"
+
+        status_by_ticker[t] = status
+        stroket_by_ticker[t] = stroket
+        til_slutt_by_ticker[t] = til_slutt
+        rows.append([
+            t, p_counts[t], status, pf, pl, f4f, f4l,
+            "1" if aktiv else "0",
+            "1" if stroket else "0",
+            "1" if til_slutt else "0",
+            "yfinance+form4", hentet,
+        ])
+
+    cov_path = outdir / f"prices_yfinance_dekning_{stamp}.csv.gz"
+    n_cov = write_csv_gz(cov_path, COVERAGE_COLS, rows)
+
+    period_stats = {}
+    for lbl, _, _ in PERIODS:
+        ev = p_events_by_period.get(lbl, Counter())
+        tot_ev = sum(ev.values())
+        full_ev = sum(c for t, c in ev.items() if status_by_ticker.get(t) == "full")
+        delvis_ev = sum(c for t, c in ev.items() if status_by_ticker.get(t) == "delvis")
+        mangler_ev = sum(c for t, c in ev.items() if status_by_ticker.get(t) == "ingen_data")
+
+        # Strøkne og oppkjøpte P-tickere som hadde sin siste Form 4-hendelse i denne perioden
+        strokne_i_periode = [
+            t for t in p_counts
+            if stroket_by_ticker.get(t) and _period_for_date(p_last.get(t)) == lbl
+        ]
+        strokne_med_noen_kurs = [t for t in strokne_i_periode if t in price_first]
+        strokne_til_slutt = [t for t in strokne_i_periode if til_slutt_by_ticker.get(t)]
+        n_str = len(strokne_i_periode)
+        andel_til_slutt = round(100.0 * len(strokne_til_slutt) / n_str, 2) if n_str else 0.0
+
+        period_stats[lbl] = {
+            "p_hendelser_totalt": tot_ev,
+            "p_hendelser_full": full_ev,
+            "andel_p_hendelser_full_pct": round(100.0 * full_ev / tot_ev, 2) if tot_ev else 0.0,
+            "p_hendelser_delvis": delvis_ev,
+            "andel_p_hendelser_delvis_pct": round(100.0 * delvis_ev / tot_ev, 2) if tot_ev else 0.0,
+            "p_hendelser_ingen_data": mangler_ev,
+            "andel_p_hendelser_ingen_data_pct": round(100.0 * mangler_ev / tot_ev, 2) if tot_ev else 0.0,
+            "strokne_p_tickere_totalt": n_str,
+            "strokne_med_noen_kurs": len(strokne_med_noen_kurs),
+            "strokne_med_kurs_til_siste_handelsdag": len(strokne_til_slutt),
+            "andel_strokne_til_siste_handelsdag_pct": andel_til_slutt,
+            "krav_80_pct_naadd": andel_til_slutt >= 80.0,
+        }
+
+    status_counts = Counter(status_by_ticker.values())
+    return cov_path, n_cov, dict(status_counts), period_stats
 
 
 def load_p_tickers_file(path: Path) -> dict[str, int]:
@@ -771,7 +1054,7 @@ def run_part2(outdir: Path, workdir: Path, existing_manifest: Path | None = None
         fx.get(url, zpath)
         qh = now_utc()
         parts, st = extract_form4_quarter(zpath, q, outdir, stamp, qh, url)
-        zpath.unlink(missing_ok=True)  # spar diskplass på runner
+        zpath.unlink(missing_ok=True)
 
         for p in parts:
             sz = p["path"].stat().st_size
@@ -840,14 +1123,51 @@ def run_part2(outdir: Path, workdir: Path, existing_manifest: Path | None = None
     return summary, p_path
 
 
-def run_part3(outdir: Path, p_tickers_path: Path) -> dict:
+def run_part3(outdir: Path, workdir: Path, p_tickers_path: Path | None = None) -> dict:
     outdir.mkdir(parents=True, exist_ok=True)
     hentet = now_utc()
     stamp = hentet.replace("-", "").replace(":", "")
-    p_counts = load_p_tickers_file(p_tickers_path)
+
+    form4_paths = sorted(set(list(outdir.glob("form4_[0-9][0-9][0-9][0-9]q[1-4]_*.csv.gz"))
+                             + list(workdir.glob("form4_[0-9][0-9][0-9][0-9]q[1-4]_*.csv.gz"))))
+    ct_paths = sorted(set(list(outdir.glob("company_tickers_*.csv.gz"))
+                          + list(workdir.glob("company_tickers_*.csv.gz"))))
+
+    entries = []
+    cik_hist_info = {}
+    if form4_paths:
+        scanned = scan_form4_and_company_tickers(form4_paths, ct_paths)
+        p_counts = dict(scanned["p_counts"])
+        p_first = scanned["p_first"]
+        p_last = scanned["p_last"]
+        p_events_by_period = scanned["p_events_by_period"]
+        active_tickers = scanned["active_tickers"]
+
+        hpath, n_h, h_fd, h_sd = write_cik_ticker_history(scanned["spans"], outdir, stamp, hentet)
+        entries.append({
+            "fil": hpath.name, "rader": n_h,
+            "forste_dato": h_fd, "siste_dato": h_sd,
+            "datofelt": "gyldig_fra..gyldig_til", "nedlastingstid": hentet,
+            "kilde": "form4+company_tickers", "bytes": hpath.stat().st_size,
+            "sha256": sha256(hpath), "lagring": "release sec-data",
+        })
+        cik_hist_info = {
+            "fil": hpath.name, "rader": n_h,
+            "unike_cik": len({c for c, _ in scanned["spans"]}),
+            "unike_tickere": len({t for _, t in scanned["spans"]}),
+            "forste_dato": h_fd, "siste_dato": h_sd,
+            "form4_filer_lest": len(form4_paths),
+            "company_tickers_snapshots_lest": len(ct_paths),
+        }
+    elif p_tickers_path and p_tickers_path.exists():
+        p_counts = load_p_tickers_file(p_tickers_path)
+        p_first, p_last = {}, {}
+        p_events_by_period = {lbl: Counter() for lbl, _, _ in PERIODS}
+        active_tickers = set()
+    else:
+        raise SystemExit("Finner verken form4_*.csv.gz eller form4_p_tickers_*.csv.gz for del 3.")
 
     parts, st = fetch_prices_from_2005(p_counts, outdir, stamp, hentet)
-    entries = []
     for p in parts:
         entries.append({
             "fil": p["path"].name, "rader": p["rader"],
@@ -862,10 +1182,24 @@ def run_part3(outdir: Path, p_tickers_path: Path) -> dict:
         "datofelt": "dato", "nedlastingstid": hentet, "kilde": "yfinance (Yahoo Finance)",
         "bytes": mpath.stat().st_size, "sha256": sha256(mpath), "lagring": "release sec-data",
     })
+
+    cov_path, n_cov, status_counts, period_stats = build_coverage_report(
+        p_counts, p_first, p_last, p_events_by_period,
+        st["price_first"], st["price_last"], active_tickers,
+        outdir, stamp, hentet,
+    )
+    entries.append({
+        "fil": cov_path.name, "rader": n_cov,
+        "forste_dato": st["forste_dato"] or "", "siste_dato": st["siste_dato"] or "",
+        "datofelt": "forste_kursdato..siste_kursdato", "nedlastingstid": hentet,
+        "kilde": "yfinance+form4", "bytes": cov_path.stat().st_size,
+        "sha256": sha256(cov_path), "lagring": "release sec-data",
+    })
+
     append_manifest(outdir / "MANIFEST.csv", entries)
     summary = {
         "hentet_tid": hentet,
-        "p_tickers_kilde": p_tickers_path.name,
+        "cik_ticker_history": cik_hist_info,
         "p_tickere_totalt": st["p_tickere_totalt"],
         "p_hendelser_totalt": st["p_hendelser_totalt"],
         "p_tickere_med_data": st["p_tickere_med_data"],
@@ -873,12 +1207,16 @@ def run_part3(outdir: Path, p_tickers_path: Path) -> dict:
         "andel_p_tickere_uten_data_pct": st["andel_p_tickere_uten_data_pct"],
         "p_hendelser_uten_data": st["p_hendelser_uten_data"],
         "andel_p_hendelser_uten_data_pct": st["andel_p_hendelser_uten_data_pct"],
+        "rate_limit_retries": st["rate_limit_retries"],
+        "rate_limited_igjen": st["rate_limited_igjen"],
         "spy_rader": st["spy_rader"],
         "spy_forste_dato": st["spy_forste_dato"],
         "spy_siste_dato": st["spy_siste_dato"],
         "kurser_rader_totalt": st["kurser_rader_totalt"],
         "forste_dato": st["forste_dato"],
         "siste_dato": st["siste_dato"],
+        "dekning_status_per_ticker": status_counts,
+        "perioder": period_stats,
         "filer": [{"fil": e["fil"], "rader": e["rader"], "bytes": e["bytes"]} for e in entries],
     }
     (outdir / f"summary_del3_{stamp}.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False))
@@ -905,12 +1243,7 @@ def main(argv=None):
     if a.del_ in ("2", "23", "all"):
         _, p_path = run_part2(out, work, existing_manifest=existing)
     if a.del_ in ("3", "23", "all"):
-        if p_path is None or not p_path.exists():
-            cands = sorted(out.glob("form4_p_tickers_*.csv.gz")) + sorted(work.glob("form4_p_tickers_*.csv.gz"))
-            if not cands:
-                raise SystemExit("Finner ingen form4_p_tickers_*.csv.gz for del 3. Angi --p-tickers-file eller kjør del 2 først.")
-            p_path = cands[-1]
-        run_part3(out, p_path)
+        run_part3(out, work, p_tickers_path=p_path)
 
 
 if __name__ == "__main__":

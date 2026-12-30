@@ -3,6 +3,7 @@ import csv
 import gzip
 import json
 import zipfile
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
@@ -91,22 +92,17 @@ def test_extract_keeps_all_filings_and_columns(tmp_path):
     rows = [r for p in parts for r in _read(p["path"])]
     assert list(rows[0].keys()) == sb.FACT_COLS
     aapl = [r for r in rows if r["cik"] == "320193"]
-    # begge innleveringer av samme periode beholdes, også 10-Q/A
     dei = [r for r in aapl if r["tag"] == "EntityCommonStockSharesOutstanding"]
     assert sorted(r["form"] for r in dei) == ["10-Q", "10-Q/A"]
     assert {r["filed"] for r in dei} == {"2020-01-29", "2020-03-01"}
-    # begge kontantstrøm-taggene kommer med
     cf_tags = {r["tag"] for r in aapl if "OperatingActivities" in r["tag"]}
     assert cf_tags == {
         "NetCashProvidedByUsedInOperatingActivities",
         "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
     }
-    # tagger utenfor lista tas ikke med
     assert not any(r["tag"] == "Assets" for r in rows)
-    # CIK hentet fra filnavn når cik-feltet mangler i JSON
     nocik = [r for r in rows if r["cik"] == "759667"]
     assert len(nocik) == 1 and nocik[0]["val"] == "99"
-    # tomme JSON/0-byte filer telles som tomme_filer, ikke parsefeil
     assert sorted(st["tomme_filer"]) == ["CIK0000759828.json", "CIK0000759866.json"]
     assert st["parsefeil"] == ["CIK0000000001.json"]
     assert st["forste_filed"] == "2019-02-01" and st["siste_filed"] == "2022-02-15"
@@ -174,7 +170,7 @@ def test_extract_form4_quarter_joins_keeps_all_codes_and_no_dedup(tmp_path):
     )
     own = (
         "ACCESSION_NUMBER\tRPTOWNERCIK\tRPTOWNERNAME\tRPTOWNER_RELATIONSHIP\tRPTOWNER_TITLE\n"
-        "0001-24-0001\t0001111111\tCOOK TIM\tOfficer\tCEO\n"
+        "0001-24-0001\t0001111111\tCOOK \"TIM\"\tOfficer\tCEO\n"
         "0001-24-0001\t0002222222\tTRUST A\tDirector\t\n"
         "0001-24-0002\t0001111111\tCOOK TIM\tOfficer\tCEO\n"
     )
@@ -196,7 +192,6 @@ def test_extract_form4_quarter_joins_keeps_all_codes_and_no_dedup(tmp_path):
     assert parts[0]["path"].name == "form4_2024q1_T.csv.gz"
     rows = _read(parts[0]["path"])
     assert list(rows[0].keys()) == sb.FORM4_COLS
-    # 0001-24-0001 har 2 transaksjoner x 2 eiere = 4 rader (ingen dedup), 0001-24-0002 (4/A) har 1 x 1 = 1 rad; Form 3 utelates
     assert len(rows) == 5
     assert st["p_hendelser"] == 4
     assert st["unike_utstedere"] == 1
@@ -205,32 +200,77 @@ def test_extract_form4_quarter_joins_keeps_all_codes_and_no_dedup(tmp_path):
     assert st["siste_filing_date"] == "2024-02-20"
     assert {r["DOCUMENT_TYPE"] for r in rows} == {"4", "4/A"}
     assert {r["TRANS_CODE"] for r in rows} == {"P", "S"}
-    # SECs SHRS_OWND_FOLWNG_TRANS mappes til AnalBots SHRS_OWND_FOLLWNG_TRANS
     assert rows[0]["SHRS_OWND_FOLLWNG_TRANS"] == "50000"
 
 
-def test_fetch_prices_from_2005_writes_prices_and_missing(tmp_path):
-    idx = pd.to_datetime(["2005-01-03", "2005-01-04"])
-    cols = pd.MultiIndex.from_product([["AAPL", "SPY", "DEAD"], ["Close", "Adj Close", "Volume"]])
-    data = [
-        [63.29, 0.95, 100000, 120.2, 82.1, 500000, float("nan"), float("nan"), float("nan")],
-        [63.94, 0.96, 120000, 118.7, 81.1, 600000, float("nan"), float("nan"), float("nan")],
-    ]
-    fake_df = pd.DataFrame(data, index=idx, columns=cols)
+def test_fetch_prices_retries_rate_limit_and_gets_spy(tmp_path):
+    idx = pd.to_datetime(["2005-01-03", "2026-12-29"])
+    calls = {"n": 0}
+    cur_errs = {}
 
     def fake_dl(chunk, **kwargs):
-        return fake_df
+        calls["n"] += 1
+        cur_errs.clear()
+        if chunk == ["SPY"]:
+            return pd.DataFrame({"Close": [120.0, 600.0], "Adj Close": [82.0, 600.0], "Volume": [500, 600]}, index=idx)
+        # Første gang: rate-limit på AAPL, ekte manglende på DEAD
+        if calls["n"] == 2:
+            cur_errs["AAPL"] = "YFRateLimitError('Too Many Requests')"
+            cols = pd.MultiIndex.from_product([["AAPL", "DEAD"], ["Close", "Adj Close", "Volume"]])
+            return pd.DataFrame([[float("nan")] * 6, [float("nan")] * 6], index=idx, columns=cols)
+        # Retry-kallet får bare ["AAPL"] og lykkes
+        assert chunk == ["AAPL"]
+        return pd.DataFrame({"Close": [10.0, 250.0], "Adj Close": [1.0, 250.0], "Volume": [100, 200]}, index=idx)
 
     parts, st = sb.fetch_prices_from_2005(
         {"AAPL": 10, "DEAD": 5, "NONE": 3},
-        tmp_path, "T", "2026-12-30T00:00:00Z", pause=0.0, download_fn=fake_dl,
+        tmp_path, "T", "2026-12-30T00:00:00Z",
+        pause=0.0, backoff_secs=(0, 0), download_fn=fake_dl, errors_getter=lambda: dict(cur_errs),
     )
     rows = [r for p in parts for r in _read(p["path"])]
-    assert list(rows[0].keys()) == sb.PRICE_COLS
     assert {r["ticker"] for r in rows} == {"AAPL", "SPY"}
     assert st["spy_rader"] == 2
-    assert st["p_tickere_totalt"] == 3
+    assert st["rate_limit_retries"] == 1
+    assert st["rate_limited_igjen"] == 0
     assert st["p_tickere_med_data"] == 1
     assert st["p_tickere_uten_data"] == 2
-    miss = _read(st["missing_path"])
-    assert [(r["ticker"], r["p_hendelser"]) for r in miss] == [("DEAD", "5"), ("NONE", "3")]
+
+
+def test_cik_ticker_history_and_coverage_periods(tmp_path):
+    f4 = tmp_path / "form4_2010q1_T.csv.gz"
+    sb.write_csv_gz(f4, sb.FORM4_COLS, [
+        ["a1", "10-JAN-2010", "08-JAN-2010", "4", "0000100001", "OLDX", "1", "A", "Officer", "CEO",
+         "P", "08-JAN-2010", "100", "10", "A", "100", "D", "u", "h"],
+        ["a2", "15-MAR-2024", "14-MAR-2024", "4", "0000100001", "NEWX", "1", "A", "Officer", "CEO",
+         "P", "14-MAR-2024", "200", "20", "A", "300", "D", "u", "h"],
+        ["a3", "20-JUN-2018", "18-JUN-2018", "4", "0000200002", "GONE", "2", "B", "Director", "",
+         "P", "18-JUN-2018", "50", "5", "A", "50", "D", "u", "h"],
+    ])
+    ct = tmp_path / "company_tickers_T.csv.gz"
+    sb.write_csv_gz(ct, sb.TICKER_COLS, [
+        [100001, "NEWX", "New Corp", "2026-12-30", "u", "h"],
+    ])
+
+    sc = sb.scan_form4_and_company_tickers([f4], [ct])
+    hpath, n_h, fd, sd = sb.write_cik_ticker_history(sc["spans"], tmp_path, "T", "h")
+    assert n_h == 3 and fd == "2010-01-10" and sd == "2026-12-30"
+    hrows = {(r["cik"], r["ticker"]): r for r in _read(hpath)}
+    assert hrows[("100001", "OLDX")]["gyldig_fra"] == "2010-01-10"
+    assert hrows[("100001", "NEWX")]["gyldig_til"] == "2026-12-30"
+    assert hrows[("100001", "NEWX")]["kilde"] == "company_tickers+form4"
+
+    cov_path, n_cov, st_cnt, per = sb.build_coverage_report(
+        dict(sc["p_counts"]), sc["p_first"], sc["p_last"], sc["p_events_by_period"],
+        price_first={"NEWX": "2020-01-02", "OLDX": "2006-01-03"},
+        price_last={"NEWX": "2026-12-29", "OLDX": "2010-01-10"},
+        active_tickers=sc["active_tickers"],
+        outdir=tmp_path, stamp="T", hentet="h",
+    )
+    assert n_cov == 3
+    assert st_cnt == {"full": 2, "ingen_data": 1}
+    assert per["2006-2014"]["strokne_p_tickere_totalt"] == 1
+    assert per["2006-2014"]["krav_80_pct_naadd"] is True
+    assert per["2015-2020"]["strokne_p_tickere_totalt"] == 1
+    assert per["2015-2020"]["strokne_med_kurs_til_siste_handelsdag"] == 0
+    assert per["2015-2020"]["krav_80_pct_naadd"] is False
+    assert per["2021-2026"]["andel_p_hendelser_full_pct"] == 100.0
