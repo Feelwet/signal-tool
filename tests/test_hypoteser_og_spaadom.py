@@ -33,10 +33,13 @@ def test_hypoteser_matches_seed_exactly_and_h006_blank_n():
     assert [r["id"] for r in rows[:6]] == ["H001", "H002", "H003", "H004", "H005", "H006"]
     assert [r["id"] for r in rows[6:8]] == ["H007", "H008"]
     assert [r["id"] for r in rows[8:9]] == ["H009"]
+    assert [r["id"] for r in rows[9:10]] == ["H010"]
     prefix = raw[:1784]
     assert hashlib.sha256(prefix).hexdigest() == "15102bebc913565499815860cde123322c8e1442d1e5bce7d1fce57e58c2a011"   # H001–H006 byte-identiske med før H007/H008
     assert hashlib.sha256(raw[:2462]).hexdigest() == "fc429bb053b2a339f1f647e90906628207972a37e55266eda18539715e0570fa"   # H001–H008 byte-identiske med før H009
     assert hashlib.sha256(raw[2462:2904]).hexdigest() == "3c7a2a88b86eda6995ee322393919a481f7203b4b9054f30d912b97d0b33b5d2"   # H009 ordrett fra AnalBot
+    assert hashlib.sha256(raw[:2904]).hexdigest() == "8701b7c82cfe22aeff0e7b174d1a1ceeb05623ac1df52e69527636a76ecd4250"   # H001–H009 byte-identiske med før H010
+    assert hashlib.sha256(raw[2904:3298]).hexdigest() == "2189fbecad001582778bd3372695ed4834f075773b20663a2527e8b15c3c48cf"   # H010 ordrett fra AnalBot
     assert all(len(r) == 11 for r in csv.reader(raw.decode("utf-8").splitlines()))
     h6 = next(r for r in rows if r["id"] == "H006")
     assert h6["n"] == ""
