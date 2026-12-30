@@ -35,8 +35,8 @@ def test_sig_more_med_title_bare_n_minst_1():
 def test_delpoeng_paa_linje_2():
     sg = _sg(S.ticker_row(_e({"theme": 1.2, "volume": 0.8})))
     l1 = sg.split('<span class="sg-l1">')[1].split('<span class="sg-l2">')[0]
-    assert "1.2" not in l1 and "(+1)" in l1
-    assert '<span class="sg-l2">1.2' in sg
+    assert "1.2" not in l1 and "1,2" not in l1 and "(+1)" in l1
+    assert '<span class="sg-l2">1,2' in sg
 
 
 def test_css_sig_more():

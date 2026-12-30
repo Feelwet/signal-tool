@@ -100,7 +100,7 @@ def test_poeng_kursvarsel_og_landskoder_i_nettleser(monkeypatch):
         assert d["BA.L"]["tkSW"] <= d["BA.L"]["tkCW"]
         assert d["RHM.DE"]["tk"] == "DE"   # UxBot 30.12 r2: RHM.DE uten navn -> tickeren bare i navnekolonnen
         assert d["KOG.OL"]["tk"] == "KOG.OL"
-        assert d["RBGLY"]["tk"] == "RBGLY · USA" and d["RBGLY"]["pt"].startswith("0.00")
+        assert d["RBGLY"]["tk"] == "RBGLY · USA" and d["RBGLY"]["pt"].startswith("0,0")
         for t in ("CDLR.OL", "NONE.OL", "NAN.OL", "INF.OL"):
             assert d[t]["pt"] == "–"
             assert d[t]["dash"] == [["rgb(148, 163, 184)", "right"]]

@@ -24,6 +24,7 @@ from . import tabbar as TB
 from . import min12 as MIN12
 from . import graf0612 as G6
 from . import utenfor_topp60 as U60
+from .poengformat import fmt_poeng
 from .portfolio_pos import PosInvariantError as PP_InvariantError
 from . import nyheter_page as NP
 from . import sectors as SEC
@@ -798,7 +799,7 @@ def ticker_row(e, pre=""):
     unr = bool(e.get("unranked"))
     def _pl(k, v):   # evidenssymbol først i brikken; status, n og dato i aria-label/title (plan 29.10, tiltak 4)
         d, lab = ES.dot(k)
-        nm = f'{POINT_NO.get(k, k)}{"" if unr else f" {v:.1f}"}'
+        nm = f'{POINT_NO.get(k, k)}{"" if unr else " " + fmt_poeng(v)}'
         return f'<span class="pill" title="{E(nm + (". " + lab if lab else ""))}" aria-label="{E(nm + (". " + lab if lab else ""))}">{d}{E(nm)}</span>'
     an = an.replace('>DNB</span>', '><i class="evd evd-dnb" aria-hidden="true">◌</i>DNB</span>', 1) if an else an   # DNB forblir ◌
     pts = chips_html([_pl(k, v) for k, v in sorted(e["points"].items(), key=lambda kv: -kv[1]) if v > 0] + ([] if unr else [an]))
@@ -810,7 +811,10 @@ def ticker_row(e, pre=""):
     elif _no_score:
         ptc = '<span class="pt-none">–</span>'
     else:
-        ptc = score_badge(_score, 4, 2, muted=True)   # UxBot 29.10: 390 px viser poeng under risikobrikken (kolonne «Risiko · Poeng»)
+        # Én felles avrunding med seksjonen «Fortsatt aktiv …», se signaltool/poengformat.py.
+        # data-score-raw beholder råverdien for sortering; eksisterende data-attributter endres ikke.
+        ptc = (f'<span class="score mu" title="{SCORE_TIP}" data-score-raw="{E(str(float(_score)))}">'
+               f'<span class="sv">{fmt_poeng(_score)}</span><span class="score-note">{SCORE_TIP}</span></span>')   # UxBot 29.10: 390 px viser poeng under risikobrikken (kolonne «Risiko · Poeng»)
     _nm = (NM.name(e["ticker"], e.get("name")) or "").strip()
     if _nm.upper() == e["ticker"].upper():
         _nm = ""
@@ -833,7 +837,7 @@ def ticker_row(e, pre=""):
     if _sigs:
         _k0, _v0 = _sigs[0]
         _d0, _lab0 = ES.dot(_k0)
-        _l2 = " · ".join(x for x in ([] if unr else [f"{_v0:.1f}"]) + ([_lab0] if _lab0 else []) if x)
+        _l2 = " · ".join(x for x in ([] if unr else [fmt_poeng(_v0)]) + ([_lab0] if _lab0 else []) if x)
         _clr = ' data-clear="1"' if (_lab0 and _lab0.replace("Evidens: ", "").startswith("Bestått")) else ""
         _main = (f'<span class="sg-l1"><span class="sg-nm" title="{E(_lab0)}">{_d0}{E(POINT_NO.get(_k0, _k0))}</span>{_more}</span>'
                  + (f'<span class="sg-l2"{_clr}>{E(_l2)}</span>' if _l2 else ""))

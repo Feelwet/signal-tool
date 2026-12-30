@@ -15,6 +15,7 @@ from typing import Callable
 from . import graf0612 as G6
 from . import mine as MINE
 from . import names as NM
+from .poengformat import fmt_poeng
 
 ROOT = Path(__file__).resolve().parent.parent
 EXITS_LOG = ROOT / "logs" / "list_exits.csv"
@@ -66,9 +67,8 @@ CSS = (
 
 
 def _fmt_score(v: float) -> str:
-    """Norsk desimalkomma, 1 desimal, true minus (−)."""
-    s = f"{v:.1f}".replace(".", ",")
-    return s.replace("-", "−")
+    """Samme visning og avrunding som hovedlistas poengpille (signaltool/poengformat.py)."""
+    return fmt_poeng(v)
 
 
 def _fmt_dm(iso_date: str) -> str:
