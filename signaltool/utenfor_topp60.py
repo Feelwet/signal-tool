@@ -33,22 +33,22 @@ CSS = (
     ".o60-arr{display:inline-block;font-size:12px;color:var(--mut);transition:transform .15s}"
     ".o60-sec[open] .o60-arr{transform:rotate(90deg)}"
     ".o60-sub{margin:0 12px 10px;font-size:12px;color:var(--mut);line-height:1.4}"
-    ".o60-head{display:grid;grid-template-columns:minmax(150px,1fr) 96px 96px 96px 44px;align-items:center;"
+    ".o60-head{display:grid;grid-template-columns:minmax(126px,1fr) 96px 96px 120px 44px;align-items:center;"
     "padding:6px 12px;font-size:12px;color:var(--mut);border-top:1px solid var(--line,#30363d);"
     "border-bottom:1px solid var(--line,#30363d);box-sizing:border-box}"
     ".o60-head .o60-h-sc{text-align:right}"
-    ".o60-head .o60-h-dt,.o60-head .o60-h-dd{padding-left:12px}"
+    ".o60-head .o60-h-dt,.o60-head .o60-h-dd{padding-left:12px}.o60-head span{white-space:nowrap}"
     ".o60-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;height:40px;"
     "padding:0 12px;border-bottom:1px solid var(--line,#30363d);box-sizing:border-box}"
     ".o60-row:hover{background:rgba(127,127,127,.06)}"
-    ".o60-a{display:grid;grid-template-columns:minmax(150px,1fr) 96px 96px 96px;align-items:center;"
+    ".o60-a{display:grid;grid-template-columns:minmax(126px,1fr) 96px 96px 120px;align-items:center;"
     "height:40px;text-decoration:none;color:inherit;min-width:0;box-sizing:border-box}"
     ".o60-nm{display:flex;align-items:baseline;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;"
     "text-overflow:ellipsis;font-size:14px}"
     ".o60-name{font-weight:600;overflow:hidden;text-overflow:ellipsis}"
     ".o60-tk{font-size:12px;color:var(--mut);flex:none}"
     ".o60-sc{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}"
-    ".o60-dt,.o60-dd{padding-left:12px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut)}"
+    ".o60-dt,.o60-dd{padding-left:12px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut);white-space:nowrap}"
     ".o60-m2{display:none}"
     ".o60-star{display:flex;align-items:center;justify-content:center;width:44px;height:40px}"
     ".o60-star .mstar{width:44px;height:40px;min-width:44px;min-height:40px;display:flex;align-items:center;justify-content:center}"
@@ -151,6 +151,7 @@ def section_html(
     for it in items:
         tk = it["ticker"]
         nm = (name_fn(tk) or tk).strip()
+        _tk_html = "" if nm.upper() == tk.upper() else f'<span class="o60-tk">{E(tk)}</span>'   # UxBot 30.12 r2: mangler navnet -> tickeren bare én gang
         sc_txt = _fmt_score(it["score"])
         dm_txt = _fmt_dm(it["date"])
         d_txt = f"{it['bdays']} d"
@@ -158,7 +159,7 @@ def section_html(
         nm_html = (
             f'<span class="o60-nm">'
             f'<span class="o60-name">{E(nm)}</span>'
-            f'<span class="o60-tk">{E(tk)}</span>'
+            f"{_tk_html}"
             f"</span>"
             f'<span class="o60-m2">{E(m2_txt)}</span>'
         )

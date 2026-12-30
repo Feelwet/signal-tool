@@ -273,6 +273,36 @@ def exits(path: Path | None = None) -> dict[tuple, dict]:
     return {(r["date"], r["ticker"]): r for r in _read(path or EXITS) if r.get("date") and r.get("ticker")}
 
 
+# AnalBot 30.12 r2 (CLEAR): gamle uttaksrader med tom kode markeres bare når loggen LESES. logs/list_exits.csv skrives ikke om.
+# Tom kode på en rad skrevet før 2bbb2b5 (30.12.2026) -> kode_mangler_historisk. Registreringstid brukes hvis kolonnen finnes,
+# ellers radens dato (uttaksdato). Tom kode på rader fra og med 30.12 markeres ikke.
+KODE_MANGLER_HISTORISK = "kode_mangler_historisk"
+CODE_FIX_DATE = "2026-12-30"
+
+
+def _written_before_fix(row: dict) -> bool:
+    stamp = (row.get("registrert_tid") or row.get("registrert") or row.get("date") or "").strip()
+    return bool(stamp[:10]) and stamp[:10] < CODE_FIX_DATE
+
+
+def read_exits_marked(path: Path | None = None) -> list[dict]:
+    """Alle rader fra logs/list_exits.csv som kopier; tom kode før 2bbb2b5 vises som kode_mangler_historisk. Skriver ikke."""
+    out = []
+    for r in _read(path or EXITS):
+        row = dict(r)
+        if not (row.get("code") or "").strip() and _written_before_fix(row):
+            row["code"] = KODE_MANGLER_HISTORISK
+        out.append(row)
+    return out
+
+
+def read_exits_for_test(path: Path | None = None) -> tuple[list[dict], int]:
+    """(rader med logget kode, antall holdt utenfor). Rader uten logget kode (også kode_mangler_historisk) holdes utenfor."""
+    rows = read_exits_marked(path)
+    kept = [r for r in rows if (r.get("code") or "").strip() and r.get("code") != KODE_MANGLER_HISTORISK]
+    return kept, len(rows) - len(kept)
+
+
 def reason_text(row: dict | None) -> str:
     """En av de fem godkjente tekstene, eller "" når koden mangler / tallene mangler. Bare faktiske tall vises."""
     if not row:

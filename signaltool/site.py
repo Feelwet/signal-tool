@@ -816,7 +816,10 @@ def ticker_row(e, pre=""):
         _nm = ""
     lab = E(_nm or e["ticker"])
     _ex = tk_ex_list(e["ticker"])
-    _tk = f'{E(e["ticker"])} · {_ex}' if _ex else E(e["ticker"])   # UxBot 29.12: ticker alltid fylt, børsmerke i ticker-kolonnen («MP · USA»)
+    if not _nm:   # UxBot 30.12 r2: mangler navnet, står tickeren i navnekolonnen og gjentas ikke i ticker-kolonnen (bare børsmerket)
+        _tk = _ex
+    else:
+        _tk = f'{E(e["ticker"])} · {_ex}' if _ex else E(e["ticker"])   # UxBot 29.12: ticker alltid fylt, børsmerke i ticker-kolonnen («MP · USA»)
     _rk = e.get("_risk") if isinstance(e.get("_risk"), dict) else None
     _lv = RK.shown_level(_rk, e["ticker"])
     # UxBot 06.12 (3): hele raden er lenke; ingen Detaljer/Flyt/Data i raden (står på tickersiden). Cellerekkefølgen 0–8 er
@@ -878,12 +881,30 @@ def alt_a(rows_html: str) -> tuple[str, str]:
     return re.sub(r'<span class="sg-l2"[^>]*>.*?</span>', "", rows_html), f'<p class="sg-note mut">{E(SG_NOTE)}</p>'
 
 
+# UxBot 30.12 r2: klebrig kolonnehode (søk + filter + kolonneheader i .tf-wrap) skal slippe når hovedlista slutter, slik at
+# seksjonen «Fortsatt aktiv, utenfor topp 60» ikke får hovedlistas kolonnehode over seg. Hovedlistas kort fortsetter rundt
+# seksjonen, så en vanlig beholder kan ikke slutte mellom lista og seksjonen uten å dele kortet. Når bunnen av hovedlistas
+# tabell når bunnen av det festede hodet, settes hodet til position:relative (blir i flyten, ingen hopp) og følger lista opp
+# og ut. Når lista kommer tilbake under hodet, blir det sticky igjen. Uten JS står siden som før.
+TF_MAIN_JS = ("<script>(()=>{const w=document.getElementById('tf-wrap');if(!w)return;"
+              "const tb=document.querySelector('#tf-table table.n6t:not(.ur-tab)');if(!tb)return;const tw=tb.closest('.tw')||tb;"
+              "w.classList.add('tf-main-stick');"
+              "const upd=()=>{const h=w.offsetHeight;const lb=tw.getBoundingClientRect().bottom;"
+              "const rel=lb<=h+0.5;if(rel!==w.classList.contains('tf-released'))w.classList.toggle('tf-released',rel);};"
+              "upd();addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);addEventListener('load',upd);"
+              "if(window.ResizeObserver){try{new ResizeObserver(upd).observe(tw)}catch(e){}}"
+              "document.addEventListener('click',()=>setTimeout(upd,0));})()</script>")
+
+
 def exited_ticker_row(t: str, fe: dict, has_page: bool = False, pre: str = "", risk: dict | None = None) -> str:
     """Rad for utgått ticker fra logs/categories.csv (vises under statusbryter 'Ute nå' / 'Alle')."""
     nm = NM.name(t) or t
     lab = E(nm)
     _ex = tk_ex_list(t)
-    tk = f'{E(t)} · {_ex}' if _ex else E(t)   # UxBot 29.12: ticker alltid fylt, børsmerke i ticker-kolonnen («MP · USA»)
+    if nm.strip().upper() == t.upper():   # UxBot 30.12 r2: mangler navnet, står tickeren i navnekolonnen og gjentas ikke
+        tk = _ex
+    else:
+        tk = f'{E(t)} · {_ex}' if _ex else E(t)   # UxBot 29.12: ticker alltid fylt, børsmerke i ticker-kolonnen («MP · USA»)
     href = f"{pre}ticker/{slug(t)}.html" if has_page else ""
     link_a = f'<a class="row-a" href="{E(href)}">{lab}</a>' if href else ""
     fe_v = f'{fe["ret"]:.6f}' if fe.get("ret") is not None else ""
@@ -1166,7 +1187,7 @@ TAP44_CSS = (
 
 def full_css() -> str:
     """Hele style.css slik build() skriver den (også brukt av målingstestene)."""
-    css = (CSS + RTAB_CSS + NK.CSS + "\n" + PC.CSS + "\n" + MINE.CSS + DC.CSS + SN.CSS + RK.CSS + CG.CSS + SS.CSS + FRZ_CSS + STAR_CSS + U60.CSS + SCORE_CSS + CHIP_CSS + ES.CSS + RF.CSS + SC.CSS + POS.CSS + X.CSS_EXTRA + L.CSS + EV.CSS + OV.CSS + TL.CSS + NM.CSS + ".card.stale{border-left:4px solid var(--down)}\n"
+    css = (CSS + RTAB_CSS + NK.CSS + "\n" + PC.CSS + "\n" + MINE.CSS + DC.CSS + SN.CSS + RK.CSS + CG.CSS + SS.CSS + FRZ_CSS + STAR_CSS + U60.CSS + "body.pg-tickere .tf-wrap.tf-released{position:relative!important;top:auto!important}\n" + SCORE_CSS + CHIP_CSS + ES.CSS + RF.CSS + SC.CSS + POS.CSS + X.CSS_EXTRA + L.CSS + EV.CSS + OV.CSS + TL.CSS + NM.CSS + ".card.stale{border-left:4px solid var(--down)}\n"
                                    ".fold-sum{font-weight:400;font-size:.8em;color:var(--mut)}\n"
                                    ".xscroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.vis-alle{margin:6px 0 10px}.vis-alle summary{cursor:pointer;color:var(--acc);min-height:32px}\n"
                                    "@media(max-width:699px){main,.card{min-width:0;max-width:100%}.card{overflow-wrap:anywhere}pre{white-space:pre-wrap}svg{max-width:100%}}\n")
@@ -1297,7 +1318,7 @@ def build(snap: dict) -> Path:
                                             + _sgn + f'<p class="fe-note">{E(FE.FOOTNOTE)}</p>' + RET_NOTE + "</div></div>"
                                             + '<div id="treffsikkerhet"></div>'
                                             + (f'<div class="card tw"><h2 style="margin-top:0">Innsidekjøp i USA (SEC Form 4, 7 dager)</h2><table><tr><th>Ticker</th><th>Selskap</th><th>Innsidere</th><th>Verdi</th><th>Roller</th></tr>{ins}</table></div>' if ins else "")
-                                            + (f'<div class="card"><h2 style="margin-top:0">🚩 Forsinkede regnskap (NT 10-K/10-Q, 7 dager)</h2><p class="mut">Klassisk varselsignal (regnskapsproblemer). Ikke automatisk negativt, men verdt å sjekke før kjøp.</p><ul class="ev">{lf}</ul></div>' if lf else ""), 1000, "Vis flere") + TL.JS + SN.JS + RK.JS + NAV6.STICKY_JS, 0, snap))
+                                            + (f'<div class="card"><h2 style="margin-top:0">🚩 Forsinkede regnskap (NT 10-K/10-Q, 7 dager)</h2><p class="mut">Klassisk varselsignal (regnskapsproblemer). Ikke automatisk negativt, men verdt å sjekke før kjøp.</p><ul class="ev">{lf}</ul></div>' if lf else ""), 1000, "Vis flere") + TL.JS + SN.JS + RK.JS + NAV6.STICKY_JS + TF_MAIN_JS, 0, snap))
     (SITE / "tickere.html").write_text(drop_empty_ret(_tk_page, tickers))
     tmap = {t["key"]: t for t in themes}
     # pxs, tema, hist_tickers og _fe_map er allerede lastet over
