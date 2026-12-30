@@ -189,8 +189,26 @@ def test_site_only_synkroniserer_logger_rett_for_fallback_bygg():
     assert not check.get("continue-on-error") and "if" not in check
 
 
+def _clean_git_env():
+    """Pre-push i en git-worktree setter GIT_DIR o.l. Testrepoene skal aldri berøre det ekte repoet."""
+    local = {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY",
+             "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX", "GIT_NAMESPACE", "GIT_CONFIG_PARAMETERS",
+             "GIT_CONFIG_COUNT"}
+    env = {k: v for k, v in os.environ.items() if k not in local and not k.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"))}
+    env.update({"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "test@example.test",
+                "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "test@example.test"})
+    return env
+
+
 def _git(cwd, *args):
-    return subprocess.check_output(["git", *args], cwd=cwd, text=True, stderr=subprocess.STDOUT).strip()
+    env = _clean_git_env()
+    cwd = Path(cwd).resolve()
+    env["GIT_CEILING_DIRECTORIES"] = str(cwd.parent)
+    if args and args[0] not in ("init", "clone"):
+        top = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=cwd, env=env, text=True).strip()
+        assert Path(top).resolve() == cwd, (top, cwd)
+    return subprocess.check_output(["git", *args], cwd=cwd, env=env, text=True, stderr=subprocess.STDOUT).strip()
 
 
 def test_synkronisering_og_check_site_med_nyere_snapshot(tmp_path, monkeypatch, capsys):
@@ -235,7 +253,9 @@ def test_synkronisering_og_check_site_med_nyere_snapshot(tmp_path, monkeypatch, 
     ]
 
     step = next(s for s in workflow_steps() if s.get("name") == SYNC)
-    env = {**os.environ, "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", "")}
+    env = {**_clean_git_env(), "GIT_CEILING_DIRECTORIES": str(work.parent),
+           "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", "")}
+    assert _git(work, "rev-parse", "--show-toplevel") == str(work.resolve())
     run = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=work, env=env, text=True, capture_output=True)
     assert run.returncode == 0, run.stdout + run.stderr
     assert log.read_text() == (remote / "logs/categories.csv").read_text()
