@@ -185,3 +185,169 @@ def test_chart_axis_labels_are_fixed_size_html():
     assert h.count('class="br-plot"') == 2
     assert 'class="br-ylab"' in h and "br-xlab" in h
     assert "<text" not in h
+
+
+# ------------------------------------------------------------------ 30.12.2026: felles sluttdato, intradag og _long_ok (AnalBot CLEAR)
+from datetime import date as _date
+
+
+def _lag_frames():
+    """OSEBX har dag T = 2026-06-30, aksjene stopper på T−1 = 2026-06-29."""
+    fr = _frames()
+    for k in TICK:
+        fr[k] = fr[k].iloc[:-1]
+    return fr
+
+
+def test_lag_osebx_ahead_uses_common_end_date(monkeypatch):
+    from signaltool import freshness as F
+    monkeypatch.setattr(F, "expected_session", lambda t, now=None: _date(2026, 6, 30))
+    fr = _lag_frames()
+    assert str(fr["OSEBX.OL"].index[-1].date()) == "2026-06-30"
+    assert str(fr["S0.OL"].index[-1].date()) == "2026-06-29"
+    d = B.compute(fr, TICK)
+    assert d is not None
+    assert d["asof"] == "2026-06-29"
+    for k in ("uke", "mnd", "3m", "hia"):
+        assert d["periods"][k]["end"] == "2026-06-29"
+        assert d["periods"][k]["N"] > 0
+    assert d["periods"]["mnd"]["N"] == 7
+    P = B._panel(fr, TICK)
+    assert str(P["cal"][-1].date()) == "2026-06-29"
+    assert np.isfinite(P["idx"].iloc[-1])
+    assert "sluttkurs 29.06" in B.page_body(d)
+
+
+def test_lag_logs_warning(monkeypatch, caplog):
+    from signaltool import freshness as F
+    monkeypatch.setattr(F, "expected_session", lambda t, now=None: _date(2026, 6, 30))
+    with caplog.at_level("WARNING", logger="signaltool.bredde"):
+        B.compute(_lag_frames(), TICK)
+    assert any("trimmet" in r.getMessage() for r in caplog.records)
+
+
+def test_middle_gap_is_never_trimmed(monkeypatch):
+    from signaltool import freshness as F
+    monkeypatch.setattr(F, "expected_session", lambda t, now=None: _date(2026, 6, 30))
+    fr = _frames()
+    for k in TICK:  # hull midt i serien, 40 dager før slutt
+        fr[k].iloc[-40, fr[k].columns.get_loc("Volume")] = np.nan
+    P = B._panel(fr, TICK)
+    assert str(P["cal"][-1].date()) == "2026-06-30"
+    assert len(P["cal"]) == len(fr["OSEBX.OL"])
+
+
+def test_intraday_bar_after_expected_session_is_cut(monkeypatch):
+    from signaltool import freshness as F
+    fr = _frames()
+    nxt = pd.Timestamp("2026-07-01")
+    for k in list(fr):
+        last = fr[k].iloc[-1]
+        fr[k].loc[nxt] = {"Close": float(last["Close"]) * 1.5, "Volume": float(last["Volume"])}
+    monkeypatch.setattr(F, "expected_session", lambda t, now=None: _date(2026, 6, 30))
+    d = B.compute(fr, TICK)
+    assert d["asof"] == "2026-06-30"
+    base = _frames()
+    monkeypatch.setattr(F, "expected_session", lambda t, now=None: _date(2026, 7, 1))
+    assert B.compute(base, TICK)["asof"] == "2026-06-30"
+    # max_date gir samme kutt deterministisk
+    assert B.compute(fr, TICK, max_date="2026-06-30")["asof"] == "2026-06-30"
+    assert B.compute(fr, TICK, max_date="2026-07-01")["asof"] == "2026-07-01"
+
+
+def test_expected_session_none_is_safe(monkeypatch):
+    from signaltool import freshness as F
+    monkeypatch.setattr(F, "expected_session", lambda t, now=None: None)
+    d = B.compute(_frames(), TICK)
+    assert d is not None and d["asof"] == "2026-06-30" and d["periods"]["mnd"]["N"] == 7
+    d2 = B.compute(_lag_frames(), TICK)
+    assert d2["asof"] == "2026-06-29" and d2["periods"]["mnd"]["N"] > 0
+
+
+def _fresh(day="2026-06-30"):
+    return _frames()
+
+
+def test_long_ok_requires_index_and_half_of_stocks(monkeypatch):
+    from signaltool import freshness as F
+    monkeypatch.setattr(F, "expected_session", lambda t, now=None: _date(2026, 6, 30))
+    assert B._long_ok(_fresh()) is True
+    # bare OSEBX har dag T
+    assert B._long_ok(_lag_frames()) is False
+    # under 50 % av aksjene har dag T (3 av 8)
+    fr = _frames()
+    for k in TICK[3:]:
+        fr[k] = fr[k].iloc[:-1]
+    assert B._long_ok(fr) is False
+    # nøyaktig 50 % (4 av 8) holder
+    fr = _frames()
+    for k in TICK[4:]:
+        fr[k] = fr[k].iloc[:-1]
+    assert B._long_ok(fr) is True
+    # aksjene har dag T, men volum mangler på dag T
+    fr = _frames()
+    for k in TICK:
+        fr[k].iloc[-1, fr[k].columns.get_loc("Volume")] = np.nan
+    assert B._long_ok(fr) is False
+    # OSEBX mangler volum på dag T
+    fr = _frames()
+    fr["OSEBX.OL"].iloc[-1, fr["OSEBX.OL"].columns.get_loc("Volume")] = np.nan
+    assert B._long_ok(fr) is False
+    # OSEBX ligger bak, aksjene har dag T
+    fr = _frames()
+    fr["OSEBX.OL"] = fr["OSEBX.OL"].iloc[:-1]
+    assert B._long_ok(fr) is False
+
+
+def test_long_ok_expected_session_none_safe(monkeypatch):
+    from signaltool import freshness as F
+    monkeypatch.setattr(F, "expected_session", lambda t, now=None: None)
+    monkeypatch.setattr(B, "date", type("D", (), {"today": staticmethod(lambda: _date(2026, 7, 1)), "min": _date.min}))
+    assert B._long_ok(_frames()) is True
+    assert B._long_ok(_lag_frames()) is False
+
+
+def test_min_periods_10_kept():
+    import inspect
+    src = inspect.getsource(B._panel)
+    assert "min_periods=LIQ_DAYS" in src and B.LIQ_DAYS == 10
+    fr = _frames()
+    # S0 er ellers likvid, men mangler volum én av de siste 10 dagene
+    fr["S0.OL"].iloc[-4, fr["S0.OL"].columns.get_loc("Volume")] = np.nan
+    from signaltool import freshness as F
+    d = B.compute(fr, TICK, max_date="2026-06-30")
+    P = B._panel(fr, TICK, max_date="2026-06-30")
+    assert not bool(P["liq"]["S0.OL"].iloc[-1])
+    assert d["periods"]["mnd"]["N"] == 6
+
+
+def test_download_repairs_lagging_without_meta(tmp_path, monkeypatch):
+    from signaltool import freshness as F
+    fr = _lag_frames()
+    calls = {}
+
+    def fake_repair(frames, now=None, refetch=None, meta=None, max_meta=80, scope="markets"):
+        calls["max_meta"] = max_meta
+        for k in TICK:  # hentet på nytt: dag T med kurs og volum; S7 får kurs uten volum
+            src = _frames()[k].iloc[-1]
+            vol = np.nan if k == "S7.OL" else float(src["Volume"])
+            frames[k].loc[pd.Timestamp("2026-06-30")] = {"Close": float(src["Close"]), "Volume": vol}
+        return {}
+
+    class H:
+        @staticmethod
+        def yf_download(*a, **k):
+            cols = {}
+            for t, df in fr.items():
+                for c in df.columns:
+                    cols[(t, c)] = df[c]
+            return pd.DataFrame(cols)
+
+    import signaltool.http as HTTP
+    monkeypatch.setattr(HTTP, "yf_download", H.yf_download)
+    monkeypatch.setattr(F, "repair_lagging", fake_repair)
+    monkeypatch.setattr(B, "universe", lambda: list(TICK))
+    out = B._download_long(tmp_path / "x.pkl")
+    assert calls["max_meta"] == 0
+    assert str(out["S0.OL"].index[-1].date()) == "2026-06-30"
+    assert str(out["S7.OL"].index[-1].date()) == "2026-06-29"  # kurs uten volum teller ikke

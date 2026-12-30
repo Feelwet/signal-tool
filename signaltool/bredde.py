@@ -87,20 +87,65 @@ def _read_long(p: Path):
         return None
 
 
+def _valid_last(df):
+    """Siste dato med gyldig (Close, Volume), begge ikke-NaN og endelige. None når ingen."""
+    import pandas as pd
+    try:
+        if df is None or not len(df) or "Close" not in df or "Volume" not in df:
+            return None
+        c = pd.to_numeric(df["Close"], errors="coerce")
+        v = pd.to_numeric(df["Volume"], errors="coerce")
+        ok = c.notna() & v.notna() & (c.abs() < float("inf")) & (v.abs() < float("inf"))
+        if not bool(ok.any()):
+            return None
+        return pd.Timestamp(df.index[ok.to_numpy()][-1]).date()
+    except Exception:
+        return None
+
+
+def _coverage_ok(d, target) -> bool:
+    """Sant når OSEBX.OL og minst 50 % av aksjene i d har gyldig (Close, Volume) på target eller senere."""
+    ix = _valid_last(d.get(INDEX))
+    if ix is None or ix < target:
+        return False
+    stocks = [t for t in d if t != INDEX]
+    if not stocks:
+        return False
+    n = sum(1 for t in stocks if (_valid_last(d[t]) or date.min) >= target)
+    return n * 2 >= len(stocks)
+
+
 def _long_ok(d) -> bool:
-    """Sant når siste bar er minst forventet Oslo-handelsdag og indeksen har minst MIN_LONG_DAYS handelsdager."""
+    """Sant når indeksen har minst MIN_LONG_DAYS handelsdager og både OSEBX.OL og minst 50 % av aksjene har siste
+    forventede Oslo-handelsdag med gyldig (Close, Volume)."""
     try:
         idx = d.get(INDEX)
         if idx is None or len(idx) < MIN_LONG_DAYS:
             return False
-        last = max(v.index[-1] for v in d.values() if len(v)).date()
         from .freshness import expected_session
         exp = expected_session(INDEX)
         if exp is None:
-            return (date.today() - last).days <= 5
-        return last >= min(exp, date.today())
+            last = _valid_last(idx)
+            if last is None or (date.today() - last).days > 5:
+                return False
+            return _coverage_ok(d, last)
+        return _coverage_ok(d, min(exp, date.today()))
     except Exception:
         return False
+
+
+def _drop_trailing_no_volume(df):
+    """Fjern avsluttende rader uten gyldig Volume (f.eks. sluttkurs fra metadata uten volum). Historikk midt i beholdes."""
+    import pandas as pd
+    if df is None or not len(df):
+        return df
+    if "Volume" not in df:
+        return df.iloc[0:0]
+    v = pd.to_numeric(df["Volume"], errors="coerce")
+    n = len(df)
+    while n > 0 and not (pd.notna(v.iloc[n - 1]) and abs(float(v.iloc[n - 1])) < float("inf")):
+        n -= 1
+    return df.iloc[:n]
 
 
 def _download_long(p: Path):
@@ -124,6 +169,19 @@ def _download_long(p: Path):
                 out[t] = df
         except (KeyError, TypeError):
             pass
+    if not out:
+        return None
+    # Morgen-lag på .OL-aksjene: hent på nytt med eksplisitt start/slutt. max_meta=0: ingen sluttkurs fra metadata,
+    # fordi den mangler volum. Avsluttende rader uten volum fjernes, slik at bare dager med både kurs og volum teller.
+    try:
+        from .freshness import repair_lagging
+        repair_lagging(out, max_meta=0, scope="bredde")
+    except Exception as ex:
+        log.warning("bredde: reparasjon av etterslepende kurser feilet: %s", ex)
+    for t in list(out):
+        out[t] = _drop_trailing_no_volume(out[t])
+        if out[t] is None or not len(out[t]):
+            del out[t]
     if not out:
         return None
     try:
@@ -180,12 +238,28 @@ def _sector_of(t: str) -> str | None:
 
 
 # ------------------------------------------------------------------ beregning
-def _panel(frames: dict, tickers: list[str]):
+def _panel(frames: dict, tickers: list[str], max_date=None):
     import pandas as pd
     idx = frames.get(INDEX)
     if idx is None or len(idx) < 30:
         return None
-    cal = idx.index
+    cal = pd.DatetimeIndex(idx.index)
+    # Uferdig intradag-bar: kutt alt etter siste ferdige handelsdag (max_date i tester, ellers expected_session).
+    cut = None
+    if max_date is not None:
+        cut = pd.Timestamp(max_date).normalize()
+    else:
+        try:
+            from .freshness import expected_session
+            exp = expected_session(INDEX)
+            cut = pd.Timestamp(exp) if exp is not None else None
+        except Exception as ex:
+            log.warning("bredde: forventet handelsdag ukjent: %s", ex)
+            cut = None
+    if cut is not None:
+        cal = cal[cal.normalize() <= cut]
+    if len(cal) < 30:
+        return None
     closes = pd.DataFrame({t: frames[t]["Close"] for t in tickers if t in frames}).reindex(cal)
     vols = pd.DataFrame({t: frames[t]["Volume"] for t in tickers if t in frames}).reindex(cal)
     turn = (closes * vols).rolling(LIQ_DAYS, min_periods=LIQ_DAYS).mean()
@@ -194,7 +268,27 @@ def _panel(frames: dict, tickers: list[str]):
     sma50 = filled.rolling(50, min_periods=50).mean()
     sma200 = filled.rolling(200, min_periods=200).mean()
     liq = (turn >= LIQ_FLOOR) & filled.notna()
-    return {"cal": cal, "idx": idx["Close"], "c": filled, "turn": turn, "sma50": sma50, "sma200": sma200, "liq": liq}
+    # Felles sluttdato: trim bare avsluttende dato(er) der færre enn 50 % av universet har gyldig (Close, Volume).
+    # Historiske datoer midt i serien trimmes aldri.
+    uni = [t for t in dict.fromkeys(tickers) if t != INDEX]
+    if uni and len(cal):
+        vc = closes.reindex(columns=uni)
+        vv = vols.reindex(columns=uni)
+        share = (vc.notna() & vv.notna()).sum(axis=1) / len(uni)
+        keep = len(cal)
+        while keep > 0 and float(share.iloc[keep - 1]) < 0.5:
+            keep -= 1
+        if keep < len(cal):
+            log.warning("bredde: siste dato %s trimmet tilbake fra %s til %s (færre enn 50 %% av %d aksjer har kurs og volum)",
+                        INDEX, cal[-1].date(), cal[keep - 1].date() if keep else "–", len(uni))
+        if keep < 30:
+            return None
+        if keep < len(cal):
+            cal = cal[:keep]
+            closes, vols, turn, filled = closes.iloc[:keep], vols.iloc[:keep], turn.iloc[:keep], filled.iloc[:keep]
+            sma50, sma200, liq = sma50.iloc[:keep], sma200.iloc[:keep], liq.iloc[:keep]
+    idx_close = idx["Close"].reindex(cal)
+    return {"cal": cal, "idx": idx_close, "c": filled, "turn": turn, "sma50": sma50, "sma200": sma200, "liq": liq}
 
 
 def _start_pos(cal, end_i: int, key: str, n: int | None) -> int | None:
@@ -268,10 +362,10 @@ def _month_ends(cal) -> list[int]:
     return out
 
 
-def compute(frames: dict | None = None, tickers: list[str] | None = None) -> dict | None:
+def compute(frames: dict | None = None, tickers: list[str] | None = None, max_date=None) -> dict | None:
     frames = load_frames() if frames is None else frames
     tickers = universe() if tickers is None else tickers
-    P = _panel(frames, tickers)
+    P = _panel(frames, tickers, max_date=max_date)
     if P is None:
         return None
     cal = P["cal"]
@@ -301,6 +395,8 @@ def compute(frames: dict | None = None, tickers: list[str] | None = None) -> dic
         el = [t for t in liq.index if bool(liq[t]) and _ok(sm[t])]
         share = (sum(1 for t in el if c[t] > sm[t]) / len(el)) if el else None
         line.append({"date": str(cal[i].date()), "share": share, "n": len(el)})
+    if not periods.get(DEFAULT_PERIOD, {}).get("N"):
+        log.warning("bredde: N == 0 likvide aksjer på %s", cal[end_i].date())
     return {"asof": str(cal[end_i].date()), "periods": periods, "months": months, "line200": line}
 
 
