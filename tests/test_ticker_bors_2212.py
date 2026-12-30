@@ -30,7 +30,9 @@ def test_utenlandsk_viser_bors(t, b):
 def test_uten_navn_viser_fortsatt_bors():
     r = _row("RHM.DE", name="")
     c = _tkcell(r)
-    assert "RHM.DE · " in c and ">Tyskland</span>" in c   # UxBot 29.12: ticker alltid fylt med børsmerke
+    # UxBot 30.12 r2: mangler navnet, står tickeren bare i navnekolonnen; ticker-kolonnen viser bare børsmerket
+    assert "RHM.DE" not in c and ">Tyskland</span>" in c
+    assert '<span class="nm" title="RHM.DE">RHM.DE</span>' in r
 
 
 @pytest.mark.parametrize("t", ["DFENS.OL", "KOG.OL"])

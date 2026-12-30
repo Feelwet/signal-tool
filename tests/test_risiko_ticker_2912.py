@@ -67,11 +67,13 @@ def test_ticker_column_always_filled_and_name_from_names_json(monkeypatch):
     assert 'title="Alfa Corp.">Alfa Corp.</span>' in nm_td
     assert "tk-ex" not in nm_td                                 # UxBot 29.12: USA-merket flyttet ut av navn-kolonnen
     assert "AAA · " in tk_td and 'class="tk-ex"' in tk_td and ">USA</span>" in tk_td
-    h2 = _row("BBB", name="")                                   # navn mangler: tickeren i begge kolonner
+    h2 = _row("BBB", name="")                                   # UxBot 30.12 r2: navn mangler -> tickeren bare én gang
     assert 'title="BBB">BBB</span>' in h2
-    assert "BBB · " in re.search(r'<td class="n6-tk">(.*?)</td>', h2).group(1)
-    h3 = _row("CCC.OL", name="CCC.OL")                          # Oslo: bare ticker uten børsmerke
-    assert '<td class="n6-tk">CCC.OL</td>' in h3
+    tk2 = re.search(r'<td class="n6-tk">(.*?)</td>', h2).group(1)
+    assert "BBB" not in tk2 and ">USA</span>" in tk2
+    h3 = _row("CCC.OL", name="CCC.OL")                          # Oslo uten navn: tickeren bare i navnekolonnen, ingen børsmerke
+    assert '<td class="n6-tk"></td>' in h3
+    assert 'title="CCC.OL">CCC.OL</span>' in h3
 
 
 def test_dash_always_has_reason_when_prices_show_short_or_notrade(monkeypatch):
