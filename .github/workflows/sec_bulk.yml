@@ -2,18 +2,20 @@ name: SEC bulk-data (AnalBot)
 
 # Egen workflow, utenfor nightly.yml, så nattkjøringen ikke forsinkes. Egen concurrency-gruppe.
 # Del 1: companyfacts (utvalgte tagger, alle innleveringer), company_tickers (datert), splittdatoer fra yfinance.
+# Del 2: Form 4 (Insider Transactions Data Sets 2006 til nå), én csv.gz per kvartal.
+# Del 3: Daglige kurser fra 2005 (Close, Adj Close, Volume) for alle P-tickere i del 2 + SPY.
 # Data lagres som assets på releasen «sec-data» (holder repoet lite). Bare data/sec/MANIFEST.csv committes.
 # User-Agent «signal-tool <e-post>» bygges kun fra secret SEC_USER_AGENT_EMAIL og skrives aldri ut.
 on:
   workflow_dispatch:
     inputs:
       del:
-        description: "Hvilken del som hentes"
+        description: "Hvilken del som hentes (1, 2, 3, 23 eller all)"
         type: choice
-        options: ["1"]
+        options: ["1", "2", "3", "23", "all"]
         default: "1"
       skip_splits:
-        description: "Hopp over splittdatoer fra yfinance"
+        description: "Hopp over splittdatoer fra yfinance (gjelder del 1)"
         type: boolean
         default: false
   schedule:
@@ -33,7 +35,7 @@ env:
 jobs:
   hent:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,13 +49,22 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Hent SEC-data (del 1)
+      - name: Hent p-tickere fra release ved ren del 3
+        if: ${{ inputs.del == '3' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p sec_work
+          gh release download sec-data -R "$GITHUB_REPOSITORY" -p 'form4_p_tickers_*.csv.gz' -D sec_work || true
+
+      - name: Hent SEC-data
         env:
           SEC_USER_AGENT_EMAIL: ${{ secrets.SEC_USER_AGENT_EMAIL }}
         run: |
+          DEL="${{ inputs.del || '1' }}"
           args=""
           if [ "${{ inputs.skip_splits }}" = "true" ]; then args="--skip-splits"; fi
-          python3 -m signaltool.sec_bulk --del 1 --out sec_out --work sec_work $args
+          python3 -m signaltool.sec_bulk --del "$DEL" --out sec_out --work sec_work --existing-manifest data/sec/MANIFEST.csv $args
 
       - name: Last opp til release sec-data
         env:
@@ -64,9 +75,23 @@ jobs:
               --notes "Rådata fra SEC og yfinance for AnalBots tester. Filer legges bare til, aldri overskrevet. Manifest: data/sec/MANIFEST.csv" \
               --latest=false
           fi
-          # ingen --clobber: eksisterende assets overskrives aldri
-          gh release upload sec-data -R "$GITHUB_REPOSITORY" sec_out/*.csv.gz sec_out/summary_del1_*.json
-          gh release view sec-data -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size)"'
+          # ingen --clobber: eksisterende assets overskrives aldri; last opp med retry per fil
+          for f in sec_out/*.csv.gz sec_out/summary_del*.json; do
+            [ -f "$f" ] || continue
+            ok=0
+            for attempt in 1 2 3 4; do
+              if gh release upload sec-data -R "$GITHUB_REPOSITORY" "$f"; then
+                ok=1
+                break
+              fi
+              sleep $((attempt * 5))
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "::error::opplasting feilet for $f"
+              exit 1
+            fi
+          done
+          gh release view sec-data -R "$GITHUB_REPOSITORY" --json assets --jq '.assets | length'
 
       - name: Commit MANIFEST.csv
         run: |
