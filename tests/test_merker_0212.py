@@ -487,10 +487,13 @@ def _tree(root: Path) -> dict:
 
 SNAP_FIX = Path(__file__).resolve().parent / "fixtures" / "snap_2809.json"
 BUILD = """
-import json, sys
+import json, os, sys
 from pathlib import Path
 import yfinance as yf
-from signaltool import http, site
+from signaltool import config, http, merker, site
+if os.environ.get("SIGNAL_LOGS") and len(sys.argv) > 3:
+    assert config.LOGS / "merker_logg.csv" == merker.log_path() == Path(sys.argv[3])
+    assert merker.log_path().exists() == (sys.argv[4] == "1")
 def _off(*a, **k): raise ConnectionError("offline (test)")
 http.yf_download = _off; http.get = _off; http.get_json = _off
 yf.download = _off; yf.Ticker = _off; yf.Tickers = _off
@@ -498,7 +501,7 @@ site.SITE = Path(sys.argv[1]); site.build(json.loads(Path(sys.argv[2]).read_text
 """
 
 
-def _build_site(out: Path, data: Path) -> dict:
+def _build_site(out: Path, data: Path, merker_log: Path | None = None) -> dict:
     """Bygger siden i en fersk, offline prosess med fast hash-frø (to bygg av samme data er da byte-like; modultilstand som
     tooltip-id-er teller opp i samme prosess, og settrekkefølge og nettdata ville ellers gi støy)."""
     import os
@@ -508,31 +511,32 @@ def _build_site(out: Path, data: Path) -> dict:
     if not pb_cache.exists():
         shutil.copyfile(ROOT / "signaltool" / "peter_brown_data.json", pb_cache)
     env = {**os.environ, "SIGNAL_DATA": str(data), "TZ": "Europe/Oslo", "PYTHONHASHSEED": "0",
-           "PETER_BROWN_FETCH": "0", "PETER_BROWN_CACHE": str(pb_cache)}
-    r = subprocess.run([sys.executable, "-c", BUILD, str(out), str(SNAP_FIX)], cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
+           "PETER_BROWN_FETCH": "0", "PETER_BROWN_CACHE": str(pb_cache), "SECTOR_INDEX_FETCH": "0"}
+    if merker_log is not None:   # isolert loggmappe i tmp_path; repoets logs/merker_logg.csv røres aldri
+        env["SIGNAL_LOGS"] = str(merker_log.parent)
+        env.pop("MERKER_LOGG", None)   # merker.log_path() skal peke til <config.LOGS>/merker_logg.csv
+    args = [str(merker_log), "1" if merker_log.exists() else "0"] if merker_log is not None else []
+    r = subprocess.run([sys.executable, "-c", BUILD, str(out), str(SNAP_FIX), *args], cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stderr[-2000:]
     return _tree(out)
 
 
 @pytest.mark.skipif(not SNAP_FIX.exists(), reason="no snapshot fixture")
 def test_site_output_is_byte_identical_with_and_without_merker_log_and_has_no_field_names(tmp_path):
-    log = ROOT / "logs" / "merker_logg.csv"
-    orig = log.read_bytes() if log.exists() else None
+    log = tmp_path / "merkelogg" / "merker_logg.csv"   # isolert kopi i tmp_path (parallell pytest deler ikke repoets logg)
+    import shutil
+    # Kopier alle andre logger, men ikke merkeloggen: uten har ingen merker_logg.csv, med har den.
+    shutil.copytree(ROOT / "logs", log.parent, dirs_exist_ok=True,
+                    ignore=lambda d, names: ["merker_logg.csv"] if Path(d) == ROOT / "logs" else [])
     data = tmp_path / "data"
     data.mkdir()
-    try:
-        log.unlink(missing_ok=True)
-        uten = _build_site(tmp_path / "uten", data)
-        rows, _ = build({"AAA.OL": df(last_close=3.0, vol=1000.0)}, ["AAA.OL"], nw_frame([msg("AAA", "AAA ASA: Private placement", "2026-11-25T09:00:00Z")]),
-                        sh_frame([("AAA ASA", "AAA.OL", 4.0)]))
-        MK.append_rows(rows, log)
-        assert b"AAA.OL" in log.read_bytes()
-        med = _build_site(tmp_path / "med", data)
-    finally:
-        if orig is None:
-            log.unlink(missing_ok=True)
-        else:
-            log.write_bytes(orig)
+    uten = _build_site(tmp_path / "uten", data, log)          # loggen finnes ikke
+    assert not log.exists()
+    rows, _ = build({"AAA.OL": df(last_close=3.0, vol=1000.0)}, ["AAA.OL"], nw_frame([msg("AAA", "AAA ASA: Private placement", "2026-11-25T09:00:00Z")]),
+                    sh_frame([("AAA ASA", "AAA.OL", 4.0)]))
+    MK.append_rows(rows, log)
+    assert b"AAA.OL" in log.read_bytes()
+    med = _build_site(tmp_path / "med", data, log)            # loggen finnes
     assert uten == med and len(med) > 10
     for f in (tmp_path / "med").rglob("*"):
         if f.is_file() and f.suffix in (".html", ".js", ".json", ".css", ".csv", ".xml", ".txt", ".md", ".webmanifest"):

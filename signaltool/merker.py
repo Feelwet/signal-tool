@@ -28,6 +28,7 @@ from __future__ import annotations
 import csv
 import io
 import logging
+import os
 import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -52,7 +53,9 @@ QUOTE_CACHE = "quote_type_ol.json"
 
 
 def log_path() -> Path:
-    return Path(config.LOGS) / "merker_logg.csv"
+    """Standard: <LOGS>/merker_logg.csv. MERKER_LOGG overstyrer stien (brukes av tester for å isolere loggen)."""
+    env = os.environ.get("MERKER_LOGG")
+    return Path(env) if env else Path(config.LOGS) / "merker_logg.csv"
 
 
 # ------------------------------------------------------------------------------------------------ univers / quoteType

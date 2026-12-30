@@ -178,12 +178,19 @@ def _write_cache(path: Path, doc: dict) -> None:
             tmp.unlink(missing_ok=True)
 
 
+_REPO_CACHE = CACHE
+
+
 def refresh_market(path: Path | None = None, now: datetime | None = None) -> dict:
-    """Oppdaterer cache ved bygg når den er eldre enn REFRESH_H. PETER_BROWN_FETCH=0 skrur av nett."""
+    """Oppdaterer cache ved bygg når den er eldre enn REFRESH_H. PETER_BROWN_FETCH=0 skrur av nett.
+    Under pytest hentes aldri fra nett og repoets standardcache skrives aldri uten eksplisitt sti eller PETER_BROWN_CACHE."""
+    _is_default = path is None and not os.environ.get("PETER_BROWN_CACHE")
     path = _cache_path(path)
     now = now or datetime.now(timezone.utc)
     doc = load_market(path)
     if os.environ.get("PETER_BROWN_FETCH", "1") == "0":
+        return doc
+    if _is_default and os.environ.get("PYTEST_CURRENT_TEST") and path.resolve() == _REPO_CACHE.resolve():
         return doc
     try:
         age_ok = bool(doc and (now - datetime.fromisoformat(doc["fetched"])) < timedelta(hours=REFRESH_H))

@@ -236,8 +236,21 @@ def _header_fields(path: Path) -> list[str]:
         return next(r, [])
 
 
+def _pytest_repo_log(p: str | Path) -> bool:
+    import os
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        return False
+    repo_log = Path(__file__).resolve().parent.parent / "logs" / "risk_levels.csv"
+    try:
+        return Path(p).resolve() == repo_log
+    except Exception:
+        return False
+
+
 def _log(levels: dict) -> None:
     """Legg til nye (date, ticker). Eldre rader i samme ISO-uke og marked merkes erstattet=1, aldri slettet."""
+    if _pytest_repo_log(LPATH):   # under pytest skrives aldri repoets logs/risk_levels.csv (tester med tmp_path/egen sti skriver som før)
+        return
     rows = read_log(LPATH, include_replaced=True)
     for r in rows:
         if "erstattet" not in r or r.get("erstattet") in (None, ""):

@@ -1371,7 +1371,13 @@ def build(snap: dict) -> Path:
         (SITE / "ticker" / f"{slug(t)}.html").write_text(page(t, sec(t, historical_ticker_page, e), 1, snap))
 
     _pages = _all_page_tickers
-    (SITE / "gatt-ut.html").write_text(page("Gått ut siste 30 d", G6.exits_html(G6.exits_30d(str(snap["date"])), str(snap["date"]), _pages, fe_map=_fe_map), 0, snap))   # UxBot 06.12 (D) + Del 2 Siden 1. opptak
+    try:  # 30.12: feil her gir siden med «–» og stopper ikke resten av bygget (ikke påkrevd i check-site)
+        _gu = G6.exits_html(G6.exits_30d(str(snap["date"])), str(snap["date"]), _pages, fe_map=_fe_map)
+    except Exception as _ex_gu:
+        print(f"gatt-ut.html: {type(_ex_gu).__name__}: {_ex_gu}")
+        Q.FAILED_SECTIONS.append("Gått ut siste 30 d")
+        _gu = '<h1>Gått ut siste 30 d</h1><p class="mut">–</p>'
+    (SITE / "gatt-ut.html").write_text(page("Gått ut siste 30 d", _gu, 0, snap))   # UxBot 06.12 (D) + Del 2 Siden 1. opptak
     (SITE / "makro.html").write_text(page("Makro", MOD_CSS + fold_tables(sec("Makro", makro_page, snap)), 0, snap))
     try:  # UxBot 29.12 Leveranse 1: Markedsbredde Oslo; feil gir side med «–», stopper aldri bygget
         from . import bredde as BR
@@ -1381,7 +1387,14 @@ def build(snap: dict) -> Path:
     (SITE / "bredde.html").write_text(page("Markedsbredde", _br, 0, snap))
     (SITE / "kalender.html").write_text(page("Kalender", sec("Kalender", kalender_page, snap), 0, snap))
     FB.maybe_convert()
-    FY.write(SITE, snap)
+    from .flyt_schema import FlytError as _FlytError
+    try:  # 30.12: feil i Flyt-siden stopper ikke resten av bygget
+        FY.write(SITE, snap)
+    except _FlytError:
+        raise   # datakvalitets-sperre for Flyt: feil høyt, ingen deploy
+    except Exception as _ex_fy:
+        print(f"flyt.html: {type(_ex_fy).__name__}: {_ex_fy}")
+        Q.FAILED_SECTIONS.append("Flyt")
     (SITE / "rode-flagg.html").write_text(L.redirect("tickere.html?filter=flagg", "Røde flagg Oslo"))
     (SITE / "oslo.html").write_text(page("Oslo Børs", MOD_CSS + fold_tables(sec("Oslo Børs", oslo_page, snap), 20, "Vis flere"), 0, snap))
     try:  # 14.12: sektor-ETF-enes sluttkurser (Indeks-blokken på sektorkortene); feil stopper aldri bygget
@@ -1401,7 +1414,13 @@ def build(snap: dict) -> Path:
     (SITE / "kilder.html").write_text(L.redirect("metode.html", "Metode"))
     from . import om_page   # UxBot/AnalBot 02.11: «Om siden» (øverst i Mer-arket)
     (SITE / "om.html").write_text(page("Om siden", sec("Om siden", om_page.html, snap), 0, snap))
-    FY.write_kurs(SITE / FY.KURS_PATH, snap)   # AnalBot 28.11: data.json (hele snapshotet) publiseres ikke lenger
+    try:  # 30.12: feil i kursfila for Flyt stopper ikke resten av bygget
+        FY.write_kurs(SITE / FY.KURS_PATH, snap)   # AnalBot 28.11: data.json (hele snapshotet) publiseres ikke lenger
+    except _FlytError:
+        raise
+    except Exception as _ex_fk:
+        print(f"{FY.KURS_PATH}: {type(_ex_fk).__name__}: {_ex_fk}")
+        Q.FAILED_SECTIONS.append("Flyt kurs")
     (SITE / "data.json").unlink(missing_ok=True)
     try:
         from . import portfolio
@@ -1436,7 +1455,13 @@ def build(snap: dict) -> Path:
     except Exception as ex:
         print(f"peter-brown.html: {ex}")
     from . import nbs_test_page as NTP
-    NTP.write(SITE, page, snap)
+    try:  # 30.12: feil i NBS-testrapporten stopper ikke resten av bygget; privat sti i rapporten (/workspace) feiler fortsatt høyt
+        NTP.write(SITE, page, snap)
+    except ValueError:
+        raise
+    except Exception as _ex_ntp:
+        print(f"tester/nbs_test_2711.html: {type(_ex_ntp).__name__}: {_ex_ntp}")
+        Q.FAILED_SECTIONS.append("NBS-test")
     return SITE / "index.html"
 
 

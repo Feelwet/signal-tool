@@ -4,8 +4,8 @@ Funn 28.10: i hver morgenkjøring (≈07 norsk tid) manglet Yahoo-dagsbaren for 
 yfinance-kallet (range=2y), mens US-tickerne hadde forrige dag. Kveldskjøringer hadde riktig dag. I tillegg godtok
 Oslo-universet (temakart-radene) en kurs-cache med siste bar inntil 5 kalenderdager gammel.
 
-- expected_session(): siste børsdag (man–fre) der børsen har stengt, i børsens tidssone. Helligdager er ikke med; da blir
-  en ticker bare forsøkt hentet på nytt, ingen verdi endres.
+- expected_session(): siste børsdag (man–fre) der børsen har stengt, i børsens tidssone. Helligdager i handelskalenderen
+  (handelskalender.py, innenfor dekningsperioden) hoppes over (30.12.2026); ellers blir en ticker bare forsøkt hentet på nytt.
 - repair_lagging(): tickere med siste bar eldre enn forventet hentes på nytt med eksplisitt start/slutt (period1/period2,
   ett samlet kall). Mangler baren fortsatt, brukes Yahoos egen sluttkurs fra chart-metadata (regularMarketPrice på
   regularMarketTime) bare når den datoen er en ferdig handelsdag. Ingen verdier diktes opp.
@@ -44,9 +44,22 @@ def expected_session(ticker: str, now: datetime | None = None) -> date | None:
     tz = ZoneInfo(ex[0])
     now = (now or datetime.now(tz)).astimezone(tz)
     d = now.date() if now.time() >= ex[1] else now.date() - timedelta(days=1)
-    while d.weekday() >= 5:
+    while d.weekday() >= 5 or _closed_holiday(ticker, d):
         d -= timedelta(days=1)
     return d
+
+
+def _closed_holiday(ticker: str, d: date) -> bool:
+    """Stengt hverdag (helligdag) for tickerens børs innenfor handelskalenderens dekningsperiode. Utenfor perioden og for
+    børser uten kalender (f.eks. London): False, samme oppførsel som før (bare helg hoppes over)."""
+    from . import handelskalender as HK
+    ds = d.isoformat()
+    if not (HK.COVER_FROM <= ds <= HK.COVER_TO):
+        return False
+    ex = HK.exchange(ticker)
+    if ex is None and str(ticker).upper().startswith("^OSE"):
+        ex = "OSLO"
+    return ex is not None and HK.closed_reason(ex, ds) is not None
 
 
 def tdays_old(last: str | date | None, run: str | date | None) -> int | None:

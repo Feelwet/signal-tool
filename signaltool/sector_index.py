@@ -54,18 +54,52 @@ def fetch(now: datetime | None = None) -> dict | None:
         return None
 
 
-def load(path: Path = CACHE) -> dict:
+def _cache_path(path: Path | None = None) -> Path:
+    """Eksplisitt sti > SECTOR_INDEX_CACHE > CACHE."""
+    if path is not None:
+        return Path(path)
+    env = os.environ.get("SECTOR_INDEX_CACHE")
+    return Path(env) if env else CACHE
+
+
+def _write_cache(path: Path, doc: dict) -> None:
+    """Skriv hele cachen til en midlertidig fil i samme katalog og bytt atomisk (parallelle bygg leser aldri halvskrevet JSON)."""
+    import stat
+    import tempfile
+    text = json.dumps(doc, separators=(",", ":"), ensure_ascii=False)
+    tmp = None
     try:
-        return json.loads(path.read_text())
+        fd, name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+        tmp = Path(name)
+        with os.fdopen(fd, "w") as f:
+            f.write(text)
+        try:
+            mode = stat.S_IMODE(path.stat().st_mode)
+        except FileNotFoundError:
+            mode = 0o644
+        os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
+
+
+def load(path: Path | None = None) -> dict:
+    try:
+        return json.loads(_cache_path(path).read_text())
     except Exception:
         return {}
 
 
-def refresh(path: Path = CACHE, now: datetime | None = None) -> dict:
-    """Nattlig/bygg-oppdatering: henter når cachen er eldre enn REFRESH_H. Feil => behold forrige cache. SECTOR_INDEX_FETCH=0 skrur av nett."""
+def refresh(path: Path | None = None, now: datetime | None = None) -> dict:
+    """Nattlig/bygg-oppdatering: henter når cachen er eldre enn REFRESH_H. Feil => behold forrige cache. SECTOR_INDEX_FETCH=0 skrur av nett.
+    Under pytest hentes aldri fra nett og repoets cache skrives aldri (bare eksplisitt sti eller SECTOR_INDEX_CACHE kan skrives)."""
+    path = _cache_path(path)
     now = now or datetime.now(timezone.utc)
     doc = load(path)
     if os.environ.get("SECTOR_INDEX_FETCH", "1") == "0":
+        return doc
+    if os.environ.get("PYTEST_CURRENT_TEST") and path.resolve() == CACHE.resolve():
         return doc
     try:
         age_ok = doc and (now - datetime.fromisoformat(doc["fetched"])) < timedelta(hours=REFRESH_H)
@@ -75,7 +109,7 @@ def refresh(path: Path = CACHE, now: datetime | None = None) -> dict:
         return doc
     new = fetch(now)
     if new:
-        path.write_text(json.dumps(new, separators=(",", ":"), ensure_ascii=False))
+        _write_cache(path, new)
         return new
     return doc
 
