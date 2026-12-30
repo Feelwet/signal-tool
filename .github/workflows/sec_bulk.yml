@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       del:
-        description: "Hvilken del som hentes (1, 2, 3, 23 eller all)"
+        description: "Hvilken del som hentes (1, 2, 3, 23, all eller form25)"
         type: choice
-        options: ["1", "2", "3", "23", "all"]
+        options: ["1", "2", "3", "23", "all", "form25"]
         default: "1"
       skip_splits:
         description: "Hopp over splittdatoer fra yfinance (gjelder del 1)"
@@ -57,6 +57,15 @@ jobs:
           mkdir -p sec_work
           gh release download sec-data -R "$GITHUB_REPOSITORY" -p 'form4_*q*_*.csv.gz' -D sec_work || true
           gh release download sec-data -R "$GITHUB_REPOSITORY" -p 'company_tickers_*.csv.gz' -D sec_work || true
+
+      - name: Hent historisk ticker-kobling og kursdekning for Form 25
+        if: ${{ inputs.del == 'form25' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p sec_work
+          gh release download sec-data -R "$GITHUB_REPOSITORY" -p 'cik_ticker_history_20261230T013634Z.csv.gz' -p 'prices_yfinance_dekning_20261230T013634Z.csv.gz' -D sec_work
+          python3 -c 'import csv; from pathlib import Path; from signaltool import sec_bulk as sb, sec_form25 as f; m={r["fil"]:r for r in csv.DictReader(open("data/sec/MANIFEST.csv",encoding="utf-8"))}; assert all(sb.sha256(Path("sec_work")/n)==m[n]["sha256"] for n in (f.HISTORY_FILE,f.COVERAGE_FILE)), "Sjekksum stemmer ikke"'
 
       - name: Hent SEC-data
         env:

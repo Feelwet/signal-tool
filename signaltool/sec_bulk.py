@@ -1261,7 +1261,7 @@ def run_part3(outdir: Path, workdir: Path, p_tickers_path: Path | None = None) -
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--del", dest="del_", default="1", choices=["1", "2", "3", "23", "all"])
+    ap.add_argument("--del", dest="del_", default="1", choices=["1", "2", "3", "23", "all", "form25"])
     ap.add_argument("--out", default="sec_out")
     ap.add_argument("--work", default="sec_work")
     ap.add_argument("--skip-splits", action="store_true")
@@ -1270,6 +1270,10 @@ def main(argv=None):
     a = ap.parse_args(argv)
     out = Path(a.out)
     work = Path(a.work)
+    if a.del_ == "form25":
+        from signaltool import sec_form25
+        sec_form25.run(out, work)
+        return
     existing = Path(a.existing_manifest) if a.existing_manifest else None
 
     if a.del_ in ("1", "all"):
