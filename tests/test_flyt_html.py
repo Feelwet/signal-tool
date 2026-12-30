@@ -66,36 +66,32 @@ def test_nav_and_tabbar_include_flyt():
 
 
 def test_ticker_row_and_page_have_flyt_link(monkeypatch):
-    # Lenke bare for tickere i det rangerte universet med publisert selskapskant (samme regel som k).
-    from signaltool.flyt_schema import ticker_har_publisert_flyt, universe_tickers
-    n = json.loads((Path(__file__).resolve().parents[1] / "flyt" / "noder.json").read_text(encoding="utf-8"))
-    k = json.loads((Path(__file__).resolve().parents[1] / "flyt" / "kanter.json").read_text(encoding="utf-8"))
-    if isinstance(n, dict):
-        n = n.get("noder") or n
-    if isinstance(k, dict):
-        k = k.get("kanter") or k
-    uni = set(universe_tickers())
-    # Ticker utenfor nattens rangerte univers: ingen lenke på Tickere eller tickersiden.
-    uten = next((t for t in ("NHY.OL", "EQNR.OL", "AKRBP.OL", "VAR.OL", "MOWI.OL") if t not in uni), "IKKEIUNI.OL")
-    e = {"ticker": uten, "name": uten, "score": 1, "points": {}, "stats": {},
-         "themes": [], "evidence": [], "flags": [], "why": "", "risks": "", "unranked": True}
-    row = S.ticker_row(e)
-    assert 'class="flyt-l"' not in row and f"fokus={uten}" not in row
-    assert FY.jump(uten, "../") == '<p class="flyt-jump"></p>'
-    linked = [t for t in uni if ticker_har_publisert_flyt(t, n, k)]
-    if linked:
-        t0 = linked[0]
-    else:
-        # Ingen rangert ticker trenger å ha publisert selskapskant en gitt dag.
-        # Test positivtilfellet med ekte publiserte data og et kontrollert testunivers.
-        from signaltool.flyt_schema import ticker_of
-        published = sorted({ticker_of(x) for x in n if isinstance(x, dict) and ticker_of(x)
-                            and ticker_har_publisert_flyt(ticker_of(x), n, k)})
-        assert published, "forventet minst én ticker med publisert selskapskant i Flyt-dataene"
-        t0 = published[0]
-        monkeypatch.setattr(FY, "universe_tickers", lambda: sorted(uni | {t0}))
-    e2 = {**e, "ticker": t0, "name": t0}
-    row2 = S.ticker_row(e2)
+    # Lenke bare for tickere i det rangerte universet med publisert selskapskant (samme regel som k). Faste fiktive data.
+    from signaltool import flyt_schema as FS
+    from signaltool.flyt_build import apply_godkjent
+    fix = Path(__file__).parent / "fixtures" / "flyt_lenker"
+    n = json.loads((fix / "noder.json").read_text(encoding="utf-8"))["noder"]
+    k = apply_godkjent(json.loads((fix / "kanter.json").read_text(encoding="utf-8"))["kanter"], fix / "godkjent.csv")
+    monkeypatch.setattr(FY, "universe_tickers", lambda: FS.universe_tickers(fix / "list_members.csv"))
+    monkeypatch.setattr(FY, "_PUB_CACHE", None)
+    monkeypatch.setattr(FY, "_official_graph", lambda: (n, k))
+    uni = set(FY.universe_tickers())
+    assert uni == {"INN.OL", "UTENKANT.OL", "UPUB.OL"}
+
+    def entry(t):
+        return {"ticker": t, "name": t, "score": 1, "points": {}, "stats": {},
+                "themes": [], "evidence": [], "flags": [], "why": "", "risks": "", "unranked": t not in uni}
+
+    # Ute har en godkjent kant (og var rangert dagen før), men er utenfor dagens univers: ingen lenke.
+    assert FS.ticker_har_publisert_flyt("UTE.OL", n, k)
+    for uten in ("UTE.OL", "UTENKANT.OL", "UPUB.OL"):
+        row = S.ticker_row(entry(uten))
+        assert 'class="flyt-l"' not in row and "fokus=" not in row
+        assert FY.jump(uten, "../") == '<p class="flyt-jump"></p>', uten
+
+    t0 = "INN.OL"
+    assert FS.ticker_har_publisert_flyt(t0, n, k)
+    row2 = S.ticker_row(entry(t0))
     # UxBot 06.12: «Flyt»-lenken er flyttet fra raden til tickersiden
     assert f'href="flyt.html?fokus={t0}"' not in row2
     assert 'class="flyt-l"' not in row2

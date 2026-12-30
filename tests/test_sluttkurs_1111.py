@@ -130,7 +130,10 @@ def test_site_return_uses_last_closed_bar():
     from signaltool.site import _last_closed, _gen_time
     gen = _gen_time({"generated": "2026-11-10 14:29"})            # snapshot hentet 14:29 Oslo: .OL-baren 10.11 var intradag
     e = {"ticker": "SCANA.OL", "stats": {"close": 1.46, "last_date": "2026-11-10"}}
-    assert _last_closed(e, {"SCANA.OL": [("2026-11-09", 1.40), ("2026-11-10", 1.44)]}, gen) == (1.44, "2026-11-10")   # Yahoo-sluttkursen
+    ser = {"SCANA.OL": [("2026-11-09", 1.40), ("2026-11-10", 1.44)]}
+    assert _last_closed(e, ser, gen) == (1.40, "2026-11-09")     # 10.11 var ikke lukket ved snapshotets generated (30.12)
+    later = _gen_time({"generated": "2026-11-10 16:55"})
+    assert _last_closed({"ticker": "SCANA.OL", "stats": {}}, ser, later) == (1.44, "2026-11-10")   # Yahoo-sluttkursen
     e2 = {"ticker": "VRT", "stats": {"close": 180.0, "last_date": "2026-11-09"}}
     assert _last_closed(e2, {}, gen) == (180.0, "2026-11-09")     # US 09.11 var lukket da snapshotet ble hentet
     assert _last_closed(e2, {}, None) == (None, None)            # ukjent hentetid: aldri snapshotets kurs

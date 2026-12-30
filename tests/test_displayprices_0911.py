@@ -133,6 +133,38 @@ def test_site_byte_identical_with_and_without_display_prices(tmp_path, monkeypat
     memo = {}
     real = risk.refresh
     monkeypatch.setattr(risk, 'refresh', lambda t, *a, **k: memo.setdefault('r', real(t, *a, **k)))   # samme risikotall i begge byggene
+    # Samme kursdata i begge byggene, også om klokka passerer en børsstengetid + 30 min mellom dem.
+    import copy
+    from signaltool import pricechart as PC
+    real_download = PC.download
+    downloaded = {}
+
+    def download(tickers, *args, **kwargs):
+        want = sorted(set(tickers or ()))
+        fetched = downloaded.setdefault('fetched', set())
+        missing = [t for t in want if t not in fetched]
+        if missing or 'v' not in downloaded:
+            got = real_download(missing if 'v' in downloaded else want, *args, **kwargs)
+            downloaded.setdefault('v', {})
+            for t in (missing if downloaded['fetched'] else want):
+                if t in got:
+                    downloaded['v'][t] = copy.deepcopy(got[t])
+            fetched.update(want)
+            for key in ('vol', 'ohlc'):
+                for t in want:
+                    if t in PC._CACHE.get(key, {}):
+                        downloaded.setdefault(key, {}).setdefault(t, copy.deepcopy(PC._CACHE[key][t]))
+            if 'date' in PC._CACHE:
+                downloaded.setdefault('date', PC._CACHE['date'])
+        for key in ('vol', 'ohlc'):
+            for t, v in downloaded.get(key, {}).items():
+                PC._CACHE.setdefault(key, {}).setdefault(t, copy.deepcopy(v))
+        if 'date' in downloaded:
+            PC._CACHE['date'] = downloaded['date']
+        return copy.deepcopy(downloaded['v'])
+
+    monkeypatch.setattr(PC, 'download', download)
+    monkeypatch.setattr(PC, 'STALE', None)
     dp = tmp_path / 'display_prices.json'
     dp.write_text(json.dumps({'prices': {s: DISP['AMAT'] for s in DP.wanted()}}))
     snaps = {}

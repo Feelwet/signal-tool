@@ -142,6 +142,30 @@ jobs:
         continue-on-error: true
         run: python -m signaltool.laerdom
 
+      # site_only kan ha sjekket ut en eldre commit enn snapshotet i state-cachen (22.12). Bygg og sjekk mot nyeste logger.
+      - name: Synkroniser logger fra origin/master
+        id: sync_logs
+        if: inputs.site_only == true
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin +refs/heads/master:refs/remotes/origin/master
+          echo "synkroniserer logs/ fra origin/master $(git rev-parse --short origin/master)"
+          git --no-pager diff --stat origin/master -- logs/
+          python3 - <<'PY'
+          import subprocess
+          def names(*args):
+              return {x for x in subprocess.check_output(["git", *args]).decode("utf-8").split(chr(0)) if x}
+          current = names("ls-files", "-z", "--", "logs/")
+          latest = names("ls-tree", "-r", "-z", "--name-only", "origin/master", "--", "logs/")
+          if not latest:
+              raise SystemExit("origin/master har ingen logger")
+          removed = sorted(current - latest)
+          if removed:
+              subprocess.check_call(["git", "rm", "-q", "-f", "--", *removed])
+              print("fjernet logger som ikke finnes på origin/master:", ", ".join(removed))
+          PY
+          git checkout origin/master -- logs/
+
       - name: Fallback site build
         if: steps.run.outcome != 'success'
         run: |

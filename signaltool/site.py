@@ -997,6 +997,7 @@ def _prep(snap: dict) -> dict:
             sin[e["ticker"]] = SN.from_period(_rows, e["ticker"], inn, _today or None)
     # AnalBot 11.11 (bindende): innkurs = Yahoos sluttkurs for price_date (dagshistorikken, samme serie som grafen), bare når
     # stengetid + 30 min har passert i børsens tidssone. Aldri loggede/intradag-verdier.
+    _gen = _gen_time(snap)   # innkurs og siste kurs følger snapshotets generated, ikke klokka ved senere bygg
     _ys = [t for t, x in sin.items() if (x or {}).get("src") == "yahoo"]
     _px = {}
     if _ys or snap.get("_frames") or snap.get("shared_closes"):
@@ -1009,7 +1010,7 @@ def _prep(snap: dict) -> dict:
             except Exception as ex:
                 print(f"yahoo entry: {ex}"); _px = {}
         for t in _ys:
-            SN.yahoo_entry(sin[t], t, _px.get(t))
+            SN.yahoo_entry(sin[t], t, _px.get(t), now=_gen)
     for t in list(sin):
         SN.price_hold(sin[t], t)
     snap["_sin"] = sin
@@ -1023,7 +1024,6 @@ def _prep(snap: dict) -> dict:
     else:
         idx = _index_closes()
     recs = AN.load(universe=[e["ticker"] for e in snap.get("tickers", [])])
-    _gen = _gen_time(snap)
     for e in snap.get("tickers", []):
         e["_analyst"] = recs.get(e["ticker"])
         e["_flag"] = fm.get(e["ticker"])
@@ -1067,7 +1067,7 @@ def _last_closed(e: dict, px: dict | None = None, gen=None):
         CB.ok(e["ticker"], st.get("last_date"), gen) or st.get("shared_closed")
     ):
         return st.get("close"), st.get("last_date")
-    return CB.last((px or {}).get(e["ticker"]) or [], e["ticker"])
+    return CB.last((px or {}).get(e["ticker"]) or [], e["ticker"], now=gen)
 
 
 def _cur(e: dict) -> str:

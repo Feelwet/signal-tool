@@ -90,3 +90,97 @@ def log_page_problems(site: Path, log: Path, snap: Path | None = None) -> list[s
                | {slug(r["ticker"]) for r in rows if (r.get("category") or "").strip() != "tema"})
     out += [f"ticker/{p}.html finnes, men tickeren er ikke i loggen {last}" for p in sorted(pages - {slug(t) for t in today} - allowed)]
     return out
+
+
+def snapshot_context(snap: Path | None = None) -> str:
+    """Tilleggsopplysning til feilmeldingen. Endrer ikke hvilke avvik som stopper deploy."""
+    try:
+        d = json.loads(_snap_path(snap).read_text())
+        gen = d.get("generated")
+    except Exception:
+        gen = None
+    return f"snapshot generated={gen or 'ukjent'}"
+
+
+def flyt_warnings(site: Path, root: Path | None = None, logs: Path | None = None) -> list[str]:
+    """AnalBot 30.12: ikke-blokkerende kontroll av live Flyt-graf mot dagens rangerte liste og bygde tickersider."""
+    import csv
+    import re
+    from urllib.parse import unquote
+    from .config import ROOT, LOGS
+    from .flyt_schema import ticker_of, ticker_har_publisert_flyt, published_only
+    from .site import slug
+
+    root = Path(root) if root is not None else ROOT
+    logs = Path(logs) if logs is not None else LOGS
+
+    def lst(d, key):
+        d = d.get(key) if isinstance(d, dict) else d
+        if not isinstance(d, list):
+            raise ValueError(f"Flyt-data mangler lista {key}")
+        return d
+
+    n = lst(json.loads((root / "flyt" / "noder.json").read_text(encoding="utf-8")), "noder")
+    k = lst(json.loads((root / "flyt" / "kanter.json").read_text(encoding="utf-8")), "kanter")
+    with (logs / "list_members.csv").open(encoding="utf-8", newline="") as fh:
+        rows = [r for r in csv.DictReader(fh) if r.get("date") and r.get("ticker")]
+    last = max((r["date"] for r in rows), default="")
+    uni = {r["ticker"] for r in rows if r["date"] == last}
+    out = []
+    if not uni:
+        out.append("den rangerte lista i logs/list_members.csv er tom")
+
+    nodes = [x for x in n if isinstance(x, dict)]
+    graph = {ticker_of(x) for x in nodes if x.get("type") in ("ticker", "selskap") or x.get("ticker")} - {None, ""}
+    published = {t for t in graph if ticker_har_publisert_flyt(t, nodes, k)}
+    linked = uni & published
+    if not linked:
+        out.append(f"ingen rangert ticker har publisert selskapskant ({len(uni)} rangerte per {last or 'ukjent dato'})")
+
+    outside = sorted(published - uni)
+    if outside:
+        out.append(f"{len(outside)} av {len(published)} selskaper med publisert selskapskant er ikke i den rangerte lista: {', '.join(outside)}")
+    # Grafen dekker bare selskaper med Flyt-data; at en rangert ticker mangler der er normalt.
+
+    ids = {x.get("id") for x in nodes}
+    dangling = [e for e in published_only(k) if e.get("fra") not in ids or e.get("til") not in ids]
+    if dangling:
+        out.append(f"{len(dangling)} publiserte Flyt-kanter peker til noder som mangler i grafen")
+
+    try:
+        d = json.loads(_snap_path(None).read_text()) if root == ROOT else json.loads((root / "data" / "snapshots" / "latest.json").read_text())
+        snap_date = str(d.get("date") or "")
+        if snap_date and last and snap_date != last:
+            out.append(f"den rangerte lista er fra {last}, men snapshotet er fra {snap_date}")
+    except (OSError, ValueError, AttributeError):
+        pass   # selve check() melder uleselig snapshot
+
+    bad = []
+    for p in sorted((Path(site) / "ticker").glob("*.html")):
+        text = p.read_text(encoding="utf-8", errors="replace")
+        found = set()
+        for block in re.findall(r'<p class="flyt-jump">(.*?)</p>', text, flags=re.S):
+            found.update(unquote(m) for m in re.findall(r'flyt[.]html[?]fokus=([^"&<>]+)', block))
+        expected = {t for t in linked if slug(t) == p.stem}
+        if found != expected:
+            bad.append(p.stem)
+    page_names = {p.stem for p in (Path(site) / "ticker").glob("*.html")}
+    bad += [slug(t) for t in sorted(linked) if slug(t) not in page_names]
+    if bad:
+        bad = sorted(set(bad))
+        out.append(f"Flyt-lenker på {len(bad)} tickersider stemmer ikke med grafen og den rangerte lista: {', '.join(bad[:20])}")
+    return out
+
+
+def print_flyt_warnings(site: Path) -> None:
+    """Printer bare advarsler. Ingen feil her skal stoppe check-site."""
+    try:
+        for w in flyt_warnings(site):
+            w = str(w).replace("%", "%25").replace(chr(13), " ").replace(chr(10), " ")
+            print(f"::warning::site check flyt: {w}")
+    except Exception as ex:
+        try:
+            msg = f"{type(ex).__name__}: {ex}".replace("%", "%25").replace(chr(13), " ").replace(chr(10), " ")
+            print(f"::warning::site check flyt: kunne ikke sammenligne Flyt-grafen og den rangerte lista ({msg})")
+        except Exception:
+            pass

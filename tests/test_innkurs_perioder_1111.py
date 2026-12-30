@@ -267,7 +267,7 @@ def test_b1_exchanges_dst():
 
 def test_site_fills_entry_from_yahoo_and_skips_logged_checks():
     src = Path("signaltool/site.py").read_text()
-    assert "SN.yahoo_entry(sin[t], t, _px.get(t))" in src
+    assert "SN.yahoo_entry(sin[t], t, _px.get(t), now=_gen)" in src
     assert src.count('.get("src") != "yahoo"') == 2                                              # _factor_fix og _entry_check
     assert "SN.dot_date(" in src and 'PC.html(e["ticker"], e.get("_px"), (s or {}).get("price_date")' not in src
     assert "close_valid" not in Path("signaltool/since.py").read_text()                          # loggen styrer ikke innkurs

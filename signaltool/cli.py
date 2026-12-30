@@ -26,10 +26,12 @@ def main(argv=None):
     from .config import DATA
     if a.cmd == "check-site":
         from .config import ROOT
-        from .sitecheck import check
+        from .sitecheck import check, print_flyt_warnings, snapshot_context
         problems = check(ROOT / "site")
+        print_flyt_warnings(ROOT / "site")
+        context = snapshot_context() if problems else ""
         for p in problems:
-            print(f"::error::site check: {p}")
+            print(f"::error::site check: {p} [{context}]")
         print("site check: OK" if not problems else f"site check: {len(problems)} problem(s) - do not deploy")
         sys.exit(1 if problems else 0)
     if a.cmd == "run":
