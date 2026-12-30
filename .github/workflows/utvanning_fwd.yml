@@ -14,7 +14,7 @@ on:
         type: boolean
         default: true
   schedule:
-    - cron: "40 2 * * *"   # 02:40 UTC = 03:40 Oslo vintertid, etter amerikansk stengetid
+    - cron: "10 12 * * *"   # 12:10 UTC = 13:10 Oslo vintertid / 14:10 sommertid; før åpning 09:30 New York (14:30 UTC vinter, 13:30 UTC sommer)
 
 permissions:
   contents: write
@@ -34,14 +34,17 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+        continue-on-error: true
         with:
           fetch-depth: 0
 
       - uses: actions/setup-python@v5
+        continue-on-error: true
         with:
           python-version: "3.12"
 
       - name: Installer avhengigheter
+        continue-on-error: true
         run: pip install -r requirements.txt yfinance
 
       - name: Beregn fremoverlogg
