@@ -53,10 +53,16 @@ def _kr(v: float) -> str:
 #   Oslo: Euronext 2026 Holiday Calendar (connect2.euronext.com, IF251107CADE) – stengt 24., 25. og 31.12.2026; 1.1.2027 nyttårsdag.
 #   USA: nyse.com/trade/hours-calendars – 26.11.2026 (Thanksgiving), 25.12.2026, 1.1.2027, 18.1.2027 (MLK), 15.2.2027.
 #   Øvrige europeiske børser (.DE/.ST/.CO/.L): 24., 25., 31.12 og 1.1 brukes som tilnærming.
+# 30.12.2026: hele 2027 for Oslo og USA fra samme kalender som papirbøkene (handelskalender.py). Oslo sjekket mot
+#   Euronext 2027 Holiday Calendar (euronext.com/en/trading/trading-hours-holidays). Øvrige europeiske børser (.DE/.ST/.CO/.L)
+#   er fortsatt en tilnærming: 26.03 og 29.03 (langfredag og 2. påskedag) samt 24.12 og 31.12 som i 2026.
 HOLIDAYS = {
-    "OL": {"2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"},
-    "US": {"2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15"},
-    "EU": {"2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"},
+    "OL": {"2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01",
+           "2027-03-25", "2027-03-26", "2027-03-29", "2027-05-06", "2027-05-17", "2027-12-24", "2027-12-31"},
+    "US": {"2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15",
+           "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"},
+    "EU": {"2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01",
+           "2027-03-26", "2027-03-29", "2027-12-24", "2027-12-31"},
 }
 
 

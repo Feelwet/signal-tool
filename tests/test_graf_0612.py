@@ -171,3 +171,54 @@ def test_siden_kortet_har_lenke_og_forsiden_lenkelinje(tmp_path):
     from signaltool import site
     assert 'portefolje.html' in site.overview_html({"date": "2026-12-21", "generated": "2026-12-21 15:00", "tickers": [], "themes": [], "calendar": []})
     assert G.PF_LINK == '<a class="pf6-link" href="portefolje.html">Papirporteføljer ›</a>'
+
+
+def test_boersfri_2027_paaske_og_resten_av_aaret(tmp_path):
+    from signaltool import handelskalender as HK
+
+    # Påske 2027: Oslo stengt 25., 26. og 29.03; USA og øvrige Europa-tilnærmingen er åpne 25.03.
+    assert G.add_bdays(date(2027, 3, 24), 1, "X.OL") == date(2027, 3, 30)
+    assert G.add_bdays(date(2027, 3, 24), 1, "X") == date(2027, 3, 25)
+    assert G.add_bdays(date(2027, 3, 24), 1, "X.DE") == date(2027, 3, 25)
+    assert G.add_bdays(date(2027, 3, 25), 1, "X.ST") == date(2027, 3, 30)
+    assert G.add_bdays(date(2027, 3, 23), 20, "X.OL") == date(2027, 4, 23)
+    assert G.add_bdays(date(2027, 3, 23), 20, "X") == date(2027, 4, 21)
+    assert G.add_bdays(date(2027, 3, 23), 20, "X.DE") == date(2027, 4, 22)
+    assert G.bdays_between(date(2027, 3, 22), date(2027, 4, 2)) == 6
+
+    # Mai og jul 2027 i Oslo. 17.05 er både 17. mai og 2. pinsedag.
+    assert G.add_bdays(date(2027, 5, 5), 1, "X.OL") == date(2027, 5, 7)
+    assert G.add_bdays(date(2027, 5, 14), 1, "X.OL") == date(2027, 5, 18)
+    assert G.add_bdays(date(2027, 5, 5), 20, "X.OL") == date(2027, 6, 4)
+    assert G.add_bdays(date(2027, 12, 23), 1, "X.OL") == date(2027, 12, 27)
+    assert G.add_bdays(date(2027, 12, 30), 1, "X.OL") == date(2028, 1, 3)
+    assert G.add_bdays(date(2027, 12, 22), 20, "X.OL") == date(2028, 1, 21)
+    assert G.add_bdays(date(2027, 12, 22), 20, "X.DE") == date(2028, 1, 21)
+
+    # USA: observerte helligdager.
+    assert G.add_bdays(date(2027, 6, 17), 1, "X") == date(2027, 6, 21)
+    assert G.add_bdays(date(2027, 7, 2), 1, "X") == date(2027, 7, 6)
+    assert G.add_bdays(date(2027, 12, 23), 1, "X") == date(2027, 12, 27)
+
+    oslo = {"2027-01-01", "2027-03-25", "2027-03-26", "2027-03-29", "2027-05-06",
+            "2027-05-17", "2027-12-24", "2027-12-31"}
+    us = {"2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31",
+          "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"}
+    assert {d for d in G.HOLIDAYS["OL"] if d.startswith("2027-")} == oslo
+    assert {d for d in G.HOLIDAYS["US"] if d.startswith("2027-")} == us
+    assert {d for d in HK.OSLO_CLOSED if d.startswith("2027-")} == oslo
+    assert {d for d in HK.US_CLOSED if d.startswith("2027-")} == us
+    assert G.bdays_between(date(2026, 12, 31), date(2027, 12, 31)) == 253
+
+    p = tmp_path / "list_exits.csv"
+    p.write_text("\n".join([
+        "date,ticker,code,old_score,new_score",
+        "2027-03-23,A.OL,out_of_top60,2,1",
+        "2027-03-23,B,below_threshold,1,-1",
+        "",
+    ]))
+    rows = {r["ticker"]: r for r in G.exits_30d("2027-04-21", p)}
+    assert rows["A.OL"]["horisont_lukket"] == "2027-04-23" and rows["A.OL"]["venter"]
+    assert rows["B"]["horisont_lukket"] == "2027-04-21" and not rows["B"]["venter"]
+    h = G.exits_html(list(rows.values()), "2027-04-21", set(), fe_map={})
+    assert "venter til 23.04" in h
