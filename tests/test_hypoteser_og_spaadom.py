@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from pathlib import Path
 
@@ -29,8 +30,12 @@ def test_hypoteser_matches_seed_exactly_and_h006_blank_n():
     raw = (ROOT / "logs" / "hypoteser.csv").read_bytes()
     assert raw.decode("utf-8").splitlines()[0] == SEED_HEADER
     rows = list(csv.DictReader(raw.decode("utf-8").splitlines()))
-    assert [r["id"] for r in rows] == ["H001", "H002", "H003", "H004", "H005", "H006"]
-    h6 = rows[-1]
+    assert [r["id"] for r in rows[:6]] == ["H001", "H002", "H003", "H004", "H005", "H006"]
+    assert [r["id"] for r in rows[6:8]] == ["H007", "H008"]
+    prefix = raw[:1784]
+    assert hashlib.sha256(prefix).hexdigest() == "15102bebc913565499815860cde123322c8e1442d1e5bce7d1fce57e58c2a011"   # H001–H006 byte-identiske med før H007/H008
+    assert all(len(r) == 11 for r in csv.reader(raw.decode("utf-8").splitlines()))
+    h6 = next(r for r in rows if r["id"] == "H006")
     assert h6["n"] == ""
     assert h6["testdato"] == "2026-12"
     assert h6["hypotese"] == "Kjøp på svakhet (blind -10 %) Oslo"
@@ -39,11 +44,11 @@ def test_hypoteser_matches_seed_exactly_and_h006_blank_n():
 def test_logmerge_hypoteser_keeps_origin_and_appends_new_id():
     seed = (ROOT / "logs" / "hypoteser.csv").read_text(encoding="utf-8")
     assert logmerge.merge(seed, seed, "logs/hypoteser.csv") == seed
-    ours = seed.replace(",middels,", ",ENDRET,", 1) + "H007,ny hypotese,kilde,AnalBot,åpen,,,,,,\n"
+    ours = seed.replace(",middels,", ",ENDRET,", 1) + "H999,ny hypotese,kilde,AnalBot,åpen,,,,,,\n"
     merged = logmerge.merge(ours, seed, "logs/hypoteser.csv")
     assert merged.startswith(seed)
     assert "ENDRET" not in merged
-    assert merged.strip().splitlines()[-1].startswith("H007,")
+    assert merged.strip().splitlines()[-1].startswith("H999,")
     assert len(merged.strip().splitlines()) == len(seed.strip().splitlines()) + 1
 
 
