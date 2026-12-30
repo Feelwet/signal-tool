@@ -274,3 +274,34 @@ def test_cik_ticker_history_and_coverage_periods(tmp_path):
     assert per["2015-2020"]["strokne_med_kurs_til_siste_handelsdag"] == 0
     assert per["2015-2020"]["krav_80_pct_naadd"] is False
     assert per["2021-2026"]["andel_p_hendelser_full_pct"] == 100.0
+
+
+def test_rate_limit_detected_from_yfinance_log(tmp_path):
+    import logging
+    idx = pd.to_datetime(["2005-01-03", "2026-12-29"])
+    calls = {"n": 0}
+
+    def fake_dl(chunk, **kwargs):
+        calls["n"] += 1
+        if chunk == ["SPY"]:
+            return pd.DataFrame({"Close": [120.0, 600.0], "Adj Close": [82.0, 600.0], "Volume": [500, 600]}, index=idx)
+        if calls["n"] == 2:
+            logging.getLogger("yfinance").error(
+                "['AAPL']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')"
+            )
+            cols = pd.MultiIndex.from_product([["AAPL", "DEAD"], ["Close", "Adj Close", "Volume"]])
+            return pd.DataFrame([[float("nan")] * 6, [float("nan")] * 6], index=idx, columns=cols)
+        assert chunk == ["AAPL"]
+        return pd.DataFrame({"Close": [10.0, 250.0], "Adj Close": [1.0, 250.0], "Volume": [100, 200]}, index=idx)
+
+    parts, st = sb.fetch_prices_from_2005(
+        {"AAPL": 10, "DEAD": 5},
+        tmp_path, "T", "2026-12-30T00:00:00Z",
+        pause=0.0, backoff_secs=(0, 0), download_fn=fake_dl,
+    )
+    rows = [r for p in parts for r in _read(p["path"])]
+    assert {r["ticker"] for r in rows} == {"AAPL", "SPY"}
+    assert st["rate_limit_retries"] == 1
+    assert st["p_tickere_med_data"] == 1
+    miss = _read(st["missing_path"])
+    assert [r["ticker"] for r in miss] == ["DEAD"]

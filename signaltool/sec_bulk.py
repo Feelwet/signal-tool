@@ -693,9 +693,9 @@ def fetch_prices_from_2005(
     stamp: str,
     hentet: str,
     start: str = "2005-01-01",
-    batch: int = 50,
-    pause: float = 2.0,
-    threads: int = 4,
+    batch: int = 25,
+    pause: float = 4.0,
+    threads: int = 2,
     backoff_secs: tuple[int, ...] = (60, 120, 240, 360),
     download_fn=None,
     errors_getter=None,
@@ -710,11 +710,42 @@ def fetch_prices_from_2005(
         import yfinance as yf
         yf_mod = yf
         download_fn = yf.download
+    log_errors: dict[str, str] = {}
+    handler = None
+    yf_logger = None
     if errors_getter is None:
+        import ast
+        import logging
+        import yfinance.shared as yf_shared
+
+        class _ErrHandler(logging.Handler):
+            def emit(self, record):
+                msg = record.getMessage()
+                if not _is_rate_limit_err(msg):
+                    return
+                # yfinance logger: "['AAA', 'BBB']: YFRateLimitError('Too Many Requests...')"
+                left = msg.split(": YFRateLimitError", 1)[0].strip()
+                try:
+                    syms = ast.literal_eval(left)
+                except Exception:
+                    syms = []
+                if isinstance(syms, str):
+                    syms = [syms]
+                if isinstance(syms, (list, tuple)):
+                    for s in syms:
+                        log_errors[str(s)] = msg
+
+        yf_logger = logging.getLogger("yfinance")
+        handler = _ErrHandler()
+        handler.setLevel(logging.ERROR)
+        yf_logger.addHandler(handler)
+
         def errors_getter():
-            if yf_mod is not None and hasattr(yf_mod, "shared") and hasattr(yf_mod.shared, "_ERRORS"):
-                return dict(yf_mod.shared._ERRORS)
-            return {}
+            out = dict(log_errors)
+            store = getattr(yf_shared, "_ERRORS", None)
+            if isinstance(store, dict):
+                out.update({str(k): str(v) for k, v in store.items()})
+            return out
 
     # Hent SPY først, så resten sortert alfabetisk
     others = sorted({t for t in p_counts if is_queryable_ticker(t)} - {"SPY"})
@@ -776,8 +807,12 @@ def fetch_prices_from_2005(
             df = None
             exc_rl = False
             try:
-                if yf_mod is not None and hasattr(yf_mod, "shared") and hasattr(yf_mod.shared, "_ERRORS"):
-                    yf_mod.shared._ERRORS.clear()
+                log_errors.clear()
+                if yf_mod is not None:
+                    import yfinance.shared as yf_shared
+                    store = getattr(yf_shared, "_ERRORS", None)
+                    if isinstance(store, dict):
+                        store.clear()
                 df = download_fn(
                     pending, start=start, auto_adjust=False, actions=False,
                     progress=False, threads=threads, group_by="ticker",
