@@ -1,5 +1,7 @@
 """UxBot/AnalBot 06.12 (B–D): temagrafer, papirporteføljer (portefolje.html), ut-brikker og «Gått ut siste 30 d»."""
 import re
+
+import pytest
 from datetime import date
 
 import pandas as pd
@@ -91,7 +93,7 @@ def test_portefolje_normalisert_fra_2910_og_storste_fall(tmp_path):
     assert h["slutt_norm"] == 105.0 and h["siden_start_pct"] == 5.0 and h["handler"] == 2 and h["apne"] == 7
     assert h["storste_fall_pct"] == round(100 * (99 / 110 - 1), 2)                        # fra topp 110 til 99
     assert d["bøker"]["kontroll_tilfeldig_v1"]["handler"] == 1
-    assert d["indeks"]["slutt_norm"] == 103.0 and d["indeks"]["storste_fall_pct"] == round(100 * (101 / 102 - 1), 2)
+    assert d["indeks"]["slutt_norm"] == 103.0 and d["indeks"]["storste_fall_pct"] == pytest.approx(100 * (101 / 102 - 1), abs=1e-12)
     assert d["rules_v1"]["handler"] == 0 and d["sluttkurs_per"] == "2026-11-03"
     assert d["handelsdager"] == G.bdays_between(date(2026, 10, 29), date(2026, 11, 3)) == 3
     assert G.max_fall([100, 90, 120, 60, 130]) == -50.0

@@ -21,7 +21,7 @@ from . import portfolio as P
 from . import portfolio_books as B
 from . import testbooks_page as TB
 from .config import LOGS
-from .graf0612 import _closes_px, _segments, _usdnok_on, max_fall, portfolio_data, trading_days
+from .graf0612 import _closes_px, _segments, _usdnok_on, max_fall, pct_signed, portfolio_data, trading_days
 from .paperbook_history import _px as px_txt, translate_buy_reason
 
 log = logging.getLogger(__name__)
@@ -55,9 +55,13 @@ def _dec(v: float, d: int = 1) -> str:
 
 
 def signed(v: float | None, unit: str = "%", d: int = 1) -> tuple[str, str]:
-    """(tekst, klasse) med ekte minus og fortegn etter avrunding. None: «–»."""
+    """(tekst, klasse) med ekte minus og fortegn etter avrunding. None: «–».
+    Én desimal i prosent bruker samme regel som porteføljetabellen (pct_signed: Decimal, ROUND_HALF_UP)."""
     if v is None:
         return "–", ""
+    if d == 1 and unit == "%":
+        t, c = pct_signed(v)
+        return t, {"pf6-up": "up", "pf6-dn": "down"}.get(c, "")
     r = round(float(v), d)
     if r == 0:
         return f"{_dec(0.0, d)}{NB}{unit}", ""

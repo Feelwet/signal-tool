@@ -9,6 +9,7 @@ import html
 import json
 import math
 from datetime import date, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 E = lambda x: html.escape("" if x is None else str(x))
@@ -213,15 +214,21 @@ def pct_signed(v) -> tuple[str, str]:
     """(tekst, klasse): fortegn alltid (+/−), 0,0 % og «–» er grå. Avrundet til én desimal før fortegnet velges."""
     if v is None:
         return "–", "pf6-z"
-    r = round(float(v), 1)
+    r = Decimal(str(float(v))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
     if r == 0:
         return "0,0\u00a0%", "pf6-z"
     return f"{r:+.1f}".replace(".", ",").replace("-", "\u2212") + "\u00a0%", ("pf6-up" if r > 0 else "pf6-dn")
 
 
+def _change_pct(value, base) -> float:
+    """Rå prosentendring regnet desimalt fra loggverdiene, uten binærstøy eller mellomavrunding."""
+    x, b = Decimal(str(float(value))), Decimal(str(float(base)))
+    return float((x - b) * 100 / b)
+
+
 def pct_of_kr(kr) -> float | None:
     """% fra NAV-raden: NAV/1 000 000 − 1 (i prosent)."""
-    return None if kr is None else 100 * (float(kr) / PF_BASE - 1)
+    return None if kr is None else _change_pct(kr, PF_BASE)
 
 
 def kr_mill(v: float) -> str:
@@ -356,8 +363,8 @@ def max_fall(vals: list[float]) -> float:
     top, worst = -math.inf, 0.0
     for v in vals:
         top = max(top, v)
-        worst = min(worst, v / top - 1)
-    return round(100 * worst, 2)
+        worst = min(worst, _change_pct(v, top))
+    return worst
 
 
 def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
@@ -401,8 +408,8 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
         last = s[-1] if s else None
         gaps = gaps_of([d for d, _, _ in s])
         return {"stil": style, "serie": [{"dato": d, "norm": v, "nav_kr": kr} for d, v, kr in s],
-                "slutt_norm": last[1] if last else None, "siden_start_pct": round(last[1] - 100, 2) if last else None,
-                "storste_fall_pct": fall_of([v for _, v, _ in s], gaps), "hull": gaps,
+                "slutt_norm": last[1] if last else None, "siden_start_pct": _change_pct(last[2], s[0][2]) if last else None,
+                "storste_fall_pct": fall_of([kr for _, _, kr in s], gaps), "hull": gaps,
                 "fall_mangler": ", ".join(_dm(d) for d in gaps),
                 "verdi_kr": last[2] if last else last_nav, "apne": last_open,
                 "handler": handler, "kilde": kilde}
@@ -458,21 +465,21 @@ def portfolio_data(logs: Path = LOGS, start: str = PF_START) -> dict:
     kgaps = gaps_of([d for d, _, _ in kb])
     idx = {"stil": "dot", "serie": [{"dato": d, "norm": v, "nav_kr": round(raw * 10_000, 2)} for d, v, raw in bi],   # Sammenligning i kr = bench_index × 10 000 fra samme dags rad
            "slutt_norm": bi[-1][1] if bi else None,
-           "siden_start_pct": round(bi[-1][1] - 100, 2) if bi else None,
-           "storste_fall_pct": fall_of([v for _, v, _ in bi], igaps), "hull": igaps,
+           "siden_start_pct": _change_pct(bi[-1][2], bi[0][2]) if bi else None,
+           "storste_fall_pct": fall_of([raw for _, _, raw in bi], igaps), "hull": igaps,
            "fall_mangler": ", ".join(_dm(d) for d in igaps),
            "kilde": "bench_index i logs/portfolio_hoy_risiko_v1_nav.csv, renormalisert til 100 på 29.10",
            "kontroll_bench_index": [{"dato": d, "norm": v, "nav_kr": round(raw * 10_000, 2)} for d, v, raw in kb],
-           "kontroll": {"siden_start_pct": round(100 * (kb[-1][2] * 10_000 / PF_BASE - 1), 4) if kb else None,
-                        "storste_fall_pct": fall_of([v for _, v, _ in kb], kgaps), "hull": kgaps,
+           "kontroll": {"siden_start_pct": pct_of_kr(float(Decimal(str(kb[-1][2])) * 10_000)) if kb else None,
+                        "storste_fall_pct": fall_of([raw for _, _, raw in kb], kgaps), "hull": kgaps,
                         "fall_mangler": ", ".join(_dm(d) for d in kgaps)}}   # Indeks (Kontroll) i kr = Kontrolls egen bench_index × 10 000
     rr = raws["rules_v1"]
     rs = _cut(_norm(rr, "nav", start), end) if end else _norm(rr, "nav", start)
     rlast = next((r for r in reversed(rr) if P._f(r.get("nav")) is not None and (r.get("date") or "") <= (end or "9999")), rr[-1] if rr else None)
     rules = {"handler": _fills("rules_v1", logs, start), "verdi_kr": P._f(rlast["nav"]) if rlast else None,
              "apne": int(P._f(rlast.get("n_open")) or 0) if rlast else None,
-             "siden_start_pct": round(rs[-1][1] - 100, 2) if rs else None,
-             "storste_fall_pct": max_fall([v for _, v, _ in rs]) if rs else None, "kilde": "logs/portfolio_nav.csv (rules_v1)"}
+             "siden_start_pct": _change_pct(rs[-1][2], rs[0][2]) if rs else None,
+             "storste_fall_pct": max_fall([kr for _, _, kr in rs]) if rs else None, "kilde": "logs/portfolio_nav.csv (rules_v1)"}
     nd = bdays_between(date.fromisoformat(start), date.fromisoformat(end)) if end else None
     n_close = len({d for d in common if start <= d <= (end or "")}) if end else 0
     return {"start": start, "sluttkurs_per": end, "handelsdager": nd, "sluttkurser": n_close, "bøker": books, "indeks": idx, "rules_v1": rules,
@@ -690,7 +697,7 @@ def portfolio_html(pd_: dict, kjort: str, links: dict | None = None) -> str:
 
 
 PF_JS = r"""<script>(()=>{const p=document.querySelector('.pf6-plot');if(!p)return;let D;try{D=JSON.parse(p.dataset.pf)}catch(e){return}
-const vl=p.querySelector('.pf6-vl'),bx=p.querySelector('.pf6-box');const pc=v=>{if(v==null)return'–';const r=Math.round(v*10)/10;return r===0?'0,0\u00a0%':(r>0?'+':'\u2212')+Math.abs(r).toFixed(1).replace('.',',')+'\u00a0%'};
+const vl=p.querySelector('.pf6-vl'),bx=p.querySelector('.pf6-box');const pc=v=>{if(v==null)return'–';const r=Math.sign(v)*Math.round(Math.abs(v)*10)/10;return r===0?'0,0\u00a0%':(r>0?'+':'\u2212')+Math.abs(r).toFixed(1).replace('.',',')+'\u00a0%'};
 const kr=v=>v==null?'':Math.round(v).toLocaleString('nb-NO')+' kr';
 function show(cx){const r=p.getBoundingClientRect();const x=100*(cx-r.left)/r.width;let i=0,b=1e9;D.x.forEach((v,j)=>{const d=Math.abs(v-x);if(d<b){b=d;i=j}});
 vl.hidden=false;vl.style.left=D.x[i]+'%';bx.hidden=false;bx.innerHTML='<b>'+D.d[i]+'</b>'+D.l.map(l=>'<span>'+(l.n||l.k)+': '+(l.kr[i]==null?'–':kr(l.kr[i])+' ('+pc(l.p[i])+')')+'</span>').join('');
