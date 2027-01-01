@@ -1,10 +1,10 @@
 {
- "hentet": "2027-01-01T04:09:40+0100",
+ "hentet": "2027-01-01T12:45:48+0100",
  "dato": "2027-01-01",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (4999) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (4485) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
   "Oslo Børs Newsweb": "fra forrige henting"
@@ -12,15 +12,15 @@
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 123
+   "antall": 129
   },
   {
    "tema": "conflict_defense",
-   "antall": 101
+   "antall": 110
   },
   {
    "tema": "risk_off_haven",
-   "antall": 26
+   "antall": 28
   },
   {
    "tema": "shipping_chokepoints",
@@ -28,15 +28,15 @@
   },
   {
    "tema": "tariffs_trade",
-   "antall": 20
+   "antall": 19
   },
   {
    "tema": "sanctions_energy",
-   "antall": 6
+   "antall": 9
   },
   {
    "tema": "food_agri",
-   "antall": 4
+   "antall": 3
   },
   {
    "tema": "rare_earths_semis",
@@ -49,19 +49,192 @@
   {
    "tema": "elections_political",
    "antall": 1
-  },
-  {
-   "tema": "nordic_arctic",
-   "antall": 1
   }
  ],
  "saker": [
   {
-   "tittel": "Oil Prices Surge Amid Rising Tensions With Iran | News Radio 94.3 WSC",
-   "url": "https://943wsc.iheart.com/content/2026-12-31-oil-prices-surge-amid-rising-tensions-with-iran/",
+   "tittel": "Israeli strikes kill 13 Palestinians in Gaza, rescuers say",
+   "url": "https://cedarnews.net/newstasks/1386764/israeli-strikes-kill-13-palestinians-gaza-rescuers/",
    "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-01T03:15:00Z",
+   "domene": "cedarnews.net",
+   "publisert": "2027-01-01T11:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Energy bills soar by 26 per cent as new price cap comes into force today - NATIONAL NEWS",
+   "url": "https://leamingtonobserver.co.uk/news/energy-bills-soar-by-26-per-cent-as-new-price-cap-comes-into-force-today-national-news-67005/",
+   "kilde": "GDELT",
+   "domene": "leamingtonobserver.co.uk",
+   "publisert": "2027-01-01T11:45:00Z",
+   "tema": "sanctions_energy",
+   "temaer": [
+    "sanctions_energy"
+   ],
+   "matchede_ord": [
+    "price cap"
+   ]
+  },
+  {
+   "tittel": "Russian Defense Ministry Reports 4,007 Ceasefire Violations by Ukraine As of January 1",
+   "url": "https://sputnikglobe.com/20270101/russian-defense-ministry-reports-4007-ceasefire-violations-by-ukraine-as-of-january-1-1125337595.html",
+   "kilde": "GDELT",
+   "domene": "sputnikglobe.com",
+   "publisert": "2027-01-01T11:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Arab News | Russia, Ukraine accuse each other of thousands of New Year truce violations",
+   "url": "https://www.arabnews.com/world/russia-ukraine-accuse-each-other-of-thousands-of-new-year-truce-violations-3018491",
+   "kilde": "GDELT",
+   "domene": "arabnews.com",
+   "publisert": "2027-01-01T11:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Mexico will continue pushing for trade deal with US",
+   "url": "https://www.eptrail.com/2026/12/16/mexico-us-trade-deal-negotiations-continue/",
+   "kilde": "GDELT",
+   "domene": "eptrail.com",
+   "publisert": "2027-01-01T11:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "KSA: Coalition forces announce detection, removal of 26 Houthi naval mines in southern Red Sea",
+   "url": "https://www.gdnonline.com:443/Details/1417401",
+   "kilde": "GDELT",
+   "domene": "gdnonline.com",
+   "publisert": "2027-01-01T11:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "red sea",
+    "houthi"
+   ]
+  },
+  {
+   "tittel": "A stark beginning for Palestinians in Gaza as Israeli strikes kill at least 14",
+   "url": "https://www.newindianexpress.com/world/2027/Jan/01/a-stark-beginning-for-palestinians-in-gaza-as-israeli-strikes-kill-at-least-14",
+   "kilde": "GDELT",
+   "domene": "newindianexpress.com",
+   "publisert": "2027-01-01T11:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "A stark beginning for Palestinians in Gaza as Israeli strikes kill at least 14 – Winnipeg Free Press",
+   "url": "https://www.winnipegfreepress.com/arts-and-life/life/faith/2027/01/01/a-stark-beginning-for-palestinians-in-gaza-as-israeli-strikes-kill-at-least-14",
+   "kilde": "GDELT",
+   "domene": "winnipegfreepress.com",
+   "publisert": "2027-01-01T11:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Ukraine says Russian attacks kill 6 as both sides trade accusations of ceasefire violations – Winnipeg Free Press",
+   "url": "https://www.winnipegfreepress.com/world/2027/01/01/ukraine-says-russian-attacks-kill-6-as-both-sides-trade-accusations-of-ceasefire-violations",
+   "kilde": "GDELT",
+   "domene": "winnipegfreepress.com",
+   "publisert": "2027-01-01T11:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Ukraine says Russian attacks kill 6 as both sides trade accusations of ceasefire violations",
+   "url": "https://www.wral.com/news/ap/fb1f9-ukraine-says-russian-attacks-kill-6-as-both-sides-trade-accusations-of-ceasefire-violations/",
+   "kilde": "GDELT",
+   "domene": "wral.com",
+   "publisert": "2027-01-01T11:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "If Brent crude avg USD 90/barrel in FY27, India's current account deficit may widen to 1.3% of GDP: Report",
+   "url": "http://www.iranherald.com/news/279537122/if-brent-crude-avg-usd-90barrel-in-fy27-india-current-account-deficit-may-widen-to-13-of-gdp-report",
+   "kilde": "GDELT",
+   "domene": "iranherald.com",
+   "publisert": "2027-01-01T11:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "brent crude"
+   ]
+  },
+  {
+   "tittel": "7 members of the same family among 14 killed in Israeli strikes across Gaza: health officials",
+   "url": "https://www.cbc.ca/news/world/israeli-strikes-gaza-january-1-9.7478867",
+   "kilde": "GDELT",
+   "domene": "cbc.ca",
+   "publisert": "2027-01-01T11:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Dow Jones Top Energy Headlines at 4 AM ET: Oil Prices Rebound As Trump Weighs Renewed Iran Strikes | Xcel's ...",
+   "url": "https://www.morningstar.com/news/dow-jones/20270101473/dow-jones-top-energy-headlines-at-4-am-et-oil-prices-rebound-as-trump-weighs-renewed-iran-strikes-xcels",
+   "kilde": "GDELT",
+   "domene": "morningstar.com",
+   "publisert": "2027-01-01T11:30:00Z",
    "tema": "mideast_energy",
    "temaer": [
     "mideast_energy"
@@ -69,6 +242,638 @@
    "matchede_ord": [
     "oil price",
     "iran"
+   ]
+  },
+  {
+   "tittel": "Stock markets end first trading session of 2027 on bearish note amid sharp rally in oil prices",
+   "url": "https://www.orissapost.com/stock-markets-end-first-trading-session-of-2027-on-bearish-note-amid-sharp-rally-in-oil-prices/",
+   "kilde": "GDELT",
+   "domene": "orissapost.com",
+   "publisert": "2027-01-01T11:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Centre extends customs duty exemption on cotton imports till June 30",
+   "url": "https://www.prokerala.com/news/articles/a1856154.html",
+   "kilde": "GDELT",
+   "domene": "prokerala.com",
+   "publisert": "2027-01-01T11:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "customs duty"
+   ]
+  },
+  {
+   "tittel": "TENSIONS RISE: Trump Remains Ambiguous On Iran Strikes As Israel Prepares For Possible Escalation",
+   "url": "https://www.theyeshivaworld.com/news/israel-news/2644058/tensions-rise-trump-remains-ambiguous-on-iran-strikes-as-israel-prepares-for-possible-escalation.html",
+   "kilde": "GDELT",
+   "domene": "theyeshivaworld.com",
+   "publisert": "2027-01-01T11:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Ukraine says Russian attacks kill 6 and wound 15",
+   "url": "https://www.wgauradio.com/news/world/ukraine-says-russian/KSB4HKRZRY2IPMVL3DY3O5NDQU/",
+   "kilde": "GDELT",
+   "domene": "wgauradio.com",
+   "publisert": "2027-01-01T11:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "India is 'Real King of 2026' as three major trade deals announced in five days, says Piyush Goyal",
+   "url": "http://www.asiabulletin.com/news/279537006/india-is-real-king-of-2026-as-three-major-trade-deals-announced-in-five-days-says-piyush-goyal",
+   "kilde": "GDELT",
+   "domene": "asiabulletin.com",
+   "publisert": "2027-01-01T11:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Iran to host regional summit in bid to resume US war talks; Qatar, Turkey, Saudi Arabia, Egypt and Pakistan expected",
+   "url": "http://www.middleeaststar.com/news/279536671/iran-to-host-regional-summit-in-bid-to-resume-us-war-talks-qatar-turkey-saudi-arabia-egypt-and-pakistan-expected",
+   "kilde": "GDELT",
+   "domene": "middleeaststar.com",
+   "publisert": "2027-01-01T11:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Israeli Strikes in Gaza Kill Civilians, Including Children, Rescue Officials Report",
+   "url": "https://dailypioneer.com/world/israeli-strikes-gunfire-kill-civilians-children-gaza",
+   "kilde": "GDELT",
+   "domene": "dailypioneer.com",
+   "publisert": "2027-01-01T11:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israeli strikes kill 12 people in Gaza, Palestinian officials say",
+   "url": "https://www.al-monitor.com/originals/2027/01/israeli-strikes-kill-12-people-gaza-palestinian-officials-say",
+   "kilde": "GDELT",
+   "domene": "al-monitor.com",
+   "publisert": "2027-01-01T11:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Russia kills six in violation of ceasefire, Ukraine says",
+   "url": "https://www.aol.com/articles/russia-kills-six-violation-ceasefire-074725000.html",
+   "kilde": "GDELT",
+   "domene": "aol.com",
+   "publisert": "2027-01-01T11:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Iran War: Trump Weighs Fresh Strikes as at Least 22 Ships Are Hit in the Strait of Hormuz in December",
+   "url": "https://www.ibtimes.co.uk/iran-war-trump-weighs-fresh-strikes-least-22-ships-are-hit-strait-hormuz-december-1842251",
+   "kilde": "GDELT",
+   "domene": "ibtimes.co.uk",
+   "publisert": "2027-01-01T11:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Nostradamus warns of global crash and World War Three in 2027",
+   "url": "https://www.irishmirror.ie/news/weird-news/nostradamus-warns-global-crash-world-37984207",
+   "kilde": "GDELT",
+   "domene": "irishmirror.ie",
+   "publisert": "2027-01-01T11:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "world war"
+   ]
+  },
+  {
+   "tittel": "'Nothing imminent' planned for Iran, says Trump, as Tehran warns 'we are ready for war'",
+   "url": "https://www.lbc.co.uk/article/iran-trump-war-attack-5HjdqBP_2/",
+   "kilde": "GDELT",
+   "domene": "lbc.co.uk",
+   "publisert": "2027-01-01T11:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Ukraine accuses Russia of violating New Year ceasefire as 6 dead and 15 injured in attacks",
+   "url": "https://www.lbc.co.uk/article/ukraine-accuses-russia-violating-new-year-ceasefire-5HjdqBN_2/",
+   "kilde": "GDELT",
+   "domene": "lbc.co.uk",
+   "publisert": "2027-01-01T11:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "26% hike to household energy price cap comes into effect",
+   "url": "https://www.rutland-times.co.uk/national/26-hike-to-household-energy-price-cap-comes-into-effect-176106/",
+   "kilde": "GDELT",
+   "domene": "rutland-times.co.uk",
+   "publisert": "2027-01-01T11:15:00Z",
+   "tema": "sanctions_energy",
+   "temaer": [
+    "sanctions_energy"
+   ],
+   "matchede_ord": [
+    "price cap"
+   ]
+  },
+  {
+   "tittel": "Energy bills rise for millions as price cap jumps by 26%",
+   "url": "https://cedarnews.net/newstasks/1386602/energy-bills-rise-millions-price-cap-jumps/",
+   "kilde": "GDELT",
+   "domene": "cedarnews.net",
+   "publisert": "2027-01-01T11:00:00Z",
+   "tema": "sanctions_energy",
+   "temaer": [
+    "sanctions_energy"
+   ],
+   "matchede_ord": [
+    "price cap"
+   ]
+  },
+  {
+   "tittel": "As world welcomes new year, Israel kills more than a dozen in Gaza including children",
+   "url": "https://www.middleeasteye.net/news/israel-kills-10-gaza-including-children-world-welcomes-new-year",
+   "kilde": "GDELT",
+   "domene": "middleeasteye.net",
+   "publisert": "2027-01-01T11:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Gold Rate Today January 1: Check latest Gold prices in Coimbatore, Nagpur, Visakhapatnam, Surat, Jaipur, Lucknow, Chandigarh & Other Cities",
+   "url": "https://www.thehindubusinessline.com/gold-rate-today/gold-price-today-in-coimbatore-nagpur-visakhapatnam-surat-jaipur-lucknow-chandigarh-gold-rates-other-cities-january-1-2027/article71879522.ece",
+   "kilde": "GDELT",
+   "domene": "thehindubusinessline.com",
+   "publisert": "2027-01-01T11:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Gold Rate Today January 1: Check latest Gold prices in Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune & Other Cities",
+   "url": "https://www.thehindubusinessline.com/gold-rate-today/gold-price-today-in-delhi-mumbai-kolkata-chennai-bengaluru-hyderabad-pune-gold-rates-metro-cities-january-1-2027/article71879521.ece",
+   "kilde": "GDELT",
+   "domene": "thehindubusinessline.com",
+   "publisert": "2027-01-01T11:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Rupee drifts lower in muted trading, oil prices and surging dollar in focus",
+   "url": "https://www.thehindubusinessline.com/markets/forex/rupee-drifts-lower-in-muted-trading-oil-prices-and-surging-dollar-in-focus/article71879281.ece",
+   "kilde": "GDELT",
+   "domene": "thehindubusinessline.com",
+   "publisert": "2027-01-01T11:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price"
+   ]
+  },
+  {
+   "tittel": "Israeli Strikes in Gaza Kill 13 Including Two Children",
+   "url": "https://english.aawsat.com/arab-world/5359120-israeli-strikes-gaza-kill-13-including-two-children",
+   "kilde": "GDELT",
+   "domene": "aawsat.com",
+   "publisert": "2027-01-01T10:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israeli strikes, gunfire kill 13 in Gaza, including two chil",
+   "url": "https://punchng.com/israeli-strikes-gunfire-kill-13-in-gaza-including-two-children/",
+   "kilde": "GDELT",
+   "domene": "punchng.com",
+   "publisert": "2027-01-01T10:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Russia records smallest territorial gains in Ukraine since 2",
+   "url": "https://punchng.com/russia-records-smallest-territorial-gains-in-ukraine-since-2022-report/",
+   "kilde": "GDELT",
+   "domene": "punchng.com",
+   "publisert": "2027-01-01T10:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Russia, Ukraine begin 2-day truce | The Arkansas Democrat-Gazette - Arkansas' Best News Source",
+   "url": "https://www.arkansasonline.com/news/2027/jan/01/russia-ukraine-begin-2-day-truce/",
+   "kilde": "GDELT",
+   "domene": "arkansasonline.com",
+   "publisert": "2027-01-01T10:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Nostradamus chilling prediction for 2027 with global crash and World War Three",
+   "url": "https://www.dailystar.co.uk/news/weird-news/nostradamus-chilling-prediction-2027-global-37978867",
+   "kilde": "GDELT",
+   "domene": "dailystar.co.uk",
+   "publisert": "2027-01-01T10:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "world war"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia records first drop in executions since 2020",
+   "url": "https://www.freemalaysiatoday.com/category/world/2027/01/01/saudi-arabia-records-first-drop-in-executions-since-2020",
+   "kilde": "GDELT",
+   "domene": "freemalaysiatoday.com",
+   "publisert": "2027-01-01T10:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Ukraine army says six civilians killed amid Russian truce violations",
+   "url": "https://www.freemalaysiatoday.com/category/world/2027/01/01/ukraine-army-says-six-civilians-killed-during-truce-in-russian-violations",
+   "kilde": "GDELT",
+   "domene": "freemalaysiatoday.com",
+   "publisert": "2027-01-01T10:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Russia and Ukraine swap hundreds more prisoners on first day of New Year ceasefire – Ghanamma.com",
+   "url": "https://www.ghanamma.com/2027/01/01/russia-and-ukraine-swap-hundreds-more-prisoners-on-first-day-of-new-year-ceasefire-25/",
+   "kilde": "GDELT",
+   "domene": "ghanamma.com",
+   "publisert": "2027-01-01T10:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Israeli occupation forces kill 10 Palestinians in Gaza, WAFA reports",
+   "url": "https://sana.sy/en/middle-east/2373000/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2027-01-01T10:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Saudi-Led Coalition Clears 26 Suspected Houthi Naval Mines From Red Sea Shipping Routes",
+   "url": "https://themedialine.org/headlines/saudi-led-coalition-clears-26-suspected-houthi-naval-mines-from-red-sea-shipping-routes/",
+   "kilde": "GDELT",
+   "domene": "themedialine.org",
+   "publisert": "2027-01-01T10:30:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "red sea",
+    "houthi"
+   ]
+  },
+  {
+   "tittel": "How Vladimir Putin is using Harry Potter to lure recruits into his Ukraine war",
+   "url": "https://www.dailymail.com/snapchat/article-16405419/How-Vladimir-Putin-using-Harry-Potter-lure-recruits-Ukraine-war.html",
+   "kilde": "GDELT",
+   "domene": "dailymail.com",
+   "publisert": "2027-01-01T10:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "putin"
+   ]
+  },
+  {
+   "tittel": "UK households face higher energy bills as new price cap takes effect",
+   "url": "https://www.hurriyetdailynews.com/uk-households-face-higher-energy-bills-as-new-price-cap-takes-effect-231277",
+   "kilde": "GDELT",
+   "domene": "hurriyetdailynews.com",
+   "publisert": "2027-01-01T10:30:00Z",
+   "tema": "sanctions_energy",
+   "temaer": [
+    "sanctions_energy"
+   ],
+   "matchede_ord": [
+    "price cap"
+   ]
+  },
+  {
+   "tittel": "Trump says 'nothing imminent' on Iran strikes as Tehran seeks regional talks",
+   "url": "https://cyprus-mail.com/2027/01/01/trump-says-nothing-imminent-on-iran-strikes-as-tehran-seeks-regional-talks",
+   "kilde": "GDELT",
+   "domene": "cyprus-mail.com",
+   "publisert": "2027-01-01T10:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Russia and Ukraine enter 2-day New Year ceasefire, set to swap more prisoners",
+   "url": "https://www.wtae.com/article/ukraine-russia-ceasefire-prisoner-swap/74822447",
+   "kilde": "GDELT",
+   "domene": "wtae.com",
+   "publisert": "2027-01-01T10:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Ukraine to take part in four-way Black Sea security meeting on January 7",
+   "url": "https://en.interfax.com.ua/news/general/1260739.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2027-01-01T10:00:00Z",
+   "tema": "food_agri",
+   "temaer": [
+    "food_agri"
+   ],
+   "matchede_ord": [
+    "black sea"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy: Almost 60 settlements and 1,200 sq km of Ukrainian land liberated in 2026",
+   "url": "https://en.interfax.com.ua/news/general/1260765.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2027-01-01T10:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "zelenskyy"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy: Ukraine to begin regular use of ballistic missiles in 2027",
+   "url": "https://en.interfax.com.ua/news/general/1260766.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2027-01-01T10:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine",
+    "missile"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy: Ukraine on final stretch toward EU membership",
+   "url": "https://en.interfax.com.ua/news/general/1260777.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2027-01-01T10:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "She fled a deadly siege in Ukraine. Then Russia gave her home to a stranger.",
+   "url": "https://kathmandupost.com/world/2026/12/31/she-fled-a-deadly-siege-in-ukraine-then-russia-gave-her-home-to-a-stranger",
+   "kilde": "GDELT",
+   "domene": "kathmandupost.com",
+   "publisert": "2027-01-01T10:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Ugandan Police Detain Russian National Over Alleged African Recruitments for Ukraine Front",
+   "url": "https://kenya-today.com/report-ugandan-police-detain-russian-national-over-alleged-african-recruitments-for-ukraine-front-49976/",
+   "kilde": "GDELT",
+   "domene": "kenya-today.com",
+   "publisert": "2027-01-01T10:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Trump raises US auto tariffs on Canada in trade war escalation",
+   "url": "https://www.aol.com/articles/trump-raises-us-auto-tariffs-232152000.html",
+   "kilde": "GDELT",
+   "domene": "aol.com",
+   "publisert": "2027-01-01T10:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade war",
+    "tariff"
+   ]
+  },
+  {
+   "tittel": "Ukrainian refugees lose homes as Russia reallocates seized property",
+   "url": "https://www.businessday.co.za/world/europe/2027-01-01-ukrainian-refugees-lose-homes-as-russia-reallocates-seized-property/",
+   "kilde": "GDELT",
+   "domene": "businessday.co.za",
+   "publisert": "2027-01-01T10:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukrainian",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Nostradamus 2027 predictions: From World War Three to global financial crash",
+   "url": "https://www.chroniclelive.co.uk/news/uk-news/nostradamus-2027-predictions-world-war-35125081",
+   "kilde": "GDELT",
+   "domene": "chroniclelive.co.uk",
+   "publisert": "2027-01-01T10:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "world war"
+   ]
+  },
+  {
+   "tittel": "From trade tensions to trade war: How the Canada-U.S. relationship blew up in 2026",
+   "url": "https://www.wellandtribune.ca/business/from-trade-tensions-to-trade-war-how-the-canada-u-s-relationship-blew-up-in-2026/article_3ff9820d-7538-5b2a-8c99-940febbeaf64.html",
+   "kilde": "GDELT",
+   "domene": "wellandtribune.ca",
+   "publisert": "2027-01-01T10:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade war"
    ]
   },
   {
@@ -100,21 +905,6 @@
    ]
   },
   {
-   "tittel": "Oil Prices Surge Amid Rising Tensions With Iran",
-   "url": "https://kogo.iheart.com/content/2026-12-31-oil-prices-surge-amid-rising-tensions-with-iran/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-01T03:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Trump hikes tariffs on Canadian cars to 35%, reigniting trade war",
    "url": "https://mynews4.com/news/nation-world/trump-hikes-tariffs-on-canadian-cars-to-35-reigniting-trade-war",
    "kilde": "GDELT",
@@ -127,50 +917,6 @@
    "matchede_ord": [
     "trade war",
     "tariff"
-   ]
-  },
-  {
-   "tittel": "Russia and Ukraine swap hundreds more prisoners on first day of New Year ceasefire – Ghanamma.com",
-   "url": "https://www.ghanamma.com/2027/01/01/russia-and-ukraine-swap-hundreds-more-prisoners-on-first-day-of-new-year-ceasefire/",
-   "kilde": "GDELT",
-   "domene": "ghanamma.com",
-   "publisert": "2027-01-01T03:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "26% hike to household energy price cap comes into effect",
-   "url": "https://www.northwichguardian.co.uk/news/national/26858873.26-hike-household-energy-price-cap-comes-effect/",
-   "kilde": "GDELT",
-   "domene": "northwichguardian.co.uk",
-   "publisert": "2027-01-01T03:15:00Z",
-   "tema": "sanctions_energy",
-   "temaer": [
-    "sanctions_energy"
-   ],
-   "matchede_ord": [
-    "price cap"
-   ]
-  },
-  {
-   "tittel": "Oil Prices Surge Amid Rising Tensions With Iran | News Radio 105.5 WERC",
-   "url": "https://wercfm.iheart.com/content/2026-12-31-oil-prices-surge-amid-rising-tensions-with-iran/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-01T03:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
    ]
   },
   {
@@ -233,81 +979,6 @@
    ]
   },
   {
-   "tittel": "Maine heating oil prices continue to dip",
-   "url": "https://www.wabi.tv:443/2026/12/31/maine-heating-oil-prices-continue-dip/",
-   "kilde": "GDELT",
-   "domene": "wabi.tv",
-   "publisert": "2027-01-01T03:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
-   ]
-  },
-  {
-   "tittel": "US stocks fall on final trading day of 2026 as oil prices surge amid Iran tensions",
-   "url": "http://www.iranherald.com/news/279535894/us-stocks-fall-on-final-trading-day-of-2026-as-oil-prices-surge-amid-iran-tensions",
-   "kilde": "GDELT",
-   "domene": "iranherald.com",
-   "publisert": "2027-01-01T02:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Putin says \"together we will prevail\" as Russia welcomes 2027 amid war with Ukraine",
-   "url": "https://economictimes.indiatimes.com/news/international/world-news/putin-says-together-we-will-prevail-as-russia-welcomes-2027-amid-war-with-ukraine/articleshow/137213673.cms",
-   "kilde": "GDELT",
-   "domene": "indiatimes.com",
-   "publisert": "2027-01-01T02:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Oil Prices Surge Amid Rising Tensions With Iran | News Radio 1450 WILM",
-   "url": "https://wilm.iheart.com/content/2026-12-31-oil-prices-surge-amid-rising-tensions-with-iran/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-01T02:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Ukraine war briefing: Russia made almost no battlefield advances in 2026, analysis shows",
-   "url": "https://www.aol.co.uk/articles/ukraine-war-briefing-russia-made-011010000.html",
-   "kilde": "GDELT",
-   "domene": "aol.co.uk",
-   "publisert": "2027-01-01T02:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Gov. Kemp extends State of Emergency as south Georgia communities recover from major flooding",
    "url": "https://www.atlantanewsfirst.com/2026/12/31/gov-kemp-extends-state-emergency-south-georgia-communities-recover-major-flooding/",
    "kilde": "GDELT",
@@ -319,35 +990,6 @@
    ],
    "matchede_ord": [
     "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Trump says 'nothing imminent' on Iran strikes but warns Tehran is 'misbehaving'",
-   "url": "https://www.israelnationalnews.com/flashes/702217",
-   "kilde": "GDELT",
-   "domene": "israelnationalnews.com",
-   "publisert": "2027-01-01T02:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "tehran",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Markets slides, oil prices soar and Treasury yields tick higher to close out a turbulent 2026",
-   "url": "https://www.kitv.com/news/business/markets-slides-oil-prices-soar-and-treasury-yields-tick-higher-to-close-out-a-turbulent/article_7d0befab-b0c3-54a3-b4e4-7c70f0c9ea05.html",
-   "kilde": "GDELT",
-   "domene": "kitv.com",
-   "publisert": "2027-01-01T02:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
    ]
   },
   {
@@ -379,96 +1021,6 @@
    ]
   },
   {
-   "tittel": "MESSAGE FROM TEHRAN: Iranian Dissident Warns Eisenkot Against Giving Islamic Regime A Chance To Rebuild",
-   "url": "https://www.theyeshivaworld.com/news/israel-news/2643755/message-from-tehran-iranian-dissident-warns-eisenkot-against-giving-islamic-regime-a-chance-to-rebuild.html",
-   "kilde": "GDELT",
-   "domene": "theyeshivaworld.com",
-   "publisert": "2027-01-01T02:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "tehran"
-   ]
-  },
-  {
-   "tittel": "SPY ARREST: Israeli Citizen Arrested In Athens On Suspicion Of Spying For Iran After Filming Near Israeli Embassy",
-   "url": "https://www.theyeshivaworld.com/news/israel-news/2643775/spy-arrest-israeli-citizen-arrested-in-athens-on-suspicion-of-spying-for-iran-after-filming-near-israeli-embassy.html",
-   "kilde": "GDELT",
-   "domene": "theyeshivaworld.com",
-   "publisert": "2027-01-01T02:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "IRAN CIVILIAN PROBE: New York Times Blames IDF Strikes For Hundreds Of Iranian Deaths, Skips Iran's Missile Barrages On Israel – The Yeshiva World",
-   "url": "https://www.theyeshivaworld.com/news/israel-news/2643777/iran-civilian-probe-new-york-times-blames-idf-strikes-for-hundreds-of-iranian-deaths-skips-irans-missile-barrages-on-israel.html",
-   "kilde": "GDELT",
-   "domene": "theyeshivaworld.com",
-   "publisert": "2027-01-01T02:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "israel"
-   ]
-  },
-  {
-   "tittel": "IRAN'S TOP GENERAL IN THE CROSSHAIRS: Quds Force Chief Qaani Reportedly Survived Assassination Attempt In Iraq – The Yeshiva World",
-   "url": "https://www.theyeshivaworld.com/news/israel-news/2643866/irans-top-general-in-the-crosshairs-quds-force-chief-qaani-reportedly-survived-assassination-attempt-in-iraq.html",
-   "kilde": "GDELT",
-   "domene": "theyeshivaworld.com",
-   "publisert": "2027-01-01T02:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Ukraine, Russia Allege Truce Violations As New Year Arrives In Region",
-   "url": "http://www.russiaherald.com/news/279536329/ukraine-russia-allege-truce-violations-as-new-year-arrives-in-region",
-   "kilde": "GDELT",
-   "domene": "russiaherald.com",
-   "publisert": "2027-01-01T02:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Oil Prices Surge Amid Rising Tensions With Iran | Talk Radio 105.9",
-   "url": "https://knrs.iheart.com/content/2026-12-31-oil-prices-surge-amid-rising-tensions-with-iran/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-01T02:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Saudi Forces Accuse Houthis of Setting Mines Adrift in Red Sea",
    "url": "https://maritime-executive.com/article/saudi-forces-accuse-houthis-of-setting-mines-adrift-in-red-sea",
    "kilde": "GDELT",
@@ -484,51 +1036,6 @@
    ]
   },
   {
-   "tittel": "Oil Prices Surge Amid Rising Tensions With Iran | NewsRadio WKCY",
-   "url": "https://newsradiowkcy.iheart.com/content/2026-12-31-oil-prices-surge-amid-rising-tensions-with-iran/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-01T02:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Oil Prices Surge Amid Rising Tensions With Iran | PowerTalk 1360 KFIV",
-   "url": "https://powertalk1360.iheart.com/content/2026-12-31-oil-prices-surge-amid-rising-tensions-with-iran/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-01T02:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Oil Prices Surge Amid Rising Tensions With Iran | Newsradio WOOD 1300 and 106.9 FM",
-   "url": "https://woodradio.iheart.com/content/2026-12-31-oil-prices-surge-amid-rising-tensions-with-iran/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-01T02:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Energy bills rise for millions as Ofgem's new price cap kicks in",
    "url": "https://www.bbc.com/news/articles/cmlyy8yv9z7yo",
    "kilde": "GDELT",
@@ -540,36 +1047,6 @@
    ],
    "matchede_ord": [
     "price cap"
-   ]
-  },
-  {
-   "tittel": "Zelensky signs decree removing Zaluzhny as Ukraine's ambassador to Britain-Xinhua",
-   "url": "https://english.news.cn/20270101/6ede4c05782a4baf8ee453f65750dbac/c.html",
-   "kilde": "GDELT",
-   "domene": "english.news.cn",
-   "publisert": "2027-01-01T02:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine"
-   ]
-  },
-  {
-   "tittel": "Russia, Ukraine mark the New Year after trading accusations of breaking their truce",
-   "url": "https://www.asiaone.com:443/world/russia-ukraine-mark-new-year-after-trading-accusations-breaking-their-truce",
-   "kilde": "GDELT",
-   "domene": "asiaone.com",
-   "publisert": "2027-01-01T02:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -601,35 +1078,6 @@
    ]
   },
   {
-   "tittel": "Markets slides, oil prices soar and Treasury yields tick higher to close out a turbulent 2026 – KTBB News, Weather, Talk",
-   "url": "https://ktbb.com/post/?p=1571509",
-   "kilde": "GDELT",
-   "domene": "ktbb.com",
-   "publisert": "2027-01-01T02:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
-   ]
-  },
-  {
-   "tittel": "Oil Prices Surge Amid Rising Tensions With Iran | Newsradio 92.7 WBEX",
-   "url": "https://wbex.iheart.com/content/2026-12-31-oil-prices-surge-amid-rising-tensions-with-iran/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-01T02:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Nostradamus' 2027 predictions revealed - from Black Sea war & chaos in France to hidden treasure find & 'celestial fire'",
    "url": "https://www.the-sun.com/news/17515438/",
    "kilde": "GDELT",
@@ -641,36 +1089,6 @@
    ],
    "matchede_ord": [
     "black sea"
-   ]
-  },
-  {
-   "tittel": "Oil Prices Surge Amid Rising Tensions With Iran | NewsRadio 1360 KKTX",
-   "url": "https://1360kktx.iheart.com/content/2026-12-31-oil-prices-surge-amid-rising-tensions-with-iran/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-01T01:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Oil Prices Surge Amid Rising Tensions With Iran | News Talk 1090 WKBZ-AM",
-   "url": "https://newstalk1090.iheart.com/content/2026-12-31-oil-prices-surge-amid-rising-tensions-with-iran/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-01T01:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
    ]
   },
   {
@@ -732,66 +1150,6 @@
    ]
   },
   {
-   "tittel": "Ukraine says three people killed during new year truce with Russia",
-   "url": "https://cedarnews.net/newstasks/1384002/ukraine-three-people-says-killed-new-year/",
-   "kilde": "GDELT",
-   "domene": "cedarnews.net",
-   "publisert": "2026-12-31T23:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Ukraine hails 2026 as the year it regained more territory from Russia than war's previous 3 years combined",
-   "url": "https://nypost.com/2026/12/31/world-news/ukraine-hails-2026-as-the-year-it-regained-more-territory-from-russia-than-wars-previous-3-years-combined/",
-   "kilde": "GDELT",
-   "domene": "nypost.com",
-   "publisert": "2026-12-31T23:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Ukrainian embassy, others join the conversation calling on BSO to remove performer for apparent ties to Putin",
-   "url": "https://www.bostonglobe.com/2026/12/31/arts/anti-putin-activist-groups-double-down-on-bsos-removal-of-controversial-performer/",
-   "kilde": "GDELT",
-   "domene": "bostonglobe.com",
-   "publisert": "2026-12-31T23:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "Russia, Ukraine trade accusations of breaking NY truce",
-   "url": "https://www.examiner.com.au/story/9415917/russia-ukraine-trade-accusations-of-breaking-ny-truce/",
-   "kilde": "GDELT",
-   "domene": "examiner.com.au",
-   "publisert": "2026-12-31T23:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "North Korean leader condemns U.S. over Cuba, says nuclear weapons expansion protects his country",
    "url": "https://www.texarkanagazette.com/news/2026/dec/31/north-korean-leader-condemns-us-over-cuba-says/",
    "kilde": "GDELT",
@@ -803,21 +1161,6 @@
    ],
    "matchede_ord": [
     "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "Russia and Ukraine enter 2-day New Year's ceasefire and swap hundreds more prisoners",
-   "url": "https://www.texarkanagazette.com/news/2026/dec/31/russia-and-ukraine-enter-2-day-new-years/",
-   "kilde": "GDELT",
-   "domene": "texarkanagazette.com",
-   "publisert": "2026-12-31T23:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -835,21 +1178,6 @@
    ]
   },
   {
-   "tittel": "Zelensky signs decree removing Zaluzhny as Ukraine's ambassador to Britain",
-   "url": "http://www.bignewsnetwork.com/news/279536226/zelensky-signs-decree-removing-zaluzhny-as-ukraine-ambassador-to-britain",
-   "kilde": "GDELT",
-   "domene": "bignewsnetwork.com",
-   "publisert": "2026-12-31T22:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine"
-   ]
-  },
-  {
    "tittel": "Gov. Abigail Spanberger Declares State of Emergency in Response to Escalating Cyber Threats Across Virginia",
    "url": "https://www.dailykos.com/stories/2026/12/31/800149268/community/gov-abigail-spanberger-declares-state-of-emergency-in-response-to-escalating-cyber-threats-across-virginia/",
    "kilde": "GDELT",
@@ -864,21 +1192,6 @@
    ]
   },
   {
-   "tittel": "World News: Russia and Ukraine trade blame over truce breaches",
-   "url": "https://www.gdnonline.com:443/Details/1417372",
-   "kilde": "GDELT",
-   "domene": "gdnonline.com",
-   "publisert": "2026-12-31T22:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Soaring energy price cap to fall by just 1% from April, according to latest forecast",
    "url": "https://morningstaronline.co.uk/article/soaring-energy-price-cap-fall-just-april-according-latest-forecast",
    "kilde": "GDELT",
@@ -890,66 +1203,6 @@
    ],
    "matchede_ord": [
     "price cap"
-   ]
-  },
-  {
-   "tittel": "\"We don't forget or give up\": Zelenskyy honours Ukrainians' resilience in 2027 New Year message",
-   "url": "https://news.webindia123.com/news/Articles/World/20270101/4539147.html",
-   "kilde": "GDELT",
-   "domene": "webindia123.com",
-   "publisert": "2026-12-31T22:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "zelenskyy"
-   ]
-  },
-  {
-   "tittel": "Slowed by SpaceX, jammed by Russia: Ukraine and allies need a Starlink satellite substitute fast",
-   "url": "https://www.c4isrnet.com/global/europe/2026/12/31/slowed-by-spacex-jammed-by-russia-ukraine-and-allies-need-a-starlink-satellite-substitute-fast/",
-   "kilde": "GDELT",
-   "domene": "c4isrnet.com",
-   "publisert": "2026-12-31T22:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "HOLIDAY TRUCE: Russia And Ukraine Begin Ceasefire And Exchange Hundreds Of Prisoners",
-   "url": "https://www.theyeshivaworld.com/news/general/2643649/holiday-truce-russia-and-ukraine-begin-ceasefire-and-exchange-hundreds-of-prisoners.html",
-   "kilde": "GDELT",
-   "domene": "theyeshivaworld.com",
-   "publisert": "2026-12-31T22:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy dismisses Zaluzhnyi as Ukraine's ambassador to UK",
-   "url": "https://news.az/news/zelenskyy-dismisses-zaluzhnyi-as-ukraines-ambassador-to-uk",
-   "kilde": "GDELT",
-   "domene": "news.az",
-   "publisert": "2026-12-31T22:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelenskyy",
-    "ukraine"
    ]
   },
   {
@@ -982,20 +1235,6 @@
    ]
   },
   {
-   "tittel": "Turkey Expects US to Start Lifting Restrictions After Removing Russian-Made Air Defense Systems",
-   "url": "https://www.theepochtimes.com/world/turkey-expects-us-to-start-lifting-restrictions-after-removing-russian-made-air-defense-systems-6143386",
-   "kilde": "GDELT",
-   "domene": "theepochtimes.com",
-   "publisert": "2026-12-31T22:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defense"
-   ]
-  },
-  {
    "tittel": "Gold, Silver Rates Today, December 31: Check 24K, 22K Gold Prices In Delhi, Mumbai, Bengaluru; Silver Rates Per Kg",
    "url": "https://www.ibtimes.co.in/gold-silver-rates-today-december-31-check-24k-22k-gold-prices-delhi-mumbai-bengaluru-silver-909663",
    "kilde": "GDELT",
@@ -1021,21 +1260,6 @@
    ],
    "matchede_ord": [
     "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Latest UAE-US mediation efforts succeed for second consecutive day with exchange of 700 captives between Russia, Ukraine",
-   "url": "http://www.russiaherald.com/news/279535764/latest-uae-us-mediation-efforts-succeed-for-second-consecutive-day-with-exchange-of-700-captives-between-russia-ukraine",
-   "kilde": "GDELT",
-   "domene": "russiaherald.com",
-   "publisert": "2026-12-31T21:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -1180,76 +1404,6 @@
    ]
   },
   {
-   "tittel": "Cyberattacks spur Virginia to declare state of emergency, Wyoming to activate National Guard",
-   "url": "https://mashable.com/tech/wyoming-ai-cyberattack-state-of-emergency",
-   "kilde": "GDELT",
-   "domene": "mashable.com",
-   "publisert": "2026-12-31T20:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Another state just declared a state of emergency over cyberattacks",
-   "url": "https://www.aol.com/articles/another-state-just-declared-state-191929000.html",
-   "kilde": "GDELT",
-   "domene": "aol.com",
-   "publisert": "2026-12-31T20:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Virginia Gov. Spanberger declares state of emergency over growing cyber threats",
-   "url": "https://www.wtvr.com/news/local-news/cyber-threat-state-of-emergency-spanberger-dec-31-2026",
-   "kilde": "GDELT",
-   "domene": "wtvr.com",
-   "publisert": "2026-12-31T20:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
-   "tittel": "From trade tensions to trade war: How the Canada-U.S. relationship blew up in 2026",
-   "url": "https://www.cjme.com/2026/12/31/from-trade-tensions-to-trade-war-how-the-canada-u-s-relationship-blew-up-in-2026-2/",
-   "kilde": "GDELT",
-   "domene": "cjme.com",
-   "publisert": "2026-12-31T15:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade war"
-   ]
-  },
-  {
-   "tittel": "Gold Prices Today: What The Precious Metal's Latest Move Is Telling Investors",
-   "url": "https://247wallst.com/investing/2026/12/31/gold-prices-today-what-the-precious-metals-latest-move-is-telling-investors/",
-   "kilde": "GDELT",
-   "domene": "247wallst.com",
-   "publisert": "2026-12-31T15:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
    "tittel": "Subsea7 Secures Another Year of Offshore Work at Black Sea Gas Field",
    "url": "https://www.oedigital.com/news/545426-subsea7-secures-another-year-of-offshore-work-at-black-sea-gas-field",
    "kilde": "GDELT",
@@ -1289,20 +1443,6 @@
    ],
    "matchede_ord": [
     "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Gold price: Gold rises Rs 700 to 1.27 lakh as silver rebounds on global cues",
-   "url": "https://www.deccanherald.com/business/markets/gold-rises-rs-700-to-127-lakh-per-10-gm-silver-rebounds-on-positive-global-cues-4273516",
-   "kilde": "GDELT",
-   "domene": "deccanherald.com",
-   "publisert": "2026-12-31T15:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
    ]
   },
   {
@@ -1502,133 +1642,6 @@
    ],
    "matchede_ord": [
     "price cap"
-   ]
-  },
-  {
-   "tittel": "UN warns world could face third global food crisis in six years",
-   "url": "https://www.azernews.az/region/270174.html",
-   "kilde": "GDELT",
-   "domene": "azernews.az",
-   "publisert": "2026-12-31T07:00:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "food crisis"
-   ]
-  },
-  {
-   "tittel": "Trump excludes South Africa, Rwanda from trade deal, halts cash transfers to Somalia",
-   "url": "https://www.freemalaysiatoday.com/category/world/2026/12/31/trump-removes-south-africa-rwanda-from-africa-trade-deal",
-   "kilde": "GDELT",
-   "domene": "freemalaysiatoday.com",
-   "publisert": "2026-12-31T07:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Mallikarjun Kharge targets PM Modi over delimitation, inflation, paper leaks and trade deals on years final day",
-   "url": "https://news.webindia123.com/news/Articles/India/20261231/4538863.html",
-   "kilde": "GDELT",
-   "domene": "webindia123.com",
-   "publisert": "2026-12-31T06:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Progressive Charlestown: Closing of the Strait of Hormuz should be an incentive to move away from fossil fuels",
-   "url": "https://www.progressive-charlestown.com/2026/12/closing-of-strait-of-hormuz-should-be.html",
-   "kilde": "GDELT",
-   "domene": "progressive-charlestown.com",
-   "publisert": "2026-12-31T06:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Indonesia imposes new mining levies and export controls: 5 things to know",
-   "url": "https://asia.nikkei.com/business/markets/commodities/indonesia-imposes-new-mining-levies-and-export-controls-5-things-to-know",
-   "kilde": "GDELT",
-   "domene": "nikkei.com",
-   "publisert": "2026-12-31T06:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "[Shafaqna report] Afghanistan's food crisis deepens as aid declines - Shafaqna English",
-   "url": "https://en.shafaqna.com/503908/afghanistan-food-crisis-aid-declines/",
-   "kilde": "GDELT",
-   "domene": "shafaqna.com",
-   "publisert": "2026-12-31T06:30:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "food crisis"
-   ]
-  },
-  {
-   "tittel": "Fresh tariff cuts under India-UK trade deal from January 1: Johnnie Walker, Glenfiddich, Rolls-Royce and Charlotte Tilbury could get cheaper",
-   "url": "https://www.moneycontrol.com/news/business/fresh-tariff-cuts-under-india-uk-trade-deal-from-january-1-johnnie-walker-glenfiddich-rolls-royce-and-charlotte-tilbury-could-get-cheaper-14114282.html",
-   "kilde": "GDELT",
-   "domene": "moneycontrol.com",
-   "publisert": "2026-12-31T06:00:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal",
-    "tariff"
-   ]
-  },
-  {
-   "tittel": "InfraNexia and Seagate explore collaboration on DCI and SMART subsea cable",
-   "url": "https://developingtelecoms.com/telecom-technology/optical-fixed-networks/21358-infranexia-and-seagate-explore-collaboration-on-dci-and-smart-subsea-cable.html",
-   "kilde": "GDELT",
-   "domene": "developingtelecoms.com",
-   "publisert": "2026-12-31T05:45:00Z",
-   "tema": "nordic_arctic",
-   "temaer": [
-    "nordic_arctic"
-   ],
-   "matchede_ord": [
-    "subsea cable"
-   ]
-  },
-  {
-   "tittel": "Editor's Pick: No 'clawback' provisions in India-U.S. interim trade deal",
-   "url": "https://www.thehindu.com/newsletter/editors-pick-no-clawback-provisions-in-india-us-interim-trade-deal/article71873152.ece",
-   "kilde": "GDELT",
-   "domene": "thehindu.com",
-   "publisert": "2026-12-31T05:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
    ]
   },
   {
