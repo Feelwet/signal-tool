@@ -1,58 +1,587 @@
 {
- "hentet": "2027-01-01T15:13:38+0100",
+ "hentet": "2027-01-01T21:23:57+0100",
  "dato": "2027-01-01",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (5118) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (7197) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "ok (6826 i 95d-uttrekket)",
-  "Norges Bank": "ok (5)"
+  "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 124
+   "antall": 134
   },
   {
    "tema": "conflict_defense",
-   "antall": 97
+   "antall": 77
   },
   {
    "tema": "risk_off_haven",
-   "antall": 31
-  },
-  {
-   "tema": "shipping_chokepoints",
-   "antall": 19
+   "antall": 29
   },
   {
    "tema": "tariffs_trade",
+   "antall": 18
+  },
+  {
+   "tema": "shipping_chokepoints",
    "antall": 16
   },
   {
    "tema": "sanctions_energy",
-   "antall": 9
+   "antall": 10
   },
   {
    "tema": "rare_earths_semis",
    "antall": 5
   },
   {
+   "tema": "elections_political",
+   "antall": 2
+  },
+  {
    "tema": "food_agri",
-   "antall": 3
+   "antall": 2
   },
   {
    "tema": "sentralbanker",
-   "antall": 3
-  },
-  {
-   "tema": "elections_political",
    "antall": 2
   }
  ],
  "saker": [
+  {
+   "tittel": "Trump trade war: LeBlanc says Canada acting in 'good faith'",
+   "url": "https://www.bnnbloomberg.ca/tariffs/2027/01/01/canada-will-act-in-good-faith-despite-these-tactics-on-the-other-side-leblanc-on-trump-trade-war/",
+   "kilde": "GDELT",
+   "domene": "bnnbloomberg.ca",
+   "publisert": "2027-01-01T20:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade war"
+   ]
+  },
+  {
+   "tittel": "At least 18 killed in Israeli strikes on Gaza",
+   "url": "https://www.eveningnews24.co.uk/news/national/26859308.least-18-killed-israeli-strikes-gaza/",
+   "kilde": "GDELT",
+   "domene": "eveningnews24.co.uk",
+   "publisert": "2027-01-01T20:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israel Air Force officers discuss mission to assassinate Hezbollah chief of staff Abu Issa",
+   "url": "https://www.jpost.com/israel-news/defense-news/article-920057",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2027-01-01T20:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Officials: Israel cannot strike Iran alone if US opts against military action",
+   "url": "https://www.jpost.com/israel-news/defense-news/article-920061",
+   "kilde": "GDELT",
+   "domene": "jpost.com",
+   "publisert": "2027-01-01T20:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "A stark new year for Palestinians in Gaza as Israeli strikes kill at least 18",
+   "url": "https://www.ksl.com:443/article/51655947/a-stark-new-year-for-palestinians-in-gaza-as-israeli-strikes-kill-at-least-18",
+   "kilde": "GDELT",
+   "domene": "ksl.com",
+   "publisert": "2027-01-01T20:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israeli drone strike kills Palestinian in Gaza's Deir al-Balah",
+   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/israeli-drone-strike-kills-palestinian-gazas-deir-al-balah",
+   "kilde": "GDELT",
+   "domene": "middleeasteye.net",
+   "publisert": "2027-01-01T20:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israeli fire wounds child in southern Gaza Strip",
+   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/israeli-fire-wounds-child-southern-gaza-strip",
+   "kilde": "GDELT",
+   "domene": "middleeasteye.net",
+   "publisert": "2027-01-01T20:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Trump says 'nothing imminent' on Iran strikes as Tehran seeks regional talks",
+   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/trump-says-nothing-imminent-iran-strikes-tehran-seeks-regional-talks",
+   "kilde": "GDELT",
+   "domene": "middleeasteye.net",
+   "publisert": "2027-01-01T20:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Israeli strikes kill at least 18 in Gaza in highest daily toll since Eisenkot took office, health officials say",
+   "url": "https://www.wdsu.com/article/israeli-deadly-strikes-highest-daily-toll-eisenkot-office/74826841",
+   "kilde": "GDELT",
+   "domene": "wdsu.com",
+   "publisert": "2027-01-01T20:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Attacks Bring War Home to Saudi Arabia's Capital, Stirring Fear and Resolve",
+   "url": "https://article.wn.com/view/2027/01/01/Attacks_Bring_War_Home_to_Saudi_Arabia_s_Capital_Stirring_Fe_d/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2027-01-01T20:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Israeli Strikes Kill 14 People in Gaza, Health Officials Say",
+   "url": "https://article.wn.com/view/2027/01/01/Israeli_Strikes_Kill_14_People_in_Gaza_Health_Officials_Say_h/",
+   "kilde": "GDELT",
+   "domene": "wn.com",
+   "publisert": "2027-01-01T20:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Russia accuses Ukraine of 4,007 ceasefire violations",
+   "url": "https://sana.sy/en/international/2373130/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2027-01-01T20:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Iran war live: Tehran to host regional talks; UK withdraws embassy staff | US-Israel war on Iran News",
+   "url": "https://www.aljazeera.com/news/liveblog/2027/1/1/iran-war-live-tehran-warns-of-immediate-response-as-trump-mulls-strikes?update=5297503",
+   "kilde": "GDELT",
+   "domene": "aljazeera.com",
+   "publisert": "2027-01-01T20:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Israeli strikes kill at least 20 in Gaza in highest daily toll since Eisenkot took office, health officials say",
+   "url": "https://www.kvoa.com/news/national/israeli-strikes-kill-at-least-20-in-gaza-in-highest-daily-toll-since-eisenkot-took/article_9a7bcb28-0234-5453-820f-7f6a08f8c83b.html",
+   "kilde": "GDELT",
+   "domene": "kvoa.com",
+   "publisert": "2027-01-01T20:15:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Israel-Gaza war news today: A stark new year for Palestinians in Gaza Strip as Israeli strikes kill at least 18",
+   "url": "https://abc7.com/post/israel-gaza-war-news-today-stark-new-year-palestinians-strip-israeli-strikes-kill-least-18/20218738/",
+   "kilde": "GDELT",
+   "domene": "abc7.com",
+   "publisert": "2027-01-01T20:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Russian attacks kill six in Ukraine during new year ceasefire, Kyiv says",
+   "url": "https://www.the-star.co.ke/news/world/2027-01-01-russian-attacks-kill-six-in-ukraine-during-new-year-ceasefire-kyiv-says",
+   "kilde": "GDELT",
+   "domene": "the-star.co.ke",
+   "publisert": "2027-01-01T20:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "GCC-Pakistan Trade Deal: Saudi Approval, Not Yet Signed",
+   "url": "https://www.theislamicmonthly.com/guides/business-news/gcc-pakistan-free-trade-agreement-saudi-cabinet/",
+   "kilde": "GDELT",
+   "domene": "theislamicmonthly.com",
+   "publisert": "2027-01-01T20:00:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia's December Sukuk Sale: The Five Tranches",
+   "url": "https://www.theislamicmonthly.com/guides/economy/saudi-riyal-sukuk-december-2026/",
+   "kilde": "GDELT",
+   "domene": "theislamicmonthly.com",
+   "publisert": "2027-01-01T20:00:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Abiy Defends Ethiopia's Right to Red Sea Access",
+   "url": "https://diplomat.so/articles/1752/Abiy-Defends-Ethiopias-Right-to-Red-Sea-Access",
+   "kilde": "GDELT",
+   "domene": "diplomat.so",
+   "publisert": "2027-01-01T19:45:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "red sea"
+   ]
+  },
+  {
+   "tittel": "Ukraine says Russian attacks kill 6 as both sides trade accusations of ceasefire violation",
+   "url": "https://newschannel9.com/news/nation-world/ukraine-says-russian-attacks-kill-6-as-both-sides-trade-accusations-of-ceasefire-violation-01-01-2027",
+   "kilde": "GDELT",
+   "domene": "newschannel9.com",
+   "publisert": "2027-01-01T19:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Israeli strikes in Gaza kill at least 14",
+   "url": "https://tert.am/en/news/2027/01/01/Israel/4296079",
+   "kilde": "GDELT",
+   "domene": "tert.am",
+   "publisert": "2027-01-01T19:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Senior defense officials say Israel's next move on Iran depends on Trump",
+   "url": "https://www.israelnationalnews.com/news/440216",
+   "kilde": "GDELT",
+   "domene": "israelnationalnews.com",
+   "publisert": "2027-01-01T19:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Virginia governor declares state of emergency to tackle cyber threats",
+   "url": "https://www.theguardian.com/us-news/2027/jan/01/virginia-state-of-emergency-cyber-threats",
+   "kilde": "GDELT",
+   "domene": "theguardian.com",
+   "publisert": "2027-01-01T19:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Ukraine says Russian attacks killed 6 as both sides trade accusations of ceasefire violations",
+   "url": "http://www.thegazette.com/news/world/ukraine-says-russian-attacks-killed-6-as-both-sides-trade-accusations-of-ceasefire-violations/article_45121081-fc56-5ed9-99da-ebabf2dc71d7.html",
+   "kilde": "GDELT",
+   "domene": "thegazette.com",
+   "publisert": "2027-01-01T19:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Saudi Arabia sets $67bn borrowing plan for 2027 amid economic pressures",
+   "url": "https://middle-east-online.com/en/saudi-arabia-sets-67bn-borrowing-plan-2027-amid-economic-pressures",
+   "kilde": "GDELT",
+   "domene": "middle-east-online.com",
+   "publisert": "2027-01-01T19:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia"
+   ]
+  },
+  {
+   "tittel": "Iran Says 13 Ships Hit Mines as Danger Shadows Hormuz",
+   "url": "https://voiceofvienna.org/iran-says-13-ships-hit-mines-as-danger-shadows-hormuz/",
+   "kilde": "GDELT",
+   "domene": "voiceofvienna.org",
+   "publisert": "2027-01-01T19:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Russia Told to Return Ukraine's Nuclear Warheads as NATO Dispute Deepens",
+   "url": "https://voiceofvienna.org/russia-told-to-return-ukraines-nuclear-warheads-as-nato-dispute-deepens/",
+   "kilde": "GDELT",
+   "domene": "voiceofvienna.org",
+   "publisert": "2027-01-01T19:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia",
+    "nato"
+   ]
+  },
+  {
+   "tittel": "Six Oil Tankers Catch Fire in Strait of Hormuz as Iran Issues Stern Warning",
+   "url": "https://voiceofvienna.org/six-oil-tankers-catch-fire-in-strait-of-hormuz-as-iran-issues-stern-warning/",
+   "kilde": "GDELT",
+   "domene": "voiceofvienna.org",
+   "publisert": "2027-01-01T19:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "How to Invest in Rare Earths in 2027: 3 Stocks to Know",
+   "url": "https://www.fool.com/investing/2027/01/01/how-to-invest-in-rare-earths-in-2027-3-stocks-to-know/",
+   "kilde": "GDELT",
+   "domene": "fool.com",
+   "publisert": "2027-01-01T19:30:00Z",
+   "tema": "rare_earths_semis",
+   "temaer": [
+    "rare_earths_semis"
+   ],
+   "matchede_ord": [
+    "rare earth"
+   ]
+  },
+  {
+   "tittel": "Palestinian teenager loses seven family members in Israeli New Year's Eve attacks on Gaza",
+   "url": "https://www.presstv.co.uk/Detail/2027/01/01/784608/7-members-of-gaza-family-killed-in-israeli-strike-leaving-teen-without-immediate-relatives",
+   "kilde": "GDELT",
+   "domene": "presstv.co.uk",
+   "publisert": "2027-01-01T19:30:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "gaza"
+   ]
+  },
+  {
+   "tittel": "Ukraine war: Russian attack kills 6, both sides say ceasefire violated",
+   "url": "https://www.siasat.com/ukraine-war-russian-attack-kills-6-both-sides-say-ceasefire-violated-3611957/",
+   "kilde": "GDELT",
+   "domene": "siasat.com",
+   "publisert": "2027-01-01T19:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Audi India to Raise Car Prices by 2% Despite India-EU Trade Deal: Here's Why",
+   "url": "https://dailypioneer.com/automobile/why-audi-india-is-raising-car-prices-by-up-to-2-despite-india-eu-trade-deal",
+   "kilde": "GDELT",
+   "domene": "dailypioneer.com",
+   "publisert": "2027-01-01T19:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Trump hits Canada with 35% tariffs on autos as trade war escalates",
+   "url": "https://www.foxnews.com/opinion/canada-real-trade-bully-k-street-helping-fight-trump",
+   "kilde": "GDELT",
+   "domene": "foxnews.com",
+   "publisert": "2027-01-01T19:15:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade war",
+    "tariff"
+   ]
+  },
+  {
+   "tittel": "ERC rolls out rules on reserve market price cap",
+   "url": "https://www.philstar.com/business/2027/01/02/2580377/erc-rolls-out-rules-reserve-market-price-cap",
+   "kilde": "GDELT",
+   "domene": "philstar.com",
+   "publisert": "2027-01-01T19:15:00Z",
+   "tema": "sanctions_energy",
+   "temaer": [
+    "sanctions_energy"
+   ],
+   "matchede_ord": [
+    "price cap"
+   ]
+  },
+  {
+   "tittel": "Virginia Declares State of Emergency Over Cyberattacks",
+   "url": "https://gizmodo.com/virginia-becomes-the-latest-state-to-declare-a-state-of-emergency-over-cyberattacks-2000859372",
+   "kilde": "GDELT",
+   "domene": "gizmodo.com",
+   "publisert": "2027-01-01T18:45:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Imported Scotch whisky, vodka, & gin to cost less? India slashes duties on UK liquor as Phase 2 of trade deal kicks in",
+   "url": "https://www.livemint.com/economy/imported-scotch-whisky-vodka-gin-to-cost-less-india-slashes-duties-on-uk-liquor-as-phase-2-of-trade-deal-kicks-in-11798823831043.html",
+   "kilde": "GDELT",
+   "domene": "livemint.com",
+   "publisert": "2027-01-01T18:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
   {
    "tittel": "India is 'Real King of 2026' as three major trade deals announced in five days, says Piyush Goyal",
    "url": "http://www.australianherald.com/news/279537006/india-is-real-king-of-2026-as-three-major-trade-deals-announced-in-five-days-says-piyush-goyal",
@@ -65,51 +594,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "A stark beginning for Palestinians in Gaza as Israeli strikes kill at least 14",
-   "url": "http://www.idahostatejournal.com/news/a-stark-beginning-for-palestinians-in-gaza-as-israeli-strikes-kill-at-least-14/article_d9b9e6a7-b478-54f5-bb82-29e73c88a376.html",
-   "kilde": "GDELT",
-   "domene": "idahostatejournal.com",
-   "publisert": "2027-01-01T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Israeli strikes kill at least 18 in Gaza, highest daily toll under Eisenkot",
-   "url": "https://www.al-monitor.com/originals/2027/01/israeli-strikes-kill-least-18-gaza-highest-daily-toll-under-eisenkot",
-   "kilde": "GDELT",
-   "domene": "al-monitor.com",
-   "publisert": "2027-01-01T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Arab News | Israeli strikes kill at least 18 in Gaza, highest daily toll under Eisenkot",
-   "url": "https://www.arabnews.com/middle-east/israeli-strikes-kill-at-least-18-in-gaza-highest-daily-toll-under-eisenkot-3018470",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2027-01-01T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -142,36 +626,6 @@
    ]
   },
   {
-   "tittel": "Israeli strikes kill 13 Palestinians in Gaza, rescuers sayIsraeli strikes kill 13 Palestinians in Gaza, rescuers say – Ghanamma.com",
-   "url": "https://www.ghanamma.com/2027/01/01/israeli-strikes-kill-13-palestinians-in-gaza-rescuers-sayisraeli-strikes-kill-13-palestinians-in-gaza-rescuers-say-3/",
-   "kilde": "GDELT",
-   "domene": "ghanamma.com",
-   "publisert": "2027-01-01T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Trump Says Iran 'Copied My Term' as Tehran Declares Itself 'Locked and Loaded' for Possible US Strikes",
-   "url": "https://www.ibtimes.co.uk/trump-iran-locked-loaded-us-strikes-araghchi-warning-1842297",
-   "kilde": "GDELT",
-   "domene": "ibtimes.co.uk",
-   "publisert": "2027-01-01T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "tehran",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Ukraine says Russian attacks kill 6 as both sides trade accusations of ceasefire violations",
    "url": "https://www.ksbw.com/article/ukraine-russian-accusations-new-years-ceasefire-violations/74826586",
    "kilde": "GDELT",
@@ -187,66 +641,6 @@
    ]
   },
   {
-   "tittel": "Israeli strikes kill 13 Palestinians in Gaza, rescuers sayIsraeli strikes kill 13 Palestinians in Gaza, rescuers say",
-   "url": "https://www.myjoyonline.com/israeli-strikes-kill-13-palestinians-in-gaza-rescuers-sayisraeli-strikes-kill-13-palestinians-in-gaza-rescuers-say/",
-   "kilde": "GDELT",
-   "domene": "myjoyonline.com",
-   "publisert": "2027-01-01T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Israeli Airstrikes Kill 13 Palestinians in Gaza - Latest News In Nigeria, Nigeria News Today, Your Online Nigerian Newspaper",
-   "url": "https://www.nigerianeye.com/2027/01/israeli-airstrikes-kill-13-palestinians.html",
-   "kilde": "GDELT",
-   "domene": "nigerianeye.com",
-   "publisert": "2027-01-01T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Trump Says No New Strikes on Iran Imminent as Tehran Warns of Retaliation",
-   "url": "https://www.theepochtimes.com/world/trump-says-no-new-strikes-on-iran-imminent-as-tehran-warns-of-retaliation-6143599",
-   "kilde": "GDELT",
-   "domene": "theepochtimes.com",
-   "publisert": "2027-01-01T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "tehran",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "At least 14 killed in Israeli strikes on Gaza",
-   "url": "https://www.thewestonmercury.co.uk/news/national/26859308.least-14-killed-israeli-strikes-gaza/",
-   "kilde": "GDELT",
-   "domene": "thewestonmercury.co.uk",
-   "publisert": "2027-01-01T14:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Russia violated New Year ceasefire killing six people, says Ukraine",
    "url": "https://www.aol.co.uk/articles/russia-violated-ceasefire-killing-six-132636000.html",
    "kilde": "GDELT",
@@ -259,20 +653,6 @@
    "matchede_ord": [
     "ukraine",
     "russia"
-   ]
-  },
-  {
-   "tittel": "Azeri Light climbs above $96 as global oil prices rise",
-   "url": "https://www.azernews.az/oil_and_gas/270254.html",
-   "kilde": "GDELT",
-   "domene": "azernews.az",
-   "publisert": "2027-01-01T14:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
    ]
   },
   {
@@ -317,21 +697,6 @@
    ],
    "matchede_ord": [
     "rare earth"
-   ]
-  },
-  {
-   "tittel": "Israeli strikes kill 14 in Gaza, including a 4-year-old",
-   "url": "https://www.dw.com/en/family-killed-as-israeli-strikes-on-gaza-continue/a-80331052",
-   "kilde": "GDELT",
-   "domene": "dw.com",
-   "publisert": "2027-01-01T14:00:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -394,36 +759,6 @@
    ]
   },
   {
-   "tittel": "Beyond the Iran war: Can Israel help reshape the Middle East in 2027?",
-   "url": "https://www.jpost.com/middle-east/article-919927",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2027-01-01T13:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Israeli strikes in Gaza kill 12 on New Year's Day, Palestinian officials say",
-   "url": "https://www.nbcnews.com/world/gaza/israeli-strikes-gaza-kill-9-new-years-day-palestinian-officials-say-rcna617334",
-   "kilde": "GDELT",
-   "domene": "nbcnews.com",
-   "publisert": "2027-01-01T13:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Drones, inflation and anxiety: Inside Russia as Ukraine war nears 5th anniversary",
    "url": "https://www.nbcnews.com/world/russia/russia-ukraine-war-putin-drone-strikes-gas-shortages-peace-rcna616881",
    "kilde": "GDELT",
@@ -436,21 +771,6 @@
    "matchede_ord": [
     "ukraine",
     "russia"
-   ]
-  },
-  {
-   "tittel": "Iran to host Pakistan, Saudi Arabia for security talks",
-   "url": "https://www.samaa.tv/2087363201-iran-to-host-pakistan-saudi-arabia-3-other-countries-for-security-talks",
-   "kilde": "GDELT",
-   "domene": "samaa.tv",
-   "publisert": "2027-01-01T13:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia",
-    "iran"
    ]
   },
   {
@@ -468,20 +788,6 @@
    ]
   },
   {
-   "tittel": "Azerbaijan's Azeri Light oil price rises by more than 4%",
-   "url": "https://www.trend.az/azerbaijan/4263372.html",
-   "kilde": "GDELT",
-   "domene": "trend.az",
-   "publisert": "2027-01-01T13:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price"
-   ]
-  },
-  {
    "tittel": "Energy bills soar by 26 per cent as new price cap comes into force today - NATIONAL NEWS",
    "url": "https://bromsgrovestandard.co.uk/news/energy-bills-soar-by-26-per-cent-as-new-price-cap-comes-into-force-today-national-news-67005/",
    "kilde": "GDELT",
@@ -493,21 +799,6 @@
    ],
    "matchede_ord": [
     "price cap"
-   ]
-  },
-  {
-   "tittel": "15 Palestinians killed in Israeli attacks in Gaza: Palestinian sources",
-   "url": "http://www.bignewsnetwork.com/news/279537299/15-palestinians-killed-in-israeli-attacks-in-gaza-palestinian-sources",
-   "kilde": "GDELT",
-   "domene": "bignewsnetwork.com",
-   "publisert": "2027-01-01T13:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
    ]
   },
   {
@@ -556,21 +847,6 @@
    ]
   },
   {
-   "tittel": "Israeli strikes kill 12 people in Gaza, Palestinian officials say",
-   "url": "https://www.asiaone.com/world/israeli-strikes-kill-12-people-gaza-palestinian-officials-say",
-   "kilde": "GDELT",
-   "domene": "asiaone.com",
-   "publisert": "2027-01-01T13:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Russia and Ukraine enter 2-day New Year's ceasefire and swap hundreds more prisoners",
    "url": "https://www.asiaone.com/world/russia-and-ukraine-enter-2-day-new-years-ceasefire-and-swap-hundreds-more-prisoners",
    "kilde": "GDELT",
@@ -601,51 +877,6 @@
    ]
   },
   {
-   "tittel": "Iranian Navy Says Two Oil Tankers Hit Mines East of Hormuz - Islamic Invitation Turkey",
-   "url": "https://www.islamicinvitationturkey.com/iranian-navy-says-two-oil-tankers-hit-mines-east/",
-   "kilde": "GDELT",
-   "domene": "islamicinvitationturkey.com",
-   "publisert": "2027-01-01T13:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "hormuz"
-   ]
-  },
-  {
-   "tittel": "Iran's Army, IRGC say four 'violating' oil tankers caught fire in Hormuz Strait",
-   "url": "https://www.prokerala.com/news/articles/a1856198.html",
-   "kilde": "GDELT",
-   "domene": "prokerala.com",
-   "publisert": "2027-01-01T13:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "hormuz",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Israeli strikes in Gaza kill 13 including two children",
-   "url": "https://www.thedailystar.net/news/world/middle-east/news/israeli-strikes-gaza-kill-13-including-two-children-4375176",
-   "kilde": "GDELT",
-   "domene": "thedailystar.net",
-   "publisert": "2027-01-01T13:15:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "gaza"
-   ]
-  },
-  {
    "tittel": "Russia, Ukraine trade fresh accusations of violations on 2nd day of New Year truce",
    "url": "https://aa.com.tr/en/russia-ukraine-war/russia-ukraine-trade-fresh-accusations-of-violations-on-2nd-day-of-new-year-truce/4177913",
    "kilde": "GDELT",
@@ -658,21 +889,6 @@
    "matchede_ord": [
     "ukraine",
     "russia"
-   ]
-  },
-  {
-   "tittel": "Zelenskyy tells Ukrainians to take pride in wartime achievements",
-   "url": "https://aa.com.tr/en/russia-ukraine-war/zelenskyy-tells-ukrainians-to-take-pride-in-wartime-achievements/4177894",
-   "kilde": "GDELT",
-   "domene": "aa.com.tr",
-   "publisert": "2027-01-01T13:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "zelenskyy"
    ]
   },
   {
@@ -690,21 +906,6 @@
    ]
   },
   {
-   "tittel": "Russia hits Ukrainian military and energy sites ahead of POW swap and brief ceasefire",
-   "url": "https://mobile.naharnet.com/stories/en/324738-russia-hits-ukrainian-military-and-energy-sites-ahead-of-pow-swap-and-brief-ceasefire",
-   "kilde": "GDELT",
-   "domene": "naharnet.com",
-   "publisert": "2027-01-01T13:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russia"
-   ]
-  },
-  {
    "tittel": "North Korea's Kim condemns US over Cuba, says nuclear weapons protect his country",
    "url": "https://mobile.naharnet.com/stories/en/324742-north-korea-s-kim-condemns-us-over-cuba-says-nuclear-weapons-protect-his-country",
    "kilde": "GDELT",
@@ -719,21 +920,6 @@
    ]
   },
   {
-   "tittel": "Ukraine, Russia agree January swap of 500 POWs each",
-   "url": "https://mobile.naharnet.com/stories/en/324757-ukraine-russia-agree-january-swap-of-500-pows-each",
-   "kilde": "GDELT",
-   "domene": "naharnet.com",
-   "publisert": "2027-01-01T13:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Assam could become rare earth minerals hub in 5-10 years, says CM Himanta Biswa Sarma",
    "url": "https://www.hindustantimes.com/india-news/assam-could-become-rare-earth-minerals-hub-in-5-10-years-says-cm-himanta-biswa-sarma-101798806274717.html",
    "kilde": "GDELT",
@@ -745,36 +931,6 @@
    ],
    "matchede_ord": [
     "rare earth"
-   ]
-  },
-  {
-   "tittel": "Zelensky: Putin Using Christmas Ceasefires as a Ploy to Keep Trump on Board",
-   "url": "https://www.kyivpost.com/post/94333",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2027-01-01T13:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "putin"
-   ]
-  },
-  {
-   "tittel": "'Even Wounded, Ukraine Is Still a Lioness' – Zelensky's New Year Address in Brief",
-   "url": "https://www.kyivpost.com/post/94336",
-   "kilde": "GDELT",
-   "domene": "kyivpost.com",
-   "publisert": "2027-01-01T13:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "zelensky",
-    "ukraine"
    ]
   },
   {
@@ -804,21 +960,6 @@
    "matchede_ord": [
     "trade war",
     "tariff"
-   ]
-  },
-  {
-   "tittel": "Ukraine accuses Russia of killing 6 people during New Year truce as both sides claim violations",
-   "url": "https://www.cbsnews.com/news/ukraine-russia-war-new-year-ceasefire-violations-deaths/",
-   "kilde": "GDELT",
-   "domene": "cbsnews.com",
-   "publisert": "2027-01-01T12:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russia"
    ]
   },
   {
@@ -1432,20 +1573,6 @@
    ]
   },
   {
-   "tittel": "Virginia declares state of emergency over escalating cyberattacks",
-   "url": "https://www.fox5dc.com/news/virginia-declares-state-of-emergency-escalating-cyberattacks",
-   "kilde": "GDELT",
-   "domene": "fox5dc.com",
-   "publisert": "2026-12-31T21:30:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
    "tittel": "Energy Fuels' Australia rare earth project faces delay",
    "url": "https://www.northernminer.com/news/energy-fuels-australia-rare-earth-project-faces-delay/1003903952/",
    "kilde": "GDELT",
@@ -1489,20 +1616,6 @@
    ]
   },
   {
-   "tittel": "Virginia Governor Declares State of Emergency Over Escalating Cyberattacks",
-   "url": "https://www.theepochtimes.com/us/virginia-governor-declares-state-of-emergency-over-escalating-cyberattacks-6143401",
-   "kilde": "GDELT",
-   "domene": "theepochtimes.com",
-   "publisert": "2026-12-31T21:15:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "state of emergency"
-   ]
-  },
-  {
    "tittel": "India Trade Deals 2026: New Agreements and Expanding Markets",
    "url": "https://indiawest.com/indias-trade-calendar-sees-landmark-deals-new-markets-in-2026/",
    "kilde": "GDELT",
@@ -1514,135 +1627,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "Subsea7 Secures Another Year of Offshore Work at Black Sea Gas Field",
-   "url": "https://www.oedigital.com/news/545426-subsea7-secures-another-year-of-offshore-work-at-black-sea-gas-field",
-   "kilde": "GDELT",
-   "domene": "oedigital.com",
-   "publisert": "2026-12-31T15:30:00Z",
-   "tema": "food_agri",
-   "temaer": [
-    "food_agri"
-   ],
-   "matchede_ord": [
-    "black sea"
-   ]
-  },
-  {
-   "tittel": "US export controls bill hurts others and backfires on Washington itself",
-   "url": "http://en.people.cn/n3/2026/1231/c90000-20535489.html",
-   "kilde": "GDELT",
-   "domene": "en.people.cn",
-   "publisert": "2026-12-31T15:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "export control"
-   ]
-  },
-  {
-   "tittel": "At least 22 ships attacked in Strait of Hormuz in December",
-   "url": "https://sana.sy/en/middle-east/2372834/",
-   "kilde": "GDELT",
-   "domene": "sana.sy",
-   "publisert": "2026-12-31T15:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Arab News | Coalition accuses Houthis of planting mines in Red Sea",
-   "url": "https://www.arabnews.com/saudi-arabia/coalition-accuses-houthis-of-planting-mines-in-red-sea-3018425",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2026-12-31T15:00:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "red sea",
-    "houthi"
-   ]
-  },
-  {
-   "tittel": "Taiwan President accuses China of unilaterally changing Taiwan Strait status quo through military activities",
-   "url": "http://www.shanghaisun.com/news/279535044/taiwan-president-accuses-china-of-unilaterally-changing-taiwan-strait-status-quo-through-military-activities",
-   "kilde": "GDELT",
-   "domene": "shanghaisun.com",
-   "publisert": "2026-12-31T14:45:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "taiwan strait"
-   ]
-  },
-  {
-   "tittel": "India-UK Trade Deal: New Duty Cuts on British Whisky, Cars, and Food Imports from January 1",
-   "url": "https://openthemagazine.com/business/india-uk-trade-deal-british-whisky-cars-and-food-imports-get-new-duty-cuts-from-january-1",
-   "kilde": "GDELT",
-   "domene": "openthemagazine.com",
-   "publisert": "2026-12-31T14:30:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Saudi-led coalition warns of Houthi naval mines in southern Red Sea",
-   "url": "https://www.jpost.com/middle-east/article-919967",
-   "kilde": "GDELT",
-   "domene": "jpost.com",
-   "publisert": "2026-12-31T14:30:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "red sea",
-    "houthi"
-   ]
-  },
-  {
-   "tittel": "India notifies fresh duty concessions on wine, honey and fruits under New Zealand trade deal",
-   "url": "http://www.indiagazette.com/news/279535421/india-notifies-fresh-duty-concessions-on-wine-honey-and-fruits-under-new-zealand-trade-deal",
-   "kilde": "GDELT",
-   "domene": "indiagazette.com",
-   "publisert": "2026-12-31T14:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Advanced Micro Devices vs. Taiwan Semiconductor Manufacturing: Which Stock Is a Better Buy for 2027?",
-   "url": "https://www.fool.com/coverage/better-buy/2026/12/31/advanced-micro-devices-vs-taiwan-semiconductor-manufacturing-which-stock-is-a-better-buy-for-2027/?source=iedfolrf0000001",
-   "kilde": "GDELT",
-   "domene": "fool.com",
-   "publisert": "2026-12-31T14:15:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "semiconductor",
-    "taiwan"
    ]
   },
   {
@@ -1660,16 +1644,6 @@
    "url": "https://www.norges-bank.no/en/news-events/news/Press-releases/2026/2026-12-30-fx/",
    "kilde": "Norges Bank",
    "publisert": "2026-12-30T09:00:00Z",
-   "tema": "sentralbanker",
-   "temaer": [
-    "sentralbanker"
-   ]
-  },
-  {
-   "tittel": "Agencies release annual asset-size thresholds under Community Reinvestment Act regulations",
-   "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261229a.htm",
-   "kilde": "Federal Reserve",
-   "publisert": "2026-12-29T19:00:00Z",
    "tema": "sentralbanker",
    "temaer": [
     "sentralbanker"
