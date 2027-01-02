@@ -1,23 +1,22 @@
 {
- "hentet": "2027-01-02T13:40:37+0100",
+ "hentet": "2027-01-02T16:45:31+0100",
  "dato": "2027-01-02",
  "vindu_timer": 24,
  "vindu_timer_sentralbanker": 72,
  "kilder_status": {
-  "GDELT": "ok (4055) via GKG-filer (nye siden forrige henting)",
+  "GDELT": "ok (4818) via GKG-filer (nye siden forrige henting)",
   "ECB": "ok (15)",
   "Federal Reserve": "ok (20)",
-  "Oslo Børs Newsweb": "ok (6802 i 95d-uttrekket)",
-  "Norges Bank": "ok (5)"
+  "Oslo Børs Newsweb": "fra forrige henting"
  },
  "temaer": [
   {
    "tema": "mideast_energy",
-   "antall": 508
+   "antall": 621
   },
   {
    "tema": "conflict_defense",
-   "antall": 69
+   "antall": 63
   },
   {
    "tema": "tariffs_trade",
@@ -25,26 +24,22 @@
   },
   {
    "tema": "risk_off_haven",
-   "antall": 13
+   "antall": 12
   },
   {
    "tema": "shipping_chokepoints",
-   "antall": 11
-  },
-  {
-   "tema": "rare_earths_semis",
-   "antall": 3
+   "antall": 12
   },
   {
    "tema": "sanctions_energy",
    "antall": 3
   },
   {
-   "tema": "elections_political",
+   "tema": "nordic_arctic",
    "antall": 1
   },
   {
-   "tema": "nordic_arctic",
+   "tema": "rare_earths_semis",
    "antall": 1
   },
   {
@@ -54,11 +49,311 @@
  ],
  "saker": [
   {
-   "tittel": "From the Frontline: Tehran awakens to explosions as war returns to Iran",
-   "url": "http://www.arabherald.com/news/279538910/from-the-frontline-tehran-awakens-to-explosions-as-war-returns-to-iran",
+   "tittel": "India-UK trade deal to intensify liquor, luxury car competition but steep price cuts unlikely immediately: Economist",
+   "url": "http://www.indiagazette.com/news/279539385/india-uk-trade-deal-to-intensify-liquor-luxury-car-competition-but-steep-price-cuts-unlikely-immediately-economist",
    "kilde": "GDELT",
-   "domene": "arabherald.com",
-   "publisert": "2027-01-02T12:45:00Z",
+   "domene": "indiagazette.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade deal"
+   ]
+  },
+  {
+   "tittel": "Urgent: Israeli military says carried out \"extensive strike\" on Iran's \"largest\" uranium enrichment facility in Natanz area-Xinhua",
+   "url": "https://english.news.cn/20270102/18bbb31f80c14208b3280d5716cbf895/c.html",
+   "kilde": "GDELT",
+   "domene": "english.news.cn",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Urgent: Israeli PM says campaign's main objective to harm Iran's nuclear capabilities-Xinhua",
+   "url": "https://english.news.cn/20270102/564657d7e7ee4847860a52e50da23b85/c.html",
+   "kilde": "GDELT",
+   "domene": "english.news.cn",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "U.S. embassies in Saudi Arabia, Qatar hit in Iran conflict",
+   "url": "https://news.crossmap.com/2027/01/02/u-s-embassies-in-saudi-arabia-qatar-hit-in-iran-conflict/",
+   "kilde": "GDELT",
+   "domene": "crossmap.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "US, Israel resume major strikes on Iran as Tehran fires missiles in return",
+   "url": "https://news.crossmap.com/2027/01/02/us-israel-resume-major-strikes-on-iran-as-tehran-fires-missiles-in-return/",
+   "kilde": "GDELT",
+   "domene": "crossmap.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Hezbollah condemns US-Israeli strikes as Iraq reports 42 kil",
+   "url": "https://punchng.com/hezbollah-condemns-us-israeli-strikes-as-iraq-reports-42-killed/",
+   "kilde": "GDELT",
+   "domene": "punchng.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "hezbollah",
+    "iraq"
+   ]
+  },
+  {
+   "tittel": "Oil price seen surging towards $100 after US attacks on Iran",
+   "url": "https://tribune.com.pk/story/2648584/oil-price-seen-surging-towards-100-after-us-attacks-on-iran",
+   "kilde": "GDELT",
+   "domene": "tribune.com.pk",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Energy bills rise in 2027 as new price cap takes effect",
+   "url": "https://www.chelmsfordcitynews.co.uk/news/26860569.energy-bills-rise-2027-new-price-cap-takes-effect/",
+   "kilde": "GDELT",
+   "domene": "chelmsfordcitynews.co.uk",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "sanctions_energy",
+   "temaer": [
+    "sanctions_energy"
+   ],
+   "matchede_ord": [
+    "price cap"
+   ]
+  },
+  {
+   "tittel": "Middle East erupts as Iran retaliates against US and Israeli attacks",
+   "url": "https://www.citizen.co.za/news/news-world/middle-east-erupts-iran-retaliates-us-israeli-attacks/",
+   "kilde": "GDELT",
+   "domene": "citizen.co.za",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Russia resumes air strikes on Ukraine after fragile truce ends",
+   "url": "https://www.citizen.co.za/news/news-world/russia-resumes-air-strikes-on-ukraine-after-fragile-truce-ends/",
+   "kilde": "GDELT",
+   "domene": "citizen.co.za",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Analysis: Why Gadi Eisenkot took Israel back to war with Iran",
+   "url": "https://www.euronews.com/2027/01/02/analysis-why-gadi-eisenkot-took-israel-back-to-war-with-iran",
+   "kilde": "GDELT",
+   "domene": "euronews.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy warns Russia preparing 'massive' new missile strikes",
+   "url": "https://www.euronews.com/2027/01/02/zelenskyy-warns-russia-preparing-massive-new-missile-strikes-on-ukraine",
+   "kilde": "GDELT",
+   "domene": "euronews.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Energy bills rise in 2027 as new price cap takes effect | Harwich and Manningtree Standard",
+   "url": "https://www.harwichandmanningtreestandard.co.uk/news/26860569.energy-bills-rise-2027-new-price-cap-takes-effect/",
+   "kilde": "GDELT",
+   "domene": "harwichandmanningtreestandard.co.uk",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "sanctions_energy",
+   "temaer": [
+    "sanctions_energy"
+   ],
+   "matchede_ord": [
+    "price cap"
+   ]
+  },
+  {
+   "tittel": "Iranian drone debris kills 12 in Saudi Arabia's Riyadh",
+   "url": "https://www.hindustantimes.com/world-news/iranian-drone-debris-kills-12-in-saudi-arabias-riyadh-101798893147170.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "saudi arabia",
+    "iranian"
+   ]
+  },
+  {
+   "tittel": "Oil prices may hit $100 as US-Israel strikes on Iran threaten Gulf supplies and raise fears of supply disruptions",
+   "url": "https://www.hindustantimes.com/world-news/us-news/oil-prices-may-hit-100-as-us-israel-strikes-on-iran-threaten-gulf-supplies-and-raise-fears-of-supply-disruptions-101798894131259.html",
+   "kilde": "GDELT",
+   "domene": "hindustantimes.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "oil price",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "US and Israel Accused of Bombing Ruins of Iranian Primary School Where 120 Children Were Killed Last Year",
+   "url": "https://www.ibtimes.co.uk/iran-accuses-us-israel-minab-school-ruins-bombing-1842448",
+   "kilde": "GDELT",
+   "domene": "ibtimes.co.uk",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "israel"
+   ]
+  },
+  {
+   "tittel": "Israel confirms targeting Iran's Supreme Leader Mojtaba Khamenei",
+   "url": "https://www.morungexpress.com/israel-confirms-targeting-irans-supreme-leader-mojtaba-khamenei",
+   "kilde": "GDELT",
+   "domene": "morungexpress.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "NetNewsLedger - U.S. and Israel Launch Massive Airstrikes Against Iran as Middle East Conflict Escalates",
+   "url": "https://www.netnewsledger.com/2027/01/02/u-s-and-israel-launch-massive-airstrikes-against-iran-as-middle-east-conflict-escalates/",
+   "kilde": "GDELT",
+   "domene": "netnewsledger.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Israeli Media Reports Mojtaba Khamenei Killed; Iran Says He Is Alive",
+   "url": "https://www.outlookindia.com/international/iran-mojtaba-khamenei-news-death-donald-trump-us",
+   "kilde": "GDELT",
+   "domene": "outlookindia.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Strait Of Hormuz Shipping Crisis: US Halts Support After Iran Strikes",
+   "url": "https://www.outlookindia.com/international/us-suspends-strait-of-hormuz-shipping-support-after-iran-strikes-gulf-oil-terminal-threats",
+   "kilde": "GDELT",
+   "domene": "outlookindia.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy",
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "hormuz",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "US-Israel Attack Iran: What Options Does Tehran Have Now?",
+   "url": "https://www.outlookindia.com/international/what-will-iran-do-after-us-israel-strikes-donald-trump-tehran",
+   "kilde": "GDELT",
+   "domene": "outlookindia.com",
+   "publisert": "2027-01-02T15:45:00Z",
    "tema": "mideast_energy",
    "temaer": [
     "mideast_energy"
@@ -69,18 +364,285 @@
    ]
   },
   {
-   "tittel": "UAE strongly condemns unprovoked Iranian aggression against Kuwait, Bahrain, Saudi Arabia, Qatar, Oman, Jordan",
-   "url": "http://www.arabherald.com/news/279539056/uae-strongly-condemns-unprovoked-iranian-aggression-against-kuwait-bahrain-saudi-arabia-qatar-oman-jordan",
+   "tittel": "US, Israel Launch New Strikes on Iran",
+   "url": "https://www.theepochtimes.com/world/us-israel-launch-new-strikes-on-iran-6143779",
    "kilde": "GDELT",
-   "domene": "arabherald.com",
-   "publisert": "2027-01-02T12:45:00Z",
+   "domene": "theepochtimes.com",
+   "publisert": "2027-01-02T15:45:00Z",
    "tema": "mideast_energy",
    "temaer": [
     "mideast_energy"
    ],
    "matchede_ord": [
-    "saudi arabia",
-    "iranian"
+    "israel",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "US, Israel Target Iranian Supreme Leader, Senior Officials as Tehran Retaliates",
+   "url": "https://www.theepochtimes.com/world/us-israel-target-iranian-supreme-leader-senior-officials-as-tehran-retaliates-6143811",
+   "kilde": "GDELT",
+   "domene": "theepochtimes.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "iranian",
+    "israel",
+    "tehran"
+   ]
+  },
+  {
+   "tittel": "The Kremlin Can't See the Funny Side of 150K Russians Signing Up for Their Own Execution — The Moscow Times",
+   "url": "https://www.themoscowtimes.com/2027/01/01/the-kremlin-cant-see-the-funny-side-of-150k-russians-signing-up-for-their-own-a812651",
+   "kilde": "GDELT",
+   "domene": "themoscowtimes.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "kremlin"
+   ]
+  },
+  {
+   "tittel": "US and Israel target Iran's leaders as Tehran's retaliation kills at least 16 across the Gulf",
+   "url": "https://www.whec.com/ap-top-news/ap-top-news-political/us-and-israel-target-irans-leaders-as-tehrans-retaliation-kills-at-least-16-across-the-gulf/",
+   "kilde": "GDELT",
+   "domene": "whec.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israel",
+    "tehran",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Israeli officials believe Iran's supreme leader killed in strike – Ya Libnan",
+   "url": "https://yalibnan.com/2027/01/02/israeli-officials-believe-irans-supreme-leader-killed-in-strike/",
+   "kilde": "GDELT",
+   "domene": "yalibnan.com",
+   "publisert": "2027-01-02T15:45:00Z",
+   "tema": "mideast_energy",
+   "temaer": [
+    "mideast_energy"
+   ],
+   "matchede_ord": [
+    "israeli",
+    "iran"
+   ]
+  },
+  {
+   "tittel": "Japan's rearmament reaches Russia's doorstep",
+   "url": "http://www.shanghainews.net/news/279539332/japan-rearmament-reaches-russia-doorstep",
+   "kilde": "GDELT",
+   "domene": "shanghainews.net",
+   "publisert": "2027-01-02T15:30:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "rearmament",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "A New Year ceasefire between Russia and Ukraine appeared to be holding after a peaceful night in Kyiv",
+   "url": "http://www.dhakacourier.com.bd/news/World_this_week/A-New-Year-ceasefire-between-Russia-and-Ukraine-appeared-to-be-holding-after-a-peaceful-night-in-Kyiv/10744",
+   "kilde": "GDELT",
+   "domene": "dhakacourier.com.bd",
+   "publisert": "2027-01-02T15:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "New Zealand Declares State of Emergency as Flooding Threatens Wellington Region",
+   "url": "https://www.rustourismnews.com/2027/01/02/new-zealand-declares-state-of-emergency-as-flooding-threatens-wellington-region/",
+   "kilde": "GDELT",
+   "domene": "rustourismnews.com",
+   "publisert": "2027-01-02T15:15:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "state of emergency"
+   ]
+  },
+  {
+   "tittel": "Indian killed, 2 injured in Dubai as air defence debris hits building",
+   "url": "https://idrw.org/indian-killed-2-injured-in-dubai-as-air-defence-debris-hits-building/",
+   "kilde": "GDELT",
+   "domene": "idrw.org",
+   "publisert": "2027-01-02T15:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defence"
+   ]
+  },
+  {
+   "tittel": "‏US military suspends security support for ships transiting Strait of Hormuz",
+   "url": "https://sana.sy/en/international/2373202/",
+   "kilde": "GDELT",
+   "domene": "sana.sy",
+   "publisert": "2027-01-02T15:00:00Z",
+   "tema": "shipping_chokepoints",
+   "temaer": [
+    "shipping_chokepoints"
+   ],
+   "matchede_ord": [
+    "strait of hormuz"
+   ]
+  },
+  {
+   "tittel": "Falling gold prices could reduce Ghana export earnings – The New Statesman :: Ghana Oldest Mainstream Newspaper since 1949",
+   "url": "https://thestatesmanonline.com/falling-gold-prices-could-reduce-ghana-export-earnings/",
+   "kilde": "GDELT",
+   "domene": "thestatesmanonline.com",
+   "publisert": "2027-01-02T15:00:00Z",
+   "tema": "risk_off_haven",
+   "temaer": [
+    "risk_off_haven"
+   ],
+   "matchede_ord": [
+    "gold price"
+   ]
+  },
+  {
+   "tittel": "Zelenskiy discussed ceasefire, air defence for Ukraine with Trump",
+   "url": "https://whbl.com/2027/01/02/zelenskiy-discussed-ceasefire-air-defence-for-ukraine-with-trump/",
+   "kilde": "GDELT",
+   "domene": "whbl.com",
+   "publisert": "2027-01-02T15:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defence",
+    "ukraine"
+   ]
+  },
+  {
+   "tittel": "UAE: Abu Dhabi authorities respond to falling debris incident in Sweihan following successful air defence interception; one wounded, minor material damage",
+   "url": "https://www.gdnonline.com:443/Details/1417494/Abu-Dhabi-authorities-respond-to-falling-debris-incident-in-Sweihan-following-successful-air-defence-interception-one-wounded,-minor-material-damage",
+   "kilde": "GDELT",
+   "domene": "gdnonline.com",
+   "publisert": "2027-01-02T14:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "air defence"
+   ]
+  },
+  {
+   "tittel": "Russian attacks killed six in Ukraine during new year ceasefire, Kyiv says – Ghanamma.com",
+   "url": "https://www.ghanamma.com/2027/01/02/russian-attacks-killed-six-in-ukraine-during-new-year-ceasefire-kyiv-says-5/",
+   "kilde": "GDELT",
+   "domene": "ghanamma.com",
+   "publisert": "2027-01-02T14:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Russian attacks killed six in Ukraine during new year ceasefire, Kyiv says",
+   "url": "https://www.myjoyonline.com/russian-attacks-killed-six-in-ukraine-during-new-year-ceasefire-kyiv-says/",
+   "kilde": "GDELT",
+   "domene": "myjoyonline.com",
+   "publisert": "2027-01-02T14:45:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russian"
+   ]
+  },
+  {
+   "tittel": "Carney weighs pushing back, as Trump escalates trade war with Canada",
+   "url": "https://www.hawaiitribune-herald.com/2027/01/02/nation-world-news/carney-weighs-pushing-back-as-trump-escalates-trade-war-with-canada/",
+   "kilde": "GDELT",
+   "domene": "hawaiitribune-herald.com",
+   "publisert": "2027-01-02T14:30:00Z",
+   "tema": "tariffs_trade",
+   "temaer": [
+    "tariffs_trade"
+   ],
+   "matchede_ord": [
+    "trade war"
+   ]
+  },
+  {
+   "tittel": "Russia resumes air strikes on Ukraine after truce ends",
+   "url": "https://punchng.com/russia-resumes-air-strikes-on-ukraine-after-truce-ends/",
+   "kilde": "GDELT",
+   "domene": "punchng.com",
+   "publisert": "2027-01-02T14:15:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "ukraine",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Zelenskyy: Russia preparing new massive strikes involving ballistic and cruise missiles",
+   "url": "https://en.interfax.com.ua/news/general/1261088.html",
+   "kilde": "GDELT",
+   "domene": "interfax.com.ua",
+   "publisert": "2027-01-02T14:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "zelenskyy",
+    "missile",
+    "russia"
+   ]
+  },
+  {
+   "tittel": "Poland braces for escalating Russian hybrid warfare as fears grow of wider NATO confrontation - London Business News",
+   "url": "https://londonlovesbusiness.com/poland-braces-for-escalating-russian-hybrid-warfare-as-fears-grow-of-wider-nato-confrontation/",
+   "kilde": "GDELT",
+   "domene": "londonlovesbusiness.com",
+   "publisert": "2027-01-02T14:00:00Z",
+   "tema": "conflict_defense",
+   "temaer": [
+    "conflict_defense"
+   ],
+   "matchede_ord": [
+    "russian",
+    "nato"
    ]
   },
   {
@@ -98,21 +660,6 @@
    ]
   },
   {
-   "tittel": "Iran hits US, Israeli bases; India issues safety alert",
-   "url": "https://organiser.org/2027/01/02/435875/world/west-asia-on-fire-iran-hits-us-bases-across-gulf-india-issues-alert/",
-   "kilde": "GDELT",
-   "domene": "organiser.org",
-   "publisert": "2027-01-02T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "iran"
-   ]
-  },
-  {
    "tittel": "40 trade deals unlock $60T market for India: PM Modi",
    "url": "https://organiser.org/2027/01/02/435893/bharat/zero-effect-zero-defect-pm-modi-links-60-trillion-global-trade-access-to-jobs-atmanirbhar-bharat/",
    "kilde": "GDELT",
@@ -127,66 +674,6 @@
    ]
   },
   {
-   "tittel": "U.S. Embassies In Saudi Arabia, Iraq Hit By Drone Strikes | The Patriot KEIB AM 1150",
-   "url": "https://patriotla.iheart.com/content/2027-01-02-us-embassies-in-saudi-arabia-iraq-hit-by-drone-strikes/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-02T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Vietnamese airlines avoid Israeli and Iranian airspace",
-   "url": "https://vietnamnews.vn/economy/1807697/vietnamese-airlines-avoid-israeli-and-iranian-airspace.html",
-   "kilde": "GDELT",
-   "domene": "vietnamnews.vn",
-   "publisert": "2027-01-02T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iranian",
-    "israeli"
-   ]
-  },
-  {
-   "tittel": "U.S. Embassies In Saudi Arabia, Iraq Hit By Drone Strikes",
-   "url": "https://whoradio.iheart.com/content/2027-01-02-us-embassies-in-saudi-arabia-iraq-hit-by-drone-strikes/",
-   "kilde": "GDELT",
-   "domene": "iheart.com",
-   "publisert": "2027-01-02T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "saudi arabia",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Calls for restraint as US and Israel reignite Iran war",
-   "url": "https://www.examiner.com.au/story/9416360/calls-for-restraint-as-us-and-israel-reignite-iran-war/",
-   "kilde": "GDELT",
-   "domene": "examiner.com.au",
-   "publisert": "2027-01-02T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
    "tittel": "Gold price slump could cut Ghana's export earnings and production – Bright Simons – Ghanamma.com",
    "url": "https://www.ghanamma.com/2027/01/02/gold-price-slump-could-cut-ghanas-export-earnings-and-production-bright-simons-6/",
    "kilde": "GDELT",
@@ -198,174 +685,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "Iran attacks: America, Israel and the dangerous politics of impunity – Kabah Atawoge writes – Ghanamma.com",
-   "url": "https://www.ghanamma.com/2027/01/02/iran-attacks-america-israel-and-the-dangerous-politics-of-impunity-kabah-atawoge-writes-5/",
-   "kilde": "GDELT",
-   "domene": "ghanamma.com",
-   "publisert": "2027-01-02T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Here's where things stand as US and Israel attack Iran and Tehran responds",
-   "url": "https://www.mynbc5.com/article/where-things-stand-us-israel-attack-iran/74829177",
-   "kilde": "GDELT",
-   "domene": "mynbc5.com",
-   "publisert": "2027-01-02T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "tehran",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "US and Israel target Iran's leaders, escalating unpopular war as Tehran retaliates across the region | National/World News",
-   "url": "https://www.news-gazette.com/news/nation-world/us-and-israel-target-iran-s-leaders-escalating-unpopular-war-as-tehran-retaliates-across-the/article_4ff65f27-fdbe-5e30-ac41-050976a4ea0b.html",
-   "kilde": "GDELT",
-   "domene": "news-gazette.com",
-   "publisert": "2027-01-02T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "tehran",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "US-Israel attack, Pezeshkian: \"Iran's response will be overwhelming\". Raid against Iraq and the United Arab Emirates",
-   "url": "https://www.odnako.org/us-israel-attack-pezeshkian-irans-response-will-be-overwhelming-raid-against-iraq-and-the-united-arab-emirates/",
-   "kilde": "GDELT",
-   "domene": "odnako.org",
-   "publisert": "2027-01-02T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "iran",
-    "iraq"
-   ]
-  },
-  {
-   "tittel": "Iran vows 'crushing' response after US, Israeli attacks",
-   "url": "https://www.singletonargus.com.au/story/9416285/iran-vows-crushing-response-after-us-israeli-attacks/",
-   "kilde": "GDELT",
-   "domene": "singletonargus.com.au",
-   "publisert": "2027-01-02T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "US and Israel target Iran's leadership in overnight strikes relaunching unpopular war",
-   "url": "https://www.wvgazettemail.com/ap/international/us-and-israel-target-irans-leadership-in-overnight-strikes-relaunching-unpopular-war/article_59f1ff62-fc5f-5915-a1bb-70e49ab73683.html",
-   "kilde": "GDELT",
-   "domene": "wvgazettemail.com",
-   "publisert": "2027-01-02T12:45:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Iran armed forces blocks tankers from docking in Persian Gulf and Gulf of Oman, Tehran vows 'father of missiles'",
-   "url": "http://www.afghanistansun.com/news/279538750/iran-armed-forces-blocks-tankers-from-docking-in-persian-gulf-and-gulf-of-oman-tehran-vows-father-of-missiles",
-   "kilde": "GDELT",
-   "domene": "afghanistansun.com",
-   "publisert": "2027-01-02T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "persian gulf",
-    "tehran",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Middle East war reignites with major US, Israeli strikes, Iran retaliation - Middle East and Africa",
-   "url": "http://www.thejakartapost.com/world/2027/01/02/middle-east-war-reignites-with-major-us-israeli-strikes-iran-retaliation",
-   "kilde": "GDELT",
-   "domene": "thejakartapost.com",
-   "publisert": "2027-01-02T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israeli",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "US, Israel launch major new military strikes on Iran",
-   "url": "https://abc7ny.com/post/us-israel-launch-major-new-military-strikes-iran/20222053/",
-   "kilde": "GDELT",
-   "domene": "abc7ny.com",
-   "publisert": "2027-01-02T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
-   "tittel": "Gaza's First Day of 2027: The Victims of Israel's New Year Attacks",
-   "url": "https://countercurrents.org/2027/01/gazas-first-day-of-2027-the-victims-of-israels-new-year-attacks/",
-   "kilde": "GDELT",
-   "domene": "countercurrents.org",
-   "publisert": "2027-01-02T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "gaza"
-   ]
-  },
-  {
-   "tittel": "Oil prices surge following US-Israeli strikes on Iran, Brent tops $90",
-   "url": "https://dunyanews.tv/en/Business/991558-oil-prices-surge-following-usisraeli-strikes-on-iran-brent-tops-90",
-   "kilde": "GDELT",
-   "domene": "dunyanews.tv",
-   "publisert": "2027-01-02T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
    ]
   },
   {
@@ -399,21 +718,6 @@
    ]
   },
   {
-   "tittel": "The Latest: Iran war reignited with new strikes from US and Israel",
-   "url": "https://isp.netscape.com:443/pf/story/0001/20270102/f13e6388b9dba88ac8381d028bf28b3f",
-   "kilde": "GDELT",
-   "domene": "netscape.com",
-   "publisert": "2027-01-02T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "israel",
-    "iran"
-   ]
-  },
-  {
    "tittel": "A new state-funded film in Russia is a hit with Putin but even state media says it sanitizes history",
    "url": "https://krdo.com/news/national-world/cnn-world/2027/01/01/a-new-state-funded-film-in-russia-is-a-hit-with-putin-but-even-state-media-says-it-sanitizes-history/",
    "kilde": "GDELT",
@@ -426,21 +730,6 @@
    "matchede_ord": [
     "russia",
     "putin"
-   ]
-  },
-  {
-   "tittel": "American crude oil prices surge by nearly 8pc after strikes on Iran",
-   "url": "https://pakobserver.net/american-crude-oil-prices-surge-by-nearly-8pc-after-strikes-on-iran/",
-   "kilde": "GDELT",
-   "domene": "pakobserver.net",
-   "publisert": "2027-01-02T12:30:00Z",
-   "tema": "mideast_energy",
-   "temaer": [
-    "mideast_energy"
-   ],
-   "matchede_ord": [
-    "oil price",
-    "iran"
    ]
   },
   {
@@ -546,78 +835,6 @@
    ]
   },
   {
-   "tittel": "Russian strikes kill 6, Ukraine says | The Arkansas Democrat-Gazette",
-   "url": "https://www.arkansasonline.com/news/2027/jan/02/russian-strikes-kill-6-ukraine-says/",
-   "kilde": "GDELT",
-   "domene": "arkansasonline.com",
-   "publisert": "2027-01-02T11:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Abu Dhabi: Nepali national injured by falling debris following air defence interception",
-   "url": "https://gulfnews.com/uae/government/abu-dhabi-nepali-national-injured-by-falling-debris-after-air-defence-interception-1.500803130",
-   "kilde": "GDELT",
-   "domene": "gulfnews.com",
-   "publisert": "2027-01-02T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defence"
-   ]
-  },
-  {
-   "tittel": "UAE Ministry of Interior warns against filming and sharing air defence interception footage",
-   "url": "https://gulfnews.com/uae/government/uae-warns-against-filming-or-sharing-footage-of-air-defence-interceptions-1.500803109",
-   "kilde": "GDELT",
-   "domene": "gulfnews.com",
-   "publisert": "2027-01-02T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defence"
-   ]
-  },
-  {
-   "tittel": "Russia Records 6,770 Ukrainian Ceasefire Violations During New Year's Truce – MoD",
-   "url": "https://sputnikglobe.com/20270102/russia-records-6770-ukrainian-ceasefire-violations-during-new-years-truce--mod-1125341403.html",
-   "kilde": "GDELT",
-   "domene": "sputnikglobe.com",
-   "publisert": "2027-01-02T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukrainian",
-    "russia"
-   ]
-  },
-  {
-   "tittel": "Indian national killed in Dubai as Iran's retaliation sends air defence debris crashing into building | Indiablooms",
-   "url": "https://www.indiablooms.com/world/indian-national-killed-in-dubai-as-irans-retaliation-sends-air-defence-debris-crashing-into-building/details",
-   "kilde": "GDELT",
-   "domene": "indiablooms.com",
-   "publisert": "2027-01-02T11:15:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defence"
-   ]
-  },
-  {
    "tittel": "Gold price stays around Rs380,000 per Tola in Pakistan; Silver hovers at Rs4,700",
    "url": "https://en.dailypakistan.com.pk/02-Jan-2027/gold-price-in-pakistan-today-stays-at-rs380136-per-tola",
    "kilde": "GDELT",
@@ -632,37 +849,6 @@
    ]
   },
   {
-   "tittel": "Ukraine says Russian attacks killed 6 as both sides trade accusations of ceasefire violations",
-   "url": "https://www.decaturdaily.com/news/other_news/international/ukraine-says-russian-attacks-killed-6-as-both-sides-trade-accusations-of-ceasefire-violations/article_7abee7ad-7ab8-4e89-99d5-02f93f9b69be.html",
-   "kilde": "GDELT",
-   "domene": "decaturdaily.com",
-   "publisert": "2027-01-02T11:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "russian"
-   ]
-  },
-  {
-   "tittel": "Missiles and cities in darkness before the New Year's truce between Russia and Ukraine: Trump takes credit for the exchange of 1,400 prisoners",
-   "url": "https://www.thevermilion.com/missiles-and-cities-in-darkness-before-the-new-years-truce-between-russia-and-ukraine-trump-takes-credit-for-the-exchange-of-1400-prisoners/article_24562/",
-   "kilde": "GDELT",
-   "domene": "thevermilion.com",
-   "publisert": "2027-01-02T11:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "ukraine",
-    "missile",
-    "russia"
-   ]
-  },
-  {
    "tittel": "Bazaar videsh mei banega, lekin rozgar desh mei: PM Modi hails India's trade deals",
    "url": "https://theshillongtimes.com/2027/01/02/bazaar-videsh-mei-banega-lekin-rozgar-desh-mei-pm-modi-hails-indias-trade-deals/",
    "kilde": "GDELT",
@@ -674,34 +860,6 @@
    ],
    "matchede_ord": [
     "trade deal"
-   ]
-  },
-  {
-   "tittel": "Bahrain air defences intercept, destroy Iranian aerial attacks",
-   "url": "https://www.emirates247.com/world/bahrain-air-defences-intercept-destroy-iranian-aerial-attacks/9493",
-   "kilde": "GDELT",
-   "domene": "emirates247.com",
-   "publisert": "2027-01-02T08:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defence"
-   ]
-  },
-  {
-   "tittel": "Debris from 'air defence interception' falls on Dubai building, one killed",
-   "url": "https://www.middleeasteye.net/live-blog/live-blog-update/debris-air-defence-interception-falls-dubai-building-one-killed",
-   "kilde": "GDELT",
-   "domene": "middleeasteye.net",
-   "publisert": "2027-01-02T08:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defence"
    ]
   },
   {
@@ -733,51 +891,6 @@
    ]
   },
   {
-   "tittel": "Indian national killed, two injured as air defence interception debris hits building in Dubai",
-   "url": "https://www.mangalorean.com/indian-national-killed-two-injured-as-air-defence-interception-debris-hits-building-in-dubai/",
-   "kilde": "GDELT",
-   "domene": "mangalorean.com",
-   "publisert": "2027-01-02T08:00:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defence"
-   ]
-  },
-  {
-   "tittel": "Kuwait's Military Air Defence Currently Intercepting Iranian Missile Attacks",
-   "url": "https://www.arabtimesonline.com/news/kuwaits-military-air-defence-currently-intercepting-iranian-missile-attacks/",
-   "kilde": "GDELT",
-   "domene": "arabtimesonline.com",
-   "publisert": "2027-01-02T07:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defence",
-    "missile"
-   ]
-  },
-  {
-   "tittel": "Putin admits Russian missile crossed into Finland last week in an 'unintentional' incident | National News",
-   "url": "https://www.jacksonvilleprogress.com/national/putin-admits-russian-missile-crossed-into-finland-last-week-in-an-unintentional-incident/article_fc1bd2d6-a109-5817-868b-7d333b8517fd.html",
-   "kilde": "GDELT",
-   "domene": "jacksonvilleprogress.com",
-   "publisert": "2027-01-02T07:45:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "russian",
-    "missile",
-    "putin"
-   ]
-  },
-  {
    "tittel": "Trump Highlights India Trade Deal as Key Achievement of His 2026 Administration",
    "url": "https://dailypioneer.com/world/trump-lists-india-trade-deal-among-key-achievements-of-his-administration-in-2026",
    "kilde": "GDELT",
@@ -803,20 +916,6 @@
    ],
    "matchede_ord": [
     "gold price"
-   ]
-  },
-  {
-   "tittel": "Falling debris from air defence interception kills one, injures two in Dubai",
-   "url": "https://tribune.com.pk/story/2648539/falling-debris-from-air-defence-interception-kills-one-injures-two-in-dubai",
-   "kilde": "GDELT",
-   "domene": "tribune.com.pk",
-   "publisert": "2027-01-02T07:30:00Z",
-   "tema": "conflict_defense",
-   "temaer": [
-    "conflict_defense"
-   ],
-   "matchede_ord": [
-    "air defence"
    ]
   },
   {
@@ -1103,21 +1202,6 @@
    ]
   },
   {
-   "tittel": "Trump hits Canada with 35% tariffs on autos as trade war escalates",
-   "url": "https://www.foxnews.com/opinion/canada-real-trade-bully-k-street-helping-fight-trump",
-   "kilde": "GDELT",
-   "domene": "foxnews.com",
-   "publisert": "2027-01-01T19:15:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade war",
-    "tariff"
-   ]
-  },
-  {
    "tittel": "ERC rolls out rules on reserve market price cap",
    "url": "https://www.philstar.com/business/2027/01/02/2580377/erc-rolls-out-rules-reserve-market-price-cap",
    "kilde": "GDELT",
@@ -1143,175 +1227,6 @@
    ],
    "matchede_ord": [
     "state of emergency"
-   ]
-  },
-  {
-   "tittel": "Imported Scotch whisky, vodka, & gin to cost less? India slashes duties on UK liquor as Phase 2 of trade deal kicks in",
-   "url": "https://www.livemint.com/economy/imported-scotch-whisky-vodka-gin-to-cost-less-india-slashes-duties-on-uk-liquor-as-phase-2-of-trade-deal-kicks-in-11798823831043.html",
-   "kilde": "GDELT",
-   "domene": "livemint.com",
-   "publisert": "2027-01-01T18:45:00Z",
-   "tema": "tariffs_trade",
-   "temaer": [
-    "tariffs_trade"
-   ],
-   "matchede_ord": [
-    "trade deal"
-   ]
-  },
-  {
-   "tittel": "Arab News | Two more Indian crew members missing after tanker struck near Strait of Hormuz",
-   "url": "https://www.arabnews.com/world/two-more-indian-crew-members-missing-after-tanker-struck-near-strait-of-hormuz-3018493",
-   "kilde": "GDELT",
-   "domene": "arabnews.com",
-   "publisert": "2027-01-01T14:15:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Japan funds seabed rare earth mining to cut China reliance",
-   "url": "https://www.dw.com/en/can-japan-break-chinas-grip-on-rare-earths/a-80330758",
-   "kilde": "GDELT",
-   "domene": "dw.com",
-   "publisert": "2027-01-01T14:00:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Indian consulate in Dubai monitoring as search continues for sailors after tanker attack in Strait of Hormuz",
-   "url": "https://www.thenationalnews.com/news/uae/2027/01/01/indian-consulate-in-dubai-focuses-on-safety-of-sailors-after-tanker-attack-in-strait-of-hormuz/",
-   "kilde": "GDELT",
-   "domene": "thenationalnews.com",
-   "publisert": "2027-01-01T14:00:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "Daily Times year in review: The midterm elections, the open space referendum and more",
-   "url": "https://www.delcotimes.com/2027/01/01/daily-times-year-in-review-the-midterm-elections-the-open-space-referendum-and-more/",
-   "kilde": "GDELT",
-   "domene": "delcotimes.com",
-   "publisert": "2027-01-01T13:45:00Z",
-   "tema": "elections_political",
-   "temaer": [
-    "elections_political"
-   ],
-   "matchede_ord": [
-    "referendum",
-    "election"
-   ]
-  },
-  {
-   "tittel": "Gold price in Pakistan latest - January 1, 2027",
-   "url": "https://www.samaa.tv/2087363209-gold-price-in-pakistan-sees-alarming-rise-jan-1-2027",
-   "kilde": "GDELT",
-   "domene": "samaa.tv",
-   "publisert": "2027-01-01T13:45:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "Energy bills soar by 26 per cent as new price cap comes into force today - NATIONAL NEWS",
-   "url": "https://bromsgrovestandard.co.uk/news/energy-bills-soar-by-26-per-cent-as-new-price-cap-comes-into-force-today-national-news-67005/",
-   "kilde": "GDELT",
-   "domene": "bromsgrovestandard.co.uk",
-   "publisert": "2027-01-01T13:30:00Z",
-   "tema": "sanctions_energy",
-   "temaer": [
-    "sanctions_energy"
-   ],
-   "matchede_ord": [
-    "price cap"
-   ]
-  },
-  {
-   "tittel": "Gold prices rise on first day of 2027",
-   "url": "https://dunyanews.tv/en/Business/991388-gold-prices-rise-on-first-day-of-2027",
-   "kilde": "GDELT",
-   "domene": "dunyanews.tv",
-   "publisert": "2027-01-01T13:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "gold price"
-   ]
-  },
-  {
-   "tittel": "North Korea's Kim condemns US over Cuba, says nuclear weapons protect his country",
-   "url": "https://mobile.naharnet.com/stories/en/324742-north-korea-s-kim-condemns-us-over-cuba-says-nuclear-weapons-protect-his-country",
-   "kilde": "GDELT",
-   "domene": "naharnet.com",
-   "publisert": "2027-01-01T13:00:00Z",
-   "tema": "risk_off_haven",
-   "temaer": [
-    "risk_off_haven"
-   ],
-   "matchede_ord": [
-    "nuclear weapon"
-   ]
-  },
-  {
-   "tittel": "Assam could become rare earth minerals hub in 5-10 years, says CM Himanta Biswa Sarma",
-   "url": "https://www.hindustantimes.com/india-news/assam-could-become-rare-earth-minerals-hub-in-5-10-years-says-cm-himanta-biswa-sarma-101798806274717.html",
-   "kilde": "GDELT",
-   "domene": "hindustantimes.com",
-   "publisert": "2027-01-01T13:00:00Z",
-   "tema": "rare_earths_semis",
-   "temaer": [
-    "rare_earths_semis"
-   ],
-   "matchede_ord": [
-    "rare earth"
-   ]
-  },
-  {
-   "tittel": "Two Indian seafarers reported missing after Liberian-flagged tanker attacked near Strait of Hormuz",
-   "url": "https://www.qatar-tribune.com/article/272417/latest-news/two-indian-seafarers-reported-missing-after-liberian-flagged-tanker-attacked-near-strait-of-hormuz",
-   "kilde": "GDELT",
-   "domene": "qatar-tribune.com",
-   "publisert": "2027-01-01T13:00:00Z",
-   "tema": "shipping_chokepoints",
-   "temaer": [
-    "shipping_chokepoints"
-   ],
-   "matchede_ord": [
-    "strait of hormuz"
-   ]
-  },
-  {
-   "tittel": "26% hike to household energy price cap comes into effect",
-   "url": "https://www.standard.co.uk/business/money/england-ofgem-wales-scotland-government-b1310825.html",
-   "kilde": "GDELT",
-   "domene": "standard.co.uk",
-   "publisert": "2027-01-01T12:45:00Z",
-   "tema": "sanctions_energy",
-   "temaer": [
-    "sanctions_energy"
-   ],
-   "matchede_ord": [
-    "price cap"
    ]
   },
   {
