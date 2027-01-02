@@ -200,7 +200,9 @@ def test_spaadom_failure_writes_no_rows(tmp_path):
     assert any(f["type"] == "spaadom_error" for f in flags)
 
 
-def test_pead_book_refuses_to_trade_while_thresholds_are_none(tmp_path):
+def test_pead_book_refuses_to_trade_while_thresholds_are_none(tmp_path, monkeypatch):
+    monkeypatch.setattr(pead_book, "EPS_SURPRISE_MIN", None)
+    monkeypatch.setattr(pead_book, "REACTION_MIN", None)
     trades = tmp_path / "t.csv"
     nav = tmp_path / "n.csv"
     dq = tmp_path / "dq.jsonl"

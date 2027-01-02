@@ -37,9 +37,9 @@ log = logging.getLogger(__name__)
 # ---- Frosne regelkonstanter (vernet av test_pead_book_frozen_constants) ----
 BOOK_ID = "pead_us_v1"
 START_DATE = "2027-01-04"
-# Faste terskler. None = ikke frosset ennå (endelig frysing 02.01.2027). Ikke sett foreløpige tall.
-EPS_SURPRISE_MIN = None   # prosent, 80-persentil av EPS-overraskelse 30.12.2025–31.12.2026
-REACTION_MIN = None       # andel, 80-persentil av kursreaksjon mot SPY samme periode
+# Faste terskler. Frosset 02.01.2027 fra 1970 rapporter (scripts/pead_freeze_thresholds.py).
+EPS_SURPRISE_MIN = 14.812   # prosent, 80-persentil av EPS-overraskelse 30.12.2025–31.12.2026
+REACTION_MIN = 0.05175  # andel, 80-persentil av kursreaksjon mot SPY samme periode
 ENTRY_LAG_TRADING_DAYS = 1
 MIN_ADV20_USD = 20_000_000.0
 HOLD_TRADING_DAYS = 60

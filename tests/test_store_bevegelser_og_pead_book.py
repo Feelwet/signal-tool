@@ -218,9 +218,9 @@ def test_pead_book_frozen_constants():
     """Verner de frosne reglene for portfolio_pead_us_v1. Enhver endring skal feile denne testen."""
     assert pead_book.BOOK_ID == "pead_us_v1"
     assert pead_book.START_DATE == "2027-01-04"
-    # Ikke frosset før 02.01.2027: begge skal være None. Når de fryses, låses de faktiske tallene her.
-    assert pead_book.EPS_SURPRISE_MIN is None
-    assert pead_book.REACTION_MIN is None
+    # Frosset 02.01.2027: 80-persentil av 1970 rapporter 30.12.2025–31.12.2026.
+    assert pead_book.EPS_SURPRISE_MIN == 14.812
+    assert pead_book.REACTION_MIN == 0.05175
     assert pead_book.ENTRY_LAG_TRADING_DAYS == 1
     assert pead_book.MIN_ADV20_USD == 20_000_000.0
     assert pead_book.HOLD_TRADING_DAYS == 60
